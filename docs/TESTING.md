@@ -1,3 +1,8 @@
+## Refactor Adım 2
+
+- Ortak durum `app` modülünden `backend.cekirdek.durum`'a taşındığı için 6 test dosyası (`test_etiketci_yetki`, `test_sinif_yonetimi`, `test_v510_egitim_gecmisi`, `test_v511_model_devam`, `test_v57_arka_plan`, `test_v58_web_egitim`) durumu `st` üzerinden okur/yamalar: `A.CFG` → `st.CFG`, `monkeypatch.setattr(A, "CFG", ...)` → `setattr(st, "CFG", ...)`. Doğrulamalar (assert'ler) değişmedi. Sabitler (`MIN_ETIKETLI` vb.) ve fonksiyonlar `A` üzerinden yamalanmaya devam eder.
+- `testler/test_pipeline.py` manuel entegrasyon testidir; refactor adımlarında çalıştırılmaz (gerçek `testt3` verisi ve `testt3_yolo_train` çıktısı).
+
 ## Refactor Adım 1
 
 - `duman_testi.py` → `testler/duman_testi.py` (kök klasörü `parent.parent` ile bulduğu için orada doğru çalışır), `test_pipeline.py` → `testler/test_pipeline.py` (eski sabit `proje\etiketleyici_v5_1` yolu yerine proje kökünü `sys.path`'e ekler).

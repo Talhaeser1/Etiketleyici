@@ -16,6 +16,7 @@ KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
 
 import app as A  # noqa: E402
+from backend.cekirdek import durum as st  # noqa: E402
 
 
 def _sahte_moduller(monkeypatch, gecikme=0.0, olay=None):
@@ -53,7 +54,7 @@ def _bekle(c, sure=5):
 
 
 def _sifirla():
-    A.SAHI_IS.update(calisiyor=False, i=0, n=0, ad=None, iptal=False, sonuc=None, hata=None)
+    st.SAHI_IS.update(calisiyor=False, i=0, n=0, ad=None, iptal=False, sonuc=None, hata=None)
 
 
 def test_sahi_istegi_hemen_doner_ve_sonuc_durumdan_okunur(monkeypatch):
@@ -111,7 +112,7 @@ def test_model_indirme_arka_planda(monkeypatch):
 
     monkeypatch.setitem(sys.modules, "ultralytics", types.SimpleNamespace(YOLO=SahteYOLO))
     monkeypatch.setattr(A, "_model_var_mi", lambda mid: False)
-    A.MODEL_INDIRME.clear()
+    st.MODEL_INDIRME.clear()
     c = A.app.test_client()
     mid = A.DESTEKLENEN_MODELLER[0]["id"]
     bas = time.time()

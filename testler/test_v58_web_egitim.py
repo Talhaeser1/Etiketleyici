@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pytest
 from PIL import Image
 import app as A
+from backend.cekirdek import durum as st
 from web_egitim import ayar_hazirla
 
 @pytest.fixture
@@ -15,7 +16,7 @@ def dataset(tmp_path, monkeypatch):
     for i in range(20):
         Image.new('RGB',(80,48),(i,10,20)).save(images/f'{i}.png')
         (labels/f'{i}.txt').write_text('0 0.5 0.5 0.2 0.2\n')
-    monkeypatch.setattr(A,'CFG',dict(A.CFG,images=images,labels=labels,calisma=tmp_path/'work'))
+    monkeypatch.setattr(st,'CFG',dict(st.CFG,images=images,labels=labels,calisma=tmp_path/'work'))
     monkeypatch.setattr(A,'read_classes',lambda:['insan'])
     monkeypatch.setattr(A,'gpu_mesgul',lambda:None)
     A.WEB_ISLER.jobs.clear()

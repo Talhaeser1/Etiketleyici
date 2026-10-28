@@ -7,6 +7,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import app as A
+from backend.cekirdek import durum as st
 import etiketci as E
 
 
@@ -18,10 +19,10 @@ def ortam(tmp_path, monkeypatch):
     for ad in ("kare.png", "ikinci.png", "test.png"):
         Image.new("RGB", (40, 30), "red").save(img / ad)
     depo = E.Depo(work / "etiketci.json", work / "tutarlilik")
-    monkeypatch.setattr(A, "CFG", dict(A.CFG, configured=True, images=img, labels=lab,
+    monkeypatch.setattr(st, "CFG", dict(st.CFG, configured=True, images=img, labels=lab,
                                         calisma=work, classes=lab / "classes.txt", etiketci=depo))
-    monkeypatch.setattr(A, "DURUM", {"test_onay": True, "turlar": [], "model_etiket": [], "test": ["test.png"]})
-    monkeypatch.setattr(A, "ROL", {"test": {"test.png"}, "tampon": set()})
+    monkeypatch.setattr(st, "DURUM", {"test_onay": True, "turlar": [], "model_etiket": [], "test": ["test.png"]})
+    monkeypatch.setattr(st, "ROL", {"test": {"test.png"}, "tampon": set()})
     monkeypatch.setattr(A, "read_classes", lambda: ["nesne"])
     A.etiket_degisti()
     return A.app.test_client(), depo, lab
@@ -71,11 +72,11 @@ def test_model_etiketi_inceleme_sonrasi_onaylanir(ortam):
     anahtar = depo.ekle("Ece", "inceleme")
     ece = _guest(A.app.test_client(), anahtar)
     (lab / "kare.txt").write_text("0 0.5 0.5 0.1 0.1\n")
-    A.DURUM["model_etiket"] = ["kare.png"]
+    st.DURUM["model_etiket"] = ["kare.png"]
     A.etiket_degisti()
     kutu = {"boxes": [{"cls": 0, "cx": 0.4, "cy": 0.4, "w": 0.2, "h": 0.2}]}
     assert ece.post("/api/labels/kare.png", json=kutu).status_code == 200
     assert (lab / "kare.txt").read_text() == "0 0.5 0.5 0.1 0.1\n"
     assert client.post("/api/etiketci_incele", json={"ad": "kare.png", "karar": "onayla"}).status_code == 200
     assert (lab / "kare.txt").read_text() == "0 0.400000 0.400000 0.200000 0.200000\n"
-    assert "kare.png" not in A.DURUM["model_etiket"]
+    assert "kare.png" not in st.DURUM["model_etiket"]

@@ -5,6 +5,7 @@ import json
 import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import app as A
+from backend.cekirdek import durum as st
 
 
 @pytest.fixture
@@ -14,7 +15,7 @@ def model(tmp_path, monkeypatch):
     record={'id':'pipeline_1','durum':'tamam','model_mevcut':True,'model_yolu':str(weight),
             'ayarlar':cfg,'kok':str(tmp_path),'kaynak':'pipeline','model':'yolo11m.pt'}
     monkeypatch.setattr(A,'egitim_kayitlari',lambda *args:[record])
-    monkeypatch.setattr(A,'DURUM',{})
+    monkeypatch.setattr(st,'DURUM',{})
     ayar={'model':'yolo11m.pt','parca':1024}
     monkeypatch.setattr(A,'ayarlar_oku',lambda:ayar)
     monkeypatch.setattr(A,'read_classes',lambda:['insan','tasit'])
@@ -61,7 +62,7 @@ def test_inference_only_rejects_busy_or_missing_model(model,monkeypatch):
 def test_active_model_remains_reusable_after_tile_change(model,monkeypatch):
     a,r,w=model
     monkeypatch.setattr(A,'egitim_kayitlari',lambda *args:[])
-    A.DURUM['son_basarili']={'model':a['model'],'siniflar':['insan','tasit'],'parca':640,'agirlik':str(w)}
+    st.DURUM['son_basarili']={'model':a['model'],'siniflar':['insan','tasit'],'parca':640,'agirlik':str(w)}
     assert A.egitim_baslangici(a,['insan','tasit'])['agirlik']==str(w)
 
 
@@ -71,10 +72,10 @@ def test_job_uses_checkpoint_and_correct_epoch_count(model,tmp_path,monkeypatch,
     settings={k:v[1] for k,v in A.AYAR_TANIM.items()}
     settings.update(a,ilk_epoch=100,tur_epoch=7)
     monkeypatch.setattr(A,'ayarlar_oku',lambda:settings)
-    monkeypatch.setattr(A,'CFG',dict(A.CFG,calisma=tmp_path/'work',images=tmp_path,labels=tmp_path))
-    monkeypatch.setattr(A,'IS',{'proc':None})
+    monkeypatch.setattr(st,'CFG',dict(st.CFG,calisma=tmp_path/'work',images=tmp_path,labels=tmp_path))
+    monkeypatch.setattr(st,'IS',{'proc':None})
     for key in ['ANALIZ','VIDEO','VE']:
-        monkeypatch.setattr(A,key,{'proc':None})
+        monkeypatch.setattr(st,key,{'proc':None})
     monkeypatch.setattr(A,'test_onayli',lambda:True)
     monkeypatch.setattr(A,'MIN_ETIKETLI',1)
     monkeypatch.setattr(A,'goruntu_adlari',lambda:['one.jpg','two.jpg'])
@@ -97,4 +98,4 @@ def test_job_uses_checkpoint_and_correct_epoch_count(model,tmp_path,monkeypatch,
             assert job['baslangic_agirlik']==str(w)
         assert job['tahmin']==['two.jpg']
     finally:
-        A.IS['log'].close()
+        st.IS['log'].close()

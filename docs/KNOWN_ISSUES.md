@@ -1,3 +1,7 @@
+## Refactor Adım 2'de fark edildi (önceden var, düzeltilmedi)
+
+- Veri seti seçilmeden `GET /api/davranis.csv` ve `GET /api/davranis_ozet` 500 döner: `CFG["davranis"]` yalnızca `veri_seti_yukle()` içinde kurulur, öncesinde `KeyError: 'davranis'`. Adım 1 kodunda da aynı (bütün parametresiz GET uçları iki adımda karşılaştırıldı). Refactor davranış değiştirmediği için dokunulmadı.
+
 ## v5.12 — Tema
 
 - Tema tercihi tarayıcıya özeldir (localStorage); başka bilgisayarda ya da tarayıcıda varsayılan temayla açılır. Gizli pencerede yalnızca o oturum boyunca hatırlanır.

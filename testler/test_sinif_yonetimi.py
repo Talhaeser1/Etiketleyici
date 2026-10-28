@@ -11,6 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import app as A  # noqa: E402
+from backend.cekirdek import durum as st  # noqa: E402
 import ortak as O  # noqa: E402
 
 
@@ -24,13 +25,13 @@ def veri(tmp_path):
     (d / "b.jpg").write_bytes(b"x")
     (d / "a.txt").write_text("0 0.5 0.5 0.2 0.2\n1 0.3 0.3 0.1 0.1\n", encoding="utf-8")
     (d / "b.txt").write_text("1 0.5 0.5 0.2 0.2\n1 0.7 0.7 0.1 0.1\n", encoding="utf-8")
-    eski = dict(A.CFG)
+    eski = dict(st.CFG)
     A.veri_seti_yukle(str(d), str(d))
     try:
         yield d, A.app.test_client()
     finally:
-        A.CFG.clear()
-        A.CFG.update(eski)
+        st.CFG.clear()
+        st.CFG.update(eski)
 
 
 def _adlar(r):

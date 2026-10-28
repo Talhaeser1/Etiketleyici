@@ -8,7 +8,7 @@ kökteki `duman_testi.py` ve `test_pipeline.py` de buraya taşındı.
 ## İçindeki dosyalar
 - `conftest.py` — pytest ayarı: `test_pipeline.py`'nin pytest tarafından toplanmasını engeller.
 - `duman_testi.py` — duman testi: geçici 4K resimle sunucuyu ayrı süreçte başlatır; 640 px önizleme, ETag/304, gw/gh ve ziyaretçi kısıtını yoklar.
-- `test_pipeline.py` — elle çalıştırılan betik (test fonksiyonu yok): gerçek bir veri setinde 2 epoch'luk CPU eğitimi yapar.
+- `test_pipeline.py` — **manuel entegrasyon testi** (test fonksiyonu yok): gerçek bir veri setinde 2 epoch'luk CPU eğitimi yapar. Refactor adımlarında çalıştırılmaz.
 - `test_davranis.py` — `davranis.py`: kullanıcı davranış kaydı.
 - `test_etiketci.py`, `test_etiketci_yetki.py` — etiketçi (arkadaş) modu, davet yetkileri, inceleme onayı.
 - `test_etiket_temizle.py` — `ortak.etiket_temizle` / `etiket_oku`: bozuk etiket satırı yazılmaması.
@@ -34,7 +34,9 @@ Testler proje kökünü `sys.path`'e ekleyip kökteki modülleri (`app`, `ortak`
   çalıştırılırsa yanlış klasördeki `app.py`'yi arar ve "sunucu acilmadi" der.
 - `duman_testi.py` sunucuyu `--images` ile başlattığı için kökteki `veri_klasoru.json`'un üzerine geçici klasör
   yolunu yazar. Çalıştırmadan önce dosyayı yedekle, sonra geri koy.
-- `test_pipeline.py` gerçek veri setine (`C:\Users\Talha Eser\Downloads\testt3`) bağlı ve eğitim çıktısını
-  `testt3_yolo_train` klasörüne yazar. Elle ve bilerek çalıştır: `python testler\test_pipeline.py`.
+- `test_pipeline.py` gerçek veri setine (`C:\Users\Talha Eser\Downloads\testt3`) bağlı ve eğitim çıktısını mevcut
+  `testt3_yolo_train` klasörüne yazar. Kullanıcı kararı: refactor sırasında çalıştırılmaz; gerçek eğitim başlatılmaz,
+  mevcut eğitim çıktılarına dokunulmaz. Adım doğrulaması için 165 pytest, duman testi, HTTP kontrolleri ve sahte
+  eğitimli pipeline testi (`test_v58_web_egitim.py`) yeterli sayılır.
 - `test_v58_web_egitim.py::test_pipeline_failure_is_reported_not_404` işçiyi 10 sn bekler; Windows'ta yavaş
   olabilir, ayrıca da çalıştırılır.

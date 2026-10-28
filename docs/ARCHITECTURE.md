@@ -1,3 +1,10 @@
+## Refactor Adım 2 — backend/ iskeleti ve çekirdek
+
+- `backend/` paketi ve alt paketleri oluşturuldu (`api`, `servisler/*`, `isciler`, `depolama`, `utils`; şimdilik boş).
+- `backend/cekirdek/config.py`: `BASE` (= proje kökü) ve 11 sabit, `app.py`'den aynen. `app.py` bunları adıyla import eder.
+- `backend/cekirdek/durum.py`: sunucunun 30 paylaşılan durum nesnesi (`CFG`, `DURUM`, `KILIT`, iş sözlükleri, önbellekler). `app.py` her yerde `st.X` kullanır (`from backend.cekirdek import durum as st`); `global DURUM` kaldırıldı (fonksiyon nesneyi yeniden bağlamıyordu).
+- `WebIsler(app, globals())` yerine `_WebIslerBaglami()`: `CFG`, `KILIT` gibi adları çağrı anında önce `st`'de, sonra `app.py`'de çözer. Açık nesneye geçiş Adım 6'da (Tuzak 3).
+
 ## Refactor Adım 1 — Klasör düzeni
 
 - Arayüz `frontend/` (URL yolu `/static`), model ağırlıkları `weights/` (Git'e alınmaz), belgeler `docs/` (`raporlar/`, `notlar/`), bakım betikleri `scripts/`, testler `testler/`. Python modülleri şimdilik kökte; plan Adım 2'den itibaren `backend/` altına taşınacak.
