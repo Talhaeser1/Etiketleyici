@@ -4,7 +4,7 @@ from pathlib import Path
 # Proje kökü (bu dosya testler/ içinde). Eskiden sabit bir eski klasörü (proje\etiketleyici_v5_1) gösteriyordu.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from egitim_pipeline import egitim_baslat
+from backend.servisler.egitim.egitim_pipeline import egitim_baslat
 
 config = {
     'images': r'C:\Users\Talha Eser\Downloads\testt3',

@@ -118,7 +118,7 @@ class EgitimPipeline:
         
         self.sonuc["bitis"] = time.time()
         if self.sonuc.get("model_yolu"):
-            from web_egitim import atomik_yaz
+            from backend.servisler.egitim.web_egitim import atomik_yaz
             atomik_yaz(Path(self.sonuc["model_yolu"]).parent / "egitim_sonucu.json", self.sonuc)
         return self.sonuc
     

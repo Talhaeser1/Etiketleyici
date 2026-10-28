@@ -6,7 +6,7 @@ import sys
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import egitim_gecmisi as E
+from backend.servisler.egitim import egitim_gecmisi as E
 import app as A
 from backend.cekirdek import durum as st
 

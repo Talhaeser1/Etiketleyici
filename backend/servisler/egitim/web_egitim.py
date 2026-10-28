@@ -1,12 +1,15 @@
 """Web dataset/eğitim işleri: doğrulama, ayrı süreç, durum ve iptal."""
 import json
 import math
+import os
 import subprocess
 import sys
 import threading
 import time
 from pathlib import Path
 from flask import jsonify, request
+
+from backend.cekirdek.config import BASE
 
 
 def atomik_yaz(path, value):
@@ -91,7 +94,12 @@ class WebIsler:
                 atomik_yaz(root/'config.json', cfg)
                 log = (root/'log.txt').open('w', encoding='utf-8')
                 try:
-                    proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), kind, str(root)], stdout=log, stderr=log)
+                    # Modül olarak çalışır (backend.* importları için proje kökü PYTHONPATH'te). cwd bilerek verilmez:
+                    # işçi eskisi gibi sunucunun klasöründe çalışır, Ultralytics'in model indirdiği yer değişmesin.
+                    env = os.environ.copy()
+                    env['PYTHONPATH'] = os.pathsep.join(p for p in (str(BASE), env.get('PYTHONPATH')) if p)
+                    proc = subprocess.Popen([sys.executable, '-m', 'backend.servisler.egitim.web_egitim', kind, str(root)],
+                                            stdout=log, stderr=log, env=env)
                 finally:
                     log.close()
                 self.jobs[kind] = {'proc':proc, 'root':root, 'config':cfg, 'start':time.time(), 'cancel':False}
@@ -104,7 +112,7 @@ class WebIsler:
             job = self.jobs.get(kind)
             current = Path(self.c['CFG'].get('calisma') or '.')
             if not job or job['root'].parent.parent != current:
-                from egitim_gecmisi import oku
+                from backend.servisler.egitim.egitim_gecmisi import oku
                 roots = sorted((current / 'web_isler').glob(kind + '_*'), reverse=True)
                 for root in roots:
                     result = oku(root / 'sonuc.json')
@@ -159,7 +167,7 @@ def worker(kind, root):
             model = Path(str(cfg.get('model') or ''))
             if (model.is_absolute() or model.parent != Path('.')) and not model.is_file():
                 raise FileNotFoundError(f'Model dosyası bulunamadı: {model}')
-            from egitim_pipeline import EgitimPipeline
+            from backend.servisler.egitim.egitim_pipeline import EgitimPipeline
             result = EgitimPipeline(cfg, progress).calistir()
         atomik_yaz(root/'sonuc.json', result)
     except BaseException as e:

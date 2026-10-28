@@ -7,7 +7,7 @@ import pytest
 from PIL import Image
 import app as A
 from backend.cekirdek import durum as st
-from web_egitim import ayar_hazirla
+from backend.servisler.egitim.web_egitim import ayar_hazirla
 
 @pytest.fixture
 def dataset(tmp_path, monkeypatch):
@@ -75,7 +75,7 @@ def test_pipeline_failure_is_reported_not_404(dataset):
 def test_pipeline_end_to_end_with_fake_training(dataset,monkeypatch,tmp_path):
     """Real data export and report, only GPU/YOLO is replaced by a fake."""
     import types
-    from egitim_pipeline import EgitimPipeline
+    from backend.servisler.egitim.egitim_pipeline import EgitimPipeline
     class FakeYOLO:
         def __init__(self,path): self.callback=None
         def add_callback(self,name,cb):self.callback=cb

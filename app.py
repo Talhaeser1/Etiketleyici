@@ -44,7 +44,7 @@ from backend.utils import ortak as O
 from backend.servisler import tunel as TN
 import takip_onizleme as TP
 from backend.servisler.model import model_kutuphane as MK
-import egitim_gecmisi as EGECMISI
+from backend.servisler.egitim import egitim_gecmisi as EGECMISI
 import video_araclari as VA
 import video_etiket as VET
 from backend.cekirdek import durum as st
@@ -4505,7 +4505,7 @@ def api_dataset_saglik():
                    puan=puan, renk=renk, oneriler=oneriler)
 
 
-from web_egitim import WebIsler
+from backend.servisler.egitim.web_egitim import WebIsler
 class _WebIslerBaglami:
     """WebIsler eskiden app.py'nin globals()'ını alıyordu (CFG, KILIT, read_classes, gpu_mesgul okur).
     Ortak durum artık backend/cekirdek/durum.py'de: ad okunduğu anda çözülür, önce st'de, yoksa bu modülde.
