@@ -153,6 +153,12 @@ def worker(kind, root):
             report = veri_hazirla(cfg['images'], cfg['labels'], cfg['cikti_klasoru'], cfg['oranlar'], cfg['seed'], cfg['siniflar'])
             result = dict(ok=True, basarili=True, rapor=report)
         else:
+            # Açık yol verilmiş ama dosya yoksa torch/ultralytics yüklenmeden hata yazılır (Windows'ta bu yükleme
+            # 10 sn'yi aşabiliyor). Düz model adına ("yolo11n.pt") dokunulmaz; onu Ultralytics bulur ya da indirir.
+            # Kontrol bilerek yalnızca bu gerçek işçide: EgitimPipeline._egit'e konursa sahte YOLO'lu uçtan uca test bozulur.
+            model = Path(str(cfg.get('model') or ''))
+            if (model.is_absolute() or model.parent != Path('.')) and not model.is_file():
+                raise FileNotFoundError(f'Model dosyası bulunamadı: {model}')
             from egitim_pipeline import EgitimPipeline
             result = EgitimPipeline(cfg, progress).calistir()
         atomik_yaz(root/'sonuc.json', result)

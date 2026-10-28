@@ -1,0 +1,34 @@
+# weights
+
+## Bu klasör ne için?
+Hazır YOLO model ağırlıklarının (`yolo11n.pt`, `yolo11m.pt` vb.) yeri. Eskiden proje kökünde duruyorlardı.
+Kod değil, veri klasörüdür; büyük ikili dosyaları kaynak koddan ayrı tutar.
+
+## İçindeki dosyalar
+- `yolo11n.pt` — YOLO11 nano (yaklaşık 5,4 MB). Ayarlardaki varsayılan model.
+- `yolo11m.pt` — YOLO11 medium (yaklaşık 38,8 MB).
+- `README.md` — bu dosya. Klasörde Git'in izlediği tek dosya budur.
+
+## Buraya ne girer, ne girmez?
+Girer: adıyla seçilen hazır ağırlıklar (Ayarlar'daki model listesi, Model Yönetimi). Girmez: eğitim
+turlarının çıktısı (`best.pt`, `last.pt`; veri setinin çalışma klasöründe `turlar/` altında kalır) ve
+Modeller sayfasından eklenen kendi modellerin (çalışma klasöründeki `modeller/` kütüphanesine kopyalanır).
+
+## Bağımlılıklar
+Kod içermez. `ortak.py` bu klasörü `AGIRLIK_KLASORU` olarak tanımlar; `ortak.yerel_model()` düz bir model adı
+verildiğinde önce buraya bakar. Kullananlar: `app.py` (aktif öğrenme işi, SAHI, model listesi, "model var mı"
+kontrolü, `/api/durum`) ve `egitim_pipeline.py` (web eğitim işçisi).
+
+## Dikkat
+- `.pt` dosyaları Git'e alınmaz (`.gitignore` içinde `*.pt`). Bilgisayar değiştirirken bu dosyaları elle kopyala.
+- Arama sırası: önce `weights/<ad>`. Yoksa ad hiç değiştirilmeden Ultralytics'e verilir ve Ultralytics eski
+  davranışıyla dosyayı çalışan sürecin geçerli klasöründe arar; orada da yoksa indirir.
+- İndirilen dosya **çalışan sürecin geçerli klasörüne** düşer, otomatik olarak buraya **inmez**. Uygulama proje
+  kökünden açılırsa (`python app.py`) dosya proje köküne iner. Aktif öğrenme işçisi `cwd=proje kökü` ile,
+  web eğitim işçisi sunucunun klasörüyle çalışır. Kökte biriken bir `.pt` dosyasını istersen buraya taşı.
+- İndirme davranışı bu refactor'da bilerek değiştirilmedi (Model Yönetimi'ndeki "İndir" düğmesi de aynı).
+- Klasör içeren yollar (`C:\...\best.pt`) ve kökteki `.pt` dosyaları eskisi gibi çalışır; model listesi ikisini de gösterir.
+
+## İleride yapılabilecekler
+- İndirmeleri doğrudan bu klasöre yönlendirmek (davranış değişikliği olduğu için yapılmadı).
+- `AGIRLIK_KLASORU` tanımı, `ortak.py` taşınınca (Adım 3) `backend/cekirdek/config.py`'ye geçmeli.

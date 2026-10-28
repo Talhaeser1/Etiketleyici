@@ -1,3 +1,8 @@
+## Refactor Adım 1 — Klasör düzeni
+
+- Arayüz `frontend/` (URL yolu `/static`), model ağırlıkları `weights/` (Git'e alınmaz), belgeler `docs/` (`raporlar/`, `notlar/`), bakım betikleri `scripts/`, testler `testler/`. Python modülleri şimdilik kökte; plan Adım 2'den itibaren `backend/` altına taşınacak.
+- `ortak.AGIRLIK_KLASORU` ve `ortak.yerel_model()`: düz model adını `weights/` altında çözen tek yer. Kullananlar: `app.py` (aktif öğrenme işi, SAHI, model listesi, `_model_var_mi`, `/api/durum`) ve `egitim_pipeline.py`. `ortak.py` taşınınca bu yol `backend/cekirdek/config.py`'ye geçmeli.
+
 ## v5.12.1 — Tema ve düzen ayrımı
 
 - İki bağımsız eksen: `data-gorunum` (tema: token + yüzey kuralları) ve `data-menu` (düzen: üst/sol). İkisi de `static/tema.js` içinde, `<head>`'de eşzamanlı uygulanır. Sol menü kuralları `:root[data-menu="sol"]` altında, tema adına bakmaz; renkleri token'lardan alır.

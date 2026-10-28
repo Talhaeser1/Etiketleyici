@@ -160,7 +160,7 @@ class EgitimPipeline:
         
         # Model seçimi
         if model_adi in self.DESTEKLENEN_MODELLER:
-            model_yolu = model_adi  # Ultralytics indirir
+            model_yolu = O.yerel_model(model_adi)  # önce weights/; yoksa Ultralytics indirir
         else:
             model_yolu = model_adi  # Kullanıcı dosya yolu verdi
         

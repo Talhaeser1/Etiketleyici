@@ -1,0 +1,40 @@
+# testler
+
+## Bu klasör ne için?
+Uygulamanın otomatik testleri ve elle çalıştırılan doğrulama betikleri. Testler geçici klasörlerde sentetik veri
+kullanır; gerçek GPU eğitimi gerektirmez (Ultralytics çoğunda sahte modüllerle değiştirilir). Refactor Adım 1'de
+kökteki `duman_testi.py` ve `test_pipeline.py` de buraya taşındı.
+
+## İçindeki dosyalar
+- `conftest.py` — pytest ayarı: `test_pipeline.py`'nin pytest tarafından toplanmasını engeller.
+- `duman_testi.py` — duman testi: geçici 4K resimle sunucuyu ayrı süreçte başlatır; 640 px önizleme, ETag/304, gw/gh ve ziyaretçi kısıtını yoklar.
+- `test_pipeline.py` — elle çalıştırılan betik (test fonksiyonu yok): gerçek bir veri setinde 2 epoch'luk CPU eğitimi yapar.
+- `test_davranis.py` — `davranis.py`: kullanıcı davranış kaydı.
+- `test_etiketci.py`, `test_etiketci_yetki.py` — etiketçi (arkadaş) modu, davet yetkileri, inceleme onayı.
+- `test_etiket_temizle.py` — `ortak.etiket_temizle` / `etiket_oku`: bozuk etiket satırı yazılmaması.
+- `test_kalibrasyon.py`, `test_oncelik.py` — kalibrasyon ve öncelik puanı / pseudo label kalitesi.
+- `test_sinif_yonetimi.py` — sınıf ekle / yeniden adlandır / sil.
+- `test_takip_onizleme.py`, `test_video_etiket.py` — takip önizleme ve videoda gösterme işçileri (sentetik kareler).
+- `test_v47.py` — video araçları ve model kütüphanesi.
+- `test_v57_arka_plan.py` — SAHI ve model indirmenin arka planda çalışması.
+- `test_v58_web_egitim.py` — web dataset/eğitim uçları ve özgün çözünürlükte dışa aktarma.
+- `test_v510_egitim_gecmisi.py`, `test_v511_model_devam.py` — eğitim geçmişi ve aktif öğrenmede modelden devam.
+
+## Buraya ne girer, ne girmez?
+Girer: `test_*.py` adlı pytest testleri ve doğrulama betikleri. Girmez: uygulama kodu ve bakım betikleri
+(`scripts/`). pytest testi olmayan bir `test_*.py` eklenirse `conftest.py`'deki `collect_ignore` listesine yaz.
+
+## Bağımlılıklar
+Testler proje kökünü `sys.path`'e ekleyip kökteki modülleri (`app`, `ortak`, `etiketci` ...) import eder.
+`duman_testi.py` kökteki `app.py`'yi ayrı süreçte başlatır. Bu klasörü hiçbir uygulama kodu kullanmaz.
+
+## Dikkat
+- Çalıştırma (proje kökünden): `python -m pytest -q testler` ve `python testler\duman_testi.py`.
+- `duman_testi.py` bu klasörde durmalı: proje kökünü `Path(__file__).parent.parent` ile bulur. Kökten
+  çalıştırılırsa yanlış klasördeki `app.py`'yi arar ve "sunucu acilmadi" der.
+- `duman_testi.py` sunucuyu `--images` ile başlattığı için kökteki `veri_klasoru.json`'un üzerine geçici klasör
+  yolunu yazar. Çalıştırmadan önce dosyayı yedekle, sonra geri koy.
+- `test_pipeline.py` gerçek veri setine (`C:\Users\Talha Eser\Downloads\testt3`) bağlı ve eğitim çıktısını
+  `testt3_yolo_train` klasörüne yazar. Elle ve bilerek çalıştır: `python testler\test_pipeline.py`.
+- `test_v58_web_egitim.py::test_pipeline_failure_is_reported_not_404` işçiyi 10 sn bekler; Windows'ta yavaş
+  olabilir, ayrıca da çalıştırılır.

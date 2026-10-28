@@ -1,7 +1,8 @@
 ## v5.12 — Tema
 
 - Tema tercihi tarayıcıya özeldir (localStorage); başka bilgisayarda ya da tarayıcıda varsayılan temayla açılır. Gizli pencerede yalnızca o oturum boyunca hatırlanır.
-- **`duman_testi.py` proje kökünden çalışmıyor** (v5.12.1'de fark edildi): 16. satır `KOK = Path(__file__).resolve().parent.parent`, test bir alt klasörde durmayı bekliyor. Kökte iken üst klasördeki (olmayan) `app.py`'yi başlatıp "sunucu acilmadi" ile düşüyor. Dosya bu oturum sırasında dışarıdan değişti (21:08), Claude tarafından düzenlenmedi. Bir alt klasörden çalıştırınca TÜM KONTROLLER GEÇTİ. **Dikkat:** test `app.py --images` ile başladığı için çalışılan kopyadaki `veri_klasoru.json`'u üzerine yazar; gerçek projede değil, kod kopyasında çalıştırılmalı.
+- ~~**`duman_testi.py` proje kökünden çalışmıyor**~~ — refactor Adım 1'de giderildi: dosya `testler/duman_testi.py`'ye taşındı; `KOK = Path(__file__).resolve().parent.parent` artık doğru klasörü (proje kökü) gösteriyor. Çalıştırma: `python testler\duman_testi.py`.
+- **`duman_testi.py`, `veri_klasoru.json`'un üzerine yazar** (açık): sunucuyu `app.py --images <geçici klasör>` ile başlattığı için `main()` kayıtlı veri klasörünü geçici klasörle değiştirir. Test sonrası dosya elle geri konmalı; testin davranışı refactor'da bilerek değiştirilmedi.
 - **Tema öncesinden kalan, temayla ilgisiz (tema katmanı kapatılınca da aynı ölçüldü):**
   - Mobilde (390 px) Etiketleme tuvali 0–2 px genişlikte: ızgara sabit `230px 1fr 300px`, telefona sığmıyor. Etiketleme düzenini değiştirmek ayrı bir istek gerektirir (CLAUDE.md); çözüm önerisi TODO.md'de.
   - ~~Bağımsız Kılavuz sayfası (`/kilavuz`) yatay taşıyordu~~ — v5.12.1'de düzeltildi (BUG_HISTORY).

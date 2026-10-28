@@ -49,7 +49,8 @@ import video_araclari as VA
 import video_etiket as VET
 
 BASE = Path(__file__).resolve().parent
-app = Flask(__name__, static_folder=str(BASE / "static"))
+# Arayüz dosyaları frontend/ klasöründe; tarayıcının gördüğü adresler değişmesin diye URL yolu /static kalır.
+app = Flask(__name__, static_folder=str(BASE / "frontend"), static_url_path="/static")
 # Veri kümesi seçilmeden açılış desteklenir. veri_seti_yukle() gerçek
 # yollarla bu güvenli başlangıç değerlerinin üstüne yazar.
 CFG = {"images": None, "labels": None, "classes": None, "etiketci": None,
@@ -285,7 +286,9 @@ def rol(ad):
 
 
 def model_secenekleri():
-    yerel = sorted(p.name for p in BASE.glob("*.pt") if not p.name.lower().startswith(("sam", "mobile_sam")))
+    # weights/ hazır ağırlıkların yeri; kökteki .pt dosyaları da eskisi gibi listelenir
+    dosyalar = [*BASE.glob("*.pt"), *O.AGIRLIK_KLASORU.glob("*.pt")]
+    yerel = sorted({p.name for p in dosyalar if not p.name.lower().startswith(("sam", "mobile_sam"))})
     return MODELLER + [m for m in yerel if m not in MODELLER]
 
 
@@ -585,7 +588,7 @@ def tur_baslat(manuel, dis=None):
 
     baslangic = egitim_baslangici(ayar, siniflar)
     sicak = baslangic['egitilmis']
-    agirlik = baslangic['agirlik']
+    agirlik = O.yerel_model(baslangic['agirlik'])   # düz "yolo11n.pt" -> weights/ altındaki dosya (varsa)
     epochs = ayar["tur_epoch"] if sicak else ayar["ilk_epoch"]
 
     tur = int(DURUM.get("sonraki_tur", 1))
@@ -1463,7 +1466,7 @@ def durum():
                         "val_map50": d.get("val_map50"), "cihaz": d.get("cihaz"), "batch": d.get("batch"),
                         "gecen_sn": round(time.time() - IS["baslangic"]),
                         "iptal_istendi": IS["iptal_zamani"] is not None}
-        model_yolu = BASE / ayar["model"]
+        model_yolu = BASE / O.yerel_model(ayar["model"])   # önce weights/, yoksa eskisi gibi proje kökü
         kume = etiketli_kume()
         sayac = sayimlar(ayar)
         return jsonify({
@@ -4201,7 +4204,7 @@ def _sahi_calistir(model_yolu, girdi, goruntuler, tile, overlap, conf, imgsz):
     try:
         from ultralytics import YOLO
         from sahi_engine import sahi_vs_normal
-        model_obj = YOLO(model_yolu)
+        model_obj = YOLO(O.yerel_model(model_yolu))   # düz ad önce weights/ altında aranır
         detaylar, ilk_sahi = [], None
         for k, yol in enumerate(goruntuler):
             with SAHI_KILIT:
@@ -4315,8 +4318,8 @@ DESTEKLENEN_MODELLER = [
 
 
 def _model_var_mi(model_id):
-    """Model dosyası bu bilgisayarda mevcut mu? (BASE, cwd ve ultralytics cache)."""
-    adaylar = [Path(model_id), BASE / model_id]
+    """Model dosyası bu bilgisayarda mevcut mu? (weights/, BASE, cwd ve ultralytics cache)."""
+    adaylar = [O.AGIRLIK_KLASORU / model_id, Path(model_id), BASE / model_id]
     try:
         import ultralytics
         adaylar.append(Path(ultralytics.__file__).resolve().parent.parent / model_id)

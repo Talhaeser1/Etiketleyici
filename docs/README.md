@@ -1,0 +1,33 @@
+# docs
+
+## Bu klasör ne için?
+Projenin belgeleri: sürüm notları, özellik ve mimari açıklamaları, test kayıtları, eski raporlar ve notlar.
+Kod içermez; uygulama bu klasörden hiçbir şey okumaz. `claude.md` her görevde buradaki ilgili dosyanın
+güncellenmesini ister (hata → BUG_HISTORY, özellik → FEATURES vb.).
+
+## İçindeki dosyalar
+- `CHANGELOG.md` — davranış değişiklikleri, sürüm sürüm (en yenisi üstte).
+- `FEATURES.md` — eklenen özellikler ve nasıl kullanıldıkları.
+- `ARCHITECTURE.md` — mimari kararlar ve bileşenlerin ilişkisi.
+- `BUG_HISTORY.md` — düzeltilen hatalar: belirti, neden, düzeltme.
+- `KNOWN_ISSUES.md` — bilinen, henüz düzeltilmemiş sorunlar.
+- `TESTING.md` — eklenen testler ve çalıştırılan doğrulamaların sonuçları.
+- `TODO.md` — ileride yapılacak işler.
+- `architecture.dot`, `architecture.png`, `architecture.svg` — Graphviz mimari diyagramı (kaynak + çıktılar).
+- `theme-comparison.html` — dört temayı yan yana gösteren karşılaştırma sayfası (çift tıklayıp açılır).
+- `theme-previews/` — o sayfanın ekran görüntüleri ve ölçümleri (`olcumler.js`); eski turlar alt klasörlerde.
+- `raporlar/` — kök klasörden taşınan eski geliştirme raporları (her biri `README.md`'de tek satırla).
+- `notlar/` — kök klasörden taşınan çalışma notları.
+
+## Buraya ne girer, ne girmez?
+Girer: insanların okuduğu belgeler ve görseller. Girmez: kod, test (`testler/`), betik (`scripts/`), kullanıcı
+verisi. Kökte `OKUBENI.md`, `CHANGELOG.md` ve `claude.md` kalır; bunlar `docs/` dışındadır.
+
+## Bağımlılıklar
+Hiçbir şeyi import etmez, hiçbir kod tarafından kullanılmaz. `theme-comparison.html` yalnızca
+`theme-previews/olcumler.js` dosyasını yükler.
+
+## Dikkat
+- Kökteki `CHANGELOG.md` ile `docs/CHANGELOG.md` ayrı dosyalardır. Güncel sürüm notları `docs/CHANGELOG.md`'de;
+  kökteki daha eski kayıtlar içerir. Refactor planı Adım 8'de kökteki dosyaya refactor notu eklenecek.
+- `raporlar/` içindeki dosyalar geçmiş kayıtlardır; içlerindeki `static/` gibi eski yollar düzeltilmez.

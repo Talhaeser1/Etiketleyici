@@ -1,3 +1,11 @@
+## Refactor Adım 1 — Risksiz taşımalar
+
+- `static/` → `frontend/`. Flask `static_folder=frontend`, `static_url_path="/static"`: tarayıcı adresleri (`/static/...`) aynı.
+- Model ağırlıkları `weights/` altında. Düz model adı (`yolo11n.pt`) önce `weights/` altında aranır (`ortak.yerel_model`); yoksa Ultralytics'in eski davranışı korunur (çalışma klasöründe arar ya da indirir). İndirme yeri değişmedi: dosya çalışan sürecin geçerli klasörüne iner.
+- Web eğitim işçisi: açık yol verilmiş ama dosya yoksa torch/ultralytics yüklenmeden "Model dosyası bulunamadı" hatası yazılır (önceden aynı hata, yükleme sonrası geliyordu; Windows'ta 10 sn'yi aşıyordu).
+- Raporlar `docs/raporlar/`, notlar `docs/notlar/` (bozuk adlar `sıra1.txt`, `sıra2.txt` olarak düzeltildi), `sinif_sirasi_duzelt.py` `scripts/`, `duman_testi.py` ve `test_pipeline.py` `testler/` altında.
+- URL haritası değişmedi (112 kural).
+
 ## v5.12.1 — 28 Ekim 2026 — Tema görsel kalitesi
 
 - **Tema ve menü ayrıldı.** Tema yalnızca renk, yüzey ve yazıyı değiştirir. Menü konumu Ayarlar → Tema altında ayrı bir seçim: **Üstte** (varsayılan, her temada) / **Solda**. AI Studio Pro artık kendiliğinden sol menüye geçmez; v5.12'de sol menüyle açılan AI Studio Pro kullanıcıları üst menüyle açılır, isterse "Solda"yı seçer. Tercih `localStorage['etiketleyici_menu']`.

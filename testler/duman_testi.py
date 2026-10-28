@@ -1,6 +1,6 @@
 """Duman testi: 640px onizleme + ETag/304 + gw/gh + ziyaretci kisiti.
 Gecici klasorde 4K resimle sunucuyu ayaga kaldirir, uclari yoklar, kapatir.
-Calistirma: python duman_testi.py
+Calistirma (proje kokunden): python testler/duman_testi.py
 """
 import json
 import subprocess

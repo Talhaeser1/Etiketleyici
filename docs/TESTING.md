@@ -1,3 +1,9 @@
+## Refactor Adım 1
+
+- `duman_testi.py` → `testler/duman_testi.py` (kök klasörü `parent.parent` ile bulduğu için orada doğru çalışır), `test_pipeline.py` → `testler/test_pipeline.py` (eski sabit `proje\etiketleyici_v5_1` yolu yerine proje kökünü `sys.path`'e ekler).
+- `testler/conftest.py`: `test_pipeline.py` pytest tarafından toplanmaz (test fonksiyonu yok; import edilince gerçek veri setinde eğitim başlatır).
+- Adım doğrulaması: GET `/`, `/static/index.html`, `/api/info`, `/health` 200; geçici veri setinde etiket kaydet/geri oku; etiketçi `/api/egit` ve `/api/egitim_pipeline` için 403; `app.url_map` önceki adımla karşılaştırılır.
+
 ## v5.12.1 görsel kalite kontrolü
 
 **Kurulum (kullanıcı verisine dokunmadan):** sentetik drone veri seti (12 kare, 8'i YOLO etiketli) scratchpad'de üretildi; uygulama `app.veri_seti_yukle(images, labels, classes, calisma)` ile açık yollarla yüklenip çalıştırıldı (`main()` yok, `veri_klasoru.json` yazılmaz; dosyanın özeti başta ve sonda aynı). CDP ile headless Chrome.
