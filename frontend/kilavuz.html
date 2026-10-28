@@ -512,7 +512,7 @@ async function komutlariCiz() {
       'python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else \'\')"'],
     ['Gerekli paketleri kur', 'Yeni bir bilgisayarda bir kez.', `cd "${app}"\npip install -r requirements.txt`],
     ['Videodan kare çıkar', 'En net ve birbirinden farklı 1000 kareyi seçer. Elinde hazır kare klasörü varsa --video yerine --klasor ver.',
-      `cd "${app}"\npython kare_ayikla.py --video "C:\\...\\video.MP4" --cikti "${ust}\\yeni_kareler" --adet 1000`],
+      `cd "${app}"\npython -m backend.servisler.video.kare_ayikla --video "C:\\...\\video.MP4" --cikti "${ust}\\yeni_kareler" --adet 1000`],
     ['Son eğitimin log\'una bak', 'Eğitim hatayla bittiyse sebebi burada yazar; çıktıyı bana yapıştırabilirsin.',
       `Get-Content "${cal}\\turlar\\tur_${tur}\\log.txt" -Tail 30`],
     ['Yeni sürümü kur', 'Zip\'i İndirilenler\'e açar ve model dosyalarını eski klasörden kopyalar. Etiketlerin ve turların resim klasörünün yanında durduğu için kaybolmaz.',
