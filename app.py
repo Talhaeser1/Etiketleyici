@@ -41,7 +41,7 @@ from backend.servisler.ekip import etiketci as E
 from backend.servisler.aktif_ogrenme import kalibrasyon as K
 from backend.servisler.aktif_ogrenme import oncelik as P
 from backend.utils import ortak as O
-import tunel as TN
+from backend.servisler import tunel as TN
 import takip_onizleme as TP
 from backend.servisler.model import model_kutuphane as MK
 import egitim_gecmisi as EGECMISI
