@@ -8,7 +8,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import app as A
 from backend.cekirdek import durum as st
-import etiketci as E
+from backend.servisler.ekip import etiketci as E
 
 
 @pytest.fixture

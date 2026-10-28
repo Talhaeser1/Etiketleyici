@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import etiketci as E  # noqa: E402
+from backend.servisler.ekip import etiketci as E  # noqa: E402
 
 
 def _depo():

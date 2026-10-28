@@ -37,7 +37,7 @@ import numpy as np
 from flask import Flask, Response, abort, g, jsonify, redirect, request, send_file, send_from_directory
 
 from backend.servisler.aktif_ogrenme import davranis as D
-import etiketci as E
+from backend.servisler.ekip import etiketci as E
 from backend.servisler.aktif_ogrenme import kalibrasyon as K
 from backend.servisler.aktif_ogrenme import oncelik as P
 from backend.utils import ortak as O
