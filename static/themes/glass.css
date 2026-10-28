@@ -1,0 +1,144 @@
+/* ============================================================
+   GLASS THEME — Glassmorphism (yalnızca data-theme="glass" iken aktif)
+   ============================================================ */
+html[data-theme="glass"] {
+  --bg: #0b1220;
+  --panel: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.16);
+  --text: #e6f0ff;
+  --muted: #9fb3d9;
+  --accent: #6ee7ff;
+  --accent-soft: rgba(110, 231, 255, 0.16);
+  --stage: rgba(2, 6, 23, 0.85);
+  --pos: #5ef2a3;
+  --neg: #ff6b8a;
+}
+
+html[data-theme="glass"] body {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(110,231,255,0.18), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(168,85,247,0.16), transparent 60%),
+    linear-gradient(180deg, #070b16 0%, #0b1220 100%);
+  background-attachment: fixed;
+}
+
+/* Cam panel/kartlar */
+html[data-theme="glass"] #sol,
+html[data-theme="glass"] aside,
+html[data-theme="glass"] header,
+html[data-theme="glass"] .panel,
+html[data-theme="glass"] .kart,
+html[data-theme="glass"] .model-kart,
+html[data-theme="glass"] dialog,
+html[data-theme="glass"] #toast,
+html[data-theme="glass"] #banner {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+/* Butonlar */
+html[data-theme="glass"] .btn,
+html[data-theme="glass"] button {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--text);
+  backdrop-filter: blur(8px);
+  transition: all .18s ease;
+}
+html[data-theme="glass"] .btn:hover:not(:disabled),
+html[data-theme="glass"] button:hover:not(:disabled) {
+  background: rgba(110, 231, 255, 0.16);
+  border-color: rgba(110, 231, 255, 0.45);
+  box-shadow: 0 0 18px rgba(110, 231, 255, 0.25);
+}
+html[data-theme="glass"] .btn.ana {
+  background: linear-gradient(135deg, #6ee7ff, #a855f7);
+  border: none;
+  color: #06101f;
+  font-weight: 700;
+  box-shadow: 0 6px 24px rgba(110, 231, 255, 0.35);
+}
+
+/* Form alanları */
+html[data-theme="glass"] select,
+html[data-theme="glass"] input[type=number],
+html[data-theme="glass"] input[type=text],
+html[data-theme="glass"] textarea {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--text);
+  backdrop-filter: blur(6px);
+}
+html[data-theme="glass"] select:focus,
+html[data-theme="glass"] input:focus,
+html[data-theme="glass"] textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(110, 231, 255, 0.18);
+  outline: none;
+}
+
+/* Tablolar */
+html[data-theme="glass"] table.turlar th,
+html[data-theme="glass"] table.turlar td,
+html[data-theme="glass"] .ekip table th,
+html[data-theme="glass"] .ekip table td,
+html[data-theme="glass"] table.sinif td,
+html[data-theme="glass"] table.sinif th {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: transparent;
+}
+html[data-theme="glass"] table.turlar tr:hover td {
+  background: rgba(110, 231, 255, 0.06);
+}
+
+/* Dashboard kartları (sayilar) */
+html[data-theme="glass"] .sayilar .sayi,
+html[data-theme="glass"] .model-kart {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+}
+
+/* Sidebar liste öğeleri */
+html[data-theme="glass"] .item:hover {
+  background: rgba(110, 231, 255, 0.10);
+}
+html[data-theme="glass"] .item.cur {
+  background: linear-gradient(135deg, rgba(110,231,255,0.35), rgba(168,85,247,0.25));
+  color: #06101f;
+}
+
+/* Nav sekmeler */
+html[data-theme="glass"] .ana-sekmeler button {
+  background: transparent;
+  border: 1px solid transparent;
+}
+html[data-theme="glass"] .ana-sekmeler button.on {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(110,231,255,0.4);
+  backdrop-filter: blur(8px);
+}
+
+/* Scrollbar */
+html[data-theme="glass"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-theme="glass"] ::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.18);
+  border-radius: 8px;
+}
+html[data-theme="glass"] ::-webkit-scrollbar-track { background: transparent; }
+
+/* Işık efekti: kart üst kenarı */
+html[data-theme="glass"] .kart::before,
+html[data-theme="glass"] .panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), transparent 40%);
+  border-radius: inherit;
+}
+html[data-theme="glass"] .kart, html[data-theme="glass"] .panel { position: relative; overflow: hidden; }

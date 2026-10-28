@@ -1,0 +1,20 @@
+PAKET 2 - Uygulama özeti (sira 2)
+
+Tamamlanan:
+- /api/yollar ve /api/analiz 500 hatasi duzeltildi (unconfigured'da guvenli donus).
+- Eski URL'ler redirect'e baglandi: /takip-onizleme, /video-araclari, /video-etiketle, /modeller, /rehber, /modela.
+- Yeni video.html (tek sayfa, 2 sekme: Videoda goster + Video araclari) iframe ile birlestirildi.
+- Model sekmesine "Model ile Video Taramasi" iframe eklendi (sayfa degistirmeden).
+- kilavuz.html: v5.3 baslik, MC Dropout/Deep Ensemble 2 cumleye indirildi, ortak nav eklendi.
+- rapor.html: ortak nav eklendi.
+- In-code linkler guncellendi (hicbir link eski sayfaya gitmiyor).
+- ortak.js: embed modu (?embed=1 -> nav gizle).
+
+Silinen sayfalar (iframe bagimliligi olmayan, redirect ile korunan):
+- modeller.html (/modeller -> /model)
+- rehber.html (/rehber -> /?tab=kilavuz)
+
+Korunan (iframe ile kullaniliyor, silinirse iframeler kirilir):
+- takip_onizleme.html, video_araclari.html, video_etiket.html
+
+Test sonucu: pytest 107 passed, duman_testi TUM KONTROLLER GECTI, py_compile OK.

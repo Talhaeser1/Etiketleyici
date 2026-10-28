@@ -1,0 +1,3 @@
+﻿İlk tur ekran görüntüleri (v5.12 ilk teslim, 64 adet). Güncel DEĞİL: AI Studio Pro sol menüsü o sürümde
+Etiketleme sekmesinde de açıktı ve tuvali ~200 px daraltıyordu. Karşılaştırma için saklandı.
+Güncel görüntüler bir üst klasörde; bakmak için docs/theme-comparison.html.

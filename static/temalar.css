@@ -1,0 +1,407 @@
+/* ==========================================================================
+   Temalar (v5.12.1) — tasarim.css'in token'larını <html data-gorunum> değerine göre yeniden tanımlar.
+   studio  : AI Studio Pro   — antrasit, kenarlıksız tonal yüzeyler, mor eylem + turkuaz işaret, bento ölçüler
+   klasik  : Classic Dark    — siyaha yakın, kutular yerine çizgiyle ayrılan bölümler, tek yazı tipi, efekt yok
+   uzay    : Spatial         — açık, renkli zemin üstünde buzlu cam yüzeyler, yuvarlak bileşenler
+   kontrol : Mission Control — lacivert, turkuaz + kehribar, ızgara zemin, köşe işaretleri, gerçek durum lambaları
+   Tema yalnızca renk, yüzey ve yazıyı değiştirir. Menü konumu ayrı bir tercihtir (<html data-menu>), her temada aynı.
+   tasarim.css / glass-v58.css / egitim-sonuclari.css'ten SONRA yüklenir. Seçim mantığı: static/tema.js.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- token'lar */
+:root[data-gorunum="studio"] {
+  --bg: #121318; --panel: #191A21; --panel-2: #21222B; --line: #2D2F3A; --text: #ECEDF3; --muted: #9EA1B2;
+  --accent: #9B8AFB; --accent-ink: #120D2B; --accent-soft: #2A2546; --stage: #0B0C10;
+  --isaret: #2DD4BF; --isaret-soft: #10332F;
+  --pos: #4ADE80; --neg: #FB7185; --takip: #FFA033; --dolgu: #FFA033; --yok: #2D2F3A;
+  --golge: none;
+  --r-buyuk: 14px; --r-orta: 10px; --r-kucuk: 7px;
+  color-scheme: dark;
+}
+:root[data-gorunum="klasik"] {
+  --bg: #0E0F11; --panel: #16171A; --panel-2: #1C1D21; --line: #2A2C31; --text: #E6E6E9; --muted: #9D9EA5;
+  --accent: #8FB0DB; --accent-ink: #0E141C; --accent-soft: #1F2733; --stage: #08090A;
+  --isaret: #D6B36A; --isaret-soft: #2D2719;
+  --pos: #7BC79A; --neg: #E58A84; --takip: #FFA033; --dolgu: #FFA033; --yok: #2A2C31;
+  --golge: none;
+  --baslik: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --r-buyuk: 6px; --r-orta: 6px; --r-kucuk: 4px;
+  color-scheme: dark;
+}
+:root[data-gorunum="uzay"] {
+  --bg: #EEF2F8; --panel: #FBFCFE; --panel-2: #F2F5FA; --line: #D7DFEA; --text: #0F172A; --muted: #475569;
+  --accent: #0A5BD3; --accent-ink: #FFFFFF; --accent-soft: #DCE8FB; --stage: #1A2130;
+  --isaret: #0F766E; --isaret-soft: #D3F0EB;
+  --pos: #15803D; --neg: #C2362B; --takip: #C96A06; --dolgu: #C96A06; --yok: #D7DFEA;
+  --golge: inset 0 1px 0 rgba(255, 255, 255, .95), 0 24px 48px -28px rgba(40, 60, 130, .38);
+  --cam: rgba(255, 255, 255, .5); --cam-kenar: rgba(255, 255, 255, .9);
+  --baslik: "SF Pro Display", -apple-system, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --govde: "SF Pro Text", -apple-system, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --r-buyuk: 26px; --r-orta: 18px; --r-kucuk: 12px;
+  color-scheme: light;
+}
+:root[data-gorunum="kontrol"] {
+  --bg: #07111D; --panel: #0C1828; --panel-2: #102136; --line: #1C3452; --text: #D9E6F2; --muted: #8DA5BE;
+  --accent: #2EE6D6; --accent-ink: #021614; --accent-soft: #0B3236; --stage: #040A12;
+  --isaret: #FFB020; --isaret-soft: #33260B;
+  --pos: #4ADE80; --neg: #FF6B6B; --takip: #FFA033; --dolgu: #FFA033; --yok: #1C3452;
+  --golge: none;
+  --mono: "Cascadia Mono", "Cascadia Code", ui-monospace, Consolas, monospace;
+  --izgara: rgba(46, 230, 214, .045);
+  --r-buyuk: 6px; --r-orta: 4px; --r-kucuk: 3px;
+  color-scheme: dark;
+}
+
+/* ---------------------------------------------------------------- her temada: token'a bağlanmamış eski renkler */
+:root[data-gorunum] { scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent; }
+:root[data-gorunum] :is(.item.cur, .item.cur .n, .item.cur .yildiz, .item.cur .yildiz b, .modes button.on,
+  .filtreler button.on, .ayarSekme button.on, .bolum .hazirlar button.on) { color: var(--accent-ink); }
+:root[data-gorunum] :is(input, select, textarea):not([type=checkbox]):not([type=radio]) { border-radius: var(--r-kucuk) !important; }
+:root[data-gorunum] #panel-etiketleme > section { border-radius: var(--r-orta); }
+:root[data-gorunum] :is(dialog, #ipucu, #toast) { border-radius: var(--r-orta); }
+:root[data-gorunum] dialog { box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .6); }
+:root[data-gorunum] #sayfaGovde.tam :is(.btn, button.btn, .klavuz-btn), :root[data-gorunum] details.gomulu > summary { border-radius: var(--r-kucuk); }
+
+/* Tema değişirken renkler kısa bir geçişle akar (yalnızca hareket izinliyse; tema.js sınıfı 320 ms tutar) */
+html.hareket.tema-geciyor *, html.hareket.tema-geciyor *::before, html.hareket.tema-geciyor *::after {
+  transition: background-color .3s ease, color .3s ease, border-color .3s ease, fill .3s ease !important;
+}
+
+/* Cam yalnızca Spatial'da: diğer üç temada glass-v58 bulanıklığı kapanır (hem görünüm hem çizim maliyeti) */
+:root[data-gorunum]:not([data-gorunum="uzay"]) body { background: var(--bg); }
+:root[data-gorunum]:not([data-gorunum="uzay"]) :is(header, .ana-sekmeler, #sol, aside, .panel > section, .panel-govde > section) {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+:root[data-gorunum]:not([data-gorunum="uzay"]) :is(header, .ana-sekmeler, #sol, aside) { background: var(--panel) !important; }
+:root[data-gorunum]:not([data-gorunum="uzay"]) #sayfaGovde.tam > aside { background: var(--bg) !important; }
+:root[data-gorunum]:not([data-gorunum="uzay"]) :is(#panel-etiketleme > section, .panel > section) { background: var(--panel); }
+:root[data-gorunum]:not([data-gorunum="uzay"]) :is(.btn, button):not(:disabled):hover { box-shadow: none; }
+
+/* ==========================================================================
+   Menü konumu (temadan bağımsız). Üst: varsayılan, tasarim.css'teki yatay sekmeler.
+   Sol: ≥1100 px'te dikey menü; Etiketleme sekmesinde 64 px simge şeridine daralır (tuval önceliklidir).
+   ========================================================================== */
+.ana-sekmeler .sekme[data-sekme="etiketleme"] { --ikon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4'/><rect x='8' y='8' width='8' height='8' rx='1'/></svg>"); }
+.ana-sekmeler .sekme[data-sekme="video"] { --ikon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='13' height='14' rx='2'/><path d='M16 10l5-3v10l-5-3'/></svg>"); }
+.ana-sekmeler .sekme[data-sekme="model"] { --ikon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l8 4.5v9L12 21l-8-4.5v-9z'/><path d='M4 7.5l8 4.5 8-4.5M12 12v9'/></svg>"); }
+.ana-sekmeler .sekme[data-sekme="sahi"] { --ikon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='8' height='8' rx='1.5'/><rect x='13' y='3' width='8' height='8' rx='1.5'/><rect x='3' y='13' width='8' height='8' rx='1.5'/><rect x='13' y='13' width='8' height='8' rx='1.5'/></svg>"); }
+.ana-sekmeler .sekme[data-sekme="egitim"] { --ikon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 20h18M6 16v-4M11 16V8M16 16v-6M20 4l-5 4-4-2-6 4'/></svg>"); }
+.ana-sekmeler .sekme[data-sekme="rapor"] { --ikon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M6 3h9l4 4v14H6z'/><path d='M14 3v5h5M9 13h7M9 17h5'/></svg>"); }
+.ana-sekmeler .sekme[data-sekme="kilavuz"] { --ikon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7M12 17h.01'/></svg>"); }
+.ana-sekmeler .sekme[data-sekme="ayarlar"] { --ikon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1'/><circle cx='15' cy='6' r='2'/><circle cx='9' cy='12' r='2'/><circle cx='17' cy='18' r='2'/></svg>"); }
+
+@media (min-width: 1100px) {
+  :root[data-menu="sol"] body[data-sekme] {
+    display: grid; grid-template-columns: 208px minmax(0, 1fr); grid-template-rows: 60px minmax(0, 1fr);
+  }
+  :root[data-menu="sol"] body[data-sekme="etiketleme"] { grid-template-columns: 64px minmax(0, 1fr); }
+  :root[data-menu="sol"] body[data-sekme] > header { grid-column: 1 / -1; grid-row: 1; }
+  :root[data-menu="sol"] body[data-sekme] > #sayfaGovde { grid-column: 2; grid-row: 2; }
+  :root[data-menu="sol"] body[data-sekme] .ana-sekmeler {
+    grid-column: 1; grid-row: 2; display: flex; flex-direction: column; align-items: stretch; gap: 2px; height: auto;
+    padding: 14px 10px !important; border-bottom: 0; border-right: 1px solid var(--line); overflow: hidden auto;
+  }
+  :root[data-menu="sol"] body[data-sekme] .ana-sekmeler .sekme {
+    position: relative; display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px !important; border-radius: var(--r-kucuk);
+  }
+  :root[data-menu="sol"] body[data-sekme] .ana-sekmeler .sekme::after {
+    content: ""; order: -1; flex: none; width: 19px; height: 19px; background: currentColor;
+    -webkit-mask: var(--ikon) center / contain no-repeat; mask: var(--ikon) center / contain no-repeat;
+  }
+  :root[data-menu="sol"] body[data-sekme] .ana-sekmeler .sekme[aria-current="true"]::before {
+    content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0;
+    background: linear-gradient(var(--accent), var(--isaret));
+  }
+  :root[data-menu="sol"] body[data-sekme] .mod-dugme { margin: auto 0 0 4px; }
+  /* Etiketleme: yalnızca simgeler (ad, title ipucunda ve ekran okuyucuda kalır) */
+  :root[data-menu="sol"] body[data-sekme="etiketleme"] .ana-sekmeler { padding: 14px 8px !important; }
+  :root[data-menu="sol"] body[data-sekme="etiketleme"] .ana-sekmeler .sekme { justify-content: center; padding: 11px 0 !important; font-size: 0 !important; }
+  :root[data-menu="sol"] body[data-sekme="etiketleme"] .ana-sekmeler .sekme::before { left: -8px; }
+  :root[data-menu="sol"] body[data-sekme="etiketleme"] .mod-dugme { margin: auto auto 0; }
+  /* Sol menü + sayfa içi bölüm rayı birlikte içeriği daraltır: 1500 px altında bölüm rayı gizlenir */
+  :root[data-menu="sol"] body[data-sekme] #sayfaGovde.tam .panel.acik.rayli { grid-template-columns: minmax(0, 1fr); }
+  :root[data-menu="sol"] body[data-sekme] #sayfaGovde.tam .ray { display: none; }
+}
+@media (min-width: 1500px) {
+  :root[data-menu="sol"] body[data-sekme] #sayfaGovde.tam .panel.acik.rayli { grid-template-columns: 220px minmax(0, 1fr); }
+  :root[data-menu="sol"] body[data-sekme] #sayfaGovde.tam .ray { display: block; }
+}
+
+/* ==========================================================================
+   Ayarlar → Tema: başlık + kısa açıklama, altında tam genişlikte kartlar (4 / 2 / 1 sütun, kapsayıcıya göre)
+   ========================================================================== */
+.gorunmez { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* position: relative şart: .gorunmez ve radyo girdileri mutlak konumlu; konumlu ata olmazsa kaydırılan <aside>'dan
+   kaçıp belgeyi uzatıyor, scrollIntoView da <html>'i kaydırıp üst barı ekrandan çıkarıyordu */
+#sayfaGovde.tam .panel.acik section.tema-bolumu { position: relative; container-type: inline-size; }
+.tema-secici, .menu-secici { position: relative; }
+.tema-bas { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; margin: 0 0 22px; }
+#sayfaGovde.tam .panel.acik .tema-bas h2 { margin: 0; }
+.tema-bas p { margin: 0; max-width: 72ch; font-size: 15px; color: var(--muted); }
+.tema-secici { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 0; border: 0; min-width: 0; }
+@container (min-width: 520px) { .tema-secici { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 980px) { .tema-secici { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tema-kart {
+  position: relative; display: flex; flex-direction: column; min-width: 0; padding: 8px 8px 16px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--r-orta); background: var(--panel-2);
+  transition: border-color .15s, box-shadow .15s, transform .15s var(--kayis);
+}
+.tema-kart:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.tema-kart:active { transform: scale(.985); }
+.tema-kart > input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.tema-kart:has(> input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tema-kart:has(> input:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 14px 32px -20px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+.tema-onizleme {
+  position: relative; display: block; aspect-ratio: 16 / 10; margin: 0 0 14px; overflow: hidden; background: var(--bg);
+  border-radius: max(4px, calc(var(--r-orta) - 4px)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+}
+.tema-onizleme img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.tema-rozet, .tema-etkin {
+  position: absolute; top: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px;
+  border-radius: 999px; font: 600 12px/1 var(--govde); font-style: normal;
+}
+.tema-rozet { left: 8px; background: rgba(12, 14, 22, .78); color: #FFFFFF; }
+.tema-etkin { right: 8px; display: none; padding-left: 7px; background: var(--accent); color: var(--accent-ink); }
+.tema-etkin svg { width: 13px; height: 13px; }
+.tema-kart:has(> input:checked) .tema-etkin { display: inline-flex; }
+.tema-ad, .tema-aciklama, .tema-palet { padding: 0 6px; }
+.tema-ad { font: 600 16px/1.3 var(--baslik); color: var(--text); }
+.tema-aciklama { margin-top: 4px; min-height: 2.9em; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.tema-palet { display: flex; gap: 6px; margin-top: auto; padding-top: 14px; }
+.tema-palet i { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent); }
+.tema-kart[data-tema="studio"] { --o-bg: #121318; --o-panel: #21222B; --o-accent: #9B8AFB; --o-isaret: #2DD4BF; }
+.tema-kart[data-tema="klasik"] { --o-bg: #0E0F11; --o-panel: #1C1D21; --o-accent: #8FB0DB; --o-isaret: #D6B36A; }
+.tema-kart[data-tema="uzay"] { --o-bg: #EEF2F8; --o-panel: #FFFFFF; --o-accent: #0A5BD3; --o-isaret: #0F766E; }
+.tema-kart[data-tema="kontrol"] { --o-bg: #07111D; --o-panel: #102136; --o-accent: #2EE6D6; --o-isaret: #FFB020; }
+.tema-palet i:nth-child(1) { background: var(--o-bg); }
+.tema-palet i:nth-child(2) { background: var(--o-panel); }
+.tema-palet i:nth-child(3) { background: var(--o-accent); }
+.tema-palet i:nth-child(4) { background: var(--o-isaret); }
+
+/* Büyük önizleme: index.html temaBuyukKur() konumlar; gövdeye taşınır (bölümün kapsamı fixed'i bozmasın) */
+.tema-buyuk {
+  position: fixed; left: var(--x, 0); top: var(--y, 0); width: var(--w, 720px); z-index: 30; pointer-events: none; overflow: hidden;
+  border-radius: var(--r-orta); background: var(--bg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 16%, transparent), 0 30px 70px -24px rgba(0, 0, 0, .6);
+}
+.tema-buyuk img { display: block; width: 100%; height: auto; }
+html.hareket .tema-buyuk:not([hidden]) { animation: tema-buyuk-gir .16s var(--kayis); }
+@keyframes tema-buyuk-gir { from { opacity: 0; transform: translateY(6px) scale(.985); } }
+
+/* Menü konumu: iki seçenekli düğme grubu */
+.menu-secici { margin: 28px 0 0; padding: 22px 0 0; border: 0; border-top: 1px solid var(--line); min-width: 0; }
+.menu-secici legend { float: left; width: 100%; margin: 0 0 10px; padding: 0; font: 600 15px/1.3 var(--govde); color: var(--text); }
+.menu-secici label { position: relative; display: inline-flex; margin: 0 6px 0 0; }
+.menu-secici input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.menu-secici label span {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; cursor: pointer; font-weight: 500;
+  border: 1px solid var(--line); border-radius: var(--r-kucuk); background: var(--panel-2); color: var(--muted);
+}
+.menu-secici label span:hover { color: var(--text); }
+.menu-secici input:checked + span { color: var(--text); font-weight: 600; border-color: var(--accent); background: var(--accent-soft); }
+.menu-secici input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+#sayfaGovde.tam .menu-secici .yard { clear: both; margin: 12px 0 0; }
+
+/* ==========================================================================
+   AI Studio Pro — derinlik kenarlıkla değil yüzey tonuyla; mor eylem, turkuaz ilerleme/seçim
+   ========================================================================== */
+:root[data-gorunum="studio"] #sayfaGovde.tam .panel.acik section { border-color: transparent; box-shadow: none; }
+:root[data-gorunum="studio"] #sayfaGovde.tam .panel.acik section section { background: var(--panel-2); }
+:root[data-gorunum="studio"] :where(#sayfaGovde.tam) :where(.kart, .olcu, .analiz-kart, .islem-kart, #dbKartlar .sayi) {
+  border-color: transparent; background: var(--panel-2);
+}
+:root[data-gorunum="studio"] .model-satir:not(.etkin) { border-color: transparent; }
+:root[data-gorunum="studio"] #sayfaGovde.tam .panel.acik h1 { font-weight: 600; letter-spacing: -.04em; }
+:root[data-gorunum="studio"] .ana-sekmeler .sekme { border-radius: var(--r-kucuk); }
+:root[data-gorunum="studio"] .ana-sekmeler .sekme[aria-current="true"] { background: var(--accent-soft); color: var(--text); }
+:root[data-gorunum="studio"] header h1.marka-ust svg { color: var(--accent); }
+:root[data-gorunum="studio"] #sayfaGovde.tam .btn:not(.ana) { background: var(--panel-2); border-color: var(--line); }
+:root[data-gorunum="studio"] #sayfaGovde.tam .btn:not(.ana):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel-2)); border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+:root[data-gorunum="studio"] :is(#sayfaGovde.tam .btn.ana, #bOnay) { box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--accent) 85%, transparent); }
+:root[data-gorunum="studio"] #sayfaGovde.tam :is(input, select, textarea):hover:not(:focus) { border-color: color-mix(in srgb, var(--muted) 55%, var(--line)); }
+:root[data-gorunum="studio"] #sayfaGovde.tam th { background: var(--panel-2); }
+:root[data-gorunum="studio"] #sayfaGovde.tam tbody tr:hover td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+:root[data-gorunum="studio"] .ray ol::after { background: linear-gradient(var(--accent), var(--isaret)); }
+
+/* Bento: ilk ölçü vurgu tonunu taşır; dört öğede daha geniştir (1.6fr + 3 × 1fr). "2 sütun kapla" kullanılmaz:
+   auto-fit ızgarada son öğeyi tek başına alt satıra itiyordu. */
+:root[data-gorunum="studio"] :is(.olculer, #sayfaGovde.tam #dbKartlar) { grid-auto-flow: dense; }
+:root[data-gorunum="studio"] :is(.olculer > .olcu:first-child, #sayfaGovde.tam #dbKartlar > .sayi:first-child) {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--panel-2)), var(--panel-2) 72%);
+}
+@media (min-width: 900px) {
+  :root[data-gorunum="studio"] :is(.olculer, #sayfaGovde.tam #dbKartlar):has(> :nth-child(4):last-child) { grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)); }
+}
+
+/* Etiketleme (AI Studio Pro ve Classic Dark): tuval kenardan kenara, yan paneller kutusuz liste */
+:root:is([data-gorunum="studio"], [data-gorunum="klasik"]) #sayfaGovde:not(.tam) > #stage { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+:root:is([data-gorunum="studio"], [data-gorunum="klasik"]) #sayfaGovde:not(.tam) > aside { padding: 0; }
+:root:is([data-gorunum="studio"], [data-gorunum="klasik"]) #panel-etiketleme > section {
+  margin: 0; padding: 16px 16px 18px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none;
+}
+:root:is([data-gorunum="studio"], [data-gorunum="klasik"]) #panel-etiketleme > section + section { margin-top: 0; }
+/* #list ile kimlik özgüllüğü: yukarıdaki ortak :is() listesi (.item.cur .yildiz b içerdiği için) daha özgüldür */
+:root[data-gorunum="studio"] #list .item.cur { background: var(--accent-soft); color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
+:root[data-gorunum="studio"] #list :is(.item.cur .n, .item.cur .yildiz) { color: var(--muted); }
+:root[data-gorunum="studio"] #list .item.cur .yildiz b { color: var(--accent); }
+:root[data-gorunum="studio"] :is(.kategoriler button.on, .cls.on) { border-color: transparent; background: var(--accent-soft); }
+
+/* ==========================================================================
+   Classic Dark — kutular yerine çizgiler; tek yazı tipi, ince ağırlıklar; vurgu yalnızca ana eylem ve odakta
+   ========================================================================== */
+:root[data-gorunum="klasik"] #sayfaGovde.tam .panel.acik section {
+  padding: 32px 0; background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none;
+}
+:root[data-gorunum="klasik"] #sayfaGovde.tam .panel.acik section section {
+  padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-orta);
+}
+:root[data-gorunum="klasik"] :where(#sayfaGovde.tam) :where(.kart, .olcu, .analiz-kart, .islem-kart, .model-satir, #dbKartlar .sayi) { background: var(--panel); }
+:root[data-gorunum="klasik"] #sayfaGovde.tam .sayfa-bas { padding: 44px 0 24px; }
+:root[data-gorunum="klasik"] #sayfaGovde.tam .sayfa-bas h1 { font-size: clamp(30px, 2.8vw, 40px); font-weight: 500; letter-spacing: -.015em; line-height: 1.15; }
+:root[data-gorunum="klasik"] #sayfaGovde.tam .panel.acik h2 { font-size: clamp(18px, 1.3vw, 21px); font-weight: 500; letter-spacing: -.005em; }
+:root[data-gorunum="klasik"] #sayfaGovde.tam .panel.acik h3, :root[data-gorunum="klasik"] .tema-ad { font-weight: 500; }
+:root[data-gorunum="klasik"] :is(.olcu b, #sayfaGovde.tam #dbKartlar .sayi b, .halka b) { font-weight: 500; letter-spacing: -.02em; }
+:root[data-gorunum="klasik"] .adim-no { font-size: 36px; -webkit-text-stroke-width: 1px; }
+:root[data-gorunum="klasik"] #sayfaGovde.tam .btn:not(.ana) { background: transparent; }
+:root[data-gorunum="klasik"] #sayfaGovde.tam .btn:not(.ana):hover:not(:disabled) { border-color: var(--muted); }
+:root[data-gorunum="klasik"] :is(.btn, button) { box-shadow: none !important; }
+:root[data-gorunum="klasik"] .ana-sekmeler .sekme { border-radius: 0; }
+:root[data-gorunum="klasik"] .ana-sekmeler .sekme[aria-current="true"] { background: transparent; color: var(--text); box-shadow: inset 0 -2px 0 var(--text); }
+:root[data-gorunum="klasik"][data-menu="sol"] .ana-sekmeler .sekme[aria-current="true"] { box-shadow: none; background: var(--panel-2); }
+:root[data-gorunum="klasik"] .mod-dugme { border-radius: var(--r-kucuk); }
+:root[data-gorunum="klasik"] .tema-kart { background: var(--panel); }
+:root[data-gorunum="klasik"].hareket #sayfaGovde.tam .panel-govde > section { opacity: 1; transform: none; transition: none; }
+:root[data-gorunum="klasik"] #sayfaGovde.tam .sayfa-bas > div:first-child { transform: none; opacity: 1; }
+
+/* ==========================================================================
+   Spatial / VisionOS — cam ancak arkasında renk varsa görünür: zeminde yumuşak renk alanları,
+   üst düzey yüzeyler gerçekten bulanıklaştırır (iç içe yüzeyler bulanıklaştırmaz: maliyet sınırlı kalır)
+   ========================================================================== */
+:root[data-gorunum="uzay"] body {
+  background:
+    radial-gradient(40% 50% at 8% 8%, #BCD3FF 0%, transparent 70%),
+    radial-gradient(34% 44% at 92% 12%, #E2CCFF 0%, transparent 70%),
+    radial-gradient(44% 50% at 82% 96%, #C3EEDF 0%, transparent 70%),
+    radial-gradient(38% 42% at 4% 92%, #FFDCC6 0%, transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+:root[data-gorunum="uzay"] :is(header, .ana-sekmeler, #sol, #sayfaGovde:not(.tam) > aside) {
+  background: var(--cam) !important; backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8);
+}
+:root[data-gorunum="uzay"] :is(.panel > section, .panel-govde > section) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root[data-gorunum="uzay"] #sayfaGovde.tam .panel-govde > section,
+:root[data-gorunum="uzay"] #sayfaGovde.tam .panel.acik > section {
+  background: rgba(255, 255, 255, .46); border: 1px solid var(--cam-kenar); box-shadow: var(--golge);
+  backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);
+}
+:root[data-gorunum="uzay"] #sayfaGovde.tam .panel.acik section section { background: rgba(255, 255, 255, .55); border-color: var(--cam-kenar); box-shadow: inset 0 1px 0 #FFFFFF; }
+:root[data-gorunum="uzay"] #panel-etiketleme > section {
+  background: rgba(255, 255, 255, .6); border-color: var(--cam-kenar); box-shadow: inset 0 1px 0 #FFFFFF, 0 10px 24px -18px rgba(40, 60, 130, .4);
+}
+:root[data-gorunum="uzay"] :where(#sayfaGovde.tam) :where(.kart, .olcu, .analiz-kart, .islem-kart, .model-satir, #dbKartlar .sayi) {
+  background: rgba(255, 255, 255, .68); border-color: var(--cam-kenar); box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 20px -16px rgba(40, 60, 130, .45);
+}
+:root[data-gorunum="uzay"] .tema-kart { background: rgba(255, 255, 255, .68); border-color: var(--cam-kenar); }
+:root[data-gorunum="uzay"] .ana-sekmeler .sekme { border-radius: 999px; }
+:root[data-gorunum="uzay"] .ana-sekmeler .sekme[aria-current="true"] {
+  background: #FFFFFF; color: var(--text); box-shadow: 0 1px 2px rgba(30, 50, 90, .1), 0 6px 16px -6px rgba(30, 50, 90, .3);
+}
+:root[data-gorunum="uzay"] #sayfaGovde.tam :is(.btn, button.btn, .klavuz-btn), :root[data-gorunum="uzay"] details.gomulu > summary,
+:root[data-gorunum="uzay"] .menu-secici label span { border-radius: 999px; }
+:root[data-gorunum="uzay"] #sayfaGovde.tam .btn:not(.ana) { background: rgba(255, 255, 255, .78); border-color: var(--cam-kenar); box-shadow: 0 1px 2px rgba(30, 50, 90, .08); }
+:root[data-gorunum="uzay"] #sayfaGovde.tam .btn:not(.ana):hover:not(:disabled) { background: #FFFFFF; border-color: color-mix(in srgb, var(--accent) 35%, #FFFFFF); }
+:root[data-gorunum="uzay"] #sayfaGovde.tam :is(input[type=text], input[type=number], input[type=search], input:not([type]), select, textarea) { background: rgba(255, 255, 255, .82); border-color: rgba(15, 23, 42, .12); }
+:root[data-gorunum="uzay"] #sayfaGovde:not(.tam) > #stage { border-color: rgba(255, 255, 255, .7); border-radius: 22px; box-shadow: 0 24px 50px -26px rgba(15, 23, 42, .55); }
+:root[data-gorunum="uzay"] dialog { background: rgba(251, 252, 254, .82); backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6); border-color: var(--cam-kenar); }
+:root[data-gorunum="uzay"] dialog::backdrop { background: rgba(15, 23, 42, .22); backdrop-filter: blur(4px); }
+:root[data-gorunum="uzay"] #sayfaGovde.tam .sayfa-bas h1 { font-weight: 650; letter-spacing: -.035em; }
+:root[data-gorunum="uzay"] .komut textarea { background: #0F172A; }
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-gorunum="uzay"] :is(header, .ana-sekmeler, #sol, aside, dialog) { background: var(--panel) !important; backdrop-filter: none !important; }
+  :root[data-gorunum="uzay"] #sayfaGovde.tam .panel.acik section { background: var(--panel); backdrop-filter: none; }
+}
+
+/* ==========================================================================
+   Mission Control — teknik ızgara, dört köşe hedef işareti, gerçek durumlara bağlı lambalar.
+   Göstergeler yalnızca mevcut alanları biçimlendirir (#saveState, #modelOzet, #gpuCanli, #egitimCanli, .telemetri); veri üretmez.
+   ========================================================================== */
+:root[data-gorunum="kontrol"] {
+  --kose-renk: color-mix(in srgb, var(--isaret) 85%, transparent);
+  --kose: linear-gradient(var(--kose-renk), var(--kose-renk)) 0 0 / 14px 2px, linear-gradient(var(--kose-renk), var(--kose-renk)) 0 0 / 2px 14px,
+    linear-gradient(var(--kose-renk), var(--kose-renk)) 100% 0 / 14px 2px, linear-gradient(var(--kose-renk), var(--kose-renk)) 100% 0 / 2px 14px,
+    linear-gradient(var(--kose-renk), var(--kose-renk)) 0 100% / 14px 2px, linear-gradient(var(--kose-renk), var(--kose-renk)) 0 100% / 2px 14px,
+    linear-gradient(var(--kose-renk), var(--kose-renk)) 100% 100% / 14px 2px, linear-gradient(var(--kose-renk), var(--kose-renk)) 100% 100% / 2px 14px;
+}
+:root[data-gorunum="kontrol"] body {
+  background:
+    linear-gradient(var(--izgara) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--izgara) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--bg);
+  background-attachment: fixed;
+}
+:root[data-gorunum="kontrol"] #sayfaGovde.tam > aside { background: transparent !important; }
+:root[data-gorunum="kontrol"] header { box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--accent) 30%, transparent); }
+:root[data-gorunum="kontrol"] header h1.marka-ust svg { color: var(--accent); }
+:root[data-gorunum="kontrol"] .ana-sekmeler .sekme { border-radius: var(--r-kucuk); }
+:root[data-gorunum="kontrol"] .ana-sekmeler .sekme[aria-current="true"] { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 -2px 0 var(--isaret); }
+:root[data-gorunum="kontrol"][data-menu="sol"] .ana-sekmeler .sekme[aria-current="true"] { box-shadow: none; }
+:root[data-gorunum="kontrol"] .mod-dugme { border-radius: var(--r-kucuk); }
+:root[data-gorunum="kontrol"] #sayfaGovde.tam .btn.ana:hover:not(:disabled) { filter: none; box-shadow: 0 0 0 3px var(--accent-soft), 0 0 18px -4px var(--accent); }
+:root[data-gorunum="kontrol"] #sayfaGovde.tam .btn:not(.ana):hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+:root[data-gorunum="kontrol"] :where(#sayfaGovde.tam) :where(.kart, .analiz-kart, .islem-kart, .model-satir, #dbKartlar .sayi) { background: color-mix(in srgb, var(--panel-2) 70%, transparent); }
+
+/* Dört köşe hedef işareti: tam sayfa bölümleri ve etiketleme tuvali */
+:root[data-gorunum="kontrol"] :is(.panel-govde, .panel.acik) > section { position: relative; }
+:root[data-gorunum="kontrol"] :is(.panel-govde, .panel.acik) > section::before,
+:root[data-gorunum="kontrol"] #stage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--kose); background-repeat: no-repeat;
+}   /* inset 0: -1px mobilde bölümü 2 px taşırıyordu */
+:root[data-gorunum="kontrol"] #stage::after { inset: 6px; z-index: 3; }
+:root[data-gorunum="kontrol"] #sayfaGovde:not(.tam) > #stage { margin: 6px; border-radius: 2px; box-shadow: none; }
+
+/* Durum lambaları: kayıt durumu (#saveState.dirty) ve modelin çalışması (#modelOzet.calisiyor) — ikisi de uygulamanın kendi durumu */
+:root[data-gorunum="kontrol"] :is(#saveState, #modelOzet)::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; vertical-align: 1px;
+  background: var(--pos); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pos) 22%, transparent);
+}
+:root[data-gorunum="kontrol"] #saveState.dirty::before { background: var(--isaret); box-shadow: 0 0 0 3px color-mix(in srgb, var(--isaret) 25%, transparent); }
+:root[data-gorunum="kontrol"] #modelOzet:not(.calisiyor)::before { background: var(--muted); box-shadow: none; }
+:root[data-gorunum="kontrol"] #modelOzet.calisiyor::before { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+html.hareket:root[data-gorunum="kontrol"] #modelOzet.calisiyor::before { animation: kontrol-nabiz 1.6s ease-in-out infinite; }
+
+/* Radar halkaları: tam sayfa başlığının sağında, yalnızca süs (veri değil) */
+@media (min-width: 900px) {
+  :root[data-gorunum="kontrol"] #sayfaGovde.tam .sayfa-bas {
+    background:
+      linear-gradient(90deg, transparent calc(100% - 181px), color-mix(in srgb, var(--accent) 18%, transparent) calc(100% - 181px) calc(100% - 180px), transparent calc(100% - 180px)),
+      radial-gradient(circle at calc(100% - 180px) 62%, transparent 0 47px, color-mix(in srgb, var(--accent) 22%, transparent) 48px 49px, transparent 50px 95px,
+        color-mix(in srgb, var(--accent) 15%, transparent) 96px 97px, transparent 98px 143px, color-mix(in srgb, var(--accent) 9%, transparent) 144px 145px, transparent 146px);
+  }
+}
+:root[data-gorunum="kontrol"] #sayfaGovde.tam .sayfa-bas h1 { font-weight: 600; letter-spacing: -.025em; }
+
+/* Eş aralıklı ölçüm sayıları */
+:root[data-gorunum="kontrol"] :is(.olcu b, .halka b, .telemetri .tm b, .dagilim-satir b, #sayfaGovde.tam #dbKartlar .sayi b, .sayilar b, td.sayi, #progress, #saveState) {
+  font-family: var(--mono); letter-spacing: 0; font-weight: 600;
+}
+:root[data-gorunum="kontrol"] #saveState { font-weight: 400; font-size: 12.5px; }
+:root[data-gorunum="kontrol"] .olcu { border-left: 2px solid var(--accent); }
+:root[data-gorunum="kontrol"] .telemetri .tm { box-shadow: inset 2px 0 0 var(--accent); }
+
+/* Canlı okumalar: sistem her 4 sn'de yeniler; nokta bu yenilemeyi gösterir */
+:root[data-gorunum="kontrol"] :is(#gpuCanli, #egitimCanli):not(:empty) {
+  position: relative; padding: 10px 12px 10px 28px; border: 1px solid var(--line); border-radius: var(--r-kucuk);
+  background: var(--panel-2); font: 13px/1.6 var(--mono);
+}
+:root[data-gorunum="kontrol"] :is(#gpuCanli, #egitimCanli):not(:empty)::before {
+  content: ""; position: absolute; left: 11px; top: 16px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+html.hareket:root[data-gorunum="kontrol"] :is(#gpuCanli, #egitimCanli):not(:empty)::before { animation: kontrol-nabiz 4s ease-in-out infinite; }
+@keyframes kontrol-nabiz { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }

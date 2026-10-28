@@ -1,0 +1,71 @@
+## v5.12.1 — 28 Ekim 2026 — Tema görsel kalitesi
+
+- **Tema ve menü ayrıldı.** Tema yalnızca renk, yüzey ve yazıyı değiştirir. Menü konumu Ayarlar → Tema altında ayrı bir seçim: **Üstte** (varsayılan, her temada) / **Solda**. AI Studio Pro artık kendiliğinden sol menüye geçmez; v5.12'de sol menüyle açılan AI Studio Pro kullanıcıları üst menüyle açılır, isterse "Solda"yı seçer. Tercih `localStorage['etiketleyici_menu']`.
+- Solda: tam sayfalarda 208 px yazılı + simgeli menü; Etiketleme'de 64 px simge şeridi (sekme adı ipucunda). 1100–1499 px'te sayfa içi "Bu sayfada" listesi gizlenir.
+- Ayarlar → Tema yeniden düzenlendi: başlık + kısa açıklama üstte, altında tam genişlikte kartlar (4 / 2 / 1 sütun, container query). Kart önizlemeleri gerçek ekran görüntüleri (`static/tema-onizleme/*.jpg`); fareyle kartın üstüne gelince büyük önizleme.
+- Tam sayfa başlığı küçüldü (üst boşluk 88 → 56 px, en büyük yazı 84 → 72 px). Ayarlar'daki üst kartlar en uzun kardeşinin boyuna uzamıyor. "Bu sayfada" listesi yalnızca 3+ bölümlü sayfalarda.
+- AI Studio Pro: bölümler kenarlıksız, derinlik yüzey tonuyla; etiketleme tuvali kenardan kenara, yan paneller kutusuz liste; seçili kare mor çizgi + koyu mor zemin.
+- Classic Dark: bölümler kutu yerine ince çizgiyle ayrılır; tek yazı tipi (IBM Plex Sans), ince başlık ağırlıkları; vurgu yalnızca ana eylem ve odakta.
+- Spatial: zeminde renkli yumuşak alanlar; üst düzey bölümler gerçek buzlu cam (blur 24 px), iç içe yüzeyler bulanıklaştırmaz.
+- Mission Control: bölümlerde ve tuvalde dört köşe hedef işareti; kayıt durumu (`#saveState`, `.dirty`) ve model durumu (`#modelOzet`, `.calisiyor`) için durum lambaları.
+- Dört ölçülük satırlar (`.olculer`) 3+1 kırılmıyor: 4 sütun ya da 2×2.
+- Backend değişmedi: app.py aynı, url_map 112 → 112.
+
+## v5.12 — 28 Ekim 2026 — Dört tema
+
+- Ayarlar → "Renk modu" seçicisi (Sistem/Koyu/Açık) yerine **Ayarlar → Tema** bölümü: AI Studio Pro (varsayılan), Classic Dark, Spatial, Mission Control. Kart tıklanınca tema hemen uygulanır.
+- Tercih `localStorage['etiketleyici_tema']`'da saklanır. Eski `etiketleyici_mod` tercihi korunur: daha önce **Açık** seçen kullanıcı Spatial ile, Koyu ya da hiç seçmeyen AI Studio Pro ile açılır. "Sistemle aynı" (otomatik) seçeneği kalktı; her temanın kendi açık/koyu karakteri var.
+- Üst menüdeki ay/güneş düğmesi artık Spatial ↔ AI Studio Pro arasında geçer.
+- AI Studio Pro'da geniş ekranda (≥1100 px) ana sekmeler sol menüye taşınır. **Etiketleme sekmesinde menü üstte kalır**: görüntü tuvali diğer temalarla aynı genişliktedir (1440 px'te 890 px).
+- AI Studio Pro, 1100–1499 px: sol menü varken sayfa içi bölüm listesi ("Bu sayfada") gizlenir; içerik sütunu 1440 px'te 1125 px (diğer temalar 1047 px).
+- Spatial dışındaki temalarda glass-v58 bulanıklığı kapatılır.
+- Backend değişmedi: app.py aynı, url_map 112 → 112 rota.
+
+## v5.11 — 28 Ekim 2026
+
+- Tampon açıklaması düzeltildi: etiketler korunur, ölçüm güvenilirliği için kareler eğitim dışında tutulur.
+- Aktif öğrenme, seçili model ve sınıf sırasıyla uyumlu son tamamlanmış tam kare/aktif öğrenme modelinin best.pt ağırlıklarını kullanır. Parça boyutu değişimi ağırlıkları sıfırlamaz.
+- Mevcut modelle etiket öner düğmesi: yeniden eğitim olmadan mevcut test/kalibrasyon/tahmin akışı. İşin başlangıç ağırlığı ve yeni tur davranışı ekranda görünür.
+
+## v5.10 — 28 Ekim 2026
+
+- Tam kare eğitim ve aktif öğrenme kayıtları ortak eğitim geçmişinde gösterilir. Yeniden açılışta pipeline sonucu diskten yüklenir.
+- Son test metrikleri ile epoch doğrulama eğrileri ayrı etiketlenir; farklı test setleri arasında başarı sıralaması yapılmaz.
+- Eğitim sonuçları: tamamlanan/hedef epoch, süre, veri bölünmesi, sınıf sonuçları ve altı gerçek CSV grafiği. Eski /rapor bağlantısı aynı uygulamaya döner.
+- Geçmiş eğitim klasörü yeniden bağlanabilir. Yeni eğitimler model yanında egitim_sonucu.json saklar.
+- Büyük yazılar, uyumlu metrik kartları ve gömülü video araçlarında okunabilir kontroller.
+
+
+- Added Graphviz architecture diagram (docs/architecture.*). Docs only, no code changes.
+
+- Fixed startup crash in static/index.html: setup dialog (#kurulum) moved before the main script so init() runs and images/labels load again.
+
+- Behavior change: the test-set dialog no longer opens automatically on load. Use the "Test setini seç" notice button or "Şimdi eğit".
+
+- Added Class Management panel (add / rename / color / delete-unused-last-class) with backups and used-class protection. YOLO txt format, labels and training pipeline unchanged. `/api/info` now also returns `renkler`.
+
+- Fixed: returning to the Etiketleme tab now re-renders the image list, canvas and boxes (static/index.html `sayfaSec`). No backend/data change.
+
+## v5.7 (2026-10-27)
+- New design system for full-page tabs (Video, Model, SAHI, Eğitim, Raporlar, Kılavuz, Ayarlar): large type, section rail that fills while scrolling, one-time section reveal, count-up numbers. Fonts are bundled locally (static/fonts, SIL OFL), so the app no longer loads Google Fonts.
+- The 5 themes (default/glass/neo/cyber/material) are replaced by one design with light/dark/system mode (`data-mod`, localStorage `etiketleyici_mod`). Theme CSS files are kept but no longer loaded. The server `--theme` flag no longer overrides the user's choice.
+- Video page rebuilt as 4 steps. Upload starts automatically on drop/select and shows progress. "Video Oluştur" removed (it did exactly what "Videoda göster" does). "Etiket Çıkar" renamed "Kareleri çıkar" (it extracts frames, not labels). Action buttons stay disabled until a video is loaded. "Video Araçları" tab merged into the Video page (old `?tab=videoarac` links redirect).
+- Model page rebuilt: class distribution bars, one analysis view (coverage ring, metrics, next steps) instead of three buttons writing into one box, model list shows size/speed/VRAM and the active model.
+- Embedded pages (video scan, video tools) load only when opened.
+- `POST /api/sahi_tahmin` now starts a background job and returns 202; progress via `GET /api/sahi/durum`, cancel via `POST /api/sahi/iptal`.
+- `POST /api/model_indir` now downloads in the background (202); status via `GET /api/model_indir/durum?id=`.
+- Status polling (`/api/durum`) pauses while the browser tab is hidden.
+- Labeling shortcuts only act on the Etiketleme tab. Q / Shift+Q toggle the left/right panel (the tooltip promised this, but the shortcut did not exist).
+
+
+## v5.8
+- Dataset oluşturma ve eğitim pipeline düğmeleri artık bağlı API'lere gider, durum/iptal çalışır.
+- Dataset yalnızca kopyalanır; dolu/çakışan çıktı reddedilir ve kopyalama hatası açıkça bildirilir.
+- Video/model aracı içeriği sekme içinde açılır; veri kaynağı seçimi ayrıca uygulanır.
+- Eğitim metrikleri ve GPU telemetrisi canlı gösterilir; pipeline sonucu eğitim geçmişine eklenir.
+# Arkadaşlar ve kalıcı tünel
+
+İki davet yetkisi eklendi: inceleme bekleyen dosyalar onaylanmadan eğitim etiketlerine yazılmaz;
+doğrudan yetki mevcut kayıt yolunu kullanır. Arkadaşlar model önerisi olmadan etiketsiz kareleri
+görebilir. Kalıcı Cloudflare alan adı için `--public-url` eklendi.
+

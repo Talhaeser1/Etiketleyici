@@ -1,0 +1,23 @@
+/* Gömülü araçlar body.arac seçicilerinden bağımsızdır. */
+:host { font:16px/1.65 var(--govde); color:var(--text); }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+h2 { font:600 23px/1.3 var(--baslik); margin:0 0 22px; }
+label { display:block; margin:14px 0 8px; font-size:15px; font-weight:600; }
+input[type=text],input[type=number],select { width:100%; min-width:0; height:46px; padding:0 12px; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:10px; }
+button { min-height:44px; padding:10px 17px; font:600 15px var(--govde); color:var(--text); background:var(--panel-2); border:1px solid var(--line); border-radius:10px; cursor:pointer; }
+button.ana, .sekme button[aria-selected=true] { color:var(--accent-ink); background:var(--accent); border-color:var(--accent); }
+button:disabled { opacity:.5; cursor:not-allowed; }
+.satir { display:flex; align-items:flex-end; gap:12px; }
+.satir>input, .satir>div { flex:1; min-width:0; }
+.satir>button { flex-shrink:0; }
+.sekme { display:flex; gap:8px; margin:18px 0; }.sekme button { flex:1; }
+.yard,.kucuk,.meta { color:var(--muted); font-size:14px; line-height:1.65; margin-top:10px; }
+.kutu { display:flex; align-items:flex-start; gap:10px; margin:14px 0; }.kutu label { margin:0; font-size:15px; font-weight:400; }
+input[type=checkbox] { width:18px; height:18px; flex-shrink:0; margin-top:4px; accent-color:var(--accent); }
+.sayilar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:20px 0; }
+.sayilar .sayi { min-width:0; padding:14px 8px; border-top:1px solid var(--line); }.sayi b { display:block; font:600 26px var(--baslik); }.sayi span { display:block; color:var(--muted); font-size:14px; }
+.cubuk { height:8px; margin:16px 0; background:var(--line); border-radius:99px; overflow:hidden; }.cubuk span { display:block; height:100%; background:var(--accent); }
+.uyari { padding:14px; color:var(--neg); border:1px solid var(--neg); border-radius:10px; margin-top:16px; }
+code { font-size:14px; overflow-wrap:anywhere; }
+@media(max-width:650px) {.satir{flex-wrap:wrap}.satir>input{flex-basis:100%}.sayilar{grid-template-columns:1fr}.zaman{grid-template-columns:1fr !important} }

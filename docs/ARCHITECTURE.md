@@ -1,0 +1,33 @@
+## v5.12.1 — Tema ve düzen ayrımı
+
+- İki bağımsız eksen: `data-gorunum` (tema: token + yüzey kuralları) ve `data-menu` (düzen: üst/sol). İkisi de `static/tema.js` içinde, `<head>`'de eşzamanlı uygulanır. Sol menü kuralları `:root[data-menu="sol"]` altında, tema adına bakmaz; renkleri token'lardan alır.
+- `temalar.css` bölümleri: token'lar → ortak düzeltmeler → menü konumu → tema seçici → dört tema. Ortak düzen düzeltmeleri (başlık boşluğu, `.kart-satir` hizası, `.olculer` 4'lü ızgara, taşma düzeltmeleri) `tasarim.css`'te; temadan bağımsız.
+- `static/tema-onizleme/{studio,klasik,uzay,kontrol}.jpg`: kart önizlemeleri; uygulamanın gerçek etiketleme ekranından üretilir (TESTING.md).
+
+## v5.12 — Tema katmanı
+
+- `static/tema.js` (yeni, `<head>` içinde eşzamanlı): `<html data-gorunum>` ve uyumlu `data-mod` (koyu/acik) değerini ilk boyamadan önce ayarlar, yanlış tema yanıp sönmez. API: `window.TEMA.{aktif, uygula, mod, VARSAYILAN}`, olay `tema-degisti`. Önceden her sayfada kopyalanmış satır içi `etiketleyici_mod` betiğinin yerini alır.
+- `static/temalar.css` (yeni, tasarim.css / glass-v58.css / egitim-sonuclari.css'ten sonra): dört temanın token'ları + temaya özgü az sayıda kural + tema seçici bileşeni. Bileşenler token'ları kullandığı için ayrı bileşen CSS'i kopyalanmadı.
+- `tasarim.js` `MOD_UYGULA` geriye uyumlu kaldı, artık `window.TEMA`'ya devreder.
+- Sunucunun enjekte ettiği `data-theme` (eski `--theme` bayrağı) dokunulmadan bırakıldı; yeni sistem ayrı `data-gorunum` özniteliğini kullanır, böylece app.py değişmedi.
+- `static/themes/*.css` (v5.6 öncesi) hâlâ yüklenmiyor.
+
+## v5.11
+
+app.egitim_baslangici seçili model/sınıf sırasına uygun son tamamlanmış ağırlığı ortak geçmişten seçer; eski son_basarili kayıtlarıyla uyumludur. tur_baslat bu ağırlıkla tur_epoch kullanır ve kaynak bilgisini iş/tur kaydına yazar. /api/mevcut_model_oneri yalnız yöneticiye açık olup GPU meşguliyetini kontrol eder ve mevcut dis_model iş akışını epochs=0 ile çalıştırır. Bu akış model kopyasını kullanır, kaynak ağırlığını değiştirmez. Tahmin etiketleri mevcut inceleme/onay akışında kalır.
+
+## v5.10 — Ortak eğitim okuma katmanı
+
+egitim_gecmisi.py aktif tur sonuçlarını, web_isler/pipeline_* kayıtlarını ve kullanıcının egitim_kaynaklari.json ile bağladığı klasörleri normalleştirir. /api/durum, /api/egitimler ve /api/egri.csv aynı okuyucuyu kullanır; liste üç saniye önbelleklenir. /api/egitim/<id> detay, epoch.csv ve izinli PNG raporlarına erişim sağlar. Yönetici yetkisi korunur; model ağırlıkları çalıştırılmaz. static/egitim-sonuclari.js gerçek CSV satırlarından SVG eğrileri çizer. Aktif öğrenmenin DURUM turlar verisi değiştirilmez. Pipeline final sonucu hem iş klasöründe hem model yanında saklanır.
+
+
+
+## Architecture Diagram
+
+Generated with Graphviz: [architecture.dot](architecture.dot) -> [architecture.png](architecture.png) / [architecture.svg](architecture.svg).
+Note: the XAI module is drawn dashed because no XAI code exists in the repo yet.
+
+- v5.7: UI = static/index.html (logic) + static/ortak.css (base) + static/tasarim.css / tasarim.js (design system, view only). Long jobs (training, video preview, video tools, SAHI, model download) never run inside a request: subprocess or background thread + status endpoint.
+
+
+- v5.8: `web_egitim.py` Flask route'larını kaydeder; `veri_hazirla.py` ve `egitim_pipeline.py` ayrı işçi sürecinde çalışır. İş konfigurasyonu, ilerleme, sonuç ve günlük seçili veri setinin `calisma/web_isler/` altında saklanır. `static/*-inline.js` önceki video araçlarının markup/olaylarını iframe kullanmadan Shadow DOM içinde izole eder.

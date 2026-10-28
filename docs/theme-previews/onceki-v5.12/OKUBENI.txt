@@ -1,0 +1,2 @@
+﻿v5.12 ikinci tur (104 PNG + olcumler.js). Güncel DEĞİL: v5.12.1 tasarım düzeltmelerinden önce.
+Güncel görüntüler bir üst klasörde (JPG); bakmak için docs/theme-comparison.html.

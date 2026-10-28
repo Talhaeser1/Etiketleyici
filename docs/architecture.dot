@@ -1,0 +1,61 @@
+digraph YOLO_Labeling_Tool_v5_6 {
+  rankdir=LR; compound=true; fontname="Helvetica"; nodesep=0.4; ranksep=0.8;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fillcolor="#f5f5f5"];
+  edge [fontname="Helvetica", fontsize=10];
+
+  subgraph cluster_frontend {
+    label="Frontend (static/)"; style=filled; fillcolor="#e3f2fd";
+    index_html [label="index.html\n(labeling UI)", fillcolor="#bbdefb"];
+    other_pages [label="video_etiket.html / rapor.html\nkilavuz.html", fillcolor="#bbdefb"];
+    ortak_js [label="ortak.js / ortak.css", fillcolor="#bbdefb"];
+  }
+
+  subgraph cluster_backend {
+    label="Flask Backend (app.py)"; style=filled; fillcolor="#fff3e0";
+    flask_app [label="Flask app\n/api/* routes", fillcolor="#ffe0b2"];
+    ortak_py [label="ortak.py\n(shared helpers)", fillcolor="#ffe0b2"];
+    label_manager [label="Label Manager\n(etiketci.py: load/save/undo)", fillcolor="#ffe0b2"];
+    dataset_manager [label="Dataset Manager\n(/api/dataset, dataset_islemleri.py,\nveri_hazirla.py, YOLO export)", fillcolor="#ffe0b2"];
+    video_preview [label="Video Preview\n(video_etiket.py, read-only)", fillcolor="#ffe0b2"];
+  }
+
+  subgraph cluster_ml {
+    label="ML Modules"; style=filled; fillcolor="#e8f5e9";
+    training [label="YOLO Training\n(egitim.py, egitim_pipeline.py,\negitim_gecmisi.py)", fillcolor="#c8e6c9"];
+    active_learning [label="Active Learning\n(aktif_ogrenme.py, oncelik.py,\nhard_example.py)", fillcolor="#c8e6c9"];
+    sahi [label="SAHI\n(sahi_engine.py, sahi_analiz.py)", fillcolor="#c8e6c9"];
+    xai [label="XAI module\n(planned: no code found)", style="rounded,dashed,filled", fillcolor="#eeeeee"];
+    yolo_model [label="YOLO models\n(*.pt, Ultralytics)", shape=component, fillcolor="#a5d6a7"];
+  }
+
+  subgraph cluster_storage {
+    label="Storage"; style=filled; fillcolor="#f3e5f5";
+    images [label="Images", shape=folder, fillcolor="#e1bee7"];
+    labels [label="YOLO .txt labels", shape=folder, fillcolor="#e1bee7"];
+    runs [label="Training runs / logs", shape=folder, fillcolor="#e1bee7"];
+  }
+
+  index_html -> flask_app [label="fetch /api"];
+  other_pages -> flask_app;
+  ortak_js -> index_html [style=dotted, arrowhead=none];
+  flask_app -> ortak_py;
+  flask_app -> label_manager;
+  flask_app -> dataset_manager;
+  flask_app -> video_preview;
+  flask_app -> training [label="start/monitor"];
+  flask_app -> active_learning [label="suggest samples"];
+  flask_app -> sahi [label="/api/sahi*"];
+  flask_app -> xai [style=dashed];
+
+  label_manager -> labels [dir=both];
+  label_manager -> images [label="read"];
+  dataset_manager -> images;
+  dataset_manager -> labels [label="split/export"];
+  video_preview -> labels [label="read only", style=dashed];
+  training -> dataset_manager [label="dataset yaml"];
+  training -> yolo_model [label="train/save"];
+  training -> runs;
+  active_learning -> yolo_model [label="uncertainty"];
+  sahi -> yolo_model [label="sliced inference"];
+  xai -> yolo_model [style=dashed];
+}

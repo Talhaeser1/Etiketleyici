@@ -1,0 +1,2 @@
+/* Default tema: değişkenler index.html içindeki :root tanımından gelir. */
+html[data-theme="default"] { }

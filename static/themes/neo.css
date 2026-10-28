@@ -1,0 +1,117 @@
+/* ============================================================
+   NEO THEME — Neomorphism / Soft UI (yalnızca data-theme="neo")
+   ============================================================ */
+html[data-theme="neo"] {
+  --bg: #e4e9f2;
+  --panel: #e4e9f2;
+  --line: #d1d9e6;
+  --text: #2d3748;
+  --muted: #6b7280;
+  --accent: #6c63ff;
+  --accent-soft: #dcd9ff;
+  --stage: #dfe4ee;
+  --pos: #22c55e;
+  --neg: #ef4444;
+}
+
+html[data-theme="neo"] body {
+  background: linear-gradient(145deg, #e8ecf4, #dde2ec);
+}
+
+/* Kabartılmış kart/panel */
+html[data-theme="neo"] #sol,
+html[data-theme="neo"] aside,
+html[data-theme="neo"] header,
+html[data-theme="neo"] .panel,
+html[data-theme="neo"] .kart,
+html[data-theme="neo"] .model-kart,
+html[data-theme="neo"] dialog,
+html[data-theme="neo"] #toast,
+html[data-theme="neo"] #banner,
+html[data-theme="neo"] .sayilar .sayi {
+  background: var(--bg);
+  border: none;
+  border-radius: 18px;
+  box-shadow: 8px 8px 18px #c3c9d6, -8px -8px 18px #ffffff;
+}
+
+/* Butonlar — fiziksel his */
+html[data-theme="neo"] .btn,
+html[data-theme="neo"] button {
+  background: var(--bg);
+  border: none;
+  color: var(--text);
+  border-radius: 12px;
+  box-shadow: 5px 5px 12px #c3c9d6, -5px -5px 12px #ffffff;
+  transition: all .15s ease;
+}
+html[data-theme="neo"] .btn:hover:not(:disabled),
+html[data-theme="neo"] button:hover:not(:disabled) {
+  box-shadow: 3px 3px 8px #c3c9d6, -3px -3px 8px #ffffff;
+  transform: translateY(1px);
+}
+html[data-theme="neo"] .btn:active,
+html[data-theme="neo"] button:active {
+  box-shadow: inset 4px 4px 8px #c3c9d6, inset -4px -4px 8px #ffffff;
+  transform: translateY(2px);
+}
+html[data-theme="neo"] .btn.ana {
+  background: linear-gradient(145deg, #6c63ff, #5a52e0);
+  color: #fff;
+  box-shadow: 5px 5px 12px #b3b9cc, -5px -5px 12px #ffffff;
+}
+
+/* Form alanları — içe çökük */
+html[data-theme="neo"] select,
+html[data-theme="neo"] input[type=number],
+html[data-theme="neo"] input[type=text],
+html[data-theme="neo"] textarea {
+  background: var(--bg);
+  border: none;
+  color: var(--text);
+  border-radius: 10px;
+  box-shadow: inset 4px 4px 8px #c3c9d6, inset -4px -4px 8px #ffffff;
+  padding: 6px 8px;
+}
+html[data-theme="neo"] select:focus,
+html[data-theme="neo"] input:focus,
+html[data-theme="neo"] textarea:focus {
+  box-shadow: inset 4px 4px 8px #c3c9d6, inset -4px -4px 8px #ffffff, 0 0 0 2px var(--accent-soft);
+  outline: none;
+}
+
+/* Tablolar */
+html[data-theme="neo"] table.turlar th,
+html[data-theme="neo"] table.turlar td {
+  border-color: #d1d9e6;
+  background: transparent;
+}
+html[data-theme="neo"] table.turlar tr:hover td {
+  background: rgba(108, 99, 255, 0.06);
+}
+
+/* Nav sekmeler */
+html[data-theme="neo"] .ana-sekmeler button.on {
+  background: var(--bg);
+  box-shadow: inset 3px 3px 6px #c3c9d6, inset -3px -3px 6px #ffffff;
+  color: var(--accent);
+}
+
+/* Sidebar liste */
+html[data-theme="neo"] .item.cur {
+  background: var(--bg);
+  box-shadow: inset 3px 3px 6px #c3c9d6, inset -3px -3px 6px #ffffff;
+  color: var(--accent);
+}
+
+/* Scrollbar */
+html[data-theme="neo"] ::-webkit-scrollbar { width: 10px; }
+html[data-theme="neo"] ::-webkit-scrollbar-thumb {
+  background: #c3c9d6;
+  border-radius: 8px;
+  box-shadow: inset 2px 2px 4px #a8aebc, inset -2px -2px 4px #ffffff;
+}
+html[data-theme="neo"] ::-webkit-scrollbar-track { background: transparent; }
+
+/* Okunabilirlik: koyu metin */
+html[data-theme="neo"] .kucuk { color: var(--muted); }

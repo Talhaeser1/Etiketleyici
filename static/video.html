@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video · Etiketleyici</title>
+<link rel="stylesheet" href="/static/ortak.css">
+<link rel="stylesheet" href="/static/tasarim.css">
+<script src="/static/tema.js"></script>
+<link rel="stylesheet" href="/static/temalar.css">
+<script src="/static/ortak.js" defer></script>
+<style>
+  .video-sekmeler { display: flex; gap: 4px; padding: 12px 20px 0; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .video-sekmeler button {
+    border: 0; background: none; font: 600 15px/1 var(--baslik); color: var(--muted);
+    padding: 10px 16px 11px; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
+  }
+  .video-sekmeler button:hover { color: var(--text); }
+  .video-sekmeler button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+  .video-aciklama { padding: 10px 20px 4px; color: var(--muted); font-size: 13px; max-width: 900px; }
+  .video-cerceve { height: calc(100vh - 150px); min-height: 520px; border: 0; width: 100%; display: block; background: var(--bg); }
+  .video-panel { display: none; height: 100%; }
+  .video-panel.acik { display: block; }
+</style>
+</head>
+<body class="arac">
+<nav id="menu" data-aktif="/video"></nav>
+<header class="sayfa-bas" style="padding-bottom:4px">
+  <h1>Video</h1>
+  <p>Etiketleri videoda önizle ya da videoyu parçalara ayır. Video yolu alanları bu sayfada kalır; görüntü/etiket klasörü Paket 1'deki ortak seçimi kullanır.</p>
+</header>
+<nav class="video-sekmeler" role="tablist" aria-label="Video işlevleri">
+  <button role="tab" data-tab="goruntule" aria-selected="true">Videoda göster</button>
+  <button role="tab" data-tab="araclar" aria-selected="false">Video araçları</button>
+</nav>
+<div class="video-aciklama" id="videoAciklama">Mevcut etiketleri videoda gösterir; yeni etiket üretmez, labels/ klasörüne yazmaz, YOLO inference çalıştırmaz.</div>
+<div id="videoGovde" style="height: calc(100vh - 170px);">
+  <div class="video-panel acik" id="videoPanel-goruntule">
+    <iframe class="video-cerceve" src="/takip-onizleme?embed=1" title="Etiketli Video Önizleme" loading="lazy"></iframe>
+  </div>
+  <div class="video-panel" id="videoPanel-araclar">
+    <iframe class="video-cerceve" src="/video-araclari?embed=1" title="Video Araçları" loading="lazy"></iframe>
+  </div>
+</div>
+<script>
+(function () {
+  const btns = document.querySelectorAll('.video-sekmeler button');
+  const paneller = document.querySelectorAll('.video-panel');
+  const aciklama = {
+    goruntule: 'Mevcut etiketleri videoda gösterir; yeni etiket üretmez, labels/ klasörüne yazmaz, YOLO inference çalıştırmaz.',
+    araclar: 'Videoyu zaman aralığına böler, kareleri görüntülere çıkarır, format dönüştürür. Etiketlere ve veri setine dokunmaz.',
+  };
+  function sec(tab) {
+    btns.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab ? 'true' : 'false'));
+    paneller.forEach(p => p.classList.toggle('acik', p.id === 'videoPanel-' + tab));
+    document.getElementById('videoAciklama').textContent = aciklama[tab];
+    try { history.replaceState(null, '', '/video?tab=' + tab); } catch (e) { /* yok say */ }
+  }
+  btns.forEach(b => b.addEventListener('click', () => sec(b.dataset.tab)));
+  const t = new URLSearchParams(location.search).get('tab') === 'araclar' ? 'araclar' : 'goruntule';
+  sec(t);
+})();
+</script>
+</body>
+</html>

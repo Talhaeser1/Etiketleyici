@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tema karşılaştırması</title>
+<!-- Kalıcı tema karşılaştırma sayfası (v5.12.1). Görüntüler ve ölçümler theme-previews/ klasöründe;
+     yeniden üretmek için docs/TESTING.md → "v5.12.1 görsel kalite kontrolü". İnternet gerekmez. -->
+<style>
+  :root {
+    --bg: #F4F5F7; --panel: #FFFFFF; --line: #DADDE3; --text: #15171C; --muted: #535A66; --accent: #3D5AFE; --iyi: #1E7F48; --kotu: #B3261E;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111318; --panel: #181B21; --line: #2A2E37; --text: #E7E9EE; --muted: #9AA1AE; --accent: #8EA2FF; --iyi: #5CD08F; --kotu: #FF8A80; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1600px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: clamp(26px, 3vw, 36px); line-height: 1.15; margin: 0 0 8px; letter-spacing: -.015em; }
+  h2 { font-size: 20px; margin: 40px 0 12px; }
+  p { margin: 0 0 10px; max-width: 72ch; color: var(--muted); }
+  .secim { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; margin: 20px 0 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .secim label { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+  select { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+  .izgara { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 1200px) { .izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .izgara { grid-template-columns: minmax(0, 1fr); } }
+  .izgara.mobil { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .izgara.mobil { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  figure { margin: 0; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  figcaption { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin: 0 2px 8px; }
+  figcaption span { font-weight: 400; color: var(--muted); font-size: 13px; }
+  figure a { display: block; }
+  img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .bos { padding: 24px; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; text-align: center; }
+  .tablo { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  tr:last-child td { border-bottom: 0; }
+  .iyi { color: var(--iyi); } .kotu { color: var(--kotu); }
+  ul { margin: 0; padding-left: 20px; max-width: 90ch; } li { margin: 4px 0; }
+  code { font: 13px ui-monospace, Consolas, monospace; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dört tema, aynı sayfa ve aynı ekran boyutu</h1>
+  <p id="ozet">Ölçümler yükleniyor…</p>
+  <p>Görüntüler sentetik bir drone veri setiyle (12 kare, YOLO etiketli) çalışan gerçek uygulamadan headless Chrome ile alındı. Büyütmek için görüntüye tıkla.</p>
+
+  <div class="secim">
+    <label>Sayfa <select id="sayfa"></select></label>
+    <label>Ekran <select id="boyut"></select></label>
+    <label>Menü <select id="menu"></select></label>
+  </div>
+  <div id="galeri" class="izgara"></div>
+
+  <h2>Etiketleme çalışma alanı</h2>
+  <p>Görüntü tuvalinin (<code>#stage</code>) piksel genişliği. Menü üstteyken tema ne olursa olsun aynı genişlik; soldayken 64 px simge şeridi kadar dar.</p>
+  <div class="tablo"><table id="stageTablo"></table></div>
+
+  <h2>Tema kartlarının hizası</h2>
+  <p>Ayarlar → Tema: satırdaki kart sayısı ve aynı satırdaki kartlar arasında yükseklik, başlık ve palet konumu farkı (px). Hedef 4×1, 2×2 ya da 1×4 ve 0 fark.</p>
+  <div class="tablo"><table id="kartTablo"></table></div>
+
+  <h2>Taşma, çakışma ve kaydırma denetimi</h2>
+  <p>Her tema × menü × sekme × ekran için: yatay sayfa taşması, içerik taşması, ekran dışına çıkan öğe, üst üste binen kontrol, kesilen metin ve sayfanın kendisinin kayması (yalnızca içerik paneli kaymalı).</p>
+  <div id="sorunlar"></div>
+</main>
+<script src="theme-previews/olcumler.js"></script>
+<script>
+(() => {
+  const V = window.TEMA_OLCUM;
+  const $ = id => document.getElementById(id);
+  if (!V) { $('ozet').textContent = 'theme-previews/olcumler.js bulunamadı. Görüntüleri TESTING.md\'deki komutla yeniden üret.'; return; }
+  const TEMA = { studio: 'AI Studio Pro', klasik: 'Classic Dark', uzay: 'Spatial', kontrol: 'Mission Control' };
+  const BOYUT = { genis: 'Geniş 1920×1080', masaustu: 'Masaüstü 1440×900', mobil: 'Mobil 390×844' };
+  const MENU = { ust: 'Üstte', sol: 'Solda' };
+  const SAYFA = { etiketleme: 'Etiketleme', video: 'Video', model: 'Model', 'model (ikinci ekran)': 'Model, aşağısı', sahi: 'SAHI', egitim: 'Eğitim',
+    'egitim (ikinci ekran)': 'Eğitim, aşağısı', rapor: 'Raporlar', kilavuz: 'Kılavuz', ayarlar: 'Ayarlar → Tema',
+    'ayarlar (büyük önizleme)': 'Ayarlar, karta gelince büyük önizleme',
+    'kilavuz (bağımsız sayfa)': 'Kılavuz (bağımsız sayfa)', 'video-araclari (bağımsız sayfa)': 'Video araçları (bağımsız sayfa)',
+    'video-etiketle (bağımsız sayfa)': 'Video etiketle (bağımsız sayfa)', 'takip-onizleme (bağımsız sayfa)': 'Takip önizleme (bağımsız sayfa)' };
+  const F = V.fotolar.map(f => ({ ...f, menu: f.menu || 'ust' }));
+  const secenek = (el, liste, adlar, onceki) => {
+    el.innerHTML = liste.map(v => `<option value="${v}">${adlar[v] || v}</option>`).join('');
+    if (liste.includes(onceki)) el.value = onceki;
+  };
+  $('sayfa').innerHTML = [...new Set(F.map(f => f.sayfa))].map(s => `<option value="${s}">${SAYFA[s] || s}</option>`).join('');
+  const guncelle = () => {
+    const s = $('sayfa').value;
+    secenek($('boyut'), [...new Set(F.filter(f => f.sayfa === s).map(f => f.boyut))], BOYUT, $('boyut').value);
+    secenek($('menu'), [...new Set(F.filter(f => f.sayfa === s && f.boyut === $('boyut').value).map(f => f.menu))], MENU, $('menu').value);
+  };
+  const ciz = () => {
+    const s = $('sayfa').value, b = $('boyut').value, m = $('menu').value;
+    $('galeri').className = 'izgara' + (b === 'mobil' ? ' mobil' : '');
+    $('galeri').innerHTML = Object.keys(TEMA).map(t => {
+      const f = F.find(x => x.tema === t && x.sayfa === s && x.boyut === b && x.menu === m);
+      return `<figure><figcaption>${TEMA[t]}<span>${f ? f.cozunurluk : ''}</span></figcaption>` +
+        (f ? `<a href="theme-previews/${f.dosya}" target="_blank" rel="noopener"><img loading="lazy" src="theme-previews/${f.dosya}" alt="${TEMA[t]}, ${SAYFA[s] || s}, ${BOYUT[b]}, menü ${MENU[m]}"></a>` : '<div class="bos">Bu kombinasyon için görüntü yok</div>') + '</figure>';
+    }).join('');
+  };
+  ['sayfa', 'boyut'].forEach(id => $(id).addEventListener('change', () => { guncelle(); ciz(); }));
+  $('menu').addEventListener('change', ciz);
+  $('sayfa').value = 'ayarlar'; guncelle(); $('boyut').value = 'masaustu'; guncelle(); ciz();
+
+  const O = V.olcumler.filter(o => o.sekme && !o.sekme.startsWith('/'));
+  $('stageTablo').innerHTML = '<tr><th>Menü</th><th>Ekran</th>' + Object.values(TEMA).map(t => `<th>${t}</th>`).join('') + '</tr>' +
+    Object.keys(MENU).flatMap(m => Object.keys(BOYUT).map(b => `<tr><td>${MENU[m]}</td><td>${BOYUT[b]}</td>` + Object.keys(TEMA).map(t => {
+      const o = O.find(x => x.tema === t && x.menu === m && x.sekme === 'etiketleme' && x.boyut === b); const w = o?.stage?.w || 0;
+      return `<td class="${w < 50 ? 'kotu' : ''}">${w} px</td>`;
+    }).join('') + '</tr>')).join('');
+  $('kartTablo').innerHTML = '<tr><th>Ekran</th>' + Object.values(TEMA).map(t => `<th>${t}</th>`).join('') + '</tr>' +
+    Object.keys(BOYUT).map(b => `<tr><td>${BOYUT[b]}</td>` + Object.keys(TEMA).map(t => {
+      const k = O.find(x => x.tema === t && x.menu === 'ust' && x.sekme === 'ayarlar' && x.boyut === b)?.temaKart;
+      if (!k) return '<td>–</td>';
+      const iyi = k.sutun * k.satir === 4 && k.yukseklikFarki <= 1 && k.baslikFarki <= 1 && k.paletFarki <= 1;
+      return `<td class="${iyi ? 'iyi' : 'kotu'}">${k.sutun}×${k.satir} · fark ${k.yukseklikFarki}/${k.baslikFarki}/${k.paletFarki}</td>`;
+    }).join('') + '</tr>').join('');
+
+  const sorunlu = V.olcumler.filter(o => o.sayfaTasmasi > 0 || o.icerikTasmasi > 0 || o.disariSayi || o.cakismaSayi || o.govdeKaydirma > 0 || o.htmlKaydi > 0 || (o.kesik || []).some(k => !k.includes('bilinçli')));
+  const bilincli = V.olcumler.filter(o => (o.kesik || []).some(k => k.includes('bilinçli'))).length;
+  const mobilTuval = O.filter(o => o.sekme === 'etiketleme' && o.boyut === 'mobil' && (o.stage?.w || 0) < 50).length;
+  $('sorunlar').innerHTML = (sorunlu.length ? '<ul>' + sorunlu.map(o => `<li><b>${TEMA[o.tema] || o.tema}</b> · ${MENU[o.menu] || ''} · ${SAYFA[o.sekme] || o.sekme} · ${BOYUT[o.boyut]}: ` +
+      [o.sayfaTasmasi > 0 && `sayfa ${o.sayfaTasmasi} px yatay taşıyor`, o.icerikTasmasi > 0 && `içerik ${o.icerikTasmasi} px taşıyor`,
+       o.govdeKaydirma > 0 && `sayfa ${o.govdeKaydirma} px dikey kayabiliyor`, o.disariSayi && `ekran dışı: ${o.disari.join(', ')}`,
+       o.cakismaSayi && `çakışma: ${o.cakisma.join(', ')}`, (o.kesik || []).filter(k => !k.includes('bilinçli')).length && `kesik metin: ${o.kesik.join(', ')}`].filter(Boolean).join('; ') + '</li>').join('') + '</ul>'
+    : '<p class="iyi">Taşma, çakışma, kesik metin ve sayfa kayması bulunmadı.</p>') +
+    `<p>Bilinçli kısaltma (…) yapılan yerler sorun sayılmadı: ${bilincli} ölçümde <code>#modelOzet</code>.</p>` +
+    `<p class="kotu">Mobil etiketleme tuvali ${mobilTuval} ölçümde 0–2 px: etiketleme ızgarası (230 px liste + 300 px panel) telefona sığmıyor. Tema değişikliğinden önce de böyleydi; etiketleme düzenini değiştirmek ayrı bir istek gerektirir (docs/KNOWN_ISSUES.md).</p>`;
+
+  const hata = V.hatalar.filter(h => h.tur !== 'ag').length, ag = V.hatalar.filter(h => h.tur === 'ag');
+  const favicon = ag.filter(h => h.metin.includes('favicon')).length, tampon = ag.filter(h => h.metin.includes('ERR_NO_BUFFER_SPACE')).length;
+  $('ozet').textContent = `${V.fotolar.length} ekran görüntüsü, ${V.olcumler.length} düzen ölçümü. JavaScript hatası: ${hata}. Ağ hatası: ${ag.length}` +
+    ` (favicon ${favicon}${tampon ? `, Windows soket tamponu dolu ${tampon}: hızlı ardışık gezinmede geçici; etkilenen görüntüler yeniden alındı` : ''}). Üretim: ${new Date(V.tarih).toLocaleString('tr-TR')}.`;
+})();
+</script>
+</body>
+</html>

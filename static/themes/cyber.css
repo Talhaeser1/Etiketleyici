@@ -1,0 +1,124 @@
+/* ============================================================
+   CYBER THEME — AI Lab / Neon Dark (yalnızca data-theme="cyber")
+   ============================================================ */
+html[data-theme="cyber"] {
+  --bg: #050816;
+  --panel: #0b1024;
+  --line: #1f2a5a;
+  --text: #00ff9c;
+  --muted: #4dd0e1;
+  --accent: #ff00ff;
+  --accent-soft: #1a0a2e;
+  --stage: #02040f;
+  --pos: #00ff9c;
+  --neg: #ff3366;
+}
+
+html[data-theme="cyber"] body {
+  background: radial-gradient(800px 400px at 50% -20%, rgba(255,0,255,0.10), transparent 60%),
+              linear-gradient(180deg, #02040f 0%, #050816 100%);
+  background-attachment: fixed;
+}
+
+/* Paneller */
+html[data-theme="cyber"] #sol,
+html[data-theme="cyber"] aside,
+html[data-theme="cyber"] header,
+html[data-theme="cyber"] .panel,
+html[data-theme="cyber"] .kart,
+html[data-theme="cyber"] .model-kart,
+html[data-theme="cyber"] dialog,
+html[data-theme="cyber"] #toast,
+html[data-theme="cyber"] #banner {
+  background: rgba(11, 16, 36, 0.85);
+  border: 1px solid #1f2a5a;
+  box-shadow: 0 0 0 1px rgba(0,255,156,0.08), 0 8px 24px rgba(0,0,0,0.5);
+}
+
+/* Neon çizgiler */
+html[data-theme="cyber"] .ana-sekmeler button.on {
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+  text-shadow: 0 0 8px rgba(255,0,255,0.6);
+}
+html[data-theme="cyber"] header h1 { text-shadow: 0 0 10px rgba(0,255,156,0.5); }
+
+/* Butonlar */
+html[data-theme="cyber"] .btn,
+html[data-theme="cyber"] button {
+  background: #0b1024;
+  border: 1px solid #1f2a5a;
+  color: var(--text);
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+html[data-theme="cyber"] .btn:hover:not(:disabled),
+html[data-theme="cyber"] button:hover:not(:disabled) {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(255,0,255,0.35);
+}
+html[data-theme="cyber"] .btn.ana {
+  background: linear-gradient(135deg, #00ff9c, #ff00ff);
+  color: #02040f;
+  border: none;
+  font-weight: 700;
+  box-shadow: 0 0 18px rgba(0,255,156,0.4);
+}
+
+/* Form alanları */
+html[data-theme="cyber"] select,
+html[data-theme="cyber"] input[type=number],
+html[data-theme="cyber"] input[type=text],
+html[data-theme="cyber"] textarea {
+  background: #02040f;
+  border: 1px solid #1f2a5a;
+  color: var(--text);
+}
+html[data-theme="cyber"] select:focus,
+html[data-theme="cyber"] input:focus,
+html[data-theme="cyber"] textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(255,0,255,0.25);
+  outline: none;
+}
+
+/* Tablolar */
+html[data-theme="cyber"] table.turlar th,
+html[data-theme="cyber"] table.turlar td {
+  border-color: #1f2a5a;
+  background: transparent;
+}
+html[data-theme="cyber"] table.turlar tr:hover td {
+  background: rgba(0,255,156,0.06);
+}
+
+/* Sidebar seçili */
+html[data-theme="cyber"] .item.cur {
+  background: linear-gradient(90deg, rgba(0,255,156,0.25), rgba(255,0,255,0.15));
+  color: #02040f;
+  box-shadow: 0 0 12px rgba(0,255,156,0.3);
+}
+
+/* Rozetler neon */
+html[data-theme="cyber"] .rozet.m { background: #ff00ff; color: #02040f; }
+html[data-theme="cyber"] .rozet.t { background: #00ff9c; color: #02040f; }
+
+/* Scrollbar */
+html[data-theme="cyber"] ::-webkit-scrollbar { width: 8px; }
+html[data-theme="cyber"] ::-webkit-scrollbar-thumb {
+  background: #1f2a5a;
+  border-radius: 4px;
+}
+html[data-theme="cyber"] ::-webkit-scrollbar-track { background: #02040f; }
+
+/* Hafif grid arka plan (performans dostu, hafif) */
+html[data-theme="cyber"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(0,255,156,0.04) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0,255,156,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  z-index: 0;
+}
+html[data-theme="cyber"] #sayfaGovde { position: relative; z-index: 1; }

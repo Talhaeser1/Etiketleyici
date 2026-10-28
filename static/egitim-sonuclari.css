@@ -1,0 +1,74 @@
+/* Eğitim sonuçları: ortak renkler, okunaklı metin, tam genişlikte grafikler. */
+body { font-size: 16px; }
+[hidden] { display: none !important; }
+#panel-etiketleme .ozet-metrik { font-size: 15px; gap: 12px; }
+#panel-etiketleme h2 { font-size: 16px; }
+#panel-etiketleme .kucuk, #panel-etiketleme .yard, .ozet-metrik small, .sol-ozet small { font-size: 14px; line-height: 1.6; }
+.ozet-metrik .vurgu { font-size: 34px; letter-spacing: -.03em; font-weight: 650; }
+.ozet-metrik p { margin: 0; }
+.sol-ozet span { font-size: 12px; }
+#sayfaGovde.tam .panel.acik .kucuk, #sayfaGovde.tam .panel.acik .yard { font-size: 14px; line-height: 1.65; }
+#sayfaGovde.tam .panel.acik table { font-size: 15px; }
+#sayfaGovde.tam .panel.acik th { font-size: 14px; }
+#sayfaGovde.tam .panel.acik h2 { font-size: clamp(23px,2vw,30px); color: var(--text); }
+#sayfaGovde.tam .panel.acik h3 { font-size: 20px; }
+#sayfaGovde.tam .panel.acik .btn, #sayfaGovde.tam .panel.acik select, #sayfaGovde.tam .panel.acik input { font-size: 16px; }
+.canli-ozet, .cozunurluk-rehber { font-size: 15px; line-height: 1.65; }
+#egitim-sonuclari { scroll-margin-top: 18px; overflow: hidden; }
+#egitim-sonuclari .run-heading { display:flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+#egitim-sonuclari .run-heading h2 { margin: 0 0 10px; font-size: clamp(26px,2.4vw,36px); letter-spacing: -.03em; }
+.run-heading p { margin: 0; max-width: 65ch; color: var(--muted); }
+.run-eyebrow { color: var(--accent) !important; font-size: 12px !important; font-weight: 700; letter-spacing: .12em; line-height: 1.5; margin-bottom: 10px !important; }
+.run-heading .btn { flex-shrink: 0; }
+#egitim-sonuclari #dbKartlar { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 0 0 28px; }
+#egitim-sonuclari #dbKartlar .olcu { padding: 18px; border: 1px solid var(--line); background: var(--panel-2); border-radius: 16px; }
+#egitim-sonuclari #dbKartlar .olcu b { font-size: clamp(20px,1.6vw,26px); overflow-wrap:anywhere; }
+#egitim-sonuclari .olcu span { margin: 0 0 10px; font-size: 14px; color:var(--muted); }
+#egitim-sonuclari .olcu small { display:block; font-size:13px; margin-top:8px; color:var(--muted); }
+.run-toolbar { display:flex; align-items:flex-end; gap:16px; padding-bottom:24px; border-bottom:1px solid var(--line); }
+.run-toolbar label { flex:1; font-size:14px; font-weight:600; min-width:0; }
+.run-toolbar select { display:block; width:100%; margin-top:8px; }
+.run-title { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin:28px 0 10px; }
+#egitim-sonuclari .run-title h3 { font-size:28px; margin:0 0 8px; overflow-wrap:anywhere; }
+.run-title p, .run-source { color:var(--muted); font-size:14px; line-height:1.6; margin:6px 0 18px; }
+.run-status { display:inline-flex; align-items:center; padding:7px 12px; border-radius:99px; white-space:nowrap; font-size:14px; border:1px solid var(--line); }
+.run-status.complete { color:var(--pos); background:color-mix(in srgb,var(--pos) 10%,transparent); }
+.run-status.other { color:var(--muted); }
+.run-metrics, .run-facts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:18px 0; }
+.run-metrics .olcu { padding:22px 18px; border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line)); border-radius:18px; background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 12%,var(--panel)),var(--panel)); }
+#egitim-sonuclari .run-metrics b { font-size:clamp(27px,2.6vw,40px); letter-spacing:-.04em; color:var(--text); }
+.run-facts .olcu { padding:16px 8px; border-bottom:1px solid var(--line); }
+#egitim-sonuclari .run-facts b { font-size:19px; }
+.run-subheading { margin:36px 0 20px; }
+.run-subheading h3 { margin:0 0 8px; }
+.run-subheading p { color:var(--muted); font-size:14px; margin:0; line-height:1.6; max-width:80ch; }
+.run-chart-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.run-chart { margin:0; padding:20px 14px 14px; border:1px solid var(--line); border-radius:18px; background:color-mix(in srgb,var(--panel-2) 65%,transparent); min-width:0; }
+.run-chart figcaption, .run-chart h3 { font-size:17px !important; font-weight:600; margin:0 8px 16px; }
+.run-chart > svg { display:block; width:100%; height:auto; overflow:visible; }
+.chart-grid { stroke:var(--line); stroke-dasharray:4 5; }
+.chart-label { fill:var(--muted); font:14px var(--govde); }
+.chart-legend { display:flex; flex-wrap:wrap; gap:12px; margin:10px 8px 0; color:var(--muted); font-size:14px; }
+.chart-legend span { display:inline-flex; align-items:center; gap:6px; }
+.chart-legend svg { width:16px; height:8px; }
+.run-class-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.run-class { border:1px solid var(--line); border-radius:18px; padding:22px; background:var(--panel-2); }
+.run-class h3 { margin:0 0 14px; }
+.class-map { font:600 30px var(--baslik); }
+.class-map span { font:14px var(--govde); color:var(--muted); }
+.run-class progress { display:block; width:100%; height:8px; margin:14px 0 22px; accent-color:var(--accent); }
+.run-class dl { display:flex; gap:30px; margin:0; }
+.run-class dt { color:var(--muted); font-size:14px; }
+.run-class dd { margin:5px 0 0; font-size:20px; font-weight:600; }
+.run-import { display:flex; gap:12px; align-items:center; }
+.run-import input { flex:1; min-width:0; }
+.run-table-scroll { max-width:100%; overflow:auto; }
+.run-table-scroll table { min-width:620px; }
+.run-table-scroll small { display:block; font-size:13px; color:var(--muted); }
+.run-settings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.run-settings dt { color:var(--muted); font-size:14px; }.run-settings dd { margin:6px 0 0; }
+.run-report { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.7 ui-monospace,monospace; }
+.run-artifacts { display:grid; gap:24px; }.run-artifacts figure { margin:0; }.run-artifacts img { display:block; max-width:100%; height:auto; margin-top:12px; background:white; border-radius:12px; }
+#epRapor { max-height:400px; overflow:auto; padding:16px; border:1px solid var(--line); border-radius:12px; }
+@media(max-width:1250px) { #egitim-sonuclari #dbKartlar, .run-metrics, .run-facts { grid-template-columns:repeat(2,minmax(0,1fr)); } .run-chart-grid { grid-template-columns:1fr; } }
+@media(max-width:700px) { .run-heading, .run-toolbar, .run-import, .run-title { flex-direction:column; align-items:stretch !important; }.run-class-grid,.run-settings { grid-template-columns:1fr; } .run-status { align-self:flex-start; } #egitim-sonuclari .run-metrics b { font-size:29px; } }

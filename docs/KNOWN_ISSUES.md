@@ -1,0 +1,26 @@
+## v5.12 — Tema
+
+- Tema tercihi tarayıcıya özeldir (localStorage); başka bilgisayarda ya da tarayıcıda varsayılan temayla açılır. Gizli pencerede yalnızca o oturum boyunca hatırlanır.
+- **`duman_testi.py` proje kökünden çalışmıyor** (v5.12.1'de fark edildi): 16. satır `KOK = Path(__file__).resolve().parent.parent`, test bir alt klasörde durmayı bekliyor. Kökte iken üst klasördeki (olmayan) `app.py`'yi başlatıp "sunucu acilmadi" ile düşüyor. Dosya bu oturum sırasında dışarıdan değişti (21:08), Claude tarafından düzenlenmedi. Bir alt klasörden çalıştırınca TÜM KONTROLLER GEÇTİ. **Dikkat:** test `app.py --images` ile başladığı için çalışılan kopyadaki `veri_klasoru.json`'u üzerine yazar; gerçek projede değil, kod kopyasında çalıştırılmalı.
+- **Tema öncesinden kalan, temayla ilgisiz (tema katmanı kapatılınca da aynı ölçüldü):**
+  - Mobilde (390 px) Etiketleme tuvali 0–2 px genişlikte: ızgara sabit `230px 1fr 300px`, telefona sığmıyor. Etiketleme düzenini değiştirmek ayrı bir istek gerektirir (CLAUDE.md); çözüm önerisi TODO.md'de.
+  - ~~Bağımsız Kılavuz sayfası (`/kilavuz`) yatay taşıyordu~~ — v5.12.1'de düzeltildi (BUG_HISTORY).
+  - Devre dışı düğmeler (ör. Model kütüphanesinde "Kullanılıyor") `opacity: .4` ile soluk; WCAG devre dışı kontrolleri kontrast şartından muaf tutar ama okunması zor.
+- Menü "Solda" seçiliyken (v5.12.1, her temada): 1100 px'te içerik sütunu 208 px daralır; Etiketleme tuvali 64 px daralır (1440 px'te 910 → 846 px). Varsayılan "Üstte" bu bedeli ödemez.
+- Sol menü yalnızca ana uygulamada (index.html) var; bağımsız sayfalar (`.ust-menu`) üst menüyü korur, renkleri temadan alır.
+- Tema seçili kart vurgusu CSS `:has()` kullanır (Chrome/Edge 105+, Firefox 121+, Safari 15.4+). Eski tarayıcıda seçim çalışır, yalnızca kart kenar vurgusu görünmez.
+- `testler/test_v58_web_egitim.py::test_pipeline_failure_is_reported_not_404` arka plan iş parçacığını 10 sn bekler; makine yüklüyken (ör. aynı anda geliştirme sunucusu + tarayıcı) bir kez zaman aşımına düştü, tekrar çalıştırmalarda geçti. Tema değişikliğiyle ilgisi yok (app.py aynı).
+
+## v5.10 — Eski kayıt sınırları
+
+Eski eğitimde results.csv/grafik_verisi.json saklanmadıysa epoch eğrisi üretilemez; son test metrikleri mevcutsa yine gösterilir. Geçmiş GPU telemetrisi kaydedilmemişse geri üretilemez. Dosya tarihi kullanılan kayıtlarda tarih tahmini olarak işaretlenir. Bir çıktı kökünde birden fazla model varsa ortak egitim_raporu.txt rastgele bir modele atanmaz. Kullanıcının Windows/GPU ortamında gerçek eğitim ayrıca denenmelidir.
+
+
+
+- Browsers cannot play `mp4v` (MPEG-4 Part 2) videos produced by OpenCV; the preview player stays black for such files although the file is correct. Downloading the video works. Fix needs an H.264 writer (ffmpeg) — not done.
+- SAHI and model-download job state lives in memory: restarting the server forgets a running job.
+- Pages outside index.html (rapor, kılavuz, video tools) use the new colors and fonts but not the new layout yet.
+
+
+- Web pipeline iş durumu sunucu belleğinde tutulur; sunucu yeniden başlarsa eski işin tarayıcıda canlı durumu geri yüklenmez. Çıktı/iş günlüğü çalışma klasöründe kalır.
+- Gerçek GPU eğitimi ve 4K VRAM sınırları, kullanıcının kendi CUDA ortamında doğrulanmalıdır.

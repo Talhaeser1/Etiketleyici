@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video araçları · Etiketleyici</title>
+<link rel="stylesheet" href="/static/ortak.css">
+<link rel="stylesheet" href="/static/tasarim.css">
+<script src="/static/tema.js"></script>
+<link rel="stylesheet" href="/static/temalar.css">
+<script src="/static/ortak.js" defer></script>
+<style>
+  .sekme { display: flex; gap: 0; margin-bottom: 4px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .sekme button { flex: 1; height: 40px; border: 0; border-radius: 0; background: transparent; font: 600 15px/1 var(--baslik); color: var(--muted); }
+  .sekme button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+  .zaman { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+</style>
+</head>
+<body class="arac">
+<nav id="menu" data-aktif="/video-araclari"></nav>
+<header class="sayfa-bas"><h1>Video araçları</h1>
+  <p>Videonun bir parçasını ayrı video olarak kaydet ya da videoyu karelere ayır. Etiketlerine ve veri setine dokunmaz; çıktı yalnızca senin yazdığın yola gider.</p></header>
+<main class="duzen">
+<div>
+  <section>
+    <h2>1. Video</h2>
+    <label for="video">Video dosyasının yolu</label>
+    <div class="satir"><input type="text" id="video" placeholder="C:\...\Ornek-Veri-1-RGB.MP4"><button id="ac" style="flex:0 0 auto">Aç</button></div>
+    <div class="yard">Windows: dosyaya Shift + sağ tık › “Yol olarak kopyala”.</div>
+    <div class="meta" id="meta">Henüz video açılmadı.</div>
+  </section>
+  <section>
+    <h2>2. Ne yapılsın?</h2>
+    <div class="sekme" role="tablist">
+      <button role="tab" id="tBol" aria-selected="true">Videoyu böl</button>
+      <button role="tab" id="tKare" aria-selected="false">Karelere ayır</button>
+    </div>
+    <div class="zaman">
+      <div><label for="bas">Başlangıç</label><input type="text" id="bas" value="0:00" inputmode="decimal"></div>
+      <div><label for="bit">Bitiş</label><input type="text" id="bit" placeholder="sonuna kadar" inputmode="decimal"></div>
+    </div>
+    <div class="yard">dakika:saniye (1:30) ya da saniye (90). Bitişi boş bırakırsan videonun sonuna kadar.</div>
+    <div id="bolAyar">
+      <label for="ciktiBol">Çıktı video dosyası</label>
+      <input type="text" id="ciktiBol" placeholder="C:\...\parca.mp4">
+      <div class="kutu"><input type="checkbox" id="hassas"><label for="hassas">Kare doğruluğunda kes <span class="kucuk">(yeniden kodlar, yavaştır; kapalıyken hızlıdır ama başlangıç en yakın anahtar kareye yuvarlanır)</span></label></div>
+    </div>
+    <div id="kareAyar" hidden>
+      <label for="ciktiKare">Çıktı klasörü</label>
+      <input type="text" id="ciktiKare" placeholder="C:\...\kareler">
+      <div class="satir">
+        <div><label for="aralik">Her kaçıncı kare</label><input type="number" id="aralik" min="1" value="1"></div>
+        <div><label for="bicim">Biçim</label><select id="bicim"><option value="jpg">JPEG</option><option value="png">PNG (kayıpsız, büyük)</option></select></div>
+      </div>
+      <div class="yard" id="aralikYard">1: her kare.</div>
+      <label for="onek">Dosya adı öneki</label>
+      <input type="text" id="onek" placeholder="video adından">
+      <div class="yard">Adlar <code>önek_000123.jpg</code> biçiminde olur; sayı videodaki kare numarasıdır (Etiketleyici'nin adlandırması).</div>
+    </div>
+    <div class="kutu"><input type="checkbox" id="uzerine"><label for="uzerine">Çıktı varsa üzerine yaz / dolu klasöre devam et</label></div>
+    <div class="satir" style="margin-top:12px"><button class="ana" id="baslat">Videoyu böl</button><button id="iptal" disabled style="flex:0 0 auto">İptal</button></div>
+    <div id="hata"></div>
+  </section>
+</div>
+<div>
+  <section>
+    <h2>Durum</h2>
+    <div id="asama" class="kucuk">Bekliyor.</div>
+    <div class="cubuk"><span id="cubuk"></span></div>
+    <div class="sayilar">
+      <div class="sayi"><b id="sIslenen">–</b><span id="sIslenenAd">işlenen</span></div>
+      <div class="sayi"><b id="sKalan">–</b><span>kalan süre</span></div>
+      <div class="sayi"><b id="sTahmin">–</b><span id="sTahminAd">tahmini çıktı</span></div>
+    </div>
+    <div id="sonuc"></div>
+  </section>
+</div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sure = s => s == null ? '–' : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+const V = { bilgi: null, islem: 'bol', is: null, zaman: null };
+async function api(url, govde) {
+  const r = await fetch(url, govde === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Sunucu hatası (${r.status})`);
+  return j;
+}
+function saniye(t) {   // "1:30" -> 90, "90" -> 90, "1:02:03" -> 3723, "" -> null
+  t = String(t || '').trim().replace(',', '.');
+  if (!t) return null;
+  const p = t.split(':').map(Number);
+  if (p.some(isNaN)) return NaN;
+  return p.reduce((a, x) => a * 60 + x, 0);
+}
+function hata(m) { $('#hata').innerHTML = m ? `<div class="uyari">${esc(m)}</div>` : ''; }
+function sekme(islem) {
+  V.islem = islem;
+  $('#tBol').setAttribute('aria-selected', islem === 'bol'); $('#tKare').setAttribute('aria-selected', islem === 'kare');
+  $('#bolAyar').hidden = islem !== 'bol'; $('#kareAyar').hidden = islem !== 'kare';
+  $('#baslat').textContent = islem === 'bol' ? 'Videoyu böl' : 'Karelere ayır';
+  tahmin();
+}
+$('#tBol').onclick = () => sekme('bol'); $('#tKare').onclick = () => sekme('kare');
+function tahmin() {
+  const b = V.bilgi;
+  const n = Math.max(1, +$('#aralik').value || 1);
+  $('#aralikYard').textContent = n === 1 ? '1: her kare.' : (b ? `${n}: saniyede yaklaşık ${(b.fps / n).toFixed(1).replace('.', ',')} kare.` : `${n}: her ${n}. kare.`);
+  if (!b) { $('#sTahmin').textContent = '–'; return; }
+  const bas = saniye($('#bas').value) || 0, bit = saniye($('#bit').value) ?? b.sure_sn;
+  const s = Math.max(0, Math.min(bit, b.sure_sn) - bas);
+  if (V.islem === 'bol') { $('#sTahmin').textContent = sure(s); $('#sTahminAd').textContent = 'parça süresi'; }
+  else { $('#sTahmin').textContent = Math.ceil(s * b.fps / n).toLocaleString('tr'); $('#sTahminAd').textContent = 'kare yazılacak'; }
+}
+for (const id of ['bas', 'bit', 'aralik']) $('#' + id).oninput = tahmin;
+$('#ac').onclick = async () => {
+  hata('');
+  try {
+    const b = await api('/api/arac/video_bilgi', { yol: $('#video').value });
+    V.bilgi = b;
+    $('#meta').innerHTML = `<b>${esc(b.ad)}</b><br>${b.W}×${b.H}, ${b.fps.toFixed(2).replace('.', ',')} fps, ${b.kare.toLocaleString('tr')} kare, ${sure(b.sure_sn)}`;
+    const k = b.klasor.replace(/[\\/]+$/, ''), ay = /\\/.test(k) ? '\\' : '/';
+    if (!$('#ciktiBol').value) $('#ciktiBol').value = `${k}${ay}${b.onek}_parca.mp4`;
+    if (!$('#ciktiKare').value) $('#ciktiKare').value = `${k}${ay}${b.onek}_kareler`;
+    if (!$('#onek').placeholder || $('#onek').placeholder === 'video adından') $('#onek').placeholder = b.onek;
+    tahmin();
+  } catch (e) { V.bilgi = null; $('#meta').textContent = 'Henüz video açılmadı.'; hata(e.message); }
+};
+$('#baslat').onclick = async () => {
+  hata('');
+  if (!$('#video').value.trim()) { hata('Önce videonun yolunu yaz.'); return; }
+  const bas = saniye($('#bas').value), bit = saniye($('#bit').value);
+  if (Number.isNaN(bas) || Number.isNaN(bit)) { hata('Zamanı 1:30 ya da 90 biçiminde yaz.'); return; }
+  const govde = { islem: V.islem, video: $('#video').value, baslangic: bas || 0, bitis: bit, uzerine_yaz: $('#uzerine').checked,
+    cikti: V.islem === 'bol' ? $('#ciktiBol').value : $('#ciktiKare').value, hassas: $('#hassas').checked,
+    aralik: +$('#aralik').value || 1, bicim: $('#bicim').value, onek: $('#onek').value };
+  try { const r = await api('/api/arac/baslat', govde); V.is = r.id; izle(); } catch (e) { hata(e.message); }
+};
+$('#iptal').onclick = () => api('/api/arac/iptal', {}).catch(e => hata(e.message));
+function izle() {
+  clearInterval(V.zaman); $('#baslat').disabled = true; $('#iptal').disabled = false; $('#sonuc').innerHTML = '';
+  const tik = async () => {
+    let d; try { d = await api('/api/arac/durum?id=' + encodeURIComponent(V.is)); } catch (e) { return; }
+    const p = d.ilerleme || {}, s = d.sonuc;
+    const sn = p.birim === 'sn';
+    $('#asama').textContent = s ? ({ tamam: 'Bitti.', iptal: 'İptal edildi.', hata: 'Hata.' }[s.durum] || s.durum) : (p.asama_ad || 'Başlatılıyor…');
+    $('#cubuk').style.width = (s && s.durum === 'tamam' ? 100 : (p.toplam ? 100 * p.islenen / p.toplam : 0)) + '%';
+    $('#sIslenen').textContent = p.toplam ? (sn ? `${sure(p.islenen)} / ${sure(p.toplam)}` : `${p.islenen.toLocaleString('tr')} / ${p.toplam.toLocaleString('tr')}`) : '–';
+    $('#sIslenenAd').textContent = sn ? 'kesilen süre' : 'işlenen';
+    $('#sKalan').textContent = s ? '0:00' : (p.kalan_sn != null ? sure(p.kalan_sn) : '–');
+    if (!d.calisiyor && s) {
+      clearInterval(V.zaman); $('#baslat').disabled = false; $('#iptal').disabled = true;
+      $('#sonuc').innerHTML = s.durum === 'tamam'
+        ? `<div class="bilgi">${s.islem === 'bol' ? `<b>Parça hazır</b> (${sure(s.sure_sn)}).<br>${esc(s.yontem)}<br><code>${esc(s.dosya)}</code>`
+            : `<b>${s.yazilan.toLocaleString('tr')} kare yazıldı</b> (kare ${s.ilk_kare}–${s.son_kare}).<br><code>${esc(s.klasor)}</code>`}</div>`
+        : `<div class="${s.durum === 'iptal' ? 'bilgi' : 'uyari'}">${esc(s.mesaj || '')}</div>`;
+    }
+  };
+  tik(); V.zaman = setInterval(tik, 800);
+}
+sekme('bol');
+</script>
+</body>
+</html>

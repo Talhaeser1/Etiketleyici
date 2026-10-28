@@ -1,0 +1,135 @@
+/* ============================================================
+   MATERIAL 3 THEME (yalnızca data-theme="material")
+   ============================================================ */
+html[data-theme="material"] {
+  --bg: #f7f2fa;
+  --panel: #ffffff;
+  --line: #cac4d0;
+  --text: #1d1b20;
+  --muted: #49454f;
+  --accent: #6750a4;
+  --accent-soft: #eaddff;
+  --stage: #ece6f0;
+  --pos: #2e7d32;
+  --neg: #b3261e;
+}
+
+html[data-theme="material"] body {
+  background: #f7f2fa;
+  font-family: "Roboto", "Segoe UI", system-ui, sans-serif;
+}
+
+/* Kartlar / paneller — M3 elevation */
+html[data-theme="material"] #sol,
+html[data-theme="material"] aside,
+html[data-theme="material"] header,
+html[data-theme="material"] .panel,
+html[data-theme="material"] .kart,
+html[data-theme="material"] .model-kart,
+html[data-theme="material"] dialog,
+html[data-theme="material"] #toast,
+html[data-theme="material"] #banner,
+html[data-theme="material"] .sayilar .sayi {
+  background: #ffffff;
+  border: 1px solid #cac4d0;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.08);
+}
+
+/* Butonlar — M3 filled/outlined */
+html[data-theme="material"] .btn,
+html[data-theme="material"] button {
+  border-radius: 20px;
+  border: 1px solid #79747e;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 500;
+  transition: background .15s ease, box-shadow .15s ease;
+  min-height: 36px;
+  padding: 6px 16px;
+}
+html[data-theme="material"] .btn:hover:not(:disabled),
+html[data-theme="material"] button:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+html[data-theme="material"] .btn.ana {
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+html[data-theme="material"] .btn.ana:hover:not(:disabled) {
+  background: #7c64b8;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+
+/* Form alanları */
+html[data-theme="material"] select,
+html[data-theme="material"] input[type=number],
+html[data-theme="material"] input[type=text],
+html[data-theme="material"] textarea {
+  background: #f7f2fa;
+  border: 1px solid #79747e;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+html[data-theme="material"] select:focus,
+html[data-theme="material"] input:focus,
+html[data-theme="material"] textarea:focus {
+  border-color: var(--accent);
+  border-width: 2px;
+  outline: none;
+}
+
+/* Nav sekmeler */
+html[data-theme="material"] .ana-sekmeler button.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 8px 8px 0 0;
+  font-weight: 600;
+}
+
+/* Sidebar seçili */
+html[data-theme="material"] .item.cur {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 8px;
+}
+
+/* Tablolar */
+html[data-theme="material"] table.turlar th,
+html[data-theme="material"] table.turlar td {
+  border-color: #cac4d0;
+}
+html[data-theme="material"] table.turlar tr:hover td {
+  background: var(--accent-soft);
+}
+
+/* Erişilebilirlik: focus ring */
+html[data-theme="material"] button:focus-visible,
+html[data-theme="material"] a:focus-visible,
+html[data-theme="material"] select:focus-visible,
+html[data-theme="material"] input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  html[data-theme="material"] #sayfaGovde {
+    grid-template-columns: 1fr;
+  }
+  html[data-theme="material"] #sol,
+  html[data-theme="material"] aside {
+    width: 100%;
+  }
+}
+
+/* Scrollbar */
+html[data-theme="material"] ::-webkit-scrollbar { width: 8px; }
+html[data-theme="material"] ::-webkit-scrollbar-thumb {
+  background: #79747e;
+  border-radius: 4px;
+}
+html[data-theme="material"] ::-webkit-scrollbar-track { background: transparent; }
