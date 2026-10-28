@@ -40,7 +40,7 @@ import davranis as D
 import etiketci as E
 import kalibrasyon as K
 import oncelik as P
-import ortak as O
+from backend.utils import ortak as O
 import tunel as TN
 import takip_onizleme as TP
 import model_kutuphane as MK
@@ -48,7 +48,7 @@ import egitim_gecmisi as EGECMISI
 import video_araclari as VA
 import video_etiket as VET
 from backend.cekirdek import durum as st
-from backend.cekirdek.config import (BASE, BOYUT_ORNEK_KARE, GIZLI_ALT_ORAN, KUYRUK_SURUM, MIN_ETIKETLI,
+from backend.cekirdek.config import (AGIRLIK_KLASORU, BASE, BOYUT_ORNEK_KARE, GIZLI_ALT_ORAN, KUYRUK_SURUM, MIN_ETIKETLI,
                                      MODELLER, ONIZLEME_KALITE, ONIZLEME_KENAR, RESIM_UZANTILAR,
                                      VERI_KLASORU_DOSYASI, VERI_UZANTILAR, VIDEO_UZANTI)
 
@@ -269,7 +269,7 @@ def rol(ad):
 
 def model_secenekleri():
     # weights/ hazır ağırlıkların yeri; kökteki .pt dosyaları da eskisi gibi listelenir
-    dosyalar = [*BASE.glob("*.pt"), *O.AGIRLIK_KLASORU.glob("*.pt")]
+    dosyalar = [*BASE.glob("*.pt"), *AGIRLIK_KLASORU.glob("*.pt")]
     yerel = sorted({p.name for p in dosyalar if not p.name.lower().startswith(("sam", "mobile_sam"))})
     return MODELLER + [m for m in yerel if m not in MODELLER]
 
@@ -570,7 +570,7 @@ def tur_baslat(manuel, dis=None):
 
     baslangic = egitim_baslangici(ayar, siniflar)
     sicak = baslangic['egitilmis']
-    agirlik = O.yerel_model(baslangic['agirlik'])   # düz "yolo11n.pt" -> weights/ altındaki dosya (varsa)
+    agirlik = O.yerel_model(baslangic['agirlik'], AGIRLIK_KLASORU)   # düz "yolo11n.pt" -> weights/ altındaki dosya (varsa)
     epochs = ayar["tur_epoch"] if sicak else ayar["ilk_epoch"]
 
     tur = int(st.DURUM.get("sonraki_tur", 1))
@@ -1431,7 +1431,7 @@ def durum():
                         "val_map50": d.get("val_map50"), "cihaz": d.get("cihaz"), "batch": d.get("batch"),
                         "gecen_sn": round(time.time() - st.IS["baslangic"]),
                         "iptal_istendi": st.IS["iptal_zamani"] is not None}
-        model_yolu = BASE / O.yerel_model(ayar["model"])   # önce weights/, yoksa eskisi gibi proje kökü
+        model_yolu = BASE / O.yerel_model(ayar["model"], AGIRLIK_KLASORU)   # önce weights/, yoksa eskisi gibi proje kökü
         kume = etiketli_kume()
         sayac = sayimlar(ayar)
         return jsonify({
@@ -4148,7 +4148,7 @@ def _sahi_calistir(model_yolu, girdi, goruntuler, tile, overlap, conf, imgsz):
     try:
         from ultralytics import YOLO
         from sahi_engine import sahi_vs_normal
-        model_obj = YOLO(O.yerel_model(model_yolu))   # düz ad önce weights/ altında aranır
+        model_obj = YOLO(O.yerel_model(model_yolu, AGIRLIK_KLASORU))   # düz ad önce weights/ altında aranır
         detaylar, ilk_sahi = [], None
         for k, yol in enumerate(goruntuler):
             with st.SAHI_KILIT:
@@ -4263,7 +4263,7 @@ DESTEKLENEN_MODELLER = [
 
 def _model_var_mi(model_id):
     """Model dosyası bu bilgisayarda mevcut mu? (weights/, BASE, cwd ve ultralytics cache)."""
-    adaylar = [O.AGIRLIK_KLASORU / model_id, Path(model_id), BASE / model_id]
+    adaylar = [AGIRLIK_KLASORU / model_id, Path(model_id), BASE / model_id]
     try:
         import ultralytics
         adaylar.append(Path(ultralytics.__file__).resolve().parent.parent / model_id)

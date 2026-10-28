@@ -446,7 +446,7 @@ def ham_olculer(kutular, skorlar, siniflar, W, H, conf, kucuk_esik=32.0, yogun_d
     kesik = (bg[:, 0] <= KENAR_PAYI) | (bg[:, 1] <= KENAR_PAYI) | (bg[:, 2] >= W - KENAR_PAYI) | (bg[:, 3] >= H - KENAR_PAYI)
     ortulu = np.zeros(n, dtype=bool)
     if n > 1:
-        import ortak as O
+        from backend.utils import ortak as O
 
         iou = O.iou_matrisi(bg, bg)
         np.fill_diagonal(iou, 0.0)
@@ -538,7 +538,7 @@ def eslestir(b1, c1, b2, c2, esik=0.5):
     Döner: (eşleşme sayısı, b1 için eşleşme IoU'ları [eşleşmeyene 0], b2'de eşleşen var mı maskesi)."""
     import numpy as np
 
-    import ortak as O
+    from backend.utils import ortak as O
 
     b1 = np.asarray(b1, dtype=np.float64).reshape(-1, 4)
     b2 = np.asarray(b2, dtype=np.float64).reshape(-1, 4)
@@ -564,7 +564,7 @@ def eslesme_ciftleri(b1, b2, esik=0.5):
     Öğretmen ile öğrencinin aynı nesneye farklı sınıf deyip demediğini bulmak için kullanılır."""
     import numpy as np
 
-    import ortak as O
+    from backend.utils import ortak as O
 
     b1 = np.asarray(b1, dtype=np.float64).reshape(-1, 4)
     b2 = np.asarray(b2, dtype=np.float64).reshape(-1, 4)

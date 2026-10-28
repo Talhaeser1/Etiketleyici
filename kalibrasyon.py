@@ -337,7 +337,7 @@ def ornekler(tahmin, gercek, nc, min_skor=0.05):
     """Kalibrasyon verisi: her tahmin kutusu için (güven, doğru mu, sınıf).
     Doğru = aynı sınıftan bir gerçek kutuyla IoU >= 0,5 (her gerçek kutu en fazla bir kez, yüksek güven önce).
     Bu, mAP50'nin TP tanımıyla aynıdır; ortak.sinif_eslesmeleri ile hesaplanır, kod tekrarı yok."""
-    import ortak as O
+    from backend.utils import ortak as O
 
     es = O.sinif_eslesmeleri(tahmin, gercek, nc)
     s_l, d_l, c_l = [], [], []

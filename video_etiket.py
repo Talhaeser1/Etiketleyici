@@ -229,7 +229,7 @@ def isle(kare_kaynagi, tespit, yeniden_tespit, ayar, kaydet=None, durum=None, ip
     yasak                  kaydedilmeyecek kare numaraları (sıralı liste, ör. test karelerinin komşuları ±test_pay)
     Döner: özet sözlüğü (sayaçlar, şerit, izler)."""
     import cv2
-    import ortak as O
+    from backend.utils import ortak as O
 
     a = {**VARSAYILAN, **(ayar or {})}
     M = int(a["maks_bakis"])

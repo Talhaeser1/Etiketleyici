@@ -2,6 +2,7 @@
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2]   # proje kökü (backend/cekirdek/config.py'nin 3 üst klasörü)
+AGIRLIK_KLASORU = BASE / "weights"           # hazır model ağırlıkları (yolo11n.pt vb.); Git'e alınmaz
 
 KUYRUK_SURUM = 2   # öncelik hesabının sürümü; eskiyle kurulmuş kuyruk açılışta yeniden kurulur
 MIN_ETIKETLI = 10

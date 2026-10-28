@@ -24,8 +24,8 @@ from typing import Dict, List, Tuple, Optional, Any
 
 import numpy as np
 
-import ortak as O
-from ortak import dogal_anahtar
+from backend.utils import ortak as O
+from backend.utils.ortak import dogal_anahtar
 
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 

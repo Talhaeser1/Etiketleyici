@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import app as A  # noqa: E402
 from backend.cekirdek import durum as st  # noqa: E402
-import ortak as O  # noqa: E402
+from backend.utils import ortak as O  # noqa: E402
 
 
 @pytest.fixture()

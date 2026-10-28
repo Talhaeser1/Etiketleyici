@@ -31,17 +31,13 @@ def dogal_sirala(ogeler):
     return sorted(ogeler, key=dogal_anahtar)
 
 
-# Hazır model ağırlıkları (yolo11n.pt vb.) proje kökündeki weights/ klasöründe durur. Bu dosya başka klasöre
-# taşınırsa (refactor Adım 3: backend/utils/) bu yol da güncellenmeli.
-AGIRLIK_KLASORU = Path(__file__).resolve().parent / "weights"
-
-
-def yerel_model(model):
-    """Düz model adı ('yolo11n.pt') weights/ altında varsa o dosyanın yolunu döndürür. Yoksa değeri AYNEN döndürür:
-    Ultralytics eski davranışıyla dosyayı çalışma klasöründe arar ya da indirir. Klasör içeren yollara dokunmaz."""
+def yerel_model(model, klasor):
+    """Düz model adı ('yolo11n.pt') `klasor` altında varsa o dosyanın yolunu döndürür. Yoksa değeri AYNEN döndürür:
+    Ultralytics eski davranışıyla dosyayı çalışma klasöründe arar ya da indirir. Klasör içeren yollara dokunmaz.
+    `klasor` çağıranın verdiği weights/ yoludur (backend.cekirdek.config.AGIRLIK_KLASORU); utils proje modülü import etmez."""
     ad = str(model or "")
-    if ad and Path(ad).name == ad and (AGIRLIK_KLASORU / ad).is_file():
-        return str(AGIRLIK_KLASORU / ad)
+    if ad and Path(ad).name == ad and (Path(klasor) / ad).is_file():
+        return str(Path(klasor) / ad)
     return model
 
 

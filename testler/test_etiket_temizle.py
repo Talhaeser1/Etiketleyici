@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import ortak as O  # noqa: E402
+from backend.utils import ortak as O  # noqa: E402
 
 
 def _k(cls=0, cx=0.5, cy=0.5, w=0.2, h=0.2):

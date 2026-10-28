@@ -28,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-import ortak as O
+from backend.utils import ortak as O
 
 KAYIT_SURUMU = 1
 ESLESME_IOU = 0.5        # açılıştaki ve kayıttaki kutu bu IoU'dan fazla örtüşürse "aynı nesne" sayılır (VOC / mAP50)

@@ -50,7 +50,7 @@ import numpy as np
 
 import kalibrasyon as K
 import oncelik as P
-import ortak as O
+from backend.utils import ortak as O
 
 
 class Iptal(Exception):
@@ -590,7 +590,7 @@ class Isci:
     def kutu_kaliteleri(self, b, s, c, on, iou_es, ogretmen_var, boyut, conf_on, W, H):
         """Her kutu için pseudo label kalitesi (PQ). Eşiğin altındaki kutular da puanlanır (kullanıcı eşiği
         düşürürse hazır olsun), ama kare puanı yalnızca gösterilen kutulardan hesaplanır."""
-        import ortak as O2
+        from backend.utils import ortak as O2
 
         n = len(b)
         pq = [0.0] * n

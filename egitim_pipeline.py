@@ -25,7 +25,8 @@ import threading
 
 import numpy as np
 
-import ortak as O
+from backend.utils import ortak as O
+from backend.cekirdek.config import AGIRLIK_KLASORU
 import kalibrasyon as K
 import oncelik as P
 
@@ -160,7 +161,7 @@ class EgitimPipeline:
         
         # Model seçimi
         if model_adi in self.DESTEKLENEN_MODELLER:
-            model_yolu = O.yerel_model(model_adi)  # önce weights/; yoksa Ultralytics indirir
+            model_yolu = O.yerel_model(model_adi, AGIRLIK_KLASORU)  # önce weights/; yoksa Ultralytics indirir
         else:
             model_yolu = model_adi  # Kullanıcı dosya yolu verdi
         
