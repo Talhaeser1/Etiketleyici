@@ -124,7 +124,7 @@ class EgitimPipeline:
     
     def _veri_hazirla(self) -> Dict:
         """Veriyi YOLO formatına dönüştürür."""
-        from veri_hazirla import veri_hazirla
+        from backend.servisler.veri.veri_hazirla import veri_hazirla
         
         images = self.config["images"]
         labels = self.config.get("labels", images)

@@ -36,7 +36,7 @@ def dataset_oneri_hesapla(images):
     except Exception:
         n = 0
     try:
-        from veri_hazirla import onerilen_oran
+        from backend.servisler.veri.veri_hazirla import onerilen_oran
         oneri, mesaj = onerilen_oran(n)
         return oneri, mesaj
     except Exception:

@@ -55,7 +55,7 @@ def ayar_hazirla(data, cfg, siniflar, egitim=False):
             raise ValueError('Model girdi boyutu 32’nin katı olmalı (640, 960, 1280, 1600, 1920).')
         if not str(d.get('model', '')).strip():
             raise ValueError('Eğitilecek modeli seç.')
-        from veri_hazirla import veri_analiz_et, bolme_yap, goruntu_adlari, veri_dogru_mu
+        from backend.servisler.veri.veri_hazirla import veri_analiz_et, bolme_yap, goruntu_adlari, veri_dogru_mu
         img, lbl = Path(d['images']), Path(d['labels'])
         valid = [n for n in goruntu_adlari(img) if veri_dogru_mu(img/n, lbl/(Path(n).stem+'.txt'))[0]]
         if not all(bolme_yap(valid, oran, d['seed'])):
@@ -149,7 +149,7 @@ def worker(kind, root):
     try:
         progress('hazırlık', 1, 'Görüntüler özgün çözünürlükte kopyalanıyor.')
         if kind == 'dataset':
-            from veri_hazirla import veri_hazirla
+            from backend.servisler.veri.veri_hazirla import veri_hazirla
             report = veri_hazirla(cfg['images'], cfg['labels'], cfg['cikti_klasoru'], cfg['oranlar'], cfg['seed'], cfg['siniflar'])
             result = dict(ok=True, basarili=True, rapor=report)
         else:
