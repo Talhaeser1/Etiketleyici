@@ -11,7 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import kalibrasyon as K  # noqa: E402
+from backend.servisler.aktif_ogrenme import kalibrasyon as K  # noqa: E402
 
 
 def _veri(n, egim, kayma=0.0, tohum=0):

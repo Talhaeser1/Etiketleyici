@@ -48,8 +48,8 @@ from pathlib import Path
 
 import numpy as np
 
-import kalibrasyon as K
-import oncelik as P
+from backend.servisler.aktif_ogrenme import kalibrasyon as K
+from backend.servisler.aktif_ogrenme import oncelik as P
 from backend.utils import ortak as O
 
 

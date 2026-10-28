@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import oncelik as P  # noqa: E402
+from backend.servisler.aktif_ogrenme import oncelik as P  # noqa: E402
 
 BAGLAM = {"siniflar": ["insan", "tasit"], "sinif_sayim": {"0": 2000, "1": 50}}
 AGIRLIK = P.varsayilan_agirliklar()

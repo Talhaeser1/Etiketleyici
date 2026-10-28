@@ -27,8 +27,8 @@ import numpy as np
 
 from backend.utils import ortak as O
 from backend.cekirdek.config import AGIRLIK_KLASORU
-import kalibrasyon as K
-import oncelik as P
+from backend.servisler.aktif_ogrenme import kalibrasyon as K
+from backend.servisler.aktif_ogrenme import oncelik as P
 
 
 class EgitimPipeline:
