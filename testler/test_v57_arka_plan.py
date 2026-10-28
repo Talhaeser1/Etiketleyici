@@ -34,7 +34,7 @@ def _sahte_moduller(monkeypatch, gecikme=0.0, olay=None):
                 {"kutular": [{"x1": 1, "y1": 1, "x2": 5, "y2": 5, "cls": 0, "score": 0.9}]})
 
     monkeypatch.setitem(sys.modules, "ultralytics", types.SimpleNamespace(YOLO=SahteYOLO))
-    monkeypatch.setitem(sys.modules, "sahi_engine", types.SimpleNamespace(sahi_vs_normal=sahi_vs_normal))
+    monkeypatch.setitem(sys.modules, "backend.servisler.model.sahi_engine", types.SimpleNamespace(sahi_vs_normal=sahi_vs_normal))
 
 
 def _goruntuler(d, n):

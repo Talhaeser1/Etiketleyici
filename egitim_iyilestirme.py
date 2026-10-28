@@ -5,7 +5,7 @@ from typing import Dict, List, Any
 def egitim_iyilestirme_raporu(metrics: Dict[str, Any],
                               veri_kalite: Dict[str, Any] = None,
                               hard_examples: List[Dict[str, Any]] = None) -> Dict[str, Any]:
-    from model_analiz import performans_analizi, iyilestirme_onerileri
+    from backend.servisler.model.model_analiz import performans_analizi, iyilestirme_onerileri
     pa = performans_analizi(metrics or {})
     oneriler = iyilestirme_onerileri(metrics or {})
     # veri kalitesine göre ek öneriler

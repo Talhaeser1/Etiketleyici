@@ -43,7 +43,7 @@ import oncelik as P
 from backend.utils import ortak as O
 import tunel as TN
 import takip_onizleme as TP
-import model_kutuphane as MK
+from backend.servisler.model import model_kutuphane as MK
 import egitim_gecmisi as EGECMISI
 import video_araclari as VA
 import video_etiket as VET
@@ -4147,7 +4147,7 @@ def _sahi_onizleme(model_obj, yol, sahi):
 def _sahi_calistir(model_yolu, girdi, goruntuler, tile, overlap, conf, imgsz):
     try:
         from ultralytics import YOLO
-        from sahi_engine import sahi_vs_normal
+        from backend.servisler.model.sahi_engine import sahi_vs_normal
         model_obj = YOLO(O.yerel_model(model_yolu, AGIRLIK_KLASORU))   # düz ad önce weights/ altında aranır
         detaylar, ilk_sahi = [], None
         for k, yol in enumerate(goruntuler):
@@ -4243,7 +4243,7 @@ def api_sahi_iptal():
 @app.get("/api/sahi_oneri")
 def api_sahi_oneri():
     try:
-        from sahi_analiz import sahi_onerisi
+        from backend.servisler.model.sahi_analiz import sahi_onerisi
         return jsonify(ok=True, **sahi_onerisi(int(request.args.get("w", 0)), int(request.args.get("h", 0)),
                                                float(request.args.get("kucuk_oran", 0.0))))
     except Exception as e:

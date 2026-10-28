@@ -13,7 +13,7 @@ import numpy as np
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
 
-import model_kutuphane as MK  # noqa: E402
+from backend.servisler.model import model_kutuphane as MK  # noqa: E402
 import video_araclari as VA  # noqa: E402
 
 W, H, FPS, N = 160, 120, 30, 90
@@ -154,7 +154,7 @@ def test_model_ekle_hatalar():
 
 def test_araclar_etiket_ve_yolo_koduna_bagli_degil():
     import subprocess
-    kod = ("import sys, video_araclari, model_kutuphane; yasak=[m for m in ('ultralytics','torch','video_etiket','egitim') if m in sys.modules];"
+    kod = ("import sys, video_araclari; from backend.servisler.model import model_kutuphane; yasak=[m for m in ('ultralytics','torch','video_etiket','egitim') if m in sys.modules];"
            "assert not yasak, yasak; print('temiz')")
     r = subprocess.run([sys.executable, "-c", kod], cwd=str(KOK), capture_output=True, text=True)
     assert r.returncode == 0 and "temiz" in r.stdout, r.stdout + r.stderr
