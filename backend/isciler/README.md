@@ -1,0 +1,37 @@
+# isciler
+
+## Bu klasör ne için?
+Sunucunun **ayrı bir süreç** olarak başlattığı uzun işler. Böylece bir eğitim ya da video işi çökse bile etiketleme
+arayüzü çalışmaya devam eder ve iş iptal edilebilir. Refactor Adım 3'te kökteki dört işçi buraya taşındı.
+
+## İçindeki dosyalar
+- `egitim.py` — aktif öğrenme eğitim işçisi: `--is` (bir tur: parçalama, eğitim, test, tahmin), `--video`
+  (video testi), `--analiz` (Kılavuz için test tahmini). Sonuç ve ilerlemeyi iş klasörüne yazar.
+- `video_etiket.py` — videoyu etiketle (v4.4, `KOD_SURUMU`): best.pt ile kareleri etiketler, kaçırılan karelerde
+  kutuları tamamlar; "sadece videoda göster" modunda hiçbir şey kaydetmez. Giriş: `--is`.
+- `takip_onizleme.py` — etiketli video önizleme (v4.6, `SURUM`): doğru etiketleri videoda gösterir, etiketsiz
+  karelerde kutuyu takip eder. Otomatik etiketleme değildir; etiket klasörüne yazmaz. Giriş: `--is`.
+- `video_araclari.py` — video bölme ve kareye bölme (v4.7, `SURUM`); YOLO çalıştırmaz, etikete yazmaz. Giriş: `--is`.
+- `__init__.py` — paket işareti.
+
+## Buraya ne girer, ne girmez?
+Girer: sunucunun `subprocess` ile başlattığı, kendi `--is` dosyasından okuyan işler. Girmez: sunucu sürecinde
+çalışan iş mantığı (`servisler/`), HTTP (`api/`). Web eğitim işçisi bilerek `servisler/egitim/web_egitim.py`'dedir.
+
+## Bağımlılıklar
+`egitim.py` → `utils.ortak`, `servisler.aktif_ogrenme` (kalibrasyon K, oncelik P). `video_etiket.py` → `utils.ortak`,
+`isciler.egitim.cokme_korumasi`, `isciler.takip_onizleme` (fonksiyon içinde). `takip_onizleme.py`, `video_araclari.py`
+proje modülü import etmez. `app.py` sabit/fonksiyon kullanır: `TP` (takip), `VA` (video araçları), `VET` (video etiket).
+
+## Dikkat
+- Başlatma biçimi: `python -u -m backend.isciler.<ad> --is <iş.json>`, `cwd` = proje kökü (app.py böyle başlatır).
+  Dosya yoluyla (`python backend\isciler\egitim.py`) çalıştırma: `backend.*` importları bulunamaz.
+- İşçiler sunucunun belleğini GÖRMEZ: `backend.cekirdek.durum`'u ve `api/`'yi asla import etmemeli. Gerekeni iş
+  dosyasından okur, sonucu dosyaya yazar.
+- `takip_onizleme` ve `video_araclari`, `video_etiket` / `egitim` / ultralytics / torch'u yüklememeli; testler
+  (`test_takip_onizleme.py`, `test_v47.py`) bunu tam modül adıyla denetler.
+- `/api/surum`, `video_etiket.py` ve `takip_onizleme.py`'nin yeni yollarını gösterir; işçiler sonuçlarına
+  `kod_yolu` olarak kendi dosya yolunu yazar.
+
+## İleride yapılabilecekler
+- İşçilerin iş/sonuç dosyası okuma-yazması kendi içlerinde; ileride `depolama/`'ya ayrılabilir.

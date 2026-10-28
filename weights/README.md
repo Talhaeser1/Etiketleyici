@@ -15,9 +15,10 @@ turlarının çıktısı (`best.pt`, `last.pt`; veri setinin çalışma klasör�
 Modeller sayfasından eklenen kendi modellerin (çalışma klasöründeki `modeller/` kütüphanesine kopyalanır).
 
 ## Bağımlılıklar
-Kod içermez. `ortak.py` bu klasörü `AGIRLIK_KLASORU` olarak tanımlar; `ortak.yerel_model()` düz bir model adı
-verildiğinde önce buraya bakar. Kullananlar: `app.py` (aktif öğrenme işi, SAHI, model listesi, "model var mı"
-kontrolü, `/api/durum`) ve `egitim_pipeline.py` (web eğitim işçisi).
+Kod içermez. `backend/cekirdek/config.py` bu klasörü `AGIRLIK_KLASORU` olarak tanımlar;
+`backend.utils.ortak.yerel_model(model, AGIRLIK_KLASORU)` düz bir model adı verildiğinde önce buraya bakar.
+Kullananlar: `app.py` (aktif öğrenme işi, SAHI, model listesi, "model var mı" kontrolü, `/api/durum`) ve
+`backend/servisler/egitim/egitim_pipeline.py` (web eğitim işçisi).
 
 ## Dikkat
 - `.pt` dosyaları Git'e alınmaz (`.gitignore` içinde `*.pt`). Bilgisayar değiştirirken bu dosyaları elle kopyala.
@@ -31,4 +32,4 @@ kontrolü, `/api/durum`) ve `egitim_pipeline.py` (web eğitim işçisi).
 
 ## İleride yapılabilecekler
 - İndirmeleri doğrudan bu klasöre yönlendirmek (davranış değişikliği olduğu için yapılmadı).
-- `AGIRLIK_KLASORU` tanımı, `ortak.py` taşınınca (Adım 3) `backend/cekirdek/config.py`'ye geçmeli.
+- Kılavuz sayfasındaki "YOLO modelini indir" komutu dosyayı proje köküne koyar; çalışır, ama `weights/`'e yönlendirilebilir.

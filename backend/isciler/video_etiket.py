@@ -562,7 +562,7 @@ def yolo_fonksiyonlari(agirlik, ayar, siniflar, cihaz):
 
 def main():
     try:
-        from egitim import cokme_korumasi   # Windows: çökme penceresi açılmasın, yığın log'a yazılsın
+        from backend.isciler.egitim import cokme_korumasi   # Windows: çökme penceresi açılmasın, yığın log'a yazılsın
         cokme_korumasi()
     except Exception:  # noqa: BLE001
         pass
@@ -663,7 +663,7 @@ def video_goster_main(job, d):
     KESİN: veri setine, etiket klasörüne, etiketleyici listelerine HİÇBİR ŞEY yazılmaz. kaydet fonksiyonu hiç verilmez;
     iş dosyasında veri seti yolu bile yoktur. Yazılan tek yer: <iş>/output/ (etiketli_video.mp4 + analiz/)."""
     import cv2
-    import takip_onizleme as TP   # yalnızca video yazıcı ve çizim (etikete dokunmaz)
+    from backend.isciler import takip_onizleme as TP   # yalnızca video yazıcı ve çizim (etikete dokunmaz)
 
     cikti = d / "output"
     (cikti / "analiz").mkdir(parents=True, exist_ok=True)

@@ -1,3 +1,13 @@
+## Refactor Adım 3 — Mevcut dosyalar backend/ altına
+
+- Kökteki 25 Python modülü ve `core/logger.py` katmanlarına taşındı; kökte yalnızca `app.py` kaldı.
+- İşçiler artık `python -u -m backend.isciler.<ad>` ile başlatılır (`cwd` = proje kökü, önceden de öyleydi).
+- Web eğitim işçisi `python -m backend.servisler.egitim.web_egitim` ile başlatılır; proje kökü `PYTHONPATH`'e eklenir, `cwd` eskisi gibi verilmez.
+- `/api/surum` yeni işçi dosya yollarını gösterir.
+- Kılavuz sayfasındaki "Videodan kare çıkar" komutu: `python -m backend.servisler.video.kare_ayikla ...` (eski `python kare_ayikla.py` artık çalışmazdı).
+- Komut satırı araçları modül yoluyla: `python -m backend.servisler.veri.veri_hazirla`, `python -m backend.servisler.video.kare_ayikla`.
+- URL haritası ve endpoint adları değişmedi (112 kural).
+
 ## Refactor Adım 1 — Risksiz taşımalar
 
 - `static/` → `frontend/`. Flask `static_folder=frontend`, `static_url_path="/static"`: tarayıcı adresleri (`/static/...`) aynı.

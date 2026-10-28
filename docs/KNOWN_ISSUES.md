@@ -1,3 +1,9 @@
+## Refactor Adım 3'te fark edildi (önceden var, düzeltilmedi)
+
+- **Hiçbir yerden import edilmeyen modüller** (kullanılmayan kod olabilir; taşındı, silinmedi): `servisler/kalite/etiket_kalite.py`, `servisler/kalite/istatistik.py`, `servisler/aktif_ogrenme/aktif_ogrenme.py`, `servisler/aktif_ogrenme/hard_example.py`, `servisler/veri/dataset_islemleri.py`, `servisler/egitim/egitim_iyilestirme.py` (ve yalnızca onun kullandığı `servisler/model/model_analiz.py`), `utils/logger.py`. Eski raporlarda adı geçen bazı uçlar (ör. `/api/etiket_istatistik`) bugünkü URL haritasında yok.
+- **pytest sırasında arada bir arka plan iş parçacığı uyarısı**: bir test `veri_seti_yukle()` ile izleyici iş parçacığını başlatıyor; sonraki testler `CFG`'yi varsayılana döndürünce iş parçacığı `<proje>/calisma/durum.json` yazmaya çalışıp `FileNotFoundError` basıyor (klasör yok). Zamanlamaya bağlı; test sonuçlarını etkilemiyor (165 passed).
+- `egitim_pipeline` ↔ `web_egitim` karşılıklı import ediyor (ikisi de fonksiyon içinde, refactor öncesinden).
+
 ## Refactor Adım 2'de fark edildi (önceden var, düzeltilmedi)
 
 - Veri seti seçilmeden `GET /api/davranis.csv` ve `GET /api/davranis_ozet` 500 döner: `CFG["davranis"]` yalnızca `veri_seti_yukle()` içinde kurulur, öncesinde `KeyError: 'davranis'`. Adım 1 kodunda da aynı (bütün parametresiz GET uçları iki adımda karşılaştırıldı). Refactor davranış değiştirmediği için dokunulmadı.

@@ -14,7 +14,7 @@ import numpy as np
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
 
-import takip_onizleme as T  # noqa: E402
+from backend.isciler import takip_onizleme as T  # noqa: E402
 
 W, H, N = 320, 240, 60
 RNG = np.random.default_rng(7)
@@ -163,11 +163,11 @@ def test_bilinmeyen_yontem_hata_verir():
 
 def test_otomatik_etiketleme_ve_yolo_koduyla_bagi_yok():
     """Ayrılık: bu modül video_etiket / egitim / ultralytics / torch içe aktarmaz."""
-    kod = ("import sys, takip_onizleme; yasak = [m for m in ('video_etiket', 'egitim', 'backend.servisler.aktif_ogrenme.oncelik', 'backend.servisler.aktif_ogrenme.kalibrasyon', 'ultralytics', 'torch') "
+    kod = ("import sys, backend.isciler.takip_onizleme; yasak = [m for m in ('backend.isciler.video_etiket', 'backend.isciler.egitim', 'backend.servisler.aktif_ogrenme.oncelik', 'backend.servisler.aktif_ogrenme.kalibrasyon', 'ultralytics', 'torch') "
            "if m in sys.modules]; assert not yasak, yasak; print('temiz')")
     r = subprocess.run([sys.executable, "-c", kod], cwd=str(KOK), capture_output=True, text=True)
     assert r.returncode == 0 and "temiz" in r.stdout, r.stdout + r.stderr
-    kaynak = (KOK / "takip_onizleme.py").read_text(encoding="utf-8")
+    kaynak = (KOK / "backend" / "isciler" / "takip_onizleme.py").read_text(encoding="utf-8")
     assert "import video_etiket" not in kaynak and "import egitim" not in kaynak and "from ultralytics" not in kaynak
 
 
@@ -220,7 +220,8 @@ def _calistir_is(d, job):
     (d / "is").mkdir(exist_ok=True)
     job = {"is_dizini": str(d / "is"), **job}
     (d / "is" / "is.json").write_text(json.dumps(job), encoding="utf-8")
-    return subprocess.run([sys.executable, str(KOK / "takip_onizleme.py"), "--is", str(d / "is" / "is.json")], capture_output=True, text=True)
+    return subprocess.run([sys.executable, "-m", "backend.isciler.takip_onizleme", "--is", str(d / "is" / "is.json")],
+                          cwd=str(KOK), capture_output=True, text=True)
 
 
 def _etiket_yaz(lbl, onek, kareler_):

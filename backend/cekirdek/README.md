@@ -7,7 +7,7 @@ buraya taşındı. Ayrı klasör olması, ileride taşınacak her modülün ayn�
 ulaşmasını sağlar.
 
 ## İçindeki dosyalar
-- `config.py` — `BASE` (proje kökü), `MODELLER`, `MIN_ETIKETLI`, `KUYRUK_SURUM`, `ONIZLEME_KALITE`,
+- `config.py` — `BASE` (proje kökü), `AGIRLIK_KLASORU` (`weights/`), `MODELLER`, `MIN_ETIKETLI`, `KUYRUK_SURUM`, `ONIZLEME_KALITE`,
   `ONIZLEME_KENAR`, `GIZLI_ALT_ORAN`, `BOYUT_ORNEK_KARE`, uzantı kümeleri (`VIDEO_UZANTI`, `RESIM_UZANTILAR`,
   `VERI_UZANTILAR`) ve `VERI_KLASORU_DOSYASI`.
 - `durum.py` — paylaşılan durum: `CFG`, `KILIT`, `DURUM`, `ROL`, iş sözlükleri (`IS`, `ANALIZ`, `VIDEO`, `VE`,
@@ -22,7 +22,8 @@ Girer: her katmanın ihtiyaç duyduğu sabitler, paylaşılan durum ve ileride `
 
 ## Bağımlılıklar
 `config.py` yalnızca `pathlib`, `durum.py` `threading` ve `config.BASE` kullanır; başka proje modülü import
-edilmez. Kullananlar: kökteki `app.py` ve app'i test eden testler.
+edilmez. `durum.py`'yi kullananlar: `app.py` ve app'i test eden 6 test. `config.py`'yi kullananlar: `app.py`,
+`servisler/egitim/egitim_pipeline.py` (`AGIRLIK_KLASORU`), `servisler/egitim/web_egitim.py` (`BASE`).
 
 ## Dikkat
 - Durum HER YERDE `from backend.cekirdek import durum as st` ile, `st.CFG`, `st.DURUM` şeklinde kullanılır.
@@ -32,7 +33,5 @@ edilmez. Kullananlar: kökteki `app.py` ve app'i test eden testler.
   kopyasını tutar, bu yüzden testler `A.MIN_ETIKETLI`'yi yamalar.
 - `BASE = Path(__file__).resolve().parents[2]`: bu dosya taşınırsa düzeltilmeli. `CFG["calisma"]` varsayılanı
   ve `VERI_KLASORU_DOSYASI` proje kökünü göstermeye devam eder.
-- İşçiler (ayrı süreçler) `durum.py`'yi görmez ve import etmemeli: sunucunun belleği orada değil.
-
-## İleride yapılabilecekler
-- `weights/` yolu (`AGIRLIK_KLASORU`) şimdilik `ortak.py`'de; `ortak.py` taşınınca (Adım 3) buraya geçebilir.
+- İşçiler (ayrı süreçler) `durum.py`'yi görmez ve import etmemeli: sunucunun belleği orada değil. `config.py`'yi
+  kullanabilirler (durum taşımaz).

@@ -25,7 +25,8 @@ Girer: `test_*.py` adlı pytest testleri ve doğrulama betikleri. Girmez: uygula
 (`scripts/`). pytest testi olmayan bir `test_*.py` eklenirse `conftest.py`'deki `collect_ignore` listesine yaz.
 
 ## Bağımlılıklar
-Testler proje kökünü `sys.path`'e ekleyip kökteki modülleri (`app`, `ortak`, `etiketci` ...) import eder.
+Testler proje kökünü `sys.path`'e ekleyip `app`'i ve `backend` paketlerini (`from backend.servisler.ekip import
+etiketci as E` gibi, eski kısaltmalarla) import eder; ortak durumu `backend.cekirdek.durum as st` üzerinden yamalar.
 `duman_testi.py` kökteki `app.py`'yi ayrı süreçte başlatır. Bu klasörü hiçbir uygulama kodu kullanmaz.
 
 ## Dikkat
@@ -40,3 +41,6 @@ Testler proje kökünü `sys.path`'e ekleyip kökteki modülleri (`app`, `ortak`
   eğitimli pipeline testi (`test_v58_web_egitim.py`) yeterli sayılır.
 - `test_v58_web_egitim.py::test_pipeline_failure_is_reported_not_404` işçiyi 10 sn bekler; Windows'ta yavaş
   olabilir, ayrıca da çalıştırılır.
+- Modül adına bakan denetimler tam adı kullanmalı: `sys.modules["backend.servisler.model.sahi_engine"]`, yasak modül
+  listeleri (`backend.isciler.egitim` ...). Kısa ad (`egitim`) artık hiç yüklenmediği için denetim boşa geçer.
+  İşçiler testte de `-m backend.isciler.<ad>` ve `cwd` = proje kökü ile başlatılır.

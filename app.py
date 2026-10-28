@@ -42,11 +42,11 @@ from backend.servisler.aktif_ogrenme import kalibrasyon as K
 from backend.servisler.aktif_ogrenme import oncelik as P
 from backend.utils import ortak as O
 from backend.servisler import tunel as TN
-import takip_onizleme as TP
+from backend.isciler import takip_onizleme as TP
 from backend.servisler.model import model_kutuphane as MK
 from backend.servisler.egitim import egitim_gecmisi as EGECMISI
-import video_araclari as VA
-import video_etiket as VET
+from backend.isciler import video_araclari as VA
+from backend.isciler import video_etiket as VET
 from backend.cekirdek import durum as st
 from backend.cekirdek.config import (AGIRLIK_KLASORU, BASE, BOYUT_ORNEK_KARE, GIZLI_ALT_ORAN, KUYRUK_SURUM, MIN_ETIKETLI,
                                      MODELLER, ONIZLEME_KALITE, ONIZLEME_KENAR, RESIM_UZANTILAR,
@@ -605,7 +605,7 @@ def tur_baslat(manuel, dis=None):
     env = os.environ.copy()
     env.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
     try:
-        proc = subprocess.Popen([sys.executable, "-u", str(BASE / "egitim.py"), "--is", str(tdir / "is.json")],
+        proc = subprocess.Popen([sys.executable, "-u", "-m", "backend.isciler.egitim", "--is", str(tdir / "is.json")],
                                 cwd=str(BASE), stdout=log, stderr=subprocess.STDOUT, env=env)
     except OSError as e:
         log.close()
@@ -1833,7 +1833,7 @@ def video_baslat(vid):
         env = os.environ.copy()
         env.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
         try:
-            proc = subprocess.Popen([sys.executable, "-u", str(BASE / "egitim.py"), "--video", str(d / "is.json")],
+            proc = subprocess.Popen([sys.executable, "-u", "-m", "backend.isciler.egitim", "--video", str(d / "is.json")],
                                     cwd=str(BASE), stdout=log, stderr=subprocess.STDOUT, env=env)
         except OSError as e:
             log.close()
@@ -2093,7 +2093,7 @@ def video_etiket_baslat():
         env = os.environ.copy()
         env.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
         try:
-            proc = subprocess.Popen([sys.executable, "-u", str(BASE / "video_etiket.py"), "--is", str(d / "is.json")],
+            proc = subprocess.Popen([sys.executable, "-u", "-m", "backend.isciler.video_etiket", "--is", str(d / "is.json")],
                                     cwd=str(BASE), stdout=log, stderr=subprocess.STDOUT, env=env)
         except OSError as e:
             log.close()
@@ -2347,7 +2347,8 @@ def takip_kontrol():
 def surum_bilgisi():
     """Çalışan kodun sürümü ve klasörü. Sayfalar bunu gösterir: eski klasörden başlatıldıysa hemen görülsün."""
     return jsonify(surum=VET.KOD_SURUMU, kod_klasoru=str(BASE),
-                   video_etiket=str(BASE / "video_etiket.py"), takip_onizleme=str(BASE / "takip_onizleme.py"))
+                   video_etiket=str(BASE / "backend" / "isciler" / "video_etiket.py"),
+                   takip_onizleme=str(BASE / "backend" / "isciler" / "takip_onizleme.py"))
 
 
 @app.get("/takip-onizleme")
@@ -2434,7 +2435,7 @@ def takip_baslat():
         env = os.environ.copy()
         env.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
         try:
-            proc = subprocess.Popen([sys.executable, "-u", str(BASE / "takip_onizleme.py"), "--is", str(d / "is.json")],
+            proc = subprocess.Popen([sys.executable, "-u", "-m", "backend.isciler.takip_onizleme", "--is", str(d / "is.json")],
                                     cwd=str(BASE), stdout=log, stderr=subprocess.STDOUT, env=env)
         except OSError as e:
             log.close()
@@ -2627,7 +2628,7 @@ def arac_baslat():
         env = os.environ.copy()
         env.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
         try:
-            proc = subprocess.Popen([sys.executable, "-u", str(BASE / "video_araclari.py"), "--is", str(d / "is.json")],
+            proc = subprocess.Popen([sys.executable, "-u", "-m", "backend.isciler.video_araclari", "--is", str(d / "is.json")],
                                     cwd=str(BASE), stdout=log, stderr=subprocess.STDOUT, env=env)
         except OSError as e:
             log.close()
@@ -3210,7 +3211,7 @@ def analiz_hazirla():
         env = os.environ.copy()
         env.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
         try:
-            proc = subprocess.Popen([sys.executable, "-u", str(BASE / "egitim.py"), "--analiz", str(calisma("analiz_is.json"))],
+            proc = subprocess.Popen([sys.executable, "-u", "-m", "backend.isciler.egitim", "--analiz", str(calisma("analiz_is.json"))],
                                     cwd=str(BASE), stdout=log, stderr=subprocess.STDOUT, env=env)
         except OSError as e:
             log.close()

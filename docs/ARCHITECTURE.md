@@ -1,3 +1,11 @@
+## Refactor Adım 3 — Modül yerleşimi
+
+- `backend/utils/` (`ortak`, `logger`), `backend/servisler/{veri,kalite,model,aktif_ogrenme,ekip,egitim,video}/` ve `servisler/tunel.py`, `backend/isciler/` (`egitim`, `video_etiket`, `takip_onizleme`, `video_araclari`). Her klasörün README'si dosyaları ve bağımlılıkları listeler.
+- `app.py` modül kısaltmalarını korur (`from backend.servisler.ekip import etiketci as E` ...); gövdesi değişmedi.
+- `AGIRLIK_KLASORU` `backend/cekirdek/config.py`'de; `ortak.yerel_model(model, klasor)` klasörü parametre olarak alır (utils proje modülü import etmez).
+- İşçiler `cekirdek.durum` ve `api` import etmez (denetlendi); `servisler` → `isciler` sabit/fonksiyon kullanımı plan kuralına uygun.
+- `core/` klasöründe yalnızca `__init__.py` kaldı (silinmedi).
+
 ## Refactor Adım 2 — backend/ iskeleti ve çekirdek
 
 - `backend/` paketi ve alt paketleri oluşturuldu (`api`, `servisler/*`, `isciler`, `depolama`, `utils`; şimdilik boş).

@@ -1,3 +1,9 @@
+## Refactor Adım 3
+
+- Her grup sonrası: pytest (165), adım doğrulaması (4 sayfa, etiket kaydet/oku, etiketçi 403), `app.url_map` ve 47 parametresiz GET ucunun iki durumda (veri yok / geçici veri seti) durum kodu taraması Adım 2 ile karşılaştırıldı: fark yok.
+- Test başvuruları yeni yollara: importlar (kısaltmalar aynı), `sys.modules["backend.servisler.model.sahi_engine"]`, yasak modül listeleri tam adla (`test_takip_onizleme`, `test_v47`), takip işçisi testte `-m backend.isciler.takip_onizleme` + `cwd` proje kökü.
+- İşçi başlatma: 6 işçi komutu app.py'nin kullandığı biçimde başlatıldı; hepsi importlarını yükleyip kendi "iş dosyası okunamadı" hatasına ulaştı. Web işçisi başka bir `cwd`'den `PYTHONPATH` ile çalıştı. Gerçek YOLO eğitimi / video işi çalıştırılmadı.
+
 ## Refactor Adım 2
 
 - Ortak durum `app` modülünden `backend.cekirdek.durum`'a taşındığı için 6 test dosyası (`test_etiketci_yetki`, `test_sinif_yonetimi`, `test_v510_egitim_gecmisi`, `test_v511_model_devam`, `test_v57_arka_plan`, `test_v58_web_egitim`) durumu `st` üzerinden okur/yamalar: `A.CFG` → `st.CFG`, `monkeypatch.setattr(A, "CFG", ...)` → `setattr(st, "CFG", ...)`. Doğrulamalar (assert'ler) değişmedi. Sabitler (`MIN_ETIKETLI` vb.) ve fonksiyonlar `A` üzerinden yamalanmaya devam eder.

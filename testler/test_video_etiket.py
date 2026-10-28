@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import video_etiket as V  # noqa: E402
+from backend.isciler import video_etiket as V  # noqa: E402
 
 W, H, N = 320, 240, 60
 RNG = np.random.default_rng(7)
