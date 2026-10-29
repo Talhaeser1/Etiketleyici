@@ -7,6 +7,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import app as A
+from backend.depolama.etiketler import etiket_degisti
 from backend.cekirdek import durum as st
 from backend.servisler.ekip import etiketci as E
 
@@ -24,7 +25,7 @@ def ortam(tmp_path, monkeypatch, yama):
     monkeypatch.setattr(st, "DURUM", {"test_onay": True, "turlar": [], "model_etiket": [], "test": ["test.png"]})
     monkeypatch.setattr(st, "ROL", {"test": {"test.png"}, "tampon": set()})
     yama("read_classes", lambda: ["nesne"])
-    A.etiket_degisti()
+    etiket_degisti()
     return A.app.test_client(), depo, lab
 
 
@@ -73,7 +74,7 @@ def test_model_etiketi_inceleme_sonrasi_onaylanir(ortam):
     ece = _guest(A.app.test_client(), anahtar)
     (lab / "kare.txt").write_text("0 0.5 0.5 0.1 0.1\n")
     st.DURUM["model_etiket"] = ["kare.png"]
-    A.etiket_degisti()
+    etiket_degisti()
     kutu = {"boxes": [{"cls": 0, "cx": 0.4, "cy": 0.4, "w": 0.2, "h": 0.2}]}
     assert ece.post("/api/labels/kare.png", json=kutu).status_code == 200
     assert (lab / "kare.txt").read_text() == "0 0.5 0.5 0.1 0.1\n"

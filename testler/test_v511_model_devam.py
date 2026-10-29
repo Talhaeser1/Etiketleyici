@@ -4,7 +4,10 @@ import sys
 import json
 import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import subprocess
 import app as A
+from backend.servisler.ayarlar import AYAR_TANIM
+from backend.servisler.egitim.tur import egitim_baslangici, tur_baslat
 from backend.cekirdek import durum as st
 
 
@@ -19,13 +22,13 @@ def model(tmp_path, monkeypatch, yama):
     ayar={'model':'yolo11m.pt','parca':1024}
     yama('ayarlar_oku',lambda:ayar)
     yama('read_classes',lambda:['insan','tasit'])
-    yama('gpu_mesgul',lambda:None)
+    yama('gpu_mesgul',lambda:None,kaynak='backend.api.egitim_pipeline')
     return ayar,record,weight
 
 
 def test_pipeline_weight_is_used_even_when_tile_size_differs(model):
     a,r,w=model
-    b=A.egitim_baslangici(a,['insan','tasit'])
+    b=egitim_baslangici(a,['insan','tasit'])
     assert b['egitilmis'] and b['agirlik']==str(w)
     assert b['tam_kare'] and b['imgsz']==640 and b['genislik']==0
 
@@ -37,7 +40,7 @@ def test_incompatible_record_not_used(model,change):
     if change=='selected_model':a['model']='yolo11n.pt'
     if change=='missing':r['model_mevcut']=False
     if change=='failed':r['durum']='hata'
-    assert not A.egitim_baslangici(a,['insan','tasit'])['egitilmis']
+    assert not egitim_baslangici(a,['insan','tasit'])['egitilmis']
 
 
 def test_inference_only_uses_existing_worker_without_training(model,monkeypatch,yama):
@@ -52,9 +55,9 @@ def test_inference_only_uses_existing_worker_without_training(model,monkeypatch,
 
 def test_inference_only_rejects_busy_or_missing_model(model,monkeypatch,yama):
     c=A.app.test_client()
-    yama('gpu_mesgul',lambda:'Eğitim')
+    yama('gpu_mesgul',lambda:'Eğitim',kaynak='backend.api.egitim_pipeline')
     assert c.post('/api/mevcut_model_oneri',json={}).status_code==409
-    yama('gpu_mesgul',lambda:None)
+    yama('gpu_mesgul',lambda:None,kaynak='backend.api.egitim_pipeline')
     model[1]['model_mevcut']=False
     assert c.post('/api/mevcut_model_oneri',json={}).status_code==400
 
@@ -63,13 +66,13 @@ def test_active_model_remains_reusable_after_tile_change(model,monkeypatch,yama)
     a,r,w=model
     yama('egitim_kayitlari',lambda *args:[])
     st.DURUM['son_basarili']={'model':a['model'],'siniflar':['insan','tasit'],'parca':640,'agirlik':str(w)}
-    assert A.egitim_baslangici(a,['insan','tasit'])['agirlik']==str(w)
+    assert egitim_baslangici(a,['insan','tasit'])['agirlik']==str(w)
 
 
 @pytest.mark.parametrize('suggest_only',[False,True])
 def test_job_uses_checkpoint_and_correct_epoch_count(model,tmp_path,monkeypatch,suggest_only,yama):
     a,r,w=model
-    settings={k:v[1] for k,v in A.AYAR_TANIM.items()}
+    settings={k:v[1] for k,v in AYAR_TANIM.items()}
     settings.update(a,ilk_epoch=100,tur_epoch=7)
     yama('ayarlar_oku',lambda:settings)
     monkeypatch.setattr(st,'CFG',dict(st.CFG,calisma=tmp_path/'work',images=tmp_path,labels=tmp_path))
@@ -83,10 +86,10 @@ def test_job_uses_checkpoint_and_correct_epoch_count(model,tmp_path,monkeypatch,
     yama('rol',lambda _: 'havuz')
     yama('sinif_say_liste',lambda _: [1,0])
     yama('durum_yaz',lambda:None)
-    monkeypatch.setattr(A.subprocess,'Popen',lambda *args,**kwargs:object())
+    monkeypatch.setattr(subprocess,'Popen',lambda *args,**kwargs:object())
     (tmp_path/'one.txt').write_text('0 0.5 0.5 0.2 0.2\n')
-    dis={**A.egitim_baslangici(settings,['insan','tasit']),'ad':'pipeline_1'} if suggest_only else None
-    ok,msg=A.tur_baslat(True,dis=dis)
+    dis={**egitim_baslangici(settings,['insan','tasit']),'ad':'pipeline_1'} if suggest_only else None
+    ok,msg=tur_baslat(True,dis=dis)
     assert ok,msg
     try:
         job=json.loads((tmp_path/'work/turlar/tur_001/is.json').read_text())

@@ -8,6 +8,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from backend.servisler.egitim import egitim_gecmisi as E
 import app as A
+from backend.api.egitim_pipeline import WEB_ISLER
 from backend.cekirdek import durum as st
 
 
@@ -34,7 +35,7 @@ def history(tmp_path, monkeypatch):
     yaz(model/'egitim_ayarlari.json',cfg)
     monkeypatch.setattr(st,'CFG',dict(st.CFG,calisma=work,configured=True))
     monkeypatch.setattr(st,'_EGITIM_ONB',{'yol':None,'zaman':0,'liste':[]})
-    monkeypatch.setattr(A.WEB_ISLER,'jobs',{})
+    monkeypatch.setattr(WEB_ISLER,'jobs',{})
     # WebIsler keeps module globals as its context, so CFG changes remain visible.
     return work,job,model,result
 

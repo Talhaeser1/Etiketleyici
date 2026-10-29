@@ -16,6 +16,7 @@ KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
 
 import app as A  # noqa: E402
+from backend.servisler.model.indirme import DESTEKLENEN_MODELLER  # noqa: E402
 from backend.cekirdek import durum as st  # noqa: E402
 
 
@@ -114,7 +115,7 @@ def test_model_indirme_arka_planda(monkeypatch, yama):
     yama("_model_var_mi", lambda mid: False)
     st.MODEL_INDIRME.clear()
     c = A.app.test_client()
-    mid = A.DESTEKLENEN_MODELLER[0]["id"]
+    mid = DESTEKLENEN_MODELLER[0]["id"]
     bas = time.time()
     r = c.post("/api/model_indir", json={"id": mid})
     assert r.status_code == 202 and r.get_json()["durum"] == "indiriliyor"
@@ -138,5 +139,5 @@ def test_sahi_secici_flask_isparcaciginda_tk_acmaz(yama):
     assert c.post("/api/sahi/girdi_sec", json={"tur": "klasor"}).get_json()["ok"] is True
     assert [t for t, _ in cagrilar] == ["dosya", "klasor"]
     # Route Adım 6'da backend/api/sahi.py blueprint'ine taşındı (önceden app.py).
-    kaynak = Path(A.__file__).resolve().parent / "backend" / "api" / "sahi.py"
+    kaynak = Path(__file__).resolve().parents[1] / "backend" / "api" / "sahi.py"
     assert "tkinter" not in kaynak.read_text(encoding="utf-8").split("def api_sahi_girdi_sec")[1].split("@bp.")[0]

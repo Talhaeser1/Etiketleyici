@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pytest
 from PIL import Image
 import app as A
+from backend.api.egitim_pipeline import WEB_ISLER
 from backend.cekirdek import durum as st
 from backend.servisler.egitim.web_egitim import ayar_hazirla
 
@@ -18,8 +19,8 @@ def dataset(tmp_path, monkeypatch, yama):
         (labels/f'{i}.txt').write_text('0 0.5 0.5 0.2 0.2\n')
     monkeypatch.setattr(st,'CFG',dict(st.CFG,images=images,labels=labels,calisma=tmp_path/'work'))
     yama('read_classes',lambda:['insan'])
-    yama('gpu_mesgul',lambda:None)
-    A.WEB_ISLER.jobs.clear()
+    yama('gpu_mesgul',lambda:None,kaynak='backend.api.egitim_pipeline')
+    WEB_ISLER.jobs.clear()
     return dict(images=str(images),labels=str(labels),cikti=str(tmp_path/'output'),oranlar=[.8,.1,.1],seed=42)
 
 def wait(client, route):

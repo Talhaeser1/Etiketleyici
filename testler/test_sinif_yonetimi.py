@@ -11,6 +11,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import app as A  # noqa: E402
+from backend.api.egitim_pipeline import gpu_mesgul  # noqa: E402
+from backend.depolama.calisma import calisma  # noqa: E402
+from backend.servisler.veri.veri_seti import veri_seti_yukle  # noqa: E402
 from backend.cekirdek import durum as st  # noqa: E402
 from backend.utils import ortak as O  # noqa: E402
 
@@ -26,7 +29,7 @@ def veri(tmp_path):
     (d / "a.txt").write_text("0 0.5 0.5 0.2 0.2\n1 0.3 0.3 0.1 0.1\n", encoding="utf-8")
     (d / "b.txt").write_text("1 0.5 0.5 0.2 0.2\n1 0.7 0.7 0.1 0.1\n", encoding="utf-8")
     eski = dict(st.CFG)
-    A.veri_seti_yukle(str(d), str(d), mesgul=A.gpu_mesgul)
+    veri_seti_yukle(str(d), str(d), mesgul=gpu_mesgul)
     try:
         yield d, A.app.test_client()
     finally:
@@ -61,7 +64,7 @@ def test_sinif_ekle_otomatik_id_ve_yedek(veri):
     assert r.get_json()["siniflar"][3]["id"] == 3
     assert (d / "classes.txt").read_text(encoding="utf-8") == "insan\ntasit\nhayvan\nbisiklet\n"
     assert _etiketler(d) == onceki                                    # etiketlere dokunulmadı
-    yedekler = list(A.calisma("yedek").glob("classes_*.txt"))
+    yedekler = list(calisma("yedek").glob("classes_*.txt"))
     assert len(yedekler) == 1 and yedekler[0].read_text(encoding="utf-8") == "insan\ntasit\nhayvan\n"
 
 
@@ -79,7 +82,7 @@ def test_yeniden_adlandir_numaralar_ve_etiketler_degismez(veri):
     assert r.status_code == 200
     assert _adlar(r) == ["insan", "araba", "hayvan"]
     assert _etiketler(d) == onceki
-    assert (A.calisma("yedek")).exists()
+    assert (calisma("yedek")).exists()
     # çakışan ad ve geçersiz numara
     assert c.post("/api/siniflar/yeniden_adlandir", json={"id": 1, "ad": "insan"}).status_code == 400
     assert c.post("/api/siniflar/yeniden_adlandir", json={"id": 9, "ad": "x"}).status_code == 400
@@ -95,7 +98,7 @@ def test_kullanilmayan_son_sinif_silinir(veri):
     assert _adlar(r) == ["insan", "tasit"]
     assert (d / "classes.txt").read_text(encoding="utf-8") == "insan\ntasit\n"
     assert _etiketler(d) == onceki
-    assert len(list(A.calisma("yedek").glob("classes_*.txt"))) == 1
+    assert len(list(calisma("yedek").glob("classes_*.txt"))) == 1
 
 
 def test_kullanilan_sinif_silinemez_ve_sayi_gosterilir(veri):
@@ -106,7 +109,7 @@ def test_kullanilan_sinif_silinemez_ve_sayi_gosterilir(veri):
     assert (j["dosya"], j["kutu"]) == (2, 3)
     assert "2 etiket dosyasında 3 kutuda" in j["error"]
     assert (d / "classes.txt").read_text(encoding="utf-8") == "insan\ntasit\nhayvan\n"   # değişmedi
-    assert not A.calisma("yedek").exists()                                                  # tehlikeli işlem yapılmadı
+    assert not calisma("yedek").exists()                                                  # tehlikeli işlem yapılmadı
 
 
 def test_ortadaki_kullanilmayan_sinif_numara_kaymasin_diye_silinmez(veri):
