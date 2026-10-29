@@ -1,3 +1,10 @@
+## Refactor Adım 5 — Uygulama fabrikası
+
+- `backend.create_app()` uygulamayı kurar; importları fonksiyon içindedir (paket `__init__`'i işçilerde de çalışır,
+  işçiler Flask'ı ve `cekirdek.durum`'u yüklememeli; denetlendi).
+- `cekirdek/yetki.py` yalnızca flask ve `cekirdek.durum` import eder; `servisler.ekip.etiketci.yerel_mi` / `YONETICI`
+  `create_app` içindeki `before_request` sarmalayıcısıyla parametre olarak verilir.
+
 ## Refactor Adım 4 — Katmanlar dolduruldu
 
 - `depolama/`: `calisma`, `goruntuler`, `etiketler`, `siniflar`, `veri_klasoru` (yol hesabı ve okuma/yazma; servis çağırmaz).

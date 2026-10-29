@@ -1,3 +1,9 @@
+## Refactor Adım 5
+
+- pytest 165, url_map (112 kural, aynı), 94 GET durum kodu ve 90 yanıt gövdesi Adım 3 koduyla aynı.
+- Ek: yabancı Origin'li POST 403, tünel başlıklı anahtarsız `/api/info` 403 ve `/` 403 (HTML) — Adım 3 koduyla aynı;
+  `before_request` = `yetki_kapisi`, hata işleyicileri 404/500. Yasak/döngüsel import yok; işçiler durum/Flask yüklemez.
+
 ## Refactor Adım 4
 
 - Her grup sonrası (8 grup + import temizliği): pytest (165), adım doğrulaması, `app.url_map` (Adım 3 ile aynı, 112 kural),

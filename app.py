@@ -29,7 +29,7 @@ from pathlib import Path
 
 import numpy as np
 
-from flask import Flask, Response, abort, g, jsonify, redirect, request, send_file, send_from_directory
+from flask import Response, abort, g, jsonify, redirect, request, send_file, send_from_directory
 
 from backend.servisler.aktif_ogrenme import davranis as D
 from backend.servisler.ekip import etiketci as E
@@ -41,7 +41,9 @@ from backend.servisler.model import model_kutuphane as MK
 from backend.servisler.egitim import egitim_gecmisi as EGECMISI
 from backend.isciler import video_araclari as VA
 from backend.isciler import video_etiket as VET
+from backend import create_app
 from backend.cekirdek import durum as st
+from backend.cekirdek.yetki import CEREZ, CEREZ_OMRU, etiketci_mi
 # MIN_ETIKETLI ve sinif_say_liste bu dosyada kullanılmıyor; testler onları app üzerinden yamalar (testler/conftest.py: yama).
 from backend.cekirdek.config import AGIRLIK_KLASORU, BASE, GIZLI_ALT_ORAN, MIN_ETIKETLI, RESIM_UZANTILAR, VIDEO_UZANTI
 from backend.utils.bbox import _iou
@@ -79,8 +81,8 @@ from backend.servisler.ekip.panel import etiket_linki, etiketci_paneli
 from backend.servisler.kalite.aciklama import _kare_kutulari, boyut_dizini
 from backend.servisler.veri.veri_seti import _veri_goruntuleri_kontrol, veri_seti_yukle
 
-# Arayüz dosyaları frontend/ klasöründe; tarayıcının gördüğü adresler değişmesin diye URL yolu /static kalır.
-app = Flask(__name__, static_folder=str(BASE / "frontend"), static_url_path="/static")
+# Flask nesnesi, yetki kapısı ve 404/500 işleyicileri backend.create_app()'te (Adım 5). Route'lar aşağıda.
+app = create_app()
 
 
 def gpu_mesgul():
@@ -95,60 +97,6 @@ def gpu_mesgul():
 # ================================================================ kuyruk (öneri sırası)
 # ================================================================ eğitim işi
 # ================================================================ sayfalar
-# ================================================================ etiketçi modu: yetki kapısı (v4.0)
-# Etiketçinin kullanabileceği uçlar. Geri kalan her şey (eğitim, ayarlar, test seti, dışa aktarma, Kılavuz)
-# yalnızca yöneticiye açıktır; arayüz düğmeleri gizlemek yetmez, sunucu da reddeder.
-ETIKETCI_UCLARI = {"index", "static", "info", "image", "get_labels", "save_labels", "kuyruk", "durum",
-                   "etiketci_ben", "etiketci_birak", "etiketci_zip", "acikla", "kirpinti"}
-CEREZ = "etiketci"
-CEREZ_OMRU = 30 * 24 * 3600
-
-
-def kimlik_coz():
-    """İsteği kimin yaptığı: {"rol": "yonetici"} / {"rol": "etiketci", "anahtar", "ad"} / None (erişim yok).
-    Geçerli bir etiketçi anahtarı yerelde de etiketçi görünümü açar (yönetici linki deneyebilsin diye)."""
-    depo = st.CFG.get("etiketci")
-    anahtar = request.args.get("anahtar") or request.cookies.get(CEREZ)
-    if depo and anahtar:
-        e = depo.bul(anahtar)
-        if e:
-            return {"rol": "etiketci", "anahtar": anahtar, "ad": e["ad"]}
-    if E.yerel_mi(request):
-        return {"rol": "yonetici", "anahtar": E.YONETICI, "ad": "Yönetici"}
-    return None
-
-
-ERISIM_YOK_SAYFASI = """<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Erişim yok</title><body style="font:16px/1.6 system-ui,sans-serif;max-width:34rem;margin:15vh auto;padding:0 20px;color:#1C232A">
-<h1 style="font-size:20px">Bu sayfaya erişimin yok</h1>
-<p>Etiketleyici'ye girmek için sana gönderilen kişisel linki kullan. Link çalışmıyorsa erişimin kapatılmış olabilir ya da
-yönetici programı yeniden başlatmış olabilir (o zaman adres değişir); kendisinden yeni linki iste.</p></body></html>"""
-
-
-@app.before_request
-def yetki_kapisi():
-    # Yönetici (localhost) kaynaklı state-changing isteklerde CSRF/DNS-rebinding azaltımı
-    if request.method in ("POST", "PUT", "PATCH", "DELETE") and E.yerel_mi(request):
-        origin = request.headers.get("Origin") or request.headers.get("Referer") or ""
-        if origin and "127.0.0.1" not in origin and "localhost" not in origin:
-            return jsonify(error="Geçersiz kaynak (CSRF koruması)."), 403
-    k = kimlik_coz()
-    if k is None:
-        if request.path.startswith("/api/"):
-            return jsonify(error="Erişim yok. Kişisel linkini kullan."), 403
-        return Response(ERISIM_YOK_SAYFASI, status=403, mimetype="text/html")
-    g.kim = k
-    if k["rol"] == "etiketci" and st.CFG.get("etiketci"):
-        st.CFG["etiketci"].gorundu(k["anahtar"])
-        if request.endpoint not in ETIKETCI_UCLARI:
-            return jsonify(error="Bu işlem yalnızca yöneticiye açık."), 403
-    return None
-
-
-def etiketci_mi():
-    return getattr(g, "kim", {}).get("rol") == "etiketci"
-
-
 @app.get("/")
 def index():
     anahtar = request.args.get("anahtar")
@@ -2449,21 +2397,7 @@ def modela_sayfasi():
     return redirect("/model")
 
 
-# ================================================================ Production: standart hata cevapları ve sağlık kontrolü
-@app.errorhandler(404)
-def _hata_404(e):
-    if request.path.startswith("/api/"):
-        return jsonify(ok=False, error=f"İşlem adresi tanımlı değil: {request.path}. Güncel uygulamayı yeniden başlatıp sayfayı yenile.", path=request.path), 404
-    return Response(ERISIM_YOK_SAYFASI if False else "Sayfa bulunamadı.", status=404, mimetype="text/plain; charset=utf-8")
-
-
-@app.errorhandler(500)
-def _hata_500(e):
-    if request.path.startswith("/api/"):
-        return jsonify(ok=False, error="Sunucu hatası.", detail=str(e)), 500
-    return Response("Sunucu hatası.", status=500, mimetype="text/plain; charset=utf-8")
-
-
+# ================================================================ sağlık kontrolü (404/500 işleyicileri backend/__init__.py'de)
 @app.get("/health")
 def health():
     return jsonify(ok=True, status="healthy", configured=bool(st.CFG.get("configured")), theme=st.CFG.get("theme", "default"))

@@ -1,3 +1,11 @@
+## Refactor Adım 5 — Yetki ve create_app
+
+- Yetki kodu `backend/cekirdek/yetki.py`'ye taşındı (`ETIKETCI_UCLARI`, `CEREZ`, `CEREZ_OMRU`, `ERISIM_YOK_SAYFASI`,
+  `kimlik_coz`, `yetki_kapisi`, `etiketci_mi`). `yerel_mi` ve yönetici anahtarı parametreyle verilir.
+- `backend/__init__.py`: `create_app()` Flask nesnesini (ad `app`, kök proje kökü, `/static` → `frontend/`), yetki kapısını
+  ve 404/500 işleyicilerini kurar; `app.py` `app = create_app()` kullanır. Route'lar değişmedi.
+- CSRF/Origin kontrolü, etiketçi kısıtı ve tünelden anahtarsız erişimin 403'ü Adım 3 koduyla aynı sonucu verir.
+
 ## Refactor Adım 4 — app.py yardımcıları katmanlara dağıtıldı
 
 - `app.py`'deki route olmayan 114 ad (fonksiyon ve sabit) içerikleri değiştirilmeden 27 yeni dosyaya taşındı: `backend/depolama/` (5 dosya),

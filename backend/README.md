@@ -4,10 +4,13 @@
 Sunucu tarafının (Flask + YOLO) katmanlı evi. Refactor Adım 3'ten sonra kökteki bütün Python modülleri burada;
 kökte yalnızca `app.py` kaldı. Adım 4'te `app.py`'nin route olmayan yardımcıları `servisler/`, `depolama/`,
 `utils/` ve `cekirdek/config.py`'ye dağıtıldı. `app.py`'de route'lar, yetki kodu, `main()`, `WebIsler` bağlamı ve
-`WEB_ISLER`'a bağlı `gpu_mesgul()` kaldı (yetki Adım 5'te, route'lar Adım 6'da taşınacak).
+`WEB_ISLER`'a bağlı `gpu_mesgul()` kaldı. Adım 5'te yetki `cekirdek/yetki.py`'ye, uygulama kurulumu `create_app()`'e
+geçti; `app.py` `app = create_app()` ile başlar (route'lar Adım 6'da taşınacak).
 
 ## İçindeki dosyalar
-- `__init__.py` — paket işareti. İleride (Adım 5) `create_app()` buraya gelecek.
+- `__init__.py` — `create_app()` (Adım 5): Flask nesnesi (ad `app`, kök proje kökü, `frontend/` → `/static`), yetki
+  kapısı (`before_request`) ve 404/500 işleyicileri. Importları fonksiyon içindedir: bu dosya işçiler dahil her
+  `backend.*` importunda çalışır, işçiler Flask'ı ve `cekirdek.durum`'u yüklememeli.
 - `cekirdek/` — sabitler (`config.py`) ve paylaşılan global durum (`durum.py`).
 - `utils/` — saf yardımcılar (`ortak.py`, `bbox.py`, `gpu.py`, `pencere.py`, kullanılmayan `logger.py`).
 - `servisler/` — iş mantığı: `ayarlar.py`, `etiketleme.py`, `tunel.py` ve `veri/`, `kalite/`, `model/`,
@@ -36,4 +39,4 @@ değişmedi.
 - URL'ler değişmeyecek: blueprint'lere `url_prefix` verilmeyecek (Adım 6).
 
 ## İleride yapılabilecekler
-- Adım 5–6: yetkinin (`cekirdek/yetki.py`) ve route'ların (`api/`) bu klasöre taşınması.
+- Adım 6: route'ların (`api/`) blueprint'lere taşınması.
