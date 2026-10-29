@@ -15,3 +15,8 @@ BOYUT_ORNEK_KARE = 600        # boyut dağılımı için en çok bu kadar etiket
 RESIM_UZANTILAR = {".jpg", ".jpeg", ".png", ".webp"}
 VERI_KLASORU_DOSYASI = BASE / "veri_klasoru.json"
 VERI_UZANTILAR = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
+
+# Alt süreç (eğitim, video) beklenmedik kapanınca dönüş kodunun açıklaması. Refactor Adım 4'te app.py'den taşındı.
+COKME_KODLARI = {0xC0000005: "erişim ihlali", 0xC0000409: "yığın bozulması", 0xC00000FD: "yığın taşması",
+                 0xC0000374: "bellek yığını bozulması", 0xC000001D: "geçersiz işlemci komutu",
+                 -11: "bellek erişim hatası (SIGSEGV)", -6: "işlem durduruldu (SIGABRT)"}   # son ikisi Linux/Mac
