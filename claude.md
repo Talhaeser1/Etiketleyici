@@ -114,6 +114,42 @@ A task is NOT complete until the related documentation has been updated.
 
 
 
+\# Project Structure (layered, refactor 2026)
+
+
+
+\- Start the app from the project root: python run.py (python app.py is a thin launcher with the same options). The Flask app is built by backend.create_app().
+
+
+
+\- Layers: backend/api (Flask Blueprints, HTTP only) -> backend/servisler (logic) -> backend/depolama (disk paths, read/write) -> backend/utils (pure helpers, no project imports). backend/cekirdek (config, durum, yetki) can be imported from every layer and imports only utils.
+
+
+
+\- Shared server state lives in backend/cekirdek/durum.py: always use `from backend.cekirdek import durum as st` and `st.CFG`, `st.DURUM`; never `from backend.cekirdek.durum import DURUM`.
+
+
+
+\- URLs must not change: never give a Blueprint a url_prefix. Endpoint names are `<blueprint>.<function>`; endpoints a labeler (etiketçi) may call are listed by full name in ETIKETCI_UCLARI (backend/cekirdek/yetki.py). A new labeler endpoint must be added there, otherwise it returns 403.
+
+
+
+\- Workers (backend/isciler) run as separate processes: python -m backend.isciler.<name> with cwd = project root. They must never import backend.cekirdek.durum, backend.api or Flask.
+
+
+
+\- Every folder has a README.md (what it is for, files, dependencies, pitfalls). Update it when the folder changes.
+
+
+
+\- Tests: patch moved helpers with the yama fixture (testler/conftest.py), not monkeypatch.setattr(app, ...).
+
+
+
+\---
+
+
+
 \# Things that must NEVER break
 
 
@@ -150,7 +186,7 @@ A task is NOT complete until the related documentation has been updated.
 
 
 
-The v5.7 design system (static/tasarim.css + static/tasarim.js) was approved by the user.
+The v5.7 design system (frontend/tasarim.css + frontend/tasarim.js) was approved by the user. The frontend/ folder is served at the /static/... URL.
 
 Build new UI with its tokens and components (.blok, .olcu, .ray, .bos-durum); do not add new inline styles.
 

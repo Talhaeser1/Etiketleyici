@@ -1,3 +1,41 @@
+# Proje yapısı ve çalıştırma (katmanlı yapı)
+
+Proje kökünden çalıştır:
+
+    python run.py --images "C:/veri/images"
+
+`python app.py ...` de aynı şekilde çalışır (app.py, run.py'yi çağıran kısa bir başlatıcıdır; seçenekler aynı).
+`--images` verilmezse kayıtlı veri klasörü açılır ya da klasör web arayüzünden seçilir. Tarayıcı: http://127.0.0.1:5000
+
+```
+etiketleyici/
+├── run.py              başlatma: main() (argparse) ve app = create_app()
+├── app.py              geriye uyum: python app.py ... = python run.py ...
+├── requirements.txt, veri_klasoru.json, OKUBENI.md, CHANGELOG.md, claude.md
+├── frontend/           arayüz: HTML, CSS, JS (tarayıcıda /static/... adresinden)
+├── backend/            sunucu kodu; __init__.py içinde create_app()
+│   ├── cekirdek/       sabitler (config), paylaşılan durum (durum), istek yetkisi (yetki)
+│   ├── api/            HTTP uçları: 15 Flask blueprint'i (adresler eskisiyle aynı)
+│   ├── servisler/      iş mantığı: ayarlar, etiketleme, tünel
+│   │   ├── veri/           veri seti yükleme, içe aktarma, YOLO veri hazırlama
+│   │   ├── aktif_ogrenme/  öneri sırası, test seti, öncelik, kalibrasyon, model etiketleri, analiz, emek
+│   │   ├── kalite/         açıklama (XAI), dataset sağlığı
+│   │   ├── model/          model kütüphanesi, indirme, SAHI
+│   │   ├── egitim/         aktif öğrenme turları, izleyici, eğitim pipeline'ı ve geçmişi
+│   │   ├── video/          video işlerinin sunucu tarafı, kare ayıklama
+│   │   └── ekip/           etiketçi (arkadaş) modu ve paneli
+│   ├── isciler/        ayrı süreçte çalışan işler: eğitim, videoyu etiketle, takip önizleme, video araçları
+│   ├── depolama/       dosya yolları ve okuma/yazma: görüntüler, etiketler, sınıflar, çalışma klasörü
+│   └── utils/          saf yardımcılar: ortak hesaplar, kutu, ekran kartı, dosya seçici
+├── scripts/            bakım betikleri (sınıf sırası düzeltme)
+├── testler/            pytest testleri, duman testi, elle çalıştırılan pipeline testi
+├── docs/               belgeler; raporlar/ eski raporlar
+└── weights/            hazır YOLO ağırlıkları (.pt, Git'e alınmaz)
+```
+
+Her klasörde ne olduğunu ve dikkat edilecekleri o klasörün `README.md` dosyası anlatır. Testler:
+`python -m pytest -q testler` ve `python testler\duman_testi.py`.
+
 # v5.11 — Mevcut modelden devam
 
 Aktif öğrenme bölümünde iki seçenek vardır:
@@ -105,7 +143,7 @@ sonuç sayfada oynar ve indirilir.
 - Etiket adı `<video>_f000123.txt` ya da `<video>_000123.txt` olmalı (kare no 0 tabanlı; değilse Gelişmiş › kare numarası ofseti).
   Videoyu bilgisayardan seçersen kopya `girdi.mp4` adıyla saklanır; ön ek listesinden doğrusunu seç (sayfa öneriyi kendisi yapar).
 - ffmpeg PATH'te varsa video H.264'e çevrilir (sayfada oynar); yoksa mp4v kalır (VLC vb. ile aç). Ses aktarılmaz.
-- Komut satırından: `python takip_onizleme.py --is <is.json>`. Testler: `python testler/test_takip_onizleme.py`.
+- Komut satırından (proje kökünden): `python -m backend.isciler.takip_onizleme --is <is.json>`. Testler: `python testler/test_takip_onizleme.py`.
 
 ## v4.5.1: Dışarıdan modelde eğitimdeki önişleme
 
@@ -214,7 +252,7 @@ Cloudflare'in tünel programını kur (hesap gerekmez). PowerShell'de:
     winget install --id Cloudflare.cloudflared
 
 Sonra PowerShell'i kapatıp yeniden aç. (winget yoksa cloudflared-windows-amd64.exe dosyasını Cloudflare'in GitHub
-sayfasından indirip adını cloudflared.exe yap ve app.py'nin yanına koy.)
+sayfasından indirip adını cloudflared.exe yap ve proje köküne, run.py / app.py'nin yanına koy.)
 
 ### Her seferinde
 
@@ -408,23 +446,26 @@ ağırlıklar normalize edilir. Seviye bilgisi olmayan turlarda eski "Evet, etik
 
 ## Dosyalar
 
-- app.py: sunucu (arayüz, ayarlar, otomatik eğitim tetikleme)
-- egitim.py: eğitim işçisi (sunucu kendisi başlatır, elle çalıştırma)
-- ortak.py: ortak hesaplar (parçalama, mAP, titreme)
-- video_etiket.py: videoyu etiketle (takip, boşluk doldurma, geri/ileri bakış)
-- etiketci.py: etiketçi modu (roller, kare ayırma, sahiplik, tutarlılık)
-- tunel.py: Cloudflare hızlı tüneli
-- kalibrasyon.py: güven kalibrasyonu (sıcaklık, Platt, izotonik), ECE ve MCE
-- oncelik.py: öncelik bileşenleri, yıldız ve sebep üretimi, pseudo label kalitesi
-- davranis.py: kullanıcı davranışı kaydı (v3.7): kutu farkı, davranis.jsonl, sınıf özeti
+Klasör yapısı bu dosyanın başında; ayrıntı her klasörün README.md'sinde. Sık bakılanlar:
+
+- run.py: sunucuyu başlatır (komut satırı seçenekleri); app.py aynı işi yapan kısa başlatıcı
+- backend/api/: arayüzün çağırdığı uçlar (etiketleme, eğitim, video, ekip ...)
+- backend/isciler/egitim.py: eğitim işçisi (sunucu kendisi başlatır, elle çalıştırma)
+- backend/isciler/video_etiket.py: videoyu etiketle (takip, boşluk doldurma, geri/ileri bakış)
+- backend/utils/ortak.py: ortak hesaplar (parçalama, mAP, titreme)
+- backend/servisler/ekip/etiketci.py: etiketçi modu (roller, kare ayırma, sahiplik, tutarlılık)
+- backend/servisler/tunel.py: Cloudflare hızlı tüneli
+- backend/servisler/aktif_ogrenme/: kalibrasyon.py (sıcaklık, Platt, izotonik, ECE/MCE), oncelik.py (öncelik,
+  yıldız ve sebep, pseudo label kalitesi), davranis.py (kullanıcı davranışı kaydı)
 - testler/: birim testleri (`python -m pytest testler -q`, pytest gerekir)
-- static/index.html: arayüz
-- static/kilavuz.html: Kılavuz sayfası (ölçütler ve canlı sonuçlar)
-- sinif_sirasi_duzelt.py: sınıf sırasını Teknofest sırasına (tasit=0, insan=1) çevirir
+- frontend/index.html: arayüz; frontend/kilavuz.html: Kılavuz sayfası (ölçütler ve canlı sonuçlar)
+- scripts/sinif_sirasi_duzelt.py: sınıf sırasını Teknofest sırasına (tasit=0, insan=1) çevirir
 
 ## Çalıştırma
 
-    python app.py --images "C:/veri/resimler"
+    python run.py --images "C:/veri/resimler"
+
+(`python app.py --images ...` de çalışır.)
 
 Tarayıcı: http://127.0.0.1:5000
 

@@ -1,3 +1,10 @@
+## Refactor Adım 8 — Son kontrol
+
+- OKUBENI.md: başa klasör ağacı, her klasörün tek satırlık açıklaması ve `python run.py`; eski yapıya göre yazılmış
+  komutlar (`python takip_onizleme.py`, "cloudflared'ı app.py'nin yanına koy") ve Dosyalar listesi güncellendi.
+- claude.md: tasarım sistemi yolu `frontend/`; katman kuralları, `st.` kuralı, url_prefix yasağı, ETIKETCI_UCLARI, işçiler.
+- Kökteki CHANGELOG.md: refactor özeti. Kökte gereksiz dosya yok; boş `core/` (yalnızca `__init__.py`) silinmedi.
+
 ## Refactor Adım 6 — Route'lar blueprint'lere, main() run.py'ye
 
 - 106 route `backend/api/` altında 14 blueprint'e, WebIsler'in 6 ucu `api/egitim_pipeline.py`'ye taşındı. url_prefix yok:
