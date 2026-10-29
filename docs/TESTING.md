@@ -1,3 +1,10 @@
+## Refactor Adım 7 — README denetimi
+
+- Plan listesindeki 20 klasörün hepsinde README.md var; hepsinde zorunlu başlıklar var.
+- Her README'nin dosya listesi klasörün gerçek içeriğiyle karşılaştırıldı: belgelenmemiş dosya yok.
+- "Bağımlılıklar" bölümleri gerçek `backend.*` importlarıyla karşılaştırıldı; eksik katman kalmadı (veri, kalite, egitim
+  düzeltildi). 5 README 46–52 satır (api'deki URL tablosu dahil); yaklaşık 40 satır hedefinin biraz üstünde.
+
 ## Refactor Adım 6
 
 - Her blueprint sonrası: pytest 165, url_map (eksik/eklenen 0; 111 endpoint `<bp>.<eski ad>`), 94 GET durum kodu ve

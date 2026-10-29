@@ -35,17 +35,12 @@ etiketci as E` gibi, eski kısaltmalarla) import eder; ortak durumu `backend.cek
   çalıştırılırsa yanlış klasördeki `app.py`'yi arar ve "sunucu acilmadi" der.
 - `duman_testi.py` sunucuyu `--images` ile başlattığı için kökteki `veri_klasoru.json`'un üzerine geçici klasör
   yolunu yazar. Çalıştırmadan önce dosyayı yedekle, sonra geri koy.
-- `test_pipeline.py` gerçek veri setine (`C:\Users\Talha Eser\Downloads\testt3`) bağlı ve eğitim çıktısını mevcut
-  `testt3_yolo_train` klasörüne yazar. Kullanıcı kararı: refactor sırasında çalıştırılmaz; gerçek eğitim başlatılmaz,
-  mevcut eğitim çıktılarına dokunulmaz. Adım doğrulaması için 165 pytest, duman testi, HTTP kontrolleri ve sahte
-  eğitimli pipeline testi (`test_v58_web_egitim.py`) yeterli sayılır.
+- `test_pipeline.py` gerçek veri setine (`C:\Users\Talha Eser\Downloads\testt3`) ve `testt3_yolo_train` çıktısına bağlı:
+  refactor'da çalıştırılmadı (kullanıcı kararı); yerine 165 pytest, duman testi, HTTP ve sahte eğitimli pipeline testi.
 - `test_v58_web_egitim.py::test_pipeline_failure_is_reported_not_404` işçiyi 10 sn bekler; Windows'ta yavaş
   olabilir, ayrıca da çalıştırılır.
-- Taşınan yardımcıları (`read_classes`, `ayarlar_oku`, `gpu_mesgul`, `tur_baslat` ...) yamalamak için
-  `monkeypatch.setattr(A, ad, ...)` değil `yama(ad, ...)` kullan: ad, `app`'te ve onu adıyla import eden her backend
-  modülünde değiştirilir (Adım 4'ten önceki "tek global ad" davranışı). Aynı adı taşıyan farklı nesneler varsa
-  `kaynak=` verilir: `yama("gpu_mesgul", f, kaynak="backend.api.egitim_pipeline")`. Testler `import app as A` ile
-  yalnızca `A.app`'i kullanır; diğer adlar gerçek modüllerinden import edilir.
+- Yardımcıları `monkeypatch.setattr(A, ...)` ile değil `yama(ad, yeni[, kaynak=])` ile yamala: ad, onu import eden her
+  modülde değişir; aynı adlı farklı nesnede kaynak ver (`gpu_mesgul` → `backend.api.egitim_pipeline`). `A` yalnızca `A.app`.
 - `veri_seti_yukle(..., mesgul=gpu_mesgul)`: `mesgul` zorunlu (izleyicinin ekran kartı kontrolü).
 - Modül adına bakan denetimler tam adı kullanmalı: `sys.modules["backend.servisler.model.sahi_engine"]`, yasak modül
   listeleri (`backend.isciler.egitim` ...). Kısa ad (`egitim`) artık hiç yüklenmediği için denetim boşa geçer.

@@ -26,7 +26,7 @@ Girer: eğitimi hazırlayan, başlatan ve sonuçlarını okuyan iş mantığı. 
 ## Bağımlılıklar
 `egitim_pipeline` → `utils.ortak`, `aktif_ogrenme` (K, P), `veri.veri_hazirla`, `cekirdek.config`, `web_egitim.atomik_yaz`.
 `web_egitim` → `cekirdek.config.BASE`, `veri.veri_hazirla`, `egitim_gecmisi`, `egitim_pipeline` (son üçü fonksiyon içinde).
-`egitim_iyilestirme` → `model.model_analiz`. `tur` → `depolama/`, `ayarlar`, `aktif_ogrenme/` (kuyruk, test_seti,
+`egitim_iyilestirme` → `model.model_analiz`. `tur` → `cekirdek`, `depolama/`, `servisler/ayarlar`, `servisler/aktif_ogrenme/` (kuyruk, test_seti,
 model_etiket, analiz), `veri.ice_aktar`, `video` (video_is, etiketle_is), `egitim_gecmisi`. Kullananlar: `api/`
 (`egitim_gecmisi as EGECMISI`, `WebIsler`, `tur`), `veri/veri_seti.py` (izleyici), testler.
 

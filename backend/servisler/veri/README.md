@@ -24,8 +24,9 @@ dosyası yolu hesabı (`depolama/`), eğitim (`servisler/egitim/`).
 ## Bağımlılıklar
 `veri_hazirla.py` → `backend.utils.ortak`, numpy, PIL, yaml. `dataset_islemleri.py` → `veri_hazirla.onerilen_oran`.
 Kullananlar: `web_egitim.py` (doğrulama ve web dataset işçisi) ve `egitim_pipeline.py` (`veri_hazirla`).
-`veri_seti` → `depolama/`, `ayarlar`, `aktif_ogrenme/` (kuyruk, test_seti, davranis), `ekip.etiketci`, `egitim/tur`,
-`ice_aktar`; `ice_aktar` → `depolama/`, `ayarlar`. Kullananları: `run.py` (`main`), `api/veri_seti.py`, `egitim/tur`.
+`veri_seti` → `cekirdek` (durum, config), `depolama/`, `servisler/ayarlar`, `servisler/aktif_ogrenme/` (kuyruk, test_seti,
+davranis), `servisler/ekip/etiketci`, `servisler/egitim/tur`, `ice_aktar`; `ice_aktar` → `cekirdek.durum`, `depolama/`,
+`servisler/ayarlar`. Kullananları: `run.py` (`main`), `api/veri_seti.py`, `egitim/tur`.
 
 ## Dikkat
 - `veri_seti_yukle`'nin `mesgul` argümanı zorunlu (yalnızca adla): izleyicinin ekran kartı kontrolüdür

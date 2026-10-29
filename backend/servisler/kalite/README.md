@@ -22,7 +22,7 @@ puanları (`servisler/aktif_ogrenme/`), model başarısı analizleri (`servisler
 
 ## Bağımlılıklar
 `etiket_kalite` ve `istatistik` yalnızca standart kütüphaneyi kullanır; kullanan yok. `aciklama` → `cekirdek`,
-`depolama/` (etiketler, goruntuler, siniflar), `aktif_ogrenme/kuyruk`, `ayarlar`, `utils` (ortak, bbox); `saglik` →
+`depolama/` (etiketler, goruntuler, siniflar), `servisler/aktif_ogrenme/kuyruk`, `servisler/ayarlar`, `utils` (ortak, bbox); `saglik` →
 `utils.ortak`. Kullananlar: `api/etiketleme.py`, `api/veri_seti.py`.
 
 ## Dikkat
