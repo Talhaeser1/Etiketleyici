@@ -258,7 +258,7 @@ def isle(kare_kaynagi, tespit, yeniden_tespit, ayar, kaydet=None, durum=None, ip
                 etiket_yolu = labels_dir / f"{onek}_f{no:06d}.txt"
                 if etiket_yolu.exists():
                     for c, cx, cy, w, h in O.etiket_oku(etiket_yolu):
-                        if 0 <= c < len(job.get("siniflar", [])):
+                        if 0 <= c < len(a.get("siniflar", [])):   # sınıf listesi ayarla gelir (videoda_goster)
                             x1, y1 = (cx - w / 2) * W, (cy - h / 2) * H
                             x2, y2 = (cx + w / 2) * W, (cy + h / 2) * H
                             kutular.append({"cls": int(c), "kutu": [x1, y1, x2, y2], "kaynak": KAYNAK_MODEL, "skor": 1.0})
