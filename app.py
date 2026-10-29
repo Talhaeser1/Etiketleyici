@@ -44,10 +44,10 @@ from backend.isciler import video_etiket as VET
 from backend import create_app
 from backend.cekirdek import durum as st
 from backend.cekirdek.yetki import CEREZ, CEREZ_OMRU, etiketci_mi
+from backend.api.egitim_pipeline import gpu_mesgul, WEB_ISLER
 # MIN_ETIKETLI ve sinif_say_liste bu dosyada kullanılmıyor; testler onları app üzerinden yamalar (testler/conftest.py: yama).
 from backend.cekirdek.config import AGIRLIK_KLASORU, BASE, GIZLI_ALT_ORAN, MIN_ETIKETLI, RESIM_UZANTILAR, VIDEO_UZANTI
 from backend.utils.bbox import _iou
-from backend.utils import gpu as G
 from backend.utils.gpu import _gpu_sayi
 from backend.utils.pencere import _dosya_penceresi, _klasor_penceresi
 from backend.depolama.calisma import _tur_dizini, arac_dizini, calisma, takip_dizini, ve_dizini, video_dizini
@@ -84,13 +84,6 @@ from backend.servisler.veri.veri_seti import _veri_goruntuleri_kontrol, veri_set
 # Flask nesnesi, yetki kapısı ve 404/500 işleyicileri backend.create_app()'te (Adım 5). Route'lar aşağıda.
 app = create_app()
 
-
-def gpu_mesgul():
-    """Ekran kartını kullanan bir iş var mı? (utils.gpu.gpu_mesgul'u bu sunucunun işleriyle çağırır.)
-    WEB_ISLER bu dosyanın sonunda kurulduğu için bağlama burada; Adım 6'da WebIsler ile birlikte taşınacak.
-    Döner: işin adı ya da None."""
-    web = globals().get("WEB_ISLER")
-    return G.gpu_mesgul(web.active if web else None, st.IS, st.ANALIZ, st.VIDEO, st.VE)
 
 # ================================================================ yardımcılar
 # ================================================================ ayarlar ve durum
@@ -2066,18 +2059,6 @@ def api_dataset_saglik():
                    bozuk_resim=bozuk_resim[:50], fazla_sinif=fazla_sinif, yaml_var=yaml_var,
                    puan=puan, renk=renk, oneriler=oneriler)
 
-
-from backend.servisler.egitim.web_egitim import WebIsler
-class _WebIslerBaglami:
-    """WebIsler eskiden app.py'nin globals()'ını alıyordu (CFG, KILIT, read_classes, gpu_mesgul okur).
-    Ortak durum artık backend/cekirdek/durum.py'de: ad okunduğu anda çözülür, önce st'de, yoksa bu modülde.
-    Refactor Adım 6'da (Tuzak 3) açık bir nesneyle değiştirilecek."""
-
-    def __getitem__(self, ad):
-        return getattr(st, ad) if hasattr(st, ad) else globals()[ad]
-
-
-WEB_ISLER = WebIsler(app, _WebIslerBaglami())
 
 if __name__ == "__main__":
     main()

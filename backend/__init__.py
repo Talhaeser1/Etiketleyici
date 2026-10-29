@@ -21,8 +21,8 @@ def create_app():
 
     # Blueprint'ler (Adım 6). url_prefix YOK: adresler eskisiyle aynı; endpoint adları "<blueprint>.<fonksiyon>" olur
     # (cekirdek/yetki.py'deki ETIKETCI_UCLARI bu tam adları kullanır).
-    from backend.api import (sayfalar, sahi, arac, takip)
-    for modul in (sayfalar, sahi, arac, takip):
+    from backend.api import (sayfalar, sahi, arac, takip, egitim_pipeline)
+    for modul in (sayfalar, sahi, arac, takip, egitim_pipeline):
         app.register_blueprint(modul.bp)
 
     @app.before_request
