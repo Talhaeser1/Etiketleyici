@@ -80,6 +80,9 @@ from backend.servisler.video.takip_is import (_kiyas_satirlari, _video_karesi, t
 from backend.servisler.video.video_is import _video_id, video_kontrol, video_meta_olustur
 from backend.servisler.egitim.tur import (egitim_baslangici, egitim_kayitlari, izleyici, sinif_say_liste, tur_baslat,
                                           tur_sonucunu_isle, veri_bolumu)
+from backend.servisler.model.indirme import _model_indir_calistir, _model_var_mi, DESTEKLENEN_MODELLER
+from backend.servisler.model.listeler import model_listesi
+from backend.servisler.model.sahi_is import _sahi_calistir
 
 # Arayüz dosyaları frontend/ klasöründe; tarayıcının gördüğü adresler değişmesin diye URL yolu /static kalır.
 app = Flask(__name__, static_folder=str(BASE / "frontend"), static_url_path="/static")
@@ -863,17 +866,6 @@ def dis_model_ekle():
 
 
 # ================================================================ videoyu etiketle (v4.4)
-def model_listesi():
-    """Başarılı turların model dosyaları (yeniden eskiye)."""
-    cikti = []
-    for t in reversed(basarili_turlar()):
-        agirlik = sorted(calisma("turlar", f"tur_{t['tur']:03d}").glob("egitim*/weights/best.pt"))
-        if agirlik:
-            cikti.append({"tur": t["tur"], "map50": t.get("map50"), "map5095": t.get("map5095"),
-                          "etiketli": t.get("etiketli"), "agirlik": str(agirlik[-1]), "dis": t.get("dis")})
-    return cikti
-
-
 @app.get("/video-etiketle")
 def video_etiket_sayfasi():
     return send_from_directory(app.static_folder, "video_etiket.html")
@@ -2537,65 +2529,6 @@ def api_sahi_girdi_sec():
     return jsonify(ok=True, yol=str(Path(secilen).resolve()))
 
 
-def _sahi_onizleme(model_obj, yol, sahi):
-    import base64
-    import cv2
-    kare = cv2.imread(str(yol))
-    if kare is None:
-        return None
-    adlar = getattr(model_obj, "names", {})
-    for kutu in sahi.get("kutular", []):
-        x1, y1, x2, y2 = (int(v) for v in (kutu["x1"], kutu["y1"], kutu["x2"], kutu["y2"]))
-        cv2.rectangle(kare, (x1, y1), (x2, y2), (40, 210, 110), 2)
-        sinif = adlar.get(kutu["cls"], str(kutu["cls"])) if isinstance(adlar, dict) else str(kutu["cls"])
-        cv2.putText(kare, f"{sinif} {kutu['score']:.2f}", (x1, max(18, y1 - 5)), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (40, 210, 110), 2)
-    h, w = kare.shape[:2]
-    if w > 1400:
-        kare = cv2.resize(kare, (1400, int(h * 1400 / w)), interpolation=cv2.INTER_AREA)
-    ok, buf = cv2.imencode(".jpg", kare, [cv2.IMWRITE_JPEG_QUALITY, 86])
-    return "data:image/jpeg;base64," + base64.b64encode(buf).decode("ascii") if ok else None
-
-
-def _sahi_calistir(model_yolu, girdi, goruntuler, tile, overlap, conf, imgsz):
-    try:
-        from ultralytics import YOLO
-        from backend.servisler.model.sahi_engine import sahi_vs_normal
-        model_obj = YOLO(O.yerel_model(model_yolu, AGIRLIK_KLASORU))   # düz ad önce weights/ altında aranır
-        detaylar, ilk_sahi = [], None
-        for k, yol in enumerate(goruntuler):
-            with st.SAHI_KILIT:
-                if st.SAHI_IS["iptal"]:
-                    break
-                st.SAHI_IS.update(i=k, ad=yol.name)
-            rapor, sahi = sahi_vs_normal(model_yolu, str(yol), tile, overlap, conf, imgsz, model_obj=model_obj)
-            detaylar.append({"ad": yol.name, **rapor})
-            if ilk_sahi is None:
-                ilk_sahi = (yol, sahi)
-        iptal = st.SAHI_IS["iptal"]
-        rapor = {
-            "goruntu_sayisi": len(detaylar),
-            "normal_kutu": sum(x["normal_kutu"] for x in detaylar),
-            "sahi_kutu": sum(x["sahi_kutu"] for x in detaylar),
-            "tile_sayisi": sum(x["tile_sayisi"] for x in detaylar),
-            "tile": tile, "overlap": overlap, "iptal_edildi": iptal,
-        }
-        sonuc_dosyasi = (girdi if girdi.is_dir() else goruntuler[0].parent) / "sahi_rapor.json"
-        try:
-            sonuc_dosyasi.write_text(json.dumps({"rapor": rapor, "gorseller": detaylar}, ensure_ascii=False, indent=2), encoding="utf-8")
-            rapor_yolu = str(sonuc_dosyasi)
-        except OSError:
-            app.logger.warning("SAHI raporu diske yazilamadi: %s", sonuc_dosyasi)
-            rapor_yolu = "Rapor dosyası yazılamadı; sonuçlar ekranda gösteriliyor."
-        onizleme = _sahi_onizleme(model_obj, *ilk_sahi) if ilk_sahi else None
-        sonuc = {"ok": True, "rapor": rapor, "gorseller": detaylar, "onizleme": onizleme, "rapor_yolu": rapor_yolu}
-        with st.SAHI_KILIT:
-            st.SAHI_IS.update(calisiyor=False, i=len(detaylar), sonuc=sonuc)
-    except Exception as e:  # noqa: BLE001
-        app.logger.exception("SAHI analizi başarısız")
-        with st.SAHI_KILIT:
-            st.SAHI_IS.update(calisiyor=False, hata=str(e))
-
-
 @app.post("/api/sahi_tahmin")
 def api_sahi_tahmin():
     """SAHI analizini başlatır ve hemen döner; ilerleme /api/sahi/durum ile izlenir."""
@@ -2630,7 +2563,7 @@ def api_sahi_tahmin():
             return jsonify(error="Bir SAHI analizi zaten sürüyor. Bitmesini bekleyin ya da iptal edin."), 409
         st.SAHI_IS.update(calisiyor=True, i=0, n=len(goruntuler), ad=None, iptal=False, sonuc=None, hata=None,
                        baslangic=time.time())
-    threading.Thread(target=_sahi_calistir, args=(model_yolu, girdi, goruntuler, tile, overlap, conf, imgsz),
+    threading.Thread(target=_sahi_calistir, args=(model_yolu, girdi, goruntuler, tile, overlap, conf, imgsz, app.logger),
                      daemon=True).start()
     return jsonify(ok=True, basladi=True, n=len(goruntuler)), 202
 
@@ -2663,43 +2596,10 @@ def api_sahi_oneri():
 
 
 # ================================================================ Paket 3: desteklenen YOLO modelleri (Model Yönetimi)
-DESTEKLENEN_MODELLER = [
-    {"id": "yolo11n.pt", "ad": "YOLO11n (nano)", "boyut": "6,2 MB", "hiz": "En hızlı", "vram": "~2 GB"},
-    {"id": "yolo11s.pt", "ad": "YOLO11s (small)", "boyut": "19,2 MB", "hiz": "Hızlı", "vram": "~3 GB"},
-    {"id": "yolo11m.pt", "ad": "YOLO11m (medium)", "boyut": "40,5 MB", "hiz": "Orta", "vram": "~5 GB"},
-    {"id": "yolov8n.pt", "ad": "YOLOv8n (nano)", "boyut": "6,2 MB", "hiz": "En hızlı", "vram": "~2 GB"},
-    {"id": "yolov8s.pt", "ad": "YOLOv8s (small)", "boyut": "22,5 MB", "hiz": "Hızlı", "vram": "~3 GB"},
-    {"id": "yolov8m.pt", "ad": "YOLOv8m (medium)", "boyut": "52,0 MB", "hiz": "Orta", "vram": "~5 GB"},
-]
-
-
-def _model_var_mi(model_id):
-    """Model dosyası bu bilgisayarda mevcut mu? (weights/, BASE, cwd ve ultralytics cache)."""
-    adaylar = [AGIRLIK_KLASORU / model_id, Path(model_id), BASE / model_id]
-    try:
-        import ultralytics
-        adaylar.append(Path(ultralytics.__file__).resolve().parent.parent / model_id)
-    except Exception:  # noqa: BLE001
-        pass
-    return any(p.exists() for p in adaylar)
-
-
 @app.get("/api/desteklenen_modeller")
 def api_desteklenen_modeller():
     """Model Yönetimi (YOLO11) sekmesi için desteklenen modeller ve kurulu durumları."""
     return jsonify(modeller=[{**m, "var": _model_var_mi(m["id"])} for m in DESTEKLENEN_MODELLER])
-
-
-def _model_indir_calistir(model_id):
-    try:
-        from ultralytics import YOLO
-        YOLO(model_id)   # indirme tetiklenir
-        durum = {"durum": "hazir", "mesaj": f"{model_id} indirildi ve hazır."}
-    except Exception as e:  # noqa: BLE001
-        app.logger.exception("Model indirilemedi: %s", model_id)
-        durum = {"durum": "hata", "mesaj": f"İndirme başarısız: {e}"}
-    with st.MODEL_INDIRME_KILIT:
-        st.MODEL_INDIRME[model_id] = durum
 
 
 @app.post("/api/model_indir")
@@ -2716,7 +2616,7 @@ def api_model_indir():
         if (st.MODEL_INDIRME.get(model_id) or {}).get("durum") == "indiriliyor":
             return jsonify(ok=True, id=model_id, durum="indiriliyor", mesaj=f"{model_id} zaten indiriliyor.")
         st.MODEL_INDIRME[model_id] = {"durum": "indiriliyor", "mesaj": f"{model_id} indiriliyor…"}
-    threading.Thread(target=_model_indir_calistir, args=(model_id,), daemon=True).start()
+    threading.Thread(target=_model_indir_calistir, args=(model_id, app.logger), daemon=True).start()
     return jsonify(ok=True, id=model_id, durum="indiriliyor", mesaj=f"{model_id} indiriliyor…"), 202
 
 
