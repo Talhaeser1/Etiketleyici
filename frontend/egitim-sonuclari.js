@@ -102,7 +102,7 @@
 
   function ozetGoster(d) {
     const e=d.egitim_ozeti?.son, name=e?.model || d.ayarlar?.model || 'Model seçilmedi';
-    q('#solModel').textContent=e?name+' · Eğitim tamamlandı':name;
+    const solModel=q('#solModel'); if(solModel) solModel.textContent=e?name+' · Eğitim tamamlandı':name;   // sol paneldeki özet kaldırıldı
     q('#canliModel').innerHTML=e?`<span class="run-eyebrow">SON TAMAMLANAN EĞİTİM</span><b>${esc(name)}</b><div class="vurgu">${yuzde(e.metrics.map50)}</div><span class="run-source">mAP50 · ${esc(source(e))}</span>${metricNames.slice(1).map(([key,label])=>`<div class="metrik-satir"><span>${label}</span><b>${yuzde(e.metrics[key])}</b></div>`).join('')}<p>${e.epoch_yapilan ?? '—'} epoch · ${duration(e.sure_sn)}</p><a class="btn" href="/?tab=egitim#egitim-sonuclari">Grafikleri incele</a>`:`<b>${esc(name)}</b><p>Bu veri klasörüne bağlı tamamlanmış eğitim bulunamadı.</p><a class="btn" href="/?tab=egitim#egitim-sonuclari">Eğitim geçmişini aç</a>`;
   }
 

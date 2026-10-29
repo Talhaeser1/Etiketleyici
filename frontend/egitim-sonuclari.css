@@ -3,10 +3,9 @@ body { font-size: 16px; }
 [hidden] { display: none !important; }
 #panel-etiketleme .ozet-metrik { font-size: 15px; gap: 12px; }
 #panel-etiketleme h2 { font-size: 16px; }
-#panel-etiketleme .kucuk, #panel-etiketleme .yard, .ozet-metrik small, .sol-ozet small { font-size: 14px; line-height: 1.6; }
+#panel-etiketleme .kucuk, #panel-etiketleme .yard, .ozet-metrik small { font-size: 14px; line-height: 1.6; }
 .ozet-metrik .vurgu { font-size: 34px; letter-spacing: -.03em; font-weight: 650; }
 .ozet-metrik p { margin: 0; }
-.sol-ozet span { font-size: 12px; }
 #sayfaGovde.tam .panel.acik .kucuk, #sayfaGovde.tam .panel.acik .yard { font-size: 14px; line-height: 1.65; }
 #sayfaGovde.tam .panel.acik table { font-size: 15px; }
 #sayfaGovde.tam .panel.acik th { font-size: 14px; }

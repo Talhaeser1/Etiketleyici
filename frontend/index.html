@@ -196,7 +196,10 @@
   .inceleme-onizleme img { display: block; width: 100%; height: auto; }
   .inceleme-onizleme svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .ekip input { width: 100%; }
-  .simgeler { padding: 8px 10px; border-top: 1px solid var(--line); line-height: 1.7; }
+  .simgeler { flex: none; padding: 6px 10px; border-top: 1px solid var(--line); line-height: 1.7; }
+  .simgeler[open] { max-height: 40%; overflow: auto; }
+  .simgeler summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+  .simgeler[open] summary { margin-bottom: 4px; }
   .simgeler .rozet { display: inline-block; margin-right: 3px; }
   .soru { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%;
           border: 1px solid var(--muted); color: var(--muted); font-size: 10.5px; font-weight: 700; margin-left: 6px; cursor: help; vertical-align: 1px; }
@@ -374,7 +377,7 @@
 </nav>
 
 <div id="sayfaGovde">
-<nav id="sol" aria-label="Görüntüler"><div class="sol-ozet"><span>ETİKETLEME ALANI</span><b>Görüntü koleksiyonu</b><small id="solModel">Model henüz seçilmedi</small></div>
+<nav id="sol" aria-label="Görüntüler">
   <div class="solust">
     <div class="kategoriler" role="tablist" aria-label="Görüntü listesi">
       <button role="tab" data-liste="oneri" title="Modelin kutu önerdiği kareler: en kararsız olan en üstte"><span class="dot oneri"></span>MODEL ÖNERDİ<b id="say-oneri">0</b></button>
@@ -385,13 +388,14 @@
     <div id="gorunumBilgi" class="kucuk"></div>
   </div>
   <div id="list"></div>
-  <div class="simgeler kucuk" id="simgeler">
+  <details class="simgeler kucuk" id="simgeler">
+    <summary>Kısayollar</summary>
     <span class="rozet m">M</span> model etiketledi, D ile onayla ·
     <span class="rozet t">T</span> test karesi ·
     <span class="rozet d">D</span> denetim (öneri gizli) ·
     <span class="rozet p">–</span> tampon ·
     <span class="rozet z">Z</span> arkadaşın (ziyaretçi) etiketledi, adını görmek için tıkla
-  </div>
+  </details>
 </nav>
 
 <main id="stage">
@@ -1147,11 +1151,26 @@ const CURSOR = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'n
                  n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize' };
 
 /* ---------------- veri ---------------- */
+// Bağlantı hatası: sunucuya hiç ulaşılamadı ya da bağlantı yanıt gelmeden kesildi (tarayıcının "Failed to fetch"i).
+async function apiIstek(url, opt) {
+  try { return await fetch(url, opt); }
+  catch (e) {
+    const h = new Error(`Sunucuya ulaşılamadı (${url}). Sunucu penceresi kapalı ya da yeniden başlatılmış olabilir; sunucuyu çalıştırıp sayfayı yenile.`);
+    h.baglanti = true; h.cause = e; throw h;
+  }
+}
+// Yanıt gövdesi: boşsa {}, JSON değilse null (çağıran HTTP hatasından ayrı bildirir).
+async function apiJson(r, url) {
+  const metin = await r.text();
+  if (!metin) return {};
+  try { return JSON.parse(metin); } catch { console.error('JSON olmayan yanıt', url, r.status, metin.slice(0, 200)); return null; }
+}
 async function api(url, body) {
   const opt = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
-  const r = await fetch(url, opt);
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) { const e = new Error(j.error || `Sunucu hatası (${r.status})`); e.status = r.status; e.veri = j; throw e; }
+  const r = await apiIstek(url, opt);
+  const j = await apiJson(r, url);
+  if (!r.ok) { const e = new Error(j?.error || `Sunucu hatası (${r.status})${j === null ? ', yanıt JSON değil' : ''}`); e.status = r.status; e.veri = j || {}; throw e; }
+  if (j === null) { const e = new Error(`Sunucu yanıtı okunamadı (${url}): JSON bekleniyordu.`); e.status = r.status; throw e; }
   return j;
 }
 
