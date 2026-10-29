@@ -1,3 +1,13 @@
+## Refactor Adım 6
+
+- Her blueprint sonrası: pytest 165, url_map (eksik/eklenen 0; 111 endpoint `<bp>.<eski ad>`), 94 GET durum kodu ve
+  237 yanıt gövdesi (yönetici, veri yok/var, etiketçi çerezli GET'ler + parametresiz bütün POST'lar, parametreli uçlar)
+  Adım 3 koduyla aynı. Ek senaryolar: karışık veri setinde `/api/dataset/saglik`, tahminli/komşu kareli `/api/acikla`,
+  `/api/kirpinti` kırpıntısı — taban kodla aynı.
+- `--help` ve `--public-url` hata çıktısı eski `app.py` ile aynı; `run.py` ve `app.py` ile gerçek sunucu açıldı.
+- Testler: `import app as A` yalnızca `A.app` için; adlar gerçek modüllerden. `yama(ad, yeni, kaynak=None)`.
+  `test_v57`: tkinter denetimi `backend/api/sahi.py` kaynağına bakar.
+
 ## Refactor Adım 5
 
 - pytest 165, url_map (112 kural, aynı), 94 GET durum kodu ve 90 yanıt gövdesi Adım 3 koduyla aynı.

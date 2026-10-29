@@ -17,12 +17,12 @@ Servis katmanındadır. Refactor Adım 3'te kökteki `etiketci.py` buraya taşı
 
 ## Buraya ne girer, ne girmez?
 Girer: kimin hangi kareyi etiketleyebileceği, etiketçi kayıtları ve tutarlılık hesapları. Girmez: istek başına
-kimlik kapısı (`cekirdek/yetki.py`, Adım 5), HTTP uçları (`api/ekip.py`, Adım 6), tünel (`servisler/tunel.py`).
+kimlik kapısı (`cekirdek/yetki.py`), HTTP uçları (`api/ekip.py`), tünel (`servisler/tunel.py`).
 
 ## Bağımlılıklar
 Yalnızca standart kütüphane (json, hashlib, re, secrets, threading, time, zlib, pathlib); proje modülü import etmez.
-Kullananlar: `app.py` (`etiketci as E`), `veri/veri_seti.py`, `panel.py`, iki etiketçi testi. `panel.py` →
-`cekirdek.durum`, `depolama/`, `aktif_ogrenme/emek`, `etiketci`, `servisler/tunel`, `utils.ortak`; kullanan `app.py`.
+Kullananlar: `api/`, `create_app` (`etiketci as E`), `veri/veri_seti.py`, `panel.py`, iki etiketçi testi. `panel.py` →
+`cekirdek.durum`, `depolama/`, `aktif_ogrenme/emek`, `etiketci`, `servisler/tunel`, `utils.ortak`; kullanan `api/ekip.py`.
 
 ## Dikkat
 - Yönetici yalnızca yerel ve vekil başlığı olmayan istektir (`yerel_mi`); tünelden gelen istek hiçbir zaman yönetici

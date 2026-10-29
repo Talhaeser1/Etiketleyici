@@ -30,11 +30,11 @@ Girer: kare seçimi, öncelik, kalibrasyon ve etiketleme emeği hesapları. Girm
 etiket dosyası okuma/yazma yolu (`depolama/`), HTTP (`api/`).
 
 ## Bağımlılıklar
-`oncelik.py`, `kalibrasyon.py`, `davranis.py` → `backend.utils.ortak`. Kullananlar: `app.py` (`davranis as D`,
+`oncelik.py`, `kalibrasyon.py`, `davranis.py` → `backend.utils.ortak`. Kullananlar: `api/` (`davranis as D`,
 `oncelik as P`), `analiz.py` (K), `emek.py` ve `veri/veri_seti.py` (D), eğitim işçisi `egitim.py` (K, P),
 `egitim_pipeline.py` (K, P) ve testler. Yeni beş dosya →
 `depolama/`, `servisler/ayarlar`, `cekirdek`; `model_etiket` → `kuyruk`, `test_seti` → `kuyruk` + `model_etiket`.
-Kullananları: `app.py`, `servisler/egitim/tur.py`, `veri/veri_seti.py`, `etiketleme.py`, `kalite/aciklama.py`.
+Kullananları: `api/`, `servisler/egitim/tur.py`, `veri/veri_seti.py`, `etiketleme.py`, `kalite/aciklama.py`.
 
 ## Dikkat
 - `oncelik` ve `kalibrasyon` ayrı süreçteki eğitim işçisinde de çalışır: `backend.cekirdek.durum`'u import etmemeli.

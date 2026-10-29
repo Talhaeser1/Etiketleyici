@@ -18,7 +18,7 @@ Modeller sayfasından eklenen kendi modellerin (çalışma klasöründeki `model
 Kod içermez. `backend/cekirdek/config.py` bu klasörü `AGIRLIK_KLASORU` olarak tanımlar;
 `backend.utils.ortak.yerel_model(model, AGIRLIK_KLASORU)` düz bir model adı verildiğinde önce buraya bakar.
 Kullananlar: `servisler/egitim/tur.py` (aktif öğrenme turu), `servisler/model/sahi_is.py` (SAHI),
-`servisler/ayarlar.py` (model listesi), `servisler/model/indirme.py` ("model var mı"), `app.py` (`/api/durum`)
+`servisler/ayarlar.py` (model listesi), `servisler/model/indirme.py` ("model var mı"), `api/etiketleme.py` (`/api/durum`)
 ve `servisler/egitim/egitim_pipeline.py` (web eğitim işçisi).
 
 ## Dikkat
@@ -26,7 +26,7 @@ ve `servisler/egitim/egitim_pipeline.py` (web eğitim işçisi).
 - Arama sırası: önce `weights/<ad>`. Yoksa ad hiç değiştirilmeden Ultralytics'e verilir ve Ultralytics eski
   davranışıyla dosyayı çalışan sürecin geçerli klasöründe arar; orada da yoksa indirir.
 - İndirilen dosya **çalışan sürecin geçerli klasörüne** düşer, otomatik olarak buraya **inmez**. Uygulama proje
-  kökünden açılırsa (`python app.py`) dosya proje köküne iner. Aktif öğrenme işçisi `cwd=proje kökü` ile,
+  kökünden açılırsa (`python run.py` / `python app.py`) dosya proje köküne iner. Aktif öğrenme işçisi `cwd=proje kökü` ile,
   web eğitim işçisi sunucunun klasörüyle çalışır. Kökte biriken bir `.pt` dosyasını istersen buraya taşı.
 - İndirme davranışı bu refactor'da bilerek değiştirilmedi (Model Yönetimi'ndeki "İndir" düğmesi de aynı).
 - Klasör içeren yollar (`C:\...\best.pt`) ve kökteki `.pt` dosyaları eskisi gibi çalışır; model listesi ikisini de gösterir.

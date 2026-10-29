@@ -24,16 +24,16 @@ alınır (`gpu_mesgul` gibi). Girmez: iş mantığı
 
 ## Bağımlılıklar
 Hiçbir proje modülünü import etmez (ortak.py: json, math, os, re, time, zlib, pathlib, numpy; pencere.py: os,
-subprocess, sys; logger.py: logging). `bbox`, `gpu`, `pencere`'yi yalnızca `app.py` kullanır.
-`ortak.py`'yi kullananlar (`from backend.utils import ortak as O`): `app.py`, `davranis.py`, `kalibrasyon.py`,
+subprocess, sys; logger.py: logging). `bbox`, `gpu`, `pencere`'yi `api/` ve `servisler/kalite/aciklama.py` kullanır.
+`ortak.py`'yi kullananlar (`from backend.utils import ortak as O`): `api/`, servisler, `davranis.py`, `kalibrasyon.py`,
 `oncelik.py`, `veri_hazirla.py`, `egitim_pipeline.py`, işçiler `egitim.py` ve `video_etiket.py`, iki test.
 
 ## Dikkat
 - `yerel_model(model, klasor)`: weights/ yolunu çağıran verir (`backend.cekirdek.config.AGIRLIK_KLASORU`); utils,
   `cekirdek`'i import etmemek için yolu kendisi bilmez.
 - `gpu_mesgul` sunucunun iş sözlüklerini (`st.IS`, `st.ANALIZ`, `st.VIDEO`, `st.VE`) ve web pipeline'ının
-  `WEB_ISLER.active` fonksiyonunu parametre olarak alır. Sıfır argümanlı bağlama `app.py`'dedir (`gpu_mesgul()`;
-  `WEB_ISLER` orada kurulduğu için, Adım 6'da WebIsler ile taşınacak). Route'lar, `WebIsler` ve izleyici onu kullanır.
+  `WEB_ISLER.active` fonksiyonunu parametre olarak alır. Sıfır argümanlı bağlama `api/egitim_pipeline.py`'dedir
+  (`gpu_mesgul()`; `WEB_ISLER` orada kurulur). Route'lar, `WebIsler` ve izleyici onu kullanır.
 - `pencere.py`: tkinter Flask iş parçacığında açılmaz (Windows'ta donma). Testler `yama("_dosya_penceresi", ...)` ile
   değiştirir.
 - `ortak.py` işçilerde de çalışır: buraya torch/ultralytics importu ekleme (sunucu ve testler yavaşlar).

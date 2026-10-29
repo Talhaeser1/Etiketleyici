@@ -27,7 +27,7 @@ Girer: `test_*.py` adlı pytest testleri ve doğrulama betikleri. Girmez: uygula
 ## Bağımlılıklar
 Testler proje kökünü `sys.path`'e ekleyip `app`'i ve `backend` paketlerini (`from backend.servisler.ekip import
 etiketci as E` gibi, eski kısaltmalarla) import eder; ortak durumu `backend.cekirdek.durum as st` üzerinden yamalar.
-`duman_testi.py` kökteki `app.py`'yi ayrı süreçte başlatır. Bu klasörü hiçbir uygulama kodu kullanmaz.
+`duman_testi.py` kökteki `app.py`'yi (→ `run.py`) ayrı süreçte başlatır. Bu klasörü hiçbir uygulama kodu kullanmaz.
 
 ## Dikkat
 - Çalıştırma (proje kökünden): `python -m pytest -q testler` ve `python testler\duman_testi.py`.
@@ -43,9 +43,10 @@ etiketci as E` gibi, eski kısaltmalarla) import eder; ortak durumu `backend.cek
   olabilir, ayrıca da çalıştırılır.
 - Taşınan yardımcıları (`read_classes`, `ayarlar_oku`, `gpu_mesgul`, `tur_baslat` ...) yamalamak için
   `monkeypatch.setattr(A, ad, ...)` değil `yama(ad, ...)` kullan: ad, `app`'te ve onu adıyla import eden her backend
-  modülünde değiştirilir (Adım 4'ten önceki "tek global ad" davranışı). `app` bu adları import etmeye devam eder;
-  `MIN_ETIKETLI` ve `sinif_say_liste` yalnızca bunun için `app.py`'de duruyor.
-- `veri_seti_yukle(..., mesgul=A.gpu_mesgul)`: `mesgul` zorunlu (izleyicinin ekran kartı kontrolü).
+  modülünde değiştirilir (Adım 4'ten önceki "tek global ad" davranışı). Aynı adı taşıyan farklı nesneler varsa
+  `kaynak=` verilir: `yama("gpu_mesgul", f, kaynak="backend.api.egitim_pipeline")`. Testler `import app as A` ile
+  yalnızca `A.app`'i kullanır; diğer adlar gerçek modüllerinden import edilir.
+- `veri_seti_yukle(..., mesgul=gpu_mesgul)`: `mesgul` zorunlu (izleyicinin ekran kartı kontrolü).
 - Modül adına bakan denetimler tam adı kullanmalı: `sys.modules["backend.servisler.model.sahi_engine"]`, yasak modül
   listeleri (`backend.isciler.egitim` ...). Kısa ad (`egitim`) artık hiç yüklenmediği için denetim boşa geçer.
   İşçiler testte de `-m backend.isciler.<ad>` ve `cwd` = proje kökü ile başlatılır.

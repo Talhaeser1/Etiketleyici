@@ -26,18 +26,19 @@ Girer: her katmanın ihtiyaç duyduğu sabitler, paylaşılan durum ve istek yet
 
 ## Bağımlılıklar
 `config.py` yalnızca `pathlib`, `durum.py` `threading` ve `config.BASE` kullanır; başka proje modülü import
-edilmez. `durum.py`'yi kullananlar: `app.py`, `depolama/` (5 dosyanın 4'ü), Adım 4'te taşınan bütün servis
-modülleri ve app'i test eden 6 test. `config.py`'yi kullananlar: `app.py`, `depolama/`, servisler ve
+edilmez (`yetki.py` yalnızca flask). `durum.py`'yi kullananlar: `run.py`, `api/`, `depolama/` (5 dosyanın 4'ü),
+Adım 4'te taşınan servis modülleri ve 6 test. `config.py`'yi kullananlar: `run.py`, `api/`, `depolama/`, servisler ve
 `egitim_pipeline.py` (`AGIRLIK_KLASORU`), `web_egitim.py` (`BASE`). İşçiler ikisini de kullanmaz.
 
 ## Dikkat
 - `yetki.py` `servisler.ekip.etiketci`'yi import etmez (cekirdek yalnızca utils'i import eder): `yerel_mi` ve
   yönetici anahtarı (`E.YONETICI`) parametreyle gelir; bağlamayı `backend.create_app()` yapar. `ETIKETCI_UCLARI`
-  endpoint adlarıdır: Adım 6'da route'lar blueprint'e geçince `etiketleme.get_labels` gibi tam adlarla güncellenmeli.
+  blueprint endpoint adlarıdır (`etiketleme.get_labels`, `ekip.etiketci_ben`, `sayfalar.index`, `static` ...); yeni
+  etiketçi ucu eklenirse buraya tam adıyla yazılmalı.
 - Durum HER YERDE `from backend.cekirdek import durum as st` ile, `st.CFG`, `st.DURUM` şeklinde kullanılır.
   ASLA `from backend.cekirdek.durum import DURUM` yazma: testler ve kod `st.DURUM`'u değiştirebilir, doğrudan
   alınan ad eski nesnede kalır. Testlerde de yama `monkeypatch.setattr(st, "CFG", ...)` ile yapılır.
-- Sabitler ise adıyla import edilir (`from backend.cekirdek.config import MIN_ETIKETLI`); `app.py` kendi
+- Sabitler ise adıyla import edilir (`from backend.cekirdek.config import MIN_ETIKETLI`); her modül kendi
   kopyasını tutar, bu yüzden testler `A.MIN_ETIKETLI`'yi yamalar.
 - `BASE = Path(__file__).resolve().parents[2]`: bu dosya taşınırsa düzeltilmeli. `CFG["calisma"]` varsayılanı
   ve `VERI_KLASORU_DOSYASI` proje kökünü göstermeye devam eder.

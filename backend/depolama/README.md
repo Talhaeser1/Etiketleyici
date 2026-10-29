@@ -11,7 +11,8 @@ yardımcılar içerikleri değiştirilmeden buraya taşındı. Kod buradadır; v
   `ve_dizini`, `takip_dizini`, `arac_dizini` (iş klasörleri), `_tur_dizini` (eğitim turu klasörü).
 - `goruntuler.py` — `goruntu_adlari()` (images klasöründeki resimler, doğal sıralı, 3 sn önbellek), `find_image(ad)`.
 - `etiketler.py` — `label_path(resim)` (.txt yolu), `etiketli_kume()` (etiket dosyası olan kareler, 2 sn önbellek,
-  frozenset), `etiket_degisti()` (önbelleği geçersiz kılar; etiket yazan her kod çağırmalı).
+  frozenset), `etiket_degisti()` (önbelleği geçersiz kılar; etiket yazan her kod çağırmalı), `etiket_yaz(resim,
+  satirlar)` (etiket dosyasını yazar + `etiket_degisti`; boş dosya "nesne yok" demektir; Adım 6'da save_labels'tan).
 - `siniflar.py` — `read_classes()` (classes.txt; dosya yoksa varsayılan `insan/tasit` yazar), `sinif_dosyasi_yaz`
   (önce yedek, sonra atomik yazım), `sinif_renkleri()` (çalışma klasöründeki `sinif_renkleri.json`).
 - `veri_klasoru.py` — `veri_klasoru_kaydet`, `veri_klasoru_oku` (kökteki `veri_klasoru.json`), `_veri_modu_bul`
@@ -25,7 +26,7 @@ saf yardımcılar (`utils/`). Disk okuyan yeni bir yardımcı yazılırsa ilgili
 ## Bağımlılıklar
 Import eder: `cekirdek.durum` (`st.CFG`, önbellekler `st._ONB`, `st._ETK`), `cekirdek.config` (`BASE`,
 `VERI_KLASORU_DOSYASI`), `utils.ortak`; `siniflar.py` → `calisma.py`. Servis çağırmaz (`_veri_modu_bul` bu yüzden
-burada). Kullananlar: `app.py` ve hemen bütün `servisler/` modülleri.
+burada). Kullananlar: `api/`, `run.py` ve hemen bütün `servisler/` modülleri.
 
 ## Dikkat
 - `find_image` geçersiz adda Flask `abort(404)` çağırır (önceden de öyleydi); yalnızca istek içinde çağrılmalı.
@@ -34,7 +35,5 @@ burada). Kullananlar: `app.py` ve hemen bütün `servisler/` modülleri.
 - `veri_klasoru.json` proje kökündedir; `duman_testi.py` bu dosyanın üzerine yazar (bkz. `testler/README.md`).
 
 ## İleride yapılabilecekler
-- `save_labels` route'u içindeki etiket yazma kısmı plan gereği `etiketler.py`'ye gelecek (Adım 6, route'lar
-  taşınırken).
 - Mevcut modüllerin (`davranis.py`, `egitim_gecmisi.py`, `model_kutuphane.py`, işçiler) kendi okuma/yazmaları
   bilerek buraya ayrılmadı.

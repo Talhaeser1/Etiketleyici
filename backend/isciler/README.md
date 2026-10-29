@@ -21,10 +21,10 @@ Girer: sunucunun `subprocess` ile başlattığı, kendi `--is` dosyasından okuy
 ## Bağımlılıklar
 `egitim.py` → `utils.ortak`, `servisler.aktif_ogrenme` (kalibrasyon K, oncelik P). `video_etiket.py` → `utils.ortak`,
 `isciler.egitim.cokme_korumasi`, `isciler.takip_onizleme` (fonksiyon içinde). `takip_onizleme.py`, `video_araclari.py`
-proje modülü import etmez. `app.py` sabit/fonksiyon kullanır: `TP` (takip), `VA` (video araçları), `VET` (video etiket).
+proje modülü import etmez. `api/` ve `run.py` sabit/fonksiyon kullanır: `TP` (takip), `VA` (video araçları), `VET` (video etiket).
 
 ## Dikkat
-- Başlatma biçimi: `python -u -m backend.isciler.<ad> --is <iş.json>`, `cwd` = proje kökü (app.py böyle başlatır).
+- Başlatma biçimi: `python -u -m backend.isciler.<ad> --is <iş.json>`, `cwd` = proje kökü (`servisler/egitim/tur.py` ve `api/` böyle başlatır).
   Dosya yoluyla (`python backend\isciler\egitim.py`) çalıştırma: `backend.*` importları bulunamaz.
 - İşçiler sunucunun belleğini GÖRMEZ: `backend.cekirdek.durum`'u ve `api/`'yi asla import etmemeli. Gerekeni iş
   dosyasından okur, sonucu dosyaya yazar.

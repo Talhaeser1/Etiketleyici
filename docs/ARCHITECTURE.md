@@ -1,3 +1,13 @@
+## Refactor Adım 6 — HTTP katmanı
+
+- `backend/api/`: sayfalar, etiketleme, davranis, ekip, siniflar, aktif_ogrenme, egitim, egitim_pipeline, modeller, video,
+  video_etiket, takip, arac, sahi, veri_seti (tablo: `backend/api/README.md`). `create_app()` hepsini url_prefix'siz kaydeder.
+- Giriş: `run.py` (`app = create_app()`, `main()`); `app.py` → `from run import app, main`.
+- `gpu_mesgul` bağlaması ve `WEB_ISLER` `api/egitim_pipeline.py`'de (WebIsler URL kaydı bu blueprint'e). Diğer blueprint'ler
+  bunları oradan alır; `servisler` api'yi import etmez (izleyiciye `mesgul` parametresiyle verilir).
+- Plan sırasından tek sapma: WebIsler taşıması sonda değil `takip`'ten sonra yapıldı, çünkü sonraki blueprint'ler
+  `gpu_mesgul`'a ihtiyaç duyuyordu ve blueprint'ler `app`'i import edemez.
+
 ## Refactor Adım 5 — Uygulama fabrikası
 
 - `backend.create_app()` uygulamayı kurar; importları fonksiyon içindedir (paket `__init__`'i işçilerde de çalışır,

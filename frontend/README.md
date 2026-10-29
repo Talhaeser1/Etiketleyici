@@ -27,7 +27,7 @@ Girer: tarayıcının indirdiği her şey (HTML, CSS, JS, yazı tipi, görsel). 
 kökteki modüller), kullanıcı verisi ve model ağırlıkları (`weights/`), belgeler (`docs/`).
 
 ## Bağımlılıklar
-Hiçbir Python modülünü import etmez. Sayfalar sunucunun `/api/...` uçlarını çağırır; `app.py` bu klasörü
+Hiçbir Python modülünü import etmez. Sayfalar sunucunun `/api/...` uçlarını çağırır; `backend.create_app()` bu klasörü
 `app.static_folder` üzerinden okur (`index()` ve `send_from_directory` çağrıları).
 
 ## Dikkat

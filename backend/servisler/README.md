@@ -29,18 +29,16 @@ saf yardımcılar (`utils/`), ayrı süreçte çalışan işler (`isciler/`), sa
 
 ## Bağımlılıklar
 Kural: `servisler` → `depolama` → `utils`; `cekirdek` her yerden kullanılabilir; `isciler`'deki sabit/fonksiyonlar
-import edilebilir. `tunel.py` yalnızca standart kütüphaneyi kullanır; `app.py` ve `ekip/panel.py` onu `tunel as TN` olarak kullanır.
+import edilebilir. `tunel.py` yalnızca standart kütüphaneyi kullanır; `run.py` ve `ekip/panel.py` onu `tunel as TN` olarak kullanır.
 Alt modüller birbirini adıyla import eder (`from backend.servisler.ayarlar import ayarlar_oku`). Modül düzeyinde
 döngü yok (Adım 4'te denetlendi); yeni bir döngü çıkarsa fonksiyon içi importla geçiştirilmemeli.
 
 ## Dikkat
 - `tunel.py`'nin `DURUM`'u tünelin kendi durumudur (adres, hata); `backend/cekirdek/durum.py` ile karıştırılmamalı.
-- `app.py` tüneli `TN.baslat(BASE, port)` ile başlatır: cloudflared proje kökünde de aranır (eskisi gibi).
+- `run.py` tüneli `TN.baslat(BASE, port)` ile başlatır: cloudflared proje kökünde de aranır (eskisi gibi).
 - Yardımcılar adıyla import edildiği için testler `monkeypatch.setattr(A, ...)` yerine `yama(ad, ...)` fixture'ını
   kullanır (`testler/conftest.py`): ad, onu import eden her modülde değiştirilir.
 
 ## İleride yapılabilecekler
-- Route içindeki uzun hesaplamalar (`/api/acikla`, `/api/kirpinti`, `/api/dataset/saglik`) Adım 6'da ilgili servise
-  (`kalite/aciklama.py`, `kalite/saglik.py`) çekilecek.
 - `etiketleme.py`, `video/video_is.py`, `aktif_ogrenme/emek.py` Flask'a (`jsonify`, `abort`, `g`) dokunur; route'lar
-  taşınınca HTTP kısmı `api/`'ye alınabilir.
+  taşınınca HTTP kısmı `api/`'ye alınabilir (davranış değişmesin diye bu refactor'da bırakıldı).

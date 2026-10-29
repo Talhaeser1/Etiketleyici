@@ -27,9 +27,9 @@ ayrı süreçte çalışan tahmin işleri (`isciler/`), model ağırlıklarını
 
 ## Bağımlılıklar
 Eski dört dosya proje modülü import etmez (standart kütüphane, numpy; sahi_engine'de fonksiyon içi ultralytics/cv2).
-Yeni üçü → `cekirdek`, `utils.ortak`, `depolama/calisma`, `aktif_ogrenme/test_seti`; onları yalnızca `app.py` kullanır.
+Yeni üçü → `cekirdek`, `utils.ortak`, `depolama/calisma`, `aktif_ogrenme/test_seti`; onları `api/` (modeller, sahi, video, takip) kullanır.
 Kullananlar:
-`app.py` (`model_kutuphane as MK`, fonksiyon içinde `sahi_engine.sahi_vs_normal` ve `sahi_analiz.sahi_onerisi`),
+`api/` (`model_kutuphane as MK`, fonksiyon içinde `sahi_engine.sahi_vs_normal` ve `sahi_analiz.sahi_onerisi`),
 `servisler/egitim/egitim_iyilestirme.py` (`model_analiz`), `testler/test_v47.py`, `testler/test_v57_arka_plan.py`.
 
 ## Dikkat

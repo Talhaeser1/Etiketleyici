@@ -24,13 +24,13 @@ video işçileri (`isciler/video_etiket.py`, `takip_onizleme.py`, `video_araclar
 ## Bağımlılıklar
 `kare_ayikla.py`: yalnızca standart kütüphane, numpy ve cv2; hiçbir modül onu import etmiyor, Kılavuz sayfası
 komutunu gösteriyor. `*_is.py` → `cekirdek` (durum, `COKME_KODLARI`), `depolama/calisma`, `servisler/ayarlar`,
-`utils.ortak`; kullananlar `app.py` ve `egitim/tur.py` (izleyici: `video_kontrol`, `video_etiket_kontrol`). `app.py` ve video işçileri yalnızca kare ad biçimini (`<video>_004530.jpg`) paylaşır.
+`utils.ortak`; kullananlar `api/` ve `egitim/tur.py` (izleyici: `video_kontrol`, `video_etiket_kontrol`). `api/` ve video işçileri yalnızca kare ad biçimini (`<video>_004530.jpg`) paylaşır.
 
 ## Dikkat
 - Çalıştırma artık modül yoluyla (proje kökünden):
   `python -m backend.servisler.video.kare_ayikla --video "...\video.MP4" --cikti "...\yeni_kareler" --adet 1000`.
   Kılavuz sayfasındaki (`frontend/kilavuz.html`) kopyalanabilir komut buna göre güncellendi.
 - Dosyanın kendi açıklamasındaki örnekler eski biçimi (`python kare_ayikla.py`) gösterir; içerik bilerek değiştirilmedi.
-- Kare adı biçimi `video_etiket` işçisi ve `app.py` ile ortaktır; değiştirilirse ikisi de etkilenir.
+- Kare adı biçimi `video_etiket` işçisi ve `api/` ile ortaktır; değiştirilirse ikisi de etkilenir.
 - `*_kontrol` fonksiyonları sunucu kilidi (`st.KILIT`) tutulurken izleyiciden ya da route'tan çağrılır; işçi
   süreçleri bu dosyaları değil `isciler/`'i çalıştırır. Önizleme işleri etiket yazmaz (CLAUDE.md kuralı).

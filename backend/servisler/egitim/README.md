@@ -27,7 +27,7 @@ Girer: eğitimi hazırlayan, başlatan ve sonuçlarını okuyan iş mantığı. 
 `egitim_pipeline` → `utils.ortak`, `aktif_ogrenme` (K, P), `veri.veri_hazirla`, `cekirdek.config`, `web_egitim.atomik_yaz`.
 `web_egitim` → `cekirdek.config.BASE`, `veri.veri_hazirla`, `egitim_gecmisi`, `egitim_pipeline` (son üçü fonksiyon içinde).
 `egitim_iyilestirme` → `model.model_analiz`. `tur` → `depolama/`, `ayarlar`, `aktif_ogrenme/` (kuyruk, test_seti,
-model_etiket, analiz), `veri.ice_aktar`, `video` (video_is, etiketle_is), `egitim_gecmisi`. Kullananlar: `app.py`
+model_etiket, analiz), `veri.ice_aktar`, `video` (video_is, etiketle_is), `egitim_gecmisi`. Kullananlar: `api/`
 (`egitim_gecmisi as EGECMISI`, `WebIsler`, `tur`), `veri/veri_seti.py` (izleyici), testler.
 
 ## Dikkat
@@ -36,10 +36,11 @@ model_etiket, analiz), `veri.ice_aktar`, `video` (video_is, etiketle_is), `egiti
 - İşçi `backend.cekirdek.durum`'u import etmez; ayarları iş klasöründeki `config.json`'dan okur.
 - Eksik açık model yolu işçide, torch yüklenmeden önce reddedilir; bu kontrol `EgitimPipeline._egit`'e taşınmamalı
   (sahte YOLO'lu uçtan uca test bozulur).
-- `WebIsler`'in URL kaydı plan Adım 6'ya kadar değiştirilmeyecek; bu uçlar yönetici uçlarıdır.
+- `WebIsler` uçlarını `api/egitim_pipeline.py`'deki blueprint'e kaydeder (Adım 6; açık bağlam `WebIslerBaglami`);
+  bu uçlar yönetici uçlarıdır, `ETIKETCI_UCLARI`'nda yoktur.
 - `egitim_pipeline` ↔ `web_egitim` karşılıklı import eder, ama ikisi de fonksiyon içindedir ve refactor öncesinden var.
-- `izleyici` / `oto_tetik` ekran kartı kontrolünü `mesgul` parametresiyle alır (`app.py`'deki `gpu_mesgul`):
-  `WEB_ISLER` `app.py`'de kurulduğu için servis onu import edemez. İzleyici süreç başına bir kez başlar
+- `izleyici` / `oto_tetik` ekran kartı kontrolünü `mesgul` parametresiyle alır (`api/egitim_pipeline.gpu_mesgul`):
+  `WEB_ISLER` api katmanında kurulduğu için servis onu import etmez. İzleyici süreç başına bir kez başlar
   (`st.IZLEYICI_BASLATILDI`, `veri_seti_yukle(..., mesgul=...)` içinde).
 
 ## İleride yapılabilecekler

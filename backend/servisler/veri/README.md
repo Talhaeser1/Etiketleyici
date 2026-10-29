@@ -25,11 +25,11 @@ dosyası yolu hesabı (`depolama/`), eğitim (`servisler/egitim/`).
 `veri_hazirla.py` → `backend.utils.ortak`, numpy, PIL, yaml. `dataset_islemleri.py` → `veri_hazirla.onerilen_oran`.
 Kullananlar: `web_egitim.py` (doğrulama ve web dataset işçisi) ve `egitim_pipeline.py` (`veri_hazirla`).
 `veri_seti` → `depolama/`, `ayarlar`, `aktif_ogrenme/` (kuyruk, test_seti, davranis), `ekip.etiketci`, `egitim/tur`,
-`ice_aktar`; `ice_aktar` → `depolama/`, `ayarlar`. Kullananları: `app.py` (`main`, `/api/veri_seti/sec`), `egitim/tur`.
+`ice_aktar`; `ice_aktar` → `depolama/`, `ayarlar`. Kullananları: `run.py` (`main`), `api/veri_seti.py`, `egitim/tur`.
 
 ## Dikkat
 - `veri_seti_yukle`'nin `mesgul` argümanı zorunlu (yalnızca adla): izleyicinin ekran kartı kontrolüdür
-  (`app.py`'deki `gpu_mesgul`). Testler `mesgul=A.gpu_mesgul` verir.
+  (`api/egitim_pipeline.gpu_mesgul`). Testler de bunu verir.
 - Web dataset işi ayrı süreçte çalışır (`web_egitim.py` işçisi); buradaki kod sunucunun global durumuna erişmez.
 - Komut satırı kullanımı artık modül yoluyla: `python -m backend.servisler.veri.veri_hazirla --images ... --cikti ...`
   (proje kökünden).

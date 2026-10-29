@@ -1,3 +1,13 @@
+## Refactor Adım 6 — Route'lar blueprint'lere, main() run.py'ye
+
+- 106 route `backend/api/` altında 14 blueprint'e, WebIsler'in 6 ucu `api/egitim_pipeline.py`'ye taşındı. url_prefix yok:
+  112 kuralın adresi ve yöntemleri aynı; endpoint adları `<blueprint>.<eski ad>` oldu, `ETIKETCI_UCLARI` buna göre güncellendi.
+- WebIsler artık `globals()` değil açık `WebIslerBaglami` alır (CFG, KILIT, read_classes, gpu_mesgul).
+- Route içindeki uzun hesaplar servise: `servisler/kalite/saglik.py`, `aciklama.aciklama_hesapla` / `kirpinti_jpeg`,
+  `depolama.etiketler.etiket_yaz`.
+- `main()` → `run.py` (seçenekler ve davranış aynı). `app.py` kısa başlatıcı: `python app.py ...` eskisi gibi çalışır;
+  `import app` sunucuyu başlatmaz, `app.app` dışa verilir.
+
 ## Refactor Adım 5 — Yetki ve create_app
 
 - Yetki kodu `backend/cekirdek/yetki.py`'ye taşındı (`ETIKETCI_UCLARI`, `CEREZ`, `CEREZ_OMRU`, `ERISIM_YOK_SAYFASI`,

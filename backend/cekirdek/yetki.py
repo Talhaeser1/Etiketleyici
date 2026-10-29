@@ -9,8 +9,13 @@ from backend.cekirdek import durum as st
 # ================================================================ etiketçi modu: yetki kapısı (v4.0)
 # Etiketçinin kullanabileceği uçlar. Geri kalan her şey (eğitim, ayarlar, test seti, dışa aktarma, Kılavuz)
 # yalnızca yöneticiye açıktır; arayüz düğmeleri gizlemek yetmez, sunucu da reddeder.
-ETIKETCI_UCLARI = {"sayfalar.index", "static", "etiketleme.info", "etiketleme.image", "etiketleme.get_labels", "etiketleme.save_labels", "etiketleme.kuyruk", "etiketleme.durum",
-                   "ekip.etiketci_ben", "ekip.etiketci_birak", "ekip.etiketci_zip", "etiketleme.acikla", "etiketleme.kirpinti"}
+# Adlar blueprint endpoint adlarıdır ("<blueprint>.<fonksiyon>", Adım 6). Yeni bir etiketçi ucu eklenirse buraya yaz.
+ETIKETCI_UCLARI = {
+    "static", "sayfalar.index",
+    "etiketleme.info", "etiketleme.image", "etiketleme.get_labels", "etiketleme.save_labels", "etiketleme.kuyruk",
+    "etiketleme.durum", "etiketleme.acikla", "etiketleme.kirpinti",
+    "ekip.etiketci_ben", "ekip.etiketci_birak", "ekip.etiketci_zip",
+}
 CEREZ = "etiketci"
 CEREZ_OMRU = 30 * 24 * 3600
 
