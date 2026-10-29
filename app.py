@@ -272,35 +272,6 @@ def save_labels(name):
     return jsonify(ok=True, count=len(lines), atilan=atilan)
 
 
-@app.get("/api/davranis.csv")
-def davranis_csv():
-    return Response(D.csv_metni(st.CFG["davranis"].kayitlar()), mimetype="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": "attachment; filename=davranis.csv"})
-
-
-@app.get("/api/davranis_ozet")
-def davranis_ozet():
-    """Sınıf başına model kutularının akıbeti (onay / düzeltme / sınıf değişimi / silme) ve eklenen yeni kutular.
-    Arayüz şimdilik göstermiyor; sonraki fazlardaki öğrenme ve hata ayıklama için."""
-    kayitlar = st.CFG["davranis"].kayitlar()
-    return jsonify(kayit=len(kayitlar), kullanici=st.CFG.get("kullanici"), siniflar=read_classes(),
-                   sinif=D.sinif_ozeti(kayitlar), min_ornek=D.MIN_ORNEK)
-
-
-@app.get("/api/emek.csv")
-def emek_csv():
-    alanlar = ["ad", "zaman", "kaynak", "sure_sn", "ilk_kutu", "kutu", "eklenen", "silinen", "duzeltilen", "sinif_degisen"]
-    buf = io.StringIO()
-    w = csv.writer(buf, delimiter=";")
-    w.writerow(alanlar)
-    for k in emek_kayitlari():
-        w.writerow([time.strftime("%d.%m.%Y %H:%M:%S", time.localtime(k["zaman"])) if a == "zaman" and k.get("zaman")
-                    else (str(k.get(a)).replace(".", ",") if isinstance(k.get(a), float) else ("" if k.get(a) is None else k.get(a)))
-                    for a in alanlar])
-    return Response("\ufeff" + buf.getvalue(), mimetype="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": "attachment; filename=emek.csv"})
-
-
 @app.get("/api/kuyruk")
 def kuyruk():
     with st.KILIT:
