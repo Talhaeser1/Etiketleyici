@@ -25,6 +25,9 @@ def ortam(tmp_path, monkeypatch):
     monkeypatch.setattr(st, "CFG", dict(st.CFG, calisma=tmp_path / "çalışma alanı"))
     monkeypatch.setattr(st, "DURUM", {})
     monkeypatch.setattr(st, "ROL", {"test": set(), "tampon": set()})
+    # Görüntü ve etiket listesi önbellekleri (3 sn / 2 sn): önceki testin listesi bu testte görünmesin
+    monkeypatch.setattr(st, "_ONB", {"zaman": 0.0, "adlar": []})
+    monkeypatch.setattr(st, "_ETK", {"zaman": 0.0, "kume": frozenset(), "surum": 0})
     monkeypatch.setattr(VK, "VERI_KLASORU_DOSYASI", tmp_path / "veri_klasoru.json")
     return A.app.test_client(), tmp_path
 
