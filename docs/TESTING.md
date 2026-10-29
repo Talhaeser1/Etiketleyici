@@ -1,3 +1,15 @@
+## Refactor Adım 4
+
+- Her grup sonrası (8 grup + import temizliği): pytest (165), adım doğrulaması, `app.url_map` (Adım 3 ile aynı, 112 kural),
+  94 GET isteğinin durum kodu ve **yanıt gövdesi** (Adım 3 sonu koduyla, geçici yollar normalize edilerek; değişken olan
+  `/api/sistem` ve `/api/etiketci_zip` hariç 90 yanıt aynı), tanımsız ad denetimi.
+- `testler/conftest.py`: `yama` fixture'ı. `monkeypatch.setattr(A, ad, ...)` yamaları `yama(ad, ...)`'ya çevrildi
+  (`test_etiketci_yetki`, `test_v511_model_devam`, `test_v57_arka_plan`, `test_v58_web_egitim`); assert'ler değişmedi.
+  `test_sinif_yonetimi`: `veri_seti_yukle(..., mesgul=A.gpu_mesgul)`.
+- Ek elle denetimler: `gpu_mesgul()` beş durumda aynı sonucu verir; `oto_tetik` meşgulken ayarları okumadan döner;
+  indirme/SAHI hataları `app.logger`'a düşer. Yasak / döngüsel import taraması ve her modülün tek başına importu.
+- Adım sonu: duman testi, pipeline hedef testi, `--images`'sız gerçek sunucu (10 sayfa 200, traceback yok), testt3 hash.
+
 ## Refactor Adım 3
 
 - Her grup sonrası: pytest (165), adım doğrulaması (4 sayfa, etiket kaydet/oku, etiketçi 403), `app.url_map` ve 47 parametresiz GET ucunun iki durumda (veri yok / geçici veri seti) durum kodu taraması Adım 2 ile karşılaştırıldı: fark yok.

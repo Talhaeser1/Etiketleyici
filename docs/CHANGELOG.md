@@ -1,3 +1,15 @@
+## Refactor Adım 4 — app.py yardımcıları katmanlara dağıtıldı
+
+- `app.py`'deki route olmayan 114 ad (fonksiyon ve sabit) içerikleri değiştirilmeden 27 yeni dosyaya taşındı: `backend/depolama/` (5 dosya),
+  `backend/utils/` (`bbox`, `gpu`, `pencere`), `backend/servisler/ayarlar.py`, `servisler/etiketleme.py` ve
+  `servisler/{aktif_ogrenme,egitim,video,model,veri,kalite,ekip}/` altında 17 yeni dosya; `COKME_KODLARI` →
+  `cekirdek/config.py`. `app.py` 4522 → 2605 satır.
+- `app.py`'de kalanlar: route'lar, yetki kodu (Adım 5), `main()`, `WebIsler` bağlamı, `WEB_ISLER`'a bağlı
+  `gpu_mesgul()`, `sinif_liste_yaniti`, `sinif_hazir_mi` ve dört route sabiti (Adım 6).
+- İmza değişiklikleri (davranış aynı): `utils.gpu.gpu_mesgul(...)` durumu parametre alır; `izleyici(mesgul)`,
+  `oto_tetik(mesgul)`, `veri_seti_yukle(..., *, mesgul)`; `_sahi_calistir(..., log)`, `_model_indir_calistir(id, log)`.
+- URL'ler, endpoint adları ve 90 parametresiz GET yanıtının gövdesi değişmedi.
+
 ## Refactor Adım 3 — Mevcut dosyalar backend/ altına
 
 - Kökteki 25 Python modülü ve `core/logger.py` katmanlarına taşındı; kökte yalnızca `app.py` kaldı.

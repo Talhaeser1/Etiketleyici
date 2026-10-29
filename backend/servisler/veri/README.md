@@ -3,7 +3,7 @@
 ## Bu klasör ne için?
 Veri seti iş mantığı: etiketli görüntüleri YOLO eğitim düzenine (train/val/test + data.yaml) dönüştürme ve veri
 analizleri. Servis katmanındadır. Refactor Adım 3'te kökteki `veri_hazirla.py` ve `dataset_islemleri.py` buraya
-taşındı; plan Adım 4'te `app.py`'den `veri_seti.py` ve `ice_aktar.py` de gelecek.
+taşındı; Adım 4'te `app.py`'den `veri_seti.py` ve `ice_aktar.py` geldi.
 
 ## İçindeki dosyalar
 - `veri_hazirla.py` — YOLO veri hazırlama (v5.1): `veri_analiz_et`, `veri_dogru_mu`, `veri_sizintisi_kontrol`,
@@ -11,6 +11,10 @@ taşındı; plan Adım 4'te `app.py`'den `veri_seti.py` ve `ice_aktar.py` de gel
   çalışır (`main`, `--images --cikti ...`).
 - `dataset_islemleri.py` — dataset isteği yardımcıları: `dataset_ayarlarini_hazirla`, `dataset_oneri_hesapla`,
   `dataset_olusturma_sonucu`. **Hiçbir yerden import edilmiyor** (kullanılmayan kod olabilir).
+- `veri_seti.py` — `veri_seti_yukle(images, ..., *, mesgul)`: yolları çözer, `st.CFG`/`st.DURUM`'u kurar, test setini
+  ve kuyruğu hazırlar, izleyiciyi bir kez başlatır. `_veri_yolu_algila`, `_veri_goruntuleri_kontrol`, `cfg_get`.
+- `ice_aktar.py` — `xml_iceri_aktar` (.txt karşılığı olmayan VOC .xml'den YOLO .txt yazar; .xml'e dokunmaz),
+  `etiket_taramasi` (okunmayan etiket dosyaları), `etikete_benziyor`.
 - `__init__.py` — paket işareti.
 
 ## Buraya ne girer, ne girmez?
@@ -20,8 +24,12 @@ dosyası yolu hesabı (`depolama/`), eğitim (`servisler/egitim/`).
 ## Bağımlılıklar
 `veri_hazirla.py` → `backend.utils.ortak`, numpy, PIL, yaml. `dataset_islemleri.py` → `veri_hazirla.onerilen_oran`.
 Kullananlar: `web_egitim.py` (doğrulama ve web dataset işçisi) ve `egitim_pipeline.py` (`veri_hazirla`).
+`veri_seti` → `depolama/`, `ayarlar`, `aktif_ogrenme/` (kuyruk, test_seti, davranis), `ekip.etiketci`, `egitim/tur`,
+`ice_aktar`; `ice_aktar` → `depolama/`, `ayarlar`. Kullananları: `app.py` (`main`, `/api/veri_seti/sec`), `egitim/tur`.
 
 ## Dikkat
+- `veri_seti_yukle`'nin `mesgul` argümanı zorunlu (yalnızca adla): izleyicinin ekran kartı kontrolüdür
+  (`app.py`'deki `gpu_mesgul`). Testler `mesgul=A.gpu_mesgul` verir.
 - Web dataset işi ayrı süreçte çalışır (`web_egitim.py` işçisi); buradaki kod sunucunun global durumuna erişmez.
 - Komut satırı kullanımı artık modül yoluyla: `python -m backend.servisler.veri.veri_hazirla --images ... --cikti ...`
   (proje kökünden).

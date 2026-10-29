@@ -1,3 +1,17 @@
+## Refactor Adım 4 — Katmanlar dolduruldu
+
+- `depolama/`: `calisma`, `goruntuler`, `etiketler`, `siniflar`, `veri_klasoru` (yol hesabı ve okuma/yazma; servis çağırmaz).
+- `servisler/`: `ayarlar.py` (plandaki `cekirdek/ayarlar.py` yerine, kullanıcı kararı), `etiketleme.py`,
+  `aktif_ogrenme/{kuyruk,test_seti,model_etiket,analiz,emek}`, `egitim/tur`, `video/{video_is,etiketle_is,takip_is,arac_is}`,
+  `model/{indirme,sahi_is,listeler}`, `veri/{veri_seti,ice_aktar}`, `kalite/aciklama`, `ekip/panel`.
+- `utils/`: `bbox`, `gpu`, `pencere` (proje modülü import etmez; `gpu_mesgul` durumu ve `WEB_ISLER.active`'i parametre alır).
+- Döngüsüz olsun diye (kullanıcı kararı): `COKME_KODLARI` → `cekirdek/config.py`, `basarili_turlar` → `test_seti.py`,
+  `model_etiket_kokleri` + `oneri_kutulari` → `kuyruk.py`, `_veri_modu_bul` → `depolama/veri_klasoru.py`.
+- Modüller yardımcıları adıyla import eder; modül düzeyinde döngü yok, yasak import yok (denetlendi). Tek fonksiyon içi
+  döngü refactor öncesinden kalan `egitim_pipeline` ↔ `web_egitim`.
+- `WEB_ISLER` `app.py`'de kaldığı için sıfır argümanlı `gpu_mesgul()` bağlaması da orada; izleyiciye `mesgul` parametresiyle,
+  arka plan işlerine `app.logger` `log` parametresiyle verilir (servisler `app`'i import etmez).
+
 ## Refactor Adım 3 — Modül yerleşimi
 
 - `backend/utils/` (`ortak`, `logger`), `backend/servisler/{veri,kalite,model,aktif_ogrenme,ekip,egitim,video}/` ve `servisler/tunel.py`, `backend/isciler/` (`egitim`, `video_etiket`, `takip_onizleme`, `video_araclari`). Her klasörün README'si dosyaları ve bağımlılıkları listeler.

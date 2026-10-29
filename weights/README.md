@@ -17,8 +17,9 @@ Modeller sayfasından eklenen kendi modellerin (çalışma klasöründeki `model
 ## Bağımlılıklar
 Kod içermez. `backend/cekirdek/config.py` bu klasörü `AGIRLIK_KLASORU` olarak tanımlar;
 `backend.utils.ortak.yerel_model(model, AGIRLIK_KLASORU)` düz bir model adı verildiğinde önce buraya bakar.
-Kullananlar: `app.py` (aktif öğrenme işi, SAHI, model listesi, "model var mı" kontrolü, `/api/durum`) ve
-`backend/servisler/egitim/egitim_pipeline.py` (web eğitim işçisi).
+Kullananlar: `servisler/egitim/tur.py` (aktif öğrenme turu), `servisler/model/sahi_is.py` (SAHI),
+`servisler/ayarlar.py` (model listesi), `servisler/model/indirme.py` ("model var mı"), `app.py` (`/api/durum`)
+ve `servisler/egitim/egitim_pipeline.py` (web eğitim işçisi).
 
 ## Dikkat
 - `.pt` dosyaları Git'e alınmaz (`.gitignore` içinde `*.pt`). Bilgisayar değiştirirken bu dosyaları elle kopyala.

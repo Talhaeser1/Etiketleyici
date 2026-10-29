@@ -1,0 +1,40 @@
+# depolama
+
+## Bu klasör ne için?
+Diske okuma/yazma ve yol hesabı katmanı: görüntü listesi, etiket dosyalarının yeri, sınıf listesi, kayıtlı veri
+klasörü ve çalışma klasörünün (calisma/) alt yolları. İş mantığı içermez. Refactor Adım 4'te `app.py`'deki bu
+yardımcılar içerikleri değiştirilmeden buraya taşındı. Kod buradadır; verinin kendisi kullanıcının veri setinde ve
+çalışma klasöründedir.
+
+## İçindeki dosyalar
+- `calisma.py` — `calisma(*p)` (çalışma klasörü altında yol; veri seti seçilmeden `<proje>/calisma`), `video_dizini`,
+  `ve_dizini`, `takip_dizini`, `arac_dizini` (iş klasörleri), `_tur_dizini` (eğitim turu klasörü).
+- `goruntuler.py` — `goruntu_adlari()` (images klasöründeki resimler, doğal sıralı, 3 sn önbellek), `find_image(ad)`.
+- `etiketler.py` — `label_path(resim)` (.txt yolu), `etiketli_kume()` (etiket dosyası olan kareler, 2 sn önbellek,
+  frozenset), `etiket_degisti()` (önbelleği geçersiz kılar; etiket yazan her kod çağırmalı).
+- `siniflar.py` — `read_classes()` (classes.txt; dosya yoksa varsayılan `insan/tasit` yazar), `sinif_dosyasi_yaz`
+  (önce yedek, sonra atomik yazım), `sinif_renkleri()` (çalışma klasöründeki `sinif_renkleri.json`).
+- `veri_klasoru.py` — `veri_klasoru_kaydet`, `veri_klasoru_oku` (kökteki `veri_klasoru.json`), `_veri_modu_bul`
+  (yolo / ayri / ayni düzen etiketi).
+- `__init__.py` — paket işareti.
+
+## Buraya ne girer, ne girmez?
+Girer: dosya/klasör yolu hesabı ve basit okuma/yazma. Girmez: kararlar ve hesaplar (`servisler/`), HTTP (`api/`),
+saf yardımcılar (`utils/`). Disk okuyan yeni bir yardımcı yazılırsa ilgili dosyaya konur.
+
+## Bağımlılıklar
+Import eder: `cekirdek.durum` (`st.CFG`, önbellekler `st._ONB`, `st._ETK`), `cekirdek.config` (`BASE`,
+`VERI_KLASORU_DOSYASI`), `utils.ortak`; `siniflar.py` → `calisma.py`. Servis çağırmaz (`_veri_modu_bul` bu yüzden
+burada). Kullananlar: `app.py` ve hemen bütün `servisler/` modülleri.
+
+## Dikkat
+- `find_image` geçersiz adda Flask `abort(404)` çağırır (önceden de öyleydi); yalnızca istek içinde çağrılmalı.
+- Yollar `st.CFG`'den çağrı anında okunur: testler `st.CFG`'yi değiştirince yeni yollar hemen geçerli olur.
+- `read_classes()` classes.txt yoksa dosyayı oluşturur (yan etki, eski davranış).
+- `veri_klasoru.json` proje kökündedir; `duman_testi.py` bu dosyanın üzerine yazar (bkz. `testler/README.md`).
+
+## İleride yapılabilecekler
+- `save_labels` route'u içindeki etiket yazma kısmı plan gereği `etiketler.py`'ye gelecek (Adım 6, route'lar
+  taşınırken).
+- Mevcut modüllerin (`davranis.py`, `egitim_gecmisi.py`, `model_kutuphane.py`, işçiler) kendi okuma/yazmaları
+  bilerek buraya ayrılmadı.

@@ -3,7 +3,7 @@
 ## Bu klasör ne için?
 Aktif öğrenme döngüsünün iş mantığı: hangi karenin önce etiketleneceği (öncelik), modelin güveninin kalibre
 edilmesi ve kullanıcı davranışının kaydı. Servis katmanındadır. Refactor Adım 3'te kökteki beş dosya buraya
-taşındı; plan Adım 4'te `app.py`'den `kuyruk.py`, `test_seti.py`, `model_etiket.py`, `analiz.py`, `emek.py` gelecek.
+taşındı; Adım 4'te `app.py`'den `kuyruk.py`, `test_seti.py`, `model_etiket.py`, `analiz.py`, `emek.py` geldi.
 
 ## İçindeki dosyalar
 - `oncelik.py` — öncelik puanı ve gösterimi: bileşenler (belirsizlik, titreme, kopya, sınıf dengesi, pseudo
@@ -12,6 +12,15 @@ taşındı; plan Adım 4'te `app.py`'den `kuyruk.py`, `test_seti.py`, `model_eti
   `guvenilirlik`, `ece_mce`, `ozet_metin`.
 - `davranis.py` — kullanıcı davranışı kaydı (v3.7): `Gunluk` (davranis.jsonl'e satır yazar), `kayit_olustur`,
   `kutu_farki`, `sinif_ozeti`, `csv_metni`.
+- `kuyruk.py` — öneri sırası: `rol` (test / tampon / havuz), `roller_guncelle`, `sinif_sayim`, `oncelik_agirlik`,
+  `oncelik_baglam`, `tohum_listesi`, `kuyruk_kur`, `ham_olculer`, `gizli_adaylar`, `kuyruk_gosterim`,
+  `model_etiket_kokleri`, `oneri_kutulari`.
+- `test_seti.py` — dondurulmuş test seti: `test_seti_hesapla` / `_kur` / `_uygula` / `_kontrol`, `test_onayli`,
+  `basarili_turlar`, `sayimlar`, `dogrulama_ayir` (kare adından sabit doğrulama ayrımı).
+- `model_etiket.py` — modelin ön etiketleri: `model_etiketlenebilir`, `model_etiketi_yaz`, `kare_seviyeleri`,
+  `seviye_sayimlari`, `m_etiketlerini_yenile`.
+- `analiz.py` — Kılavuz analizi: `analiz_durumu`, `analiz_kontrol` (işçi bitince), `_analiz_hesapla` (önbellekli).
+- `emek.py` — `davranis_kaydet` (kayıt yazılamasa da etiket kaydı başarılı), `emek_kayitlari`, `emek_ozeti`.
 - `aktif_ogrenme.py` — `oncelik_puani`, `oncelikli_sirala`. **Hiçbir yerden import edilmiyor.**
 - `hard_example.py` — `hard_example_bul`, `zor_ornekleri_kaydet`. **Hiçbir yerden import edilmiyor.**
 - `__init__.py` — paket işareti.
@@ -22,11 +31,17 @@ etiket dosyası okuma/yazma yolu (`depolama/`), HTTP (`api/`).
 
 ## Bağımlılıklar
 `oncelik.py`, `kalibrasyon.py`, `davranis.py` → `backend.utils.ortak`. Kullananlar: `app.py` (`davranis as D`,
-`kalibrasyon as K`, `oncelik as P`), eğitim işçisi `egitim.py` (K, P), `egitim_pipeline.py` (K, P) ve testler.
+`oncelik as P`), `analiz.py` (K), `emek.py` ve `veri/veri_seti.py` (D), eğitim işçisi `egitim.py` (K, P),
+`egitim_pipeline.py` (K, P) ve testler. Yeni beş dosya →
+`depolama/`, `servisler/ayarlar`, `cekirdek`; `model_etiket` → `kuyruk`, `test_seti` → `kuyruk` + `model_etiket`.
+Kullananları: `app.py`, `servisler/egitim/tur.py`, `veri/veri_seti.py`, `etiketleme.py`, `kalite/aciklama.py`.
 
 ## Dikkat
 - `oncelik` ve `kalibrasyon` ayrı süreçteki eğitim işçisinde de çalışır: `backend.cekirdek.durum`'u import etmemeli.
 - `test_takip_onizleme.py`, takip işçisinin bu iki modülü yüklemediğini tam modül adıyla denetler.
+- Döngüsel import olmasın diye (kullanıcı kararı) `model_etiket_kokleri`, `oneri_kutulari` `kuyruk.py`'de,
+  `basarili_turlar` `test_seti.py`'dedir (plan `model_etiket.py` / `egitim/tur.py` diyordu).
+- `emek.davranis_kaydet` Flask `g`'den kimliği okur: yalnızca istek içinde çağrılır.
 
 ## İleride yapılabilecekler
 - `davranis.py` ve `oncelik.py` (ağırlık dosyası) kendi okuma/yazmalarını yapar; ileride `depolama/`'ya ayrılabilir.

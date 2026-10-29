@@ -3,9 +3,13 @@
 ## Bu klasör ne için?
 Tam kare (web) eğitimin iş mantığı: veri setini hazırlayıp YOLO'yu eğiten pipeline, eğitim geçmişinin okunması ve
 web eğitim işlerinin ayrı süreçte yönetimi. Servis katmanındadır. Refactor Adım 3'te kökteki dört dosya buraya
-taşındı; plan Adım 4'te `app.py`'den `tur.py` (aktif öğrenme turu yönetimi) gelecek.
+taşındı; Adım 4'te `app.py`'den `tur.py` (aktif öğrenme turu yönetimi) geldi.
 
 ## İçindeki dosyalar
+- `tur.py` — aktif öğrenme turları: `egitim_baslangici` (uyumlu son ağırlık), `tur_baslat` (eğitim işçisini
+  `-m backend.isciler.egitim` ile başlatır), `tur_sonucunu_isle`, `is_kontrol` (çökmede güvenli modla yeniden dener),
+  `oto_tetik(mesgul)`, `izleyici(mesgul)` (2 sn'lik arka plan döngüsü), `egitim_kayitlari`, `veri_bolumu`,
+  `sinif_say_liste`, `log_son_satirlar`.
 - `egitim_pipeline.py` — `EgitimPipeline`: veri hazırlama → eğitim (`_egit`) → test metrikleri → rapor; `egitim_baslat`.
   Düz model adı önce `weights/` altında aranır (`ortak.yerel_model`).
 - `web_egitim.py` — web dataset/eğitim işleri: `ayar_hazirla` (istek doğrulama), `WebIsler` (6 URL'yi kaydeder:
@@ -22,7 +26,9 @@ Girer: eğitimi hazırlayan, başlatan ve sonuçlarını okuyan iş mantığı. 
 ## Bağımlılıklar
 `egitim_pipeline` → `utils.ortak`, `aktif_ogrenme` (K, P), `veri.veri_hazirla`, `cekirdek.config`, `web_egitim.atomik_yaz`.
 `web_egitim` → `cekirdek.config.BASE`, `veri.veri_hazirla`, `egitim_gecmisi`, `egitim_pipeline` (son üçü fonksiyon içinde).
-`egitim_iyilestirme` → `model.model_analiz`. Kullananlar: `app.py` (`egitim_gecmisi as EGECMISI`, `WebIsler`), testler.
+`egitim_iyilestirme` → `model.model_analiz`. `tur` → `depolama/`, `ayarlar`, `aktif_ogrenme/` (kuyruk, test_seti,
+model_etiket, analiz), `veri.ice_aktar`, `video` (video_is, etiketle_is), `egitim_gecmisi`. Kullananlar: `app.py`
+(`egitim_gecmisi as EGECMISI`, `WebIsler`, `tur`), `veri/veri_seti.py` (izleyici), testler.
 
 ## Dikkat
 - Web işçisi ayrı süreçtir: `python -m backend.servisler.egitim.web_egitim <tür> <iş klasörü>`, proje kökü
@@ -32,6 +38,9 @@ Girer: eğitimi hazırlayan, başlatan ve sonuçlarını okuyan iş mantığı. 
   (sahte YOLO'lu uçtan uca test bozulur).
 - `WebIsler`'in URL kaydı plan Adım 6'ya kadar değiştirilmeyecek; bu uçlar yönetici uçlarıdır.
 - `egitim_pipeline` ↔ `web_egitim` karşılıklı import eder, ama ikisi de fonksiyon içindedir ve refactor öncesinden var.
+- `izleyici` / `oto_tetik` ekran kartı kontrolünü `mesgul` parametresiyle alır (`app.py`'deki `gpu_mesgul`):
+  `WEB_ISLER` `app.py`'de kurulduğu için servis onu import edemez. İzleyici süreç başına bir kez başlar
+  (`st.IZLEYICI_BASLATILDI`, `veri_seti_yukle(..., mesgul=...)` içinde).
 
 ## İleride yapılabilecekler
 - Dosya okuma/yazmaları (geçmiş, sonuç JSON'ları) kendi içinde; ileride `depolama/`'ya ayrılabilir.

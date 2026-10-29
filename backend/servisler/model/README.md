@@ -2,8 +2,8 @@
 
 ## Bu klasör ne için?
 Model dosyaları ve tahmin yöntemleriyle ilgili iş mantığı: kendi eğitilmiş modellerin kütüphanesi, SAHI (parçalı)
-tahmin ve model/veri analizi. Servis katmanındadır. Refactor Adım 3'te kökteki dört dosya buraya taşındı; plan
-Adım 4'te `app.py`'den `indirme.py`, `sahi_is.py` ve `listeler.py` de gelecek.
+tahmin ve model/veri analizi. Servis katmanındadır. Refactor Adım 3'te kökteki dört dosya buraya taşındı; Adım
+4'te `app.py`'den `indirme.py`, `sahi_is.py` ve `listeler.py` geldi.
 
 ## İçindeki dosyalar
 - `model_kutuphane.py` — kendi `best.pt` modellerinin kütüphanesi (v4.7): `ekle` (kopyalar, meta.json yazar),
@@ -15,6 +15,10 @@ Adım 4'te `app.py`'den `indirme.py`, `sahi_is.py` ve `listeler.py` de gelecek.
 - `model_analiz.py` — veri kalitesi ve performans analizleri (`veri_kalite_analizi`, `performans_analizi`,
   `iyilestirme_onerileri`, `hata_analizi_ozet`). Yalnızca `egitim_iyilestirme.py` kullanıyor; o da hiçbir yerden
   import edilmiyor.
+- `indirme.py` — `DESTEKLENEN_MODELLER`, `_model_var_mi` (weights/, kök, cwd, ultralytics klasörü),
+  `_model_indir_calistir(model_id, log)` (arka planda `YOLO(model_id)`; indirme yeri değişmedi).
+- `sahi_is.py` — `_sahi_calistir(..., log)` (arka plan işi, `st.SAHI_IS`), `_sahi_onizleme` (ilk görsel, base64 JPEG).
+- `listeler.py` — `model_listesi`: başarılı turların `best.pt` dosyaları (yeniden eskiye).
 - `__init__.py` — paket işareti.
 
 ## Buraya ne girer, ne girmez?
@@ -22,13 +26,17 @@ Girer: model dosyasını okuyan, karşılaştıran, tahmin yöntemini uygulayan 
 ayrı süreçte çalışan tahmin işleri (`isciler/`), model ağırlıklarının kendisi (`weights/`).
 
 ## Bağımlılıklar
-Proje modülü import etmezler (standart kütüphane, numpy; sahi_engine'de fonksiyon içi ultralytics/cv2). Kullananlar:
+Eski dört dosya proje modülü import etmez (standart kütüphane, numpy; sahi_engine'de fonksiyon içi ultralytics/cv2).
+Yeni üçü → `cekirdek`, `utils.ortak`, `depolama/calisma`, `aktif_ogrenme/test_seti`; onları yalnızca `app.py` kullanır.
+Kullananlar:
 `app.py` (`model_kutuphane as MK`, fonksiyon içinde `sahi_engine.sahi_vs_normal` ve `sahi_analiz.sahi_onerisi`),
 `servisler/egitim/egitim_iyilestirme.py` (`model_analiz`), `testler/test_v47.py`, `testler/test_v57_arka_plan.py`.
 
 ## Dikkat
-- SAHI işi sunucuda arka plan iş parçacığında çalışır (`app._sahi_calistir`); `sahi_engine` sunucu belleğindeki
+- SAHI işi sunucuda arka plan iş parçacığında çalışır (`sahi_is._sahi_calistir`); `sahi_engine` sunucu belleğindeki
   durumu bilmez, yalnızca kendisine verilen yolları kullanır.
+- `_sahi_calistir` ve `_model_indir_calistir` günlüğü `log` parametresiyle alır (route `app.logger` verir); servis
+  `app` nesnesini import etmez.
 - Testler `sahi_engine`'i `sys.modules["backend.servisler.model.sahi_engine"]` ile sahtesiyle değiştirir.
 
 ## İleride yapılabilecekler

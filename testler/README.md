@@ -6,7 +6,7 @@ kullanır; gerçek GPU eğitimi gerektirmez (Ultralytics çoğunda sahte modüll
 kökteki `duman_testi.py` ve `test_pipeline.py` de buraya taşındı.
 
 ## İçindeki dosyalar
-- `conftest.py` — pytest ayarı: `test_pipeline.py`'nin pytest tarafından toplanmasını engeller.
+- `conftest.py` — pytest ayarı: `test_pipeline.py`'nin toplanmasını engeller; `yama` fixture'ı (aşağıda).
 - `duman_testi.py` — duman testi: geçici 4K resimle sunucuyu ayrı süreçte başlatır; 640 px önizleme, ETag/304, gw/gh ve ziyaretçi kısıtını yoklar.
 - `test_pipeline.py` — **manuel entegrasyon testi** (test fonksiyonu yok): gerçek bir veri setinde 2 epoch'luk CPU eğitimi yapar. Refactor adımlarında çalıştırılmaz.
 - `test_davranis.py` — `davranis.py`: kullanıcı davranış kaydı.
@@ -41,6 +41,11 @@ etiketci as E` gibi, eski kısaltmalarla) import eder; ortak durumu `backend.cek
   eğitimli pipeline testi (`test_v58_web_egitim.py`) yeterli sayılır.
 - `test_v58_web_egitim.py::test_pipeline_failure_is_reported_not_404` işçiyi 10 sn bekler; Windows'ta yavaş
   olabilir, ayrıca da çalıştırılır.
+- Taşınan yardımcıları (`read_classes`, `ayarlar_oku`, `gpu_mesgul`, `tur_baslat` ...) yamalamak için
+  `monkeypatch.setattr(A, ad, ...)` değil `yama(ad, ...)` kullan: ad, `app`'te ve onu adıyla import eden her backend
+  modülünde değiştirilir (Adım 4'ten önceki "tek global ad" davranışı). `app` bu adları import etmeye devam eder;
+  `MIN_ETIKETLI` ve `sinif_say_liste` yalnızca bunun için `app.py`'de duruyor.
+- `veri_seti_yukle(..., mesgul=A.gpu_mesgul)`: `mesgul` zorunlu (izleyicinin ekran kartı kontrolü).
 - Modül adına bakan denetimler tam adı kullanmalı: `sys.modules["backend.servisler.model.sahi_engine"]`, yasak modül
   listeleri (`backend.isciler.egitim` ...). Kısa ad (`egitim`) artık hiç yüklenmediği için denetim boşa geçer.
   İşçiler testte de `-m backend.isciler.<ad>` ve `cwd` = proje kökü ile başlatılır.

@@ -1,3 +1,15 @@
+## Refactor Adım 4'te fark edildi (önceden var, düzeltilmedi)
+
+- `backend/isciler/video_etiket.py` `isle()` içinde (satır ~261) tanımsız `job` adı kullanılıyor
+  (`job.get("siniflar", [])`). Bu satıra ulaşan durumda `NameError` verir; hangi koşulda çalıştığı belirsiz. Refactor
+  öncesi `video_etiket.py`'de de aynı.
+- `backend/utils/logger.py` import edildiği anda geçerli klasörde `logs/etiketleyici.log` oluşturur. Modül hiçbir yerden
+  import edilmediği için uygulamayı etkilemez; Adım 4 import taramasında bu yüzden kökte boş bir `logs/` oluştu ve silindi
+  (tarama artık geçici klasörde çalışır).
+- Servis katmanında Flask'a dokunan yardımcılar (eski davranış): `depolama.goruntuler.find_image` ve
+  `video_is._video_id` `abort(404)`, `etiketleme.etiketci_kare_kontrol` `jsonify` yanıtı, `emek.davranis_kaydet`
+  `flask.g` kullanır; yalnızca istek içinde çağrılmalı.
+
 ## Refactor Adım 3'te fark edildi (önceden var, düzeltilmedi)
 
 - **Hiçbir yerden import edilmeyen modüller** (kullanılmayan kod olabilir; taşındı, silinmedi): `servisler/kalite/etiket_kalite.py`, `servisler/kalite/istatistik.py`, `servisler/aktif_ogrenme/aktif_ogrenme.py`, `servisler/aktif_ogrenme/hard_example.py`, `servisler/veri/dataset_islemleri.py`, `servisler/egitim/egitim_iyilestirme.py` (ve yalnızca onun kullandığı `servisler/model/model_analiz.py`), `utils/logger.py`. Eski raporlarda adı geçen bazı uçlar (ör. `/api/etiket_istatistik`) bugünkü URL haritasında yok.

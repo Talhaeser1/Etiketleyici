@@ -9,7 +9,8 @@ ulaşmasını sağlar.
 ## İçindeki dosyalar
 - `config.py` — `BASE` (proje kökü), `AGIRLIK_KLASORU` (`weights/`), `MODELLER`, `MIN_ETIKETLI`, `KUYRUK_SURUM`, `ONIZLEME_KALITE`,
   `ONIZLEME_KENAR`, `GIZLI_ALT_ORAN`, `BOYUT_ORNEK_KARE`, uzantı kümeleri (`VIDEO_UZANTI`, `RESIM_UZANTILAR`,
-  `VERI_UZANTILAR`) ve `VERI_KLASORU_DOSYASI`.
+  `VERI_UZANTILAR`), `VERI_KLASORU_DOSYASI` ve `COKME_KODLARI` (alt süreç çökme kodlarının açıklaması; Adım 4'te
+  `app.py`'den geldi).
 - `durum.py` — paylaşılan durum: `CFG`, `KILIT`, `DURUM`, `ROL`, iş sözlükleri (`IS`, `ANALIZ`, `VIDEO`, `VE`,
   `TAKIP`, `ARAC`, `SAHI_IS`, `MODEL_INDIRME`), kilitler, `IZLEYICI_BASLATILDI`, `_XML_HATALI`, `_KIYAS` ve
   önbellekler (`_ETK`, `_MEO`, `_EMEK`, `_SINIF`, `_GOSTERIM`, `_ANALIZ_ONB`, `_ONB`, `_TARAMA`, `_DETAY`,
@@ -17,13 +18,14 @@ ulaşmasını sağlar.
 - `__init__.py` — paket işareti.
 
 ## Buraya ne girer, ne girmez?
-Girer: her katmanın ihtiyaç duyduğu sabitler, paylaşılan durum ve ileride `yetki.py` (Adım 5), `ayarlar.py`
-(Adım 4). Girmez: iş mantığı (`servisler/`), disk okuma/yazma (`depolama/`), HTTP (`api/`).
+Girer: her katmanın ihtiyaç duyduğu sabitler, paylaşılan durum ve ileride `yetki.py` (Adım 5). Plandaki
+`ayarlar.py` buraya gelmedi: çalışma klasörüne eriştiği için `servisler/ayarlar.py` oldu (kullanıcı kararı). Girmez: iş mantığı (`servisler/`), disk okuma/yazma (`depolama/`), HTTP (`api/`).
 
 ## Bağımlılıklar
 `config.py` yalnızca `pathlib`, `durum.py` `threading` ve `config.BASE` kullanır; başka proje modülü import
-edilmez. `durum.py`'yi kullananlar: `app.py` ve app'i test eden 6 test. `config.py`'yi kullananlar: `app.py`,
-`servisler/egitim/egitim_pipeline.py` (`AGIRLIK_KLASORU`), `servisler/egitim/web_egitim.py` (`BASE`).
+edilmez. `durum.py`'yi kullananlar: `app.py`, `depolama/` (5 dosyanın 4'ü), Adım 4'te taşınan bütün servis
+modülleri ve app'i test eden 6 test. `config.py`'yi kullananlar: `app.py`, `depolama/`, servisler ve
+`egitim_pipeline.py` (`AGIRLIK_KLASORU`), `web_egitim.py` (`BASE`). İşçiler ikisini de kullanmaz.
 
 ## Dikkat
 - Durum HER YERDE `from backend.cekirdek import durum as st` ile, `st.CFG`, `st.DURUM` şeklinde kullanılır.
