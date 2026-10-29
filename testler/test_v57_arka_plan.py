@@ -137,4 +137,6 @@ def test_sahi_secici_flask_isparcaciginda_tk_acmaz(yama):
     assert c.post("/api/sahi/girdi_sec", json={"tur": "model"}).get_json()["iptal"] is True
     assert c.post("/api/sahi/girdi_sec", json={"tur": "klasor"}).get_json()["ok"] is True
     assert [t for t, _ in cagrilar] == ["dosya", "klasor"]
-    assert "tkinter" not in Path(A.__file__).read_text(encoding="utf-8").split("def api_sahi_girdi_sec")[1].split("@app.")[0]
+    # Route Adım 6'da backend/api/sahi.py blueprint'ine taşındı (önceden app.py).
+    kaynak = Path(A.__file__).resolve().parent / "backend" / "api" / "sahi.py"
+    assert "tkinter" not in kaynak.read_text(encoding="utf-8").split("def api_sahi_girdi_sec")[1].split("@bp.")[0]
