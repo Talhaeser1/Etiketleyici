@@ -4,7 +4,7 @@ ETIKETCI_UCLARI'nda yoktur (karar 8)."""
 from flask import Blueprint
 
 from backend.cekirdek import durum as st
-from backend.depolama.siniflar import read_classes
+from backend.depolama.siniflar import read_classes  # noqa: F401 — WebIslerBaglami globals() üzerinden okur
 from backend.servisler.egitim.web_egitim import WebIsler
 from backend.utils import gpu as G
 

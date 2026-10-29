@@ -5,6 +5,7 @@ from pathlib import Path
 
 from backend.cekirdek import durum as st
 from backend.cekirdek.config import BASE
+from backend.utils import ortak as O
 
 
 def label_path(img_path):
@@ -39,3 +40,10 @@ def etiketli_kume():
 def etiket_degisti():
     """Program bir etiket dosyası yazdı ya da sildi: sonraki etiketli_kume() klasörü yeniden tarasın."""
     st._ETK["zaman"] = 0.0
+
+
+def etiket_yaz(resim, satirlar):
+    """Karenin YOLO etiket dosyasını (satırlar: "sınıf cx cy w h") yazar ve etiketli_kume() önbelleğini geçersiz kılar.
+    Boş dosya da yazılır: "bu görüntüde nesne yok" anlamına gelir. Refactor Adım 6'da save_labels route'undan taşındı."""
+    O.metin_yaz(label_path(resim), "\n".join(satirlar) + ("\n" if satirlar else ""))
+    etiket_degisti()
