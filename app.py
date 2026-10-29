@@ -19,17 +19,12 @@ import csv
 import io
 import json
 import shutil
-import math
 import os
-import random
 import re
 import subprocess
 import sys
 import threading
-import statistics
 import time
-import zlib
-import traceback
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +33,6 @@ from flask import Flask, Response, abort, g, jsonify, redirect, request, send_fi
 
 from backend.servisler.aktif_ogrenme import davranis as D
 from backend.servisler.ekip import etiketci as E
-from backend.servisler.aktif_ogrenme import kalibrasyon as K
 from backend.servisler.aktif_ogrenme import oncelik as P
 from backend.utils import ortak as O
 from backend.servisler import tunel as TN
@@ -48,9 +42,8 @@ from backend.servisler.egitim import egitim_gecmisi as EGECMISI
 from backend.isciler import video_araclari as VA
 from backend.isciler import video_etiket as VET
 from backend.cekirdek import durum as st
-from backend.cekirdek.config import (AGIRLIK_KLASORU, BASE, BOYUT_ORNEK_KARE, COKME_KODLARI, GIZLI_ALT_ORAN, KUYRUK_SURUM,
-                                     MIN_ETIKETLI, MODELLER, ONIZLEME_KALITE, ONIZLEME_KENAR, RESIM_UZANTILAR,
-                                     VERI_KLASORU_DOSYASI, VERI_UZANTILAR, VIDEO_UZANTI)
+# MIN_ETIKETLI ve sinif_say_liste bu dosyada kullanılmıyor; testler onları app üzerinden yamalar (testler/conftest.py: yama).
+from backend.cekirdek.config import AGIRLIK_KLASORU, BASE, GIZLI_ALT_ORAN, MIN_ETIKETLI, RESIM_UZANTILAR, VIDEO_UZANTI
 from backend.utils.bbox import _iou
 from backend.utils import gpu as G
 from backend.utils.gpu import _gpu_sayi
@@ -59,27 +52,26 @@ from backend.depolama.calisma import _tur_dizini, arac_dizini, calisma, takip_di
 from backend.depolama.etiketler import etiket_degisti, etiketli_kume, label_path
 from backend.depolama.goruntuler import find_image, goruntu_adlari
 from backend.depolama.siniflar import read_classes, sinif_dosyasi_yaz, sinif_renkleri
-from backend.depolama.veri_klasoru import _veri_modu_bul, veri_klasoru_kaydet, veri_klasoru_oku
-from backend.servisler.ayarlar import (ayar_dogrula, AYAR_SINIR, AYAR_TANIM, ayar_yaz_tek, ayarlar_oku,
-                                       dinamik_varsayilan, durum_yaz, model_secenekleri, TAKIP_AYAR_SINIR)
-from backend.servisler.aktif_ogrenme.analiz import _analiz_hesapla, analiz_durumu, analiz_kontrol
+from backend.depolama.veri_klasoru import veri_klasoru_kaydet, veri_klasoru_oku
+from backend.servisler.ayarlar import (ayar_dogrula, AYAR_TANIM, ayar_yaz_tek, ayarlar_oku, dinamik_varsayilan,
+                                       durum_yaz, model_secenekleri)
+from backend.servisler.aktif_ogrenme.analiz import _analiz_hesapla, analiz_durumu
 from backend.servisler.aktif_ogrenme.emek import davranis_kaydet, emek_kayitlari, emek_ozeti
 from backend.servisler.aktif_ogrenme.kuyruk import (kuyruk_gosterim, kuyruk_kur, model_etiket_kokleri, oncelik_agirlik,
-                                                    oneri_kutulari, rol, roller_guncelle, sinif_sayim, tohum_listesi)
+                                                    oneri_kutulari, rol, sinif_sayim, tohum_listesi)
 from backend.servisler.aktif_ogrenme.model_etiket import (kare_seviyeleri, m_etiketlerini_yenile, model_etiketi_yaz,
                                                           model_etiketlenebilir, seviye_sayimlari)
-from backend.servisler.aktif_ogrenme.test_seti import (basarili_turlar, dogrulama_ayir, sayimlar, test_onayli,
-                                                       test_seti_kontrol, test_seti_kur, test_seti_uygula)
+from backend.servisler.aktif_ogrenme.test_seti import (basarili_turlar, sayimlar, test_onayli, test_seti_kontrol,
+                                                       test_seti_kur, test_seti_uygula)
 from backend.servisler.etiketleme import etiketci_kare_kontrol, guven_ekle, onizleme
-from backend.servisler.veri.ice_aktar import etiket_taramasi, xml_iceri_aktar
+from backend.servisler.veri.ice_aktar import etiket_taramasi
 from backend.servisler.video.arac_is import _yasak_yol_mu, arac_kontrol
 from backend.servisler.video.etiketle_is import (test_kare_numaralari, ve_ayar_temizle, video_etiket_kontrol,
                                                  video_kareleri_onaysiz)
 from backend.servisler.video.takip_is import (_kiyas_satirlari, _video_karesi, takip_ayar_temizle, takip_kontrol,
                                               takip_model_etiketleri, takip_yol)
-from backend.servisler.video.video_is import _video_id, video_kontrol, video_meta_olustur
-from backend.servisler.egitim.tur import (egitim_baslangici, egitim_kayitlari, izleyici, sinif_say_liste, tur_baslat,
-                                          tur_sonucunu_isle, veri_bolumu)
+from backend.servisler.video.video_is import _video_id, video_meta_olustur
+from backend.servisler.egitim.tur import egitim_baslangici, egitim_kayitlari, sinif_say_liste, tur_baslat, veri_bolumu
 from backend.servisler.model.indirme import _model_indir_calistir, _model_var_mi, DESTEKLENEN_MODELLER
 from backend.servisler.model.listeler import model_listesi
 from backend.servisler.model.sahi_is import _sahi_calistir
