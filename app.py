@@ -83,6 +83,9 @@ from backend.servisler.egitim.tur import (egitim_baslangici, egitim_kayitlari, i
 from backend.servisler.model.indirme import _model_indir_calistir, _model_var_mi, DESTEKLENEN_MODELLER
 from backend.servisler.model.listeler import model_listesi
 from backend.servisler.model.sahi_is import _sahi_calistir
+from backend.servisler.ekip.panel import etiket_linki, etiketci_paneli
+from backend.servisler.kalite.aciklama import _kare_kutulari, boyut_dizini
+from backend.servisler.veri.veri_seti import _veri_goruntuleri_kontrol, veri_seti_yukle
 
 # Arayüz dosyaları frontend/ klasöründe; tarayıcının gördüğü adresler değişmesin diye URL yolu /static kalır.
 app = Flask(__name__, static_folder=str(BASE / "frontend"), static_url_path="/static")
@@ -96,15 +99,6 @@ def gpu_mesgul():
     return G.gpu_mesgul(web.active if web else None, st.IS, st.ANALIZ, st.VIDEO, st.VE)
 
 # ================================================================ yardımcılar
-def cfg_get(anahtar, varsayilan=None):
-    """CFG sözlüğüne güvenli erişim: eksik anahtar veya None durumunda varsayilan döner."""
-    try:
-        deger = st.CFG.get(anahtar, varsayilan)
-    except Exception:  # noqa: BLE001
-        deger = varsayilan
-    return varsayilan if deger is None else deger
-
-
 # ================================================================ ayarlar ve durum
 # ================================================================ kuyruk (öneri sırası)
 # ================================================================ eğitim işi
@@ -1406,43 +1400,6 @@ def rapor():
 ACIKLAMA_ORNEK = 3            # aynı sınıftan gösterilecek benzer örnek sayısı
 
 
-def boyut_dizini():
-    """Etiketli (kullanıcı onaylı) kutuların sınıf başına boyutları: {"1": [(kare, x1, y1, x2, y2), ...]}.
-    'Bu kutu neden taşıt?' açıklamasında boyut kanıtı ve benzer örnekler için. Bir dakika önbellekte tutulur."""
-    if time.time() - st._BOYUT["zaman"] < 60:
-        return st._BOYUT["dizin"]
-    kume = etiketli_kume() - model_etiket_kokleri()
-    adlar = [a for a in goruntu_adlari() if Path(a).stem in kume and rol(a) != "test"][-BOYUT_ORNEK_KARE:]
-    dizin, boyut_onb = {}, {}
-    for a in adlar:
-        try:
-            W, H = boyut_onb.get("son") or O.goruntu_boyutu(find_image(a))
-        except Exception:  # noqa: BLE001
-            continue
-        boyut_onb["son"] = (W, H)   # aynı videodan gelen kareler aynı boyuttadır
-        for c, cx, cy, w, h in O.etiket_oku(label_path(a)):
-            dizin.setdefault(str(int(c)), []).append((a, (cx - w / 2) * W, (cy - h / 2) * H, (cx + w / 2) * W, (cy + h / 2) * H))
-    st._BOYUT.update(zaman=time.time(), dizin=dizin)
-    return dizin
-
-
-def _kare_kutulari(ad, esik):
-    """Bir karenin kutuları ve kaynağı: kullanıcının etiketi varsa o (gerçek), yoksa modelin önerisi."""
-    kume = etiketli_kume() - model_etiket_kokleri()
-    if Path(ad).stem in kume:
-        try:
-            W, H = O.goruntu_boyutu(find_image(ad))
-        except Exception:  # noqa: BLE001
-            return [], None
-        return [((cx - w / 2) * W, (cy - h / 2) * H, (cx + w / 2) * W, (cy + h / 2) * H, int(c), None)
-                for c, cx, cy, w, h in O.etiket_oku(label_path(ad))], "etiket"
-    t = st.DURUM.get("tahmin")
-    veri = O.json_oku(Path(t["dizin"]) / "kareler" / (Path(ad).stem + ".json")) if t else None
-    if not veri:
-        return [], None
-    return [(k[0], k[1], k[2], k[3], int(k[4]), k[5]) for k in oneri_kutulari(veri, ayarlar_oku()) if k[5] >= esik], "model"
-
-
 @app.get("/api/acikla/<path:name>")
 def acikla(name):
     """Seçili kutu için 'neden bu sınıf?' açıklaması. Modelin içine bakan (ısı haritası gibi) yöntemler ekran kartı
@@ -1588,82 +1545,6 @@ def kirpinti(name):
 
 
 # ================================================================ etiketçi uçları (v4.0)
-
-
-def etiketci_istatistik():
-    """emek.jsonl'dan kişi başına: kare sayısı, kare başına ortanca süre, model önerisini değiştirme oranı.
-    Değiştirme oranı = (silinen + düzeltilen + sınıfı değişen) / modelin önerdiği kutu; yalnızca model önerili
-    karelerde. Bir kişinin oranı diğerlerinden çok farklıysa o kişi ya modelin hatasını çok iyi yakalıyor ya
-    da kuralları farklı uyguluyor: tutarlılık raporuyla birlikte okunmalı."""
-    try:
-        dosya_bilgi = calisma("emek.jsonl").stat()
-        anahtar = (dosya_bilgi.st_mtime_ns, dosya_bilgi.st_size)
-    except OSError:
-        return {}
-    if st._EKIP["anahtar"] == anahtar:
-        return st._EKIP["sonuc"]
-    kisi = {}
-    for kayit in emek_kayitlari():
-        kim = kayit.get("kim") or E.YONETICI
-        k = kisi.setdefault(kim, {"kare": 0, "sure": [], "degisen": 0, "onerilen": 0})
-        k["kare"] += 1
-        if isinstance(kayit.get("sure_sn"), (int, float)):
-            k["sure"].append(kayit["sure_sn"])
-        if kayit.get("kaynak") in ("model", "oneri") and kayit.get("ilk_kutu"):
-            k["onerilen"] += int(kayit["ilk_kutu"])
-            k["degisen"] += sum(int(kayit.get(a) or 0) for a in ("silinen", "duzeltilen", "sinif_degisen"))
-    sonuc = {kim: {"kare": v["kare"], "sure_sn": round(statistics.median(v["sure"]), 1) if v["sure"] else None,
-                   "degistirme": round(v["degisen"] / v["onerilen"], 3) if v["onerilen"] else None}
-             for kim, v in kisi.items()}
-    st._EKIP.update(anahtar=anahtar, sonuc=sonuc)
-    return sonuc
-
-
-def _asil_kutular(kare):
-    lp = label_path(kare)
-    if not lp.exists():
-        return []
-    return [{"cls": c, "cx": cx, "cy": cy, "w": w, "h": h} for c, cx, cy, w, h in O.etiket_oku(lp)]
-
-
-def etiket_linki(anahtar):
-    kok = TN.DURUM.get("adres") or st.CFG.get("public_url") or f"http://127.0.0.1:{st.CFG.get('port', 5000)}"
-    return f"{kok}/?anahtar={anahtar}"
-
-
-def etiketci_paneli():
-    """Yönetici panelindeki 'Etiketçiler' bölümünün verisi (sunucu kilidi tutulurken çağrılır)."""
-    depo = st.CFG.get("etiketci")
-    if not depo:
-        return None
-    ist = etiketci_istatistik()
-    satir = []
-    for anahtar, e in (depo.veri.get("etiketciler") or {}).items():
-        ad = str((e or {}).get("ad") or anahtar)
-        acik = []
-        for k, v in (depo.rez.items() if hasattr(depo, "rez") else []):
-            if isinstance(v, (tuple, list)) and len(v) >= 1 and v[0] == anahtar:
-                acik.append(k)
-        satir.append({"anahtar": anahtar, "ad": ad, "aktif": (e or {}).get("aktif", False),
-                      "yetki": depo.yetki(anahtar),
-                      "bekleyen": sum(v["kim"] == anahtar for v in depo.veri["inceleme"].values()),
-                      "link": etiket_linki(anahtar),
-                      "son_gorulme": (e or {}).get("son_gorulme"),
-                      "acik_kare": acik[0] if acik else None,
-                      **ist.get(anahtar, {"kare": 0, "sure_sn": None, "degistirme": None})})
-    try:
-        satir.sort(key=lambda r: str(r.get("ad", "")).lower())
-    except Exception:  # noqa: BLE001
-        pass
-    try:
-        tutarlilik = depo.tutarlilik(_asil_kutular)
-    except Exception:  # noqa: BLE001
-        tutarlilik = None
-    return {"tunel": dict(TN.DURUM), "public_url": st.CFG.get("public_url"),
-            "inceleme": [{"ad": ad, "kim": depo.ad(v["kim"]), "zaman": v["zaman"]}
-                         for ad, v in sorted(depo.veri["inceleme"].items())],
-            "etiketciler": satir, "yonetici": ist.get(E.YONETICI),
-            "tutarlilik": tutarlilik, "ikili_oran": E.IKILI_ORAN}
 
 
 @app.post("/api/etiketci_ekle")
@@ -2258,107 +2139,6 @@ def api_resim_yukle():
 
 
 # ================================================================ başlatma
-
-
-def _veri_goruntuleri_kontrol(klasor):
-    """Klasörde en az bir görüntü var mı? Yoksa kısa hata fırlatır (PAKET 1 kuralı)."""
-    bulundu = next((f for f in Path(klasor).rglob("*")
-                    if f.is_file() and f.suffix.lower() in VERI_UZANTILAR), None)
-    if bulundu is None:
-        raise ValueError(f"Klasörde görüntü bulunamadı: {klasor}")
-
-
-def _veri_yolu_algila(secilen):
-    p = Path(secilen).resolve()
-    if not p.is_dir():
-        raise ValueError(f"Klasör bulunamadı: {p}")
-    if (p / "images").is_dir():
-        images = p / "images"
-        labels = p / "labels" if (p / "labels").is_dir() else images
-        kok = p
-    elif p.name.lower() in ("images", "image", "img", "imgs", "gorseller"):
-        images = p
-        labels = p.parent / "labels" if (p.parent / "labels").is_dir() else p
-        kok = p.parent
-    else:
-        images = p
-        labels = p
-        kok = p
-    classes = None
-    for cand in (labels / "classes.txt", kok / "classes.txt", images.parent / "classes.txt", p / "classes.txt"):
-        if cand.exists():
-            classes = cand
-            break
-    calisma = None
-    for cand in (kok / (kok.name + "_calisma"), labels.parent / (labels.name + "_calisma"), p.parent / (p.name + "_calisma")):
-        if cand.is_dir():
-            calisma = cand
-            break
-    exts = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
-    img_files = [f for f in images.rglob("*") if f.is_file() and f.suffix.lower() in exts]
-    if not img_files:
-        raise ValueError("Seçilen klasörde görüntü bulunamadı")
-    return images, labels, classes, calisma
-
-
-def veri_seti_yukle(images, labels=None, classes=None, calisma=None, device=None, kullanici=None, *, mesgul):
-    """Veri klasörünü yükler; izleyici iş parçacığını (bir kez) başlatır.
-    mesgul: ekran kartı meşgul mü diye soran fonksiyon; izleyicinin otomatik eğitimi kullanır (app.py'deki gpu_mesgul)."""
-    if labels is None and classes is None and calisma is None:
-        images, labels, classes, calisma = _veri_yolu_algila(images)
-    else:
-        images = Path(images).resolve()
-        labels = Path(labels).resolve() if labels else images
-        labels.mkdir(parents=True, exist_ok=True)
-    if not images.is_dir():
-        raise ValueError(f"Klasör bulunamadı: {images}")
-    labels.mkdir(parents=True, exist_ok=True)
-    cal = Path(calisma).resolve() if calisma else (labels.parent / (labels.name + "_calisma"))
-    cal.mkdir(parents=True, exist_ok=True)
-    st.CFG.update(images=images, labels=labels, calisma=cal,
-               classes=Path(classes).resolve() if classes else (labels / "classes.txt"),
-               kullanici=(kullanici or os.environ.get("USERNAME") or os.environ.get("USER") or "varsayilan").strip(),
-               davranis=D.Gunluk(cal / "davranis.jsonl"),
-               etiketci=E.Depo(cal / "etiketci.json", cal / "tutarlilik"),
-               port=st.CFG.get("port", 5000), configured=True)
-    st.CFG["veri_modu"] = _veri_modu_bul(images, labels)
-
-    if device is not None:
-        kayitli = O.json_oku(cal / "ayarlar.json", {}) or {}
-        kayitli["cihaz"] = device
-        O.json_yaz(cal / "ayarlar.json", kayitli)
-
-    st.DURUM.clear()
-    st.DURUM.update(O.json_oku(cal / "durum.json", {}) or {})
-    st.DURUM.pop("doldurulan", None)
-    st.DURUM.setdefault("turlar", [])
-    st.DURUM.setdefault("sonraki_tur", len(st.DURUM["turlar"]) + 1)
-    if "test" not in st.DURUM:
-        test_seti_kur(ayarlar_oku())
-    roller_guncelle()
-    xml_iceri_aktar()
-    if st.DURUM.get("tahmin") and st.DURUM.get("kuyruk_surum") != KUYRUK_SURUM:
-        kuyruk_kur(ayarlar_oku())
-        print("[Bilgi] Öneri sırası yeni öncelik puanıyla yeniden kuruldu.")
-    for f in (cal / "iptal.bayrak", cal / "is_durumu.json"):
-        f.unlink(missing_ok=True)
-    yarim = st.DURUM.get("aktif_is")
-    if yarim:
-        s = O.json_oku(cal / "turlar" / f"tur_{yarim['tur']:03d}" / "sonuc.json")
-        tur_sonucunu_isle(yarim["tur"], s or {"durum": "iptal", "mesaj": "Uygulama kapandığı için tur yarıda kaldı."})
-    durum_yaz()
-
-    if not st.IZLEYICI_BASLATILDI["v"]:
-        threading.Thread(target=izleyici, args=(mesgul,), daemon=True).start()
-        st.IZLEYICI_BASLATILDI["v"] = True
-
-    s = sayimlar()
-    print(f"Görüntüler : {images}  ({s['toplam']} kare)")
-    print(f"Etiketler  : {labels}")
-    print(f"Sınıflar   : {st.CFG['classes']}  -> {read_classes()}")
-    print(f"Çalışma    : {cal}")
-    print(f"Test seti  : {s['test']} kare ({s['test_etiketli']} etiketli), tampon {s['tampon']} kare")
-    return {"images": str(images), "labels": str(labels), "classes": str(st.CFG['classes']), "calisma": str(cal), "toplam": s['toplam']}
 
 
 def main():
