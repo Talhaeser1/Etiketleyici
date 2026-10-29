@@ -9,7 +9,7 @@ from backend.cekirdek import durum as st
 # ================================================================ etiketçi modu: yetki kapısı (v4.0)
 # Etiketçinin kullanabileceği uçlar. Geri kalan her şey (eğitim, ayarlar, test seti, dışa aktarma, Kılavuz)
 # yalnızca yöneticiye açıktır; arayüz düğmeleri gizlemek yetmez, sunucu da reddeder.
-ETIKETCI_UCLARI = {"index", "static", "info", "image", "get_labels", "save_labels", "kuyruk", "durum",
+ETIKETCI_UCLARI = {"sayfalar.index", "static", "info", "image", "get_labels", "save_labels", "kuyruk", "durum",
                    "etiketci_ben", "etiketci_birak", "etiketci_zip", "acikla", "kirpinti"}
 CEREZ = "etiketci"
 CEREZ_OMRU = 30 * 24 * 3600

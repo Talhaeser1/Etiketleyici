@@ -97,32 +97,6 @@ def gpu_mesgul():
 # ================================================================ kuyruk (öneri sırası)
 # ================================================================ eğitim işi
 # ================================================================ sayfalar
-@app.get("/")
-def index():
-    anahtar = request.args.get("anahtar")
-    if anahtar and etiketci_mi():
-        # Anahtarı adres çubuğundan kaldır, çereze taşı (ekran paylaşımında görünmesin)
-        yanit = redirect("/")
-        yanit.set_cookie(CEREZ, anahtar, max_age=CEREZ_OMRU, httponly=True, samesite="Lax", secure=E.https_mi(request))
-        return yanit
-    yol = Path(app.static_folder) / "index.html"
-    try:
-        icerik = yol.read_text(encoding="utf-8")
-    except OSError:
-        return send_from_directory(app.static_folder, "index.html")
-    tema = st.CFG.get("theme", "default")
-    if tema not in {"default", "glass", "neo", "cyber", "material"}:
-        tema = "default"
-    enjekte = ('<script>window.__TEMA__=' + json.dumps(tema) +
-               ';document.documentElement.setAttribute("data-theme",' + json.dumps(tema) + ');</script>')
-    icerik = icerik.replace("</head>", enjekte + "</head>", 1)
-    yanit = Response(icerik, mimetype="text/html; charset=utf-8")
-    yanit.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
-    yanit.headers["Pragma"] = "no-cache"
-    yanit.headers["Expires"] = "0"
-    return yanit
-
-
 @app.get("/api/info")
 def info():
     """Kare listesi. Etiketçiye yalnızca onun etiketleyebileceği kareler gönderilir: test ve tampon kareleri,
@@ -564,11 +538,6 @@ VIDEO_MIME = {".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/quicktime
               ".mkv": "video/x-matroska", ".avi": "video/x-msvideo", ".wmv": "video/x-ms-wmv", ".mts": "video/mp2t"}
 
 
-@app.get("/video")
-def video_sayfasi():
-    return send_from_directory(app.static_folder, "video.html")
-
-
 @app.get("/api/video/bilgi")
 def video_bilgi():
     """Sayfa açılışı: kullanılabilir modeller (başarılı turlar), önceki testler, varsayılan ayarlar, çalışan iş."""
@@ -800,11 +769,6 @@ def dis_model_ekle():
 
 
 # ================================================================ videoyu etiketle (v4.4)
-@app.get("/video-etiketle")
-def video_etiket_sayfasi():
-    return send_from_directory(app.static_folder, "video_etiket.html")
-
-
 @app.get("/api/video_etiket/bilgi")
 def video_etiket_bilgi():
     with st.KILIT:
@@ -995,11 +959,6 @@ def surum_bilgisi():
                    takip_onizleme=str(BASE / "backend" / "isciler" / "takip_onizleme.py"))
 
 
-@app.get("/takip-onizleme")
-def takip_sayfasi():
-    return send_from_directory(app.static_folder, "takip_onizleme.html")
-
-
 @app.get("/api/takip/bilgi")
 def takip_bilgi():
     with st.KILIT:
@@ -1125,12 +1084,6 @@ def takip_dosya(jid, ad):
 
 
 # ================================================================ v4.7: modeller (kendi best.pt'n + mAP)
-# Kütüphaneye ekleme eğitim turu BAŞLATMAZ, etiketsiz kareleri tahmin etmez, etiket/veri setine dokunmaz.
-@app.get("/modeller")
-def modeller_sayfasi():
-    return redirect("/model")
-
-
 @app.get("/api/modeller")
 def modeller_bilgi():
     with st.KILIT:
@@ -1169,11 +1122,6 @@ def modeller_sil():
 
 # ================================================================ v4.7: video araçları (bölme, kareye bölme)
 # Etiket klasörüne ve veri setine (images) yazmaz: çıktı yolu oralardaysa reddedilir. CPU ile çalışır.
-
-
-@app.get("/video-araclari")
-def video_araclari_sayfasi():
-    return send_from_directory(app.static_folder, "video_araclari.html")
 
 
 @app.post("/api/arac/video_bilgi")
@@ -1324,11 +1272,6 @@ def takip_kiyas_resmi(jid):
 
 
 # ================================================================ tur raporu (v4.2)
-@app.get("/rapor")
-def rapor_sayfasi():
-    return redirect("/?tab=egitim#egitim-sonuclari")
-
-
 @app.get("/api/rapor")
 def rapor():
     with st.KILIT:
@@ -1619,11 +1562,6 @@ def etiketci_zip():
 
 
 # ================================================================ kılavuz ve analiz (v3.6)
-@app.get("/kilavuz")
-def kilavuz_sayfasi():
-    return send_from_directory(app.static_folder, "kilavuz.html")
-
-
 @app.post("/api/analiz_hazirla")
 def analiz_hazirla():
     """Eski (v3.5) turlarda test tahminleri saklanmıyordu: son modelle test karelerini bir kez tahmin eder.
@@ -2377,32 +2315,7 @@ def api_gpu_oneri():
                       mesaj=f"GPU bilgisi alınamadı ({e}); güvenli varsayılan imgsz: 640")
 
 
-@app.get("/model")
-def model_sayfasi():
-    return redirect("/?tab=model")
-
-
-@app.get("/sahi")
-def sahi_sayfasi():
-    return redirect("/?tab=sahi")
-
-
-@app.get("/rehber")
-def rehber_sayfasi():
-    return redirect("/?tab=kilavuz")
-
-
-@app.get("/modela")
-def modela_sayfasi():
-    return redirect("/model")
-
-
 # ================================================================ sağlık kontrolü (404/500 işleyicileri backend/__init__.py'de)
-@app.get("/health")
-def health():
-    return jsonify(ok=True, status="healthy", configured=bool(st.CFG.get("configured")), theme=st.CFG.get("theme", "default"))
-
-
 # ================================================================ Dataset sağlık analizi (salt okunur)
 @app.get("/api/dataset/saglik")
 def api_dataset_saglik():

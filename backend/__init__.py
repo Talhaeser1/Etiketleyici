@@ -19,6 +19,12 @@ def create_app():
     # Arayüz dosyaları frontend/ klasöründe; tarayıcının gördüğü adresler değişmesin diye URL yolu /static kalır.
     app = Flask("app", static_folder=str(BASE / "frontend"), static_url_path="/static", root_path=str(BASE))
 
+    # Blueprint'ler (Adım 6). url_prefix YOK: adresler eskisiyle aynı; endpoint adları "<blueprint>.<fonksiyon>" olur
+    # (cekirdek/yetki.py'deki ETIKETCI_UCLARI bu tam adları kullanır).
+    from backend.api import (sayfalar)
+    for modul in (sayfalar,):
+        app.register_blueprint(modul.bp)
+
     @app.before_request
     def yetki_kapisi():
         return Y.yetki_kapisi(E.yerel_mi, E.YONETICI)
