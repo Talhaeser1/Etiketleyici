@@ -78,6 +78,8 @@ from backend.servisler.video.etiketle_is import (test_kare_numaralari, ve_ayar_t
 from backend.servisler.video.takip_is import (_kiyas_satirlari, _video_karesi, takip_ayar_temizle, takip_kontrol,
                                               takip_model_etiketleri, takip_yol)
 from backend.servisler.video.video_is import _video_id, video_kontrol, video_meta_olustur
+from backend.servisler.egitim.tur import (egitim_baslangici, egitim_kayitlari, izleyici, sinif_say_liste, tur_baslat,
+                                          tur_sonucunu_isle, veri_bolumu)
 
 # Arayüz dosyaları frontend/ klasöründe; tarayıcının gördüğü adresler değişmesin diye URL yolu /static kalır.
 app = Flask(__name__, static_folder=str(BASE / "frontend"), static_url_path="/static")
@@ -103,285 +105,6 @@ def cfg_get(anahtar, varsayilan=None):
 # ================================================================ ayarlar ve durum
 # ================================================================ kuyruk (öneri sırası)
 # ================================================================ eğitim işi
-def sinif_say_liste(adlar):
-    """Karelerdeki kutuların sınıf başına sayısı: {"0": 120, "1": 35}."""
-    say = {}
-    for a in adlar:
-        for c, *_ in O.etiket_oku(label_path(a)):
-            say[str(int(c))] = say.get(str(int(c)), 0) + 1
-    return say
-
-
-def egitim_baslangici(ayar, siniflar):
-    """Seçili model ve sınıf sırasıyla uyumlu son eğitilmiş ağırlığı bul."""
-    def uyumlu(model, names):
-        if isinstance(names, dict):
-            try:
-                names = [names[k] for k in sorted(names, key=lambda k: int(k))]
-            except (ValueError, TypeError):
-                return False
-        return (str(model) == str(ayar['model']) and isinstance(names, list)
-                and [str(n).lower() for n in names] == [str(n).lower() for n in siniflar])
-
-    for r in reversed(egitim_kayitlari()):
-        cfg = r.get('ayarlar') or {}
-        if r['durum'] != 'tamam' or not r.get('model_mevcut') or not Path(r.get('model_yolu') or '').is_file():
-            continue
-        names = cfg.get('siniflar')
-        job = EGECMISI.oku(Path(r['kok']) / 'is.json')
-        names = names or job.get('siniflar')
-        if not uyumlu(cfg.get('model') or r.get('model'), names):
-            continue
-        return {'agirlik': r['model_yolu'], 'egitilmis': True, 'kaynak': r['id'],
-                'tam_kare': bool(job.get('tam_kare', r['kaynak'] != 'aktif')),
-                'imgsz': int(job.get('tam_imgsz') or cfg.get('imgsz') or cfg.get('parca') or ayar['parca']),
-                'genislik': int(job.get('tam_genislik') or 0)}
-    sb = st.DURUM.get('son_basarili') or {}
-    if uyumlu(sb.get('model'), sb.get('siniflar')) and Path(sb.get('agirlik') or '').is_file():
-        return {'agirlik': sb['agirlik'], 'egitilmis': True, 'kaynak': 'Önceki aktif öğrenme turu',
-                'tam_kare': False, 'imgsz': ayar['parca'], 'genislik': 0}
-    return {'agirlik': ayar['model'], 'egitilmis': False, 'kaynak': 'Başlangıç modeli',
-            'neden': 'Seçili model ve sınıf sırasıyla uyumlu, dosyası mevcut bir tamamlanmış eğitim bulunamadı.'}
-
-
-def tur_baslat(manuel, dis=None):
-    """Yeni bir eğitim turu başlatır. (başarılı mı, mesaj) döner.
-    dis: dışarıdan eklenen model (v4.5) {"agirlik", "ad", "tam_kare", "imgsz"}: eğitim yapılmaz, model ölçülür,
-    kalibre edilir ve etiketsiz kareleri tahmin eder."""
-    if st.IS["proc"] is not None:
-        return False, "Zaten bir eğitim sürüyor."
-    if st.ANALIZ["proc"] is not None:
-        return False, "Kılavuz için test tahmini sürüyor; bir dakika içinde biter, sonra tekrar dene."
-    if st.VIDEO["proc"] is not None:
-        return False, "Video testi sürüyor (ekran kartı onda). Bitmesini bekle ya da Video testi sayfasından iptal et."
-    if st.VE["proc"] is not None:
-        return False, "Videoyu etiketle işi sürüyor (ekran kartı onda). Bitmesini bekle ya da o sayfadan iptal et."
-    if not test_onayli():
-        return False, "Önce test setini onayla (Model sekmesi > Test setini seç)."
-    ayar = ayarlar_oku()
-    siniflar = read_classes()
-    adlar = goruntu_adlari()
-    kume = etiketli_kume() - model_etiket_kokleri()   # kontrol edilmemiş model etiketleri eğitime girmez
-    havuz = [a for a in adlar if rol(a) == "havuz"]
-    etiketli = [a for a in havuz if Path(a).stem in kume]
-    if len(etiketli) < MIN_ETIKETLI and not dis:
-        return False, f"Eğitim için en az {MIN_ETIKETLI} etiketli kare gerekli (şu an {len(etiketli)})."
-    kutu = sum(len(O.etiket_oku(st.CFG["labels"] / (Path(a).stem + ".txt"))) for a in etiketli)
-    if kutu == 0 and not dis:
-        return False, "Etiketli karelerde hiç kutu yok."
-
-    dogrulama, egitim = dogrulama_ayir(etiketli, ayar["dogrulama_orani"])
-    test = [a for a in st.DURUM.get("test", []) if Path(a).stem in kume]
-    tahmin = [a for a in havuz if Path(a).stem not in kume]
-
-    baslangic = egitim_baslangici(ayar, siniflar)
-    sicak = baslangic['egitilmis']
-    agirlik = O.yerel_model(baslangic['agirlik'], AGIRLIK_KLASORU)   # düz "yolo11n.pt" -> weights/ altındaki dosya (varsa)
-    epochs = ayar["tur_epoch"] if sicak else ayar["ilk_epoch"]
-
-    tur = int(st.DURUM.get("sonraki_tur", 1))
-    st.DURUM["sonraki_tur"] = tur + 1
-    tdir = calisma("turlar", f"tur_{tur:03d}")
-    tdir.mkdir(parents=True, exist_ok=True)
-    if dis:
-        # Model dosyası turun içine kopyalanır (egitim_dis/weights/best.pt): model listeleri onu da bulur; asıl dosya
-        # silinse ya da taşınsa da tur çalışmaya devam eder.
-        hedef = tdir / "egitim_dis" / "weights" / "best.pt"
-        hedef.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(dis["agirlik"], hedef)
-        agirlik, epochs, sicak = str(hedef), 0, False
-    for f in (calisma("iptal.bayrak"), calisma("is_durumu.json")):
-        f.unlink(missing_ok=True)
-    job = {
-        "tur": tur, "cikti": str(tdir), "durum_dosyasi": str(calisma("is_durumu.json")),
-        "iptal_dosyasi": str(calisma("iptal.bayrak")), "images": str(st.CFG["images"]), "labels": str(st.CFG["labels"]),
-        "siniflar": siniflar, "ayarlar": ayar,
-        "parca_kok": str(calisma("parcalar", f"{ayar['parca']}_{ayar['ortusme']:.2f}")),
-        "egitim": egitim, "dogrulama": dogrulama, "test": test, "tahmin": tahmin,
-        "tum_sira": adlar, "etiketli_havuz": etiketli, "baslangic_agirlik": agirlik, "epochs": epochs,
-        "sicak": sicak, "baslangic_kaynagi": baslangic['kaynak'],
-        # Faz 3: öğretmen = bir önceki turun tahminleri (dosyadan okunur, yeniden çıkarım yapılmaz)
-        "onceki_tahmin": str(Path(st.DURUM["tahmin"]["dizin"]) / "kareler") if st.DURUM.get("tahmin") else None,
-    }
-    if dis:
-        job.update(dis_model=True, tam_kare=bool(dis.get("tam_kare", True)), tam_imgsz=int(dis.get("imgsz", 640)),
-                   tam_genislik=int(dis.get("genislik") or 0))
-    O.json_yaz(tdir / "is.json", job)
-    log = open(tdir / "log.txt", "w", encoding="utf-8")
-    env = os.environ.copy()
-    env.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
-    try:
-        proc = subprocess.Popen([sys.executable, "-u", "-m", "backend.isciler.egitim", "--is", str(tdir / "is.json")],
-                                cwd=str(BASE), stdout=log, stderr=subprocess.STDOUT, env=env)
-    except OSError as e:
-        log.close()
-        return False, f"Eğitim süreci başlatılamadı: {e}"
-    st.IS.update(proc=proc, tur=tur, log=log, baslangic=time.time(), iptal_zamani=None, guvenli=bool(ayar["guvenli_mod"]))
-    mset = set(st.DURUM.get("model_etiket", []))
-    veri = {   # Tur raporu: bu tur hangi veriyle eğitildi (sonraki turla karşılaştırmak için)
-        "egitim": {"kare": len(egitim), "nesne": sinif_say_liste(egitim)},
-        "dogrulama": {"kare": len(dogrulama), "nesne": sinif_say_liste(dogrulama)},
-        "test": {"kare": len(test), "nesne": sinif_say_liste(test),
-                 "imza": format(zlib.crc32("|".join(sorted(test)).encode("utf-8")), "08x")},
-        "model_bekleyen": sum(1 for a in adlar if a in mset and Path(a).stem in etiketli_kume()),
-        "etiketsiz": len([a for a in tahmin if a not in mset]), "tampon": len(st.DURUM.get("tampon", [])),
-        "toplam": len(adlar), "hedef": [ayar["bolum_egitim"], ayar["bolum_dogrulama"], ayar["bolum_test"]],
-        "guvenli": bool(ayar["guvenli_mod"]),
-    }
-    st.DURUM.setdefault("turlar", []).append({
-        "veri": veri,
-        "tur": tur, "durum": "calisiyor", "baslangic": time.time(), "etiketli": len(etiketli),
-        "egitim_kare": len(egitim), "dogrulama_kare": len(dogrulama), "test_kare": len(test), "kutu": kutu,
-        "epochs": epochs, "model": f"dış: {dis['ad']}" if dis else ayar["model"], "sicak": sicak, "secim": ayar["secim"],
-        "baslangic_agirlik": agirlik, "baslangic_kaynagi": baslangic['kaynak'],
-        "parca": ayar["parca"], "tetik": "dış model" if dis else ("elle" if manuel else "otomatik"),
-        **({"dis": {"ad": dis["ad"], "tam_kare": bool(dis.get("tam_kare", True)), "imgsz": int(dis.get("imgsz", 640)),
-                    "genislik": int(dis.get("genislik") or 0)}} if dis else {}),
-    })
-    st.DURUM["son_baslangic_etiketli"] = len(etiketli)
-    st.DURUM["aktif_is"] = {"tur": tur}
-    if manuel:
-        st.DURUM["oto_beklet"] = None
-    durum_yaz()
-    print(f"[Eğitim] Tur {tur} başladı ({'sıcak başlangıç' if sicak else agirlik}, {epochs} epoch, "
-          f"{len(egitim)} eğitim + {len(dogrulama)} doğrulama karesi).")
-    return True, f"Tur {tur} başladı."
-
-
-def tur_sonucunu_isle(tur, sonuc):
-    ayar = ayarlar_oku()
-    kayit = next((t for t in st.DURUM.get("turlar", []) if t["tur"] == tur), None)
-    if kayit is None:
-        kayit = {"tur": tur}
-        st.DURUM.setdefault("turlar", []).append(kayit)
-    m = sonuc.get("metrik") or {}
-    kayit.update({
-        "durum": sonuc.get("durum", "hata"), "bitis": time.time(), "mesaj": sonuc.get("mesaj"),
-        "sure_sn": sonuc.get("sure_sn"), "epoch_yapilan": sonuc.get("epoch_yapilan"), "cihaz": sonuc.get("cihaz"),
-        "batch": sonuc.get("batch"), "val_map50": sonuc.get("val_map50"),
-        "map50": m.get("map50"), "map5095": m.get("map5095"), "p": m.get("p"), "r": m.get("r"),
-        "sinif": m.get("sinif"), "olculen_test": m.get("test_kare"), "temiz": m.get("temiz"), "surum": "4.2",
-        "kalibrasyon": m.get("kalibrasyon"), "rapor": m.get("rapor"), "tahmin_kare": sonuc.get("tahmin_kare"),
-        "seviye": sonuc.get("seviye_sayim"), "log_son": sonuc.get("log_son"),
-    })
-    tdir = calisma("turlar", f"tur_{tur:03d}")
-    if kayit["durum"] == "tamam":
-        st.DURUM["son_basarili"] = {"tur": tur, "agirlik": sonuc["agirlik"], "model": kayit.get("model"),
-                                 "siniflar": read_classes(), "parca": kayit.get("parca")}
-        st.DURUM["tahmin"] = {"tur": tur, "dizin": str(tdir / "tahmin")}
-        kareler = (O.json_oku(tdir / "tahmin" / "ozet.json", {}) or {}).get("kareler", {})
-        k = math.ceil(ayar["denetim_orani"] * ayar["tur_buyuklugu"]) if ayar["denetim_orani"] > 0 else 0
-        aday = O.dogal_sirala(kareler)
-        st.DURUM["denetim"] = random.Random(tur).sample(aday, min(k, len(aday)))
-        kuyruk_kur(ayar)
-        st.DURUM["son_hata"] = None
-        yenilenen = m_etiketlerini_yenile()  # kontrol bekleyen M kareler yeni modelin önerileriyle güncellenir
-        if yenilenen:
-            print(f"[Eğitim] {yenilenen} M etiketi yeni modelle güncellendi.")
-        # Yer kazanmak için önceki tamamlanmış turların last.pt dosyalarını sil (best.pt kalır).
-        for f in calisma("turlar").glob("tur_*/egitim*/weights/last.pt"):
-            if not str(f).startswith(str(tdir)):
-                f.unlink(missing_ok=True)
-        # Durma kuralı
-        olcum = [t["map50"] for t in basarili_turlar() if t.get("map50") is not None and not t.get("eski_test")]
-        n = int(ayar["plato_tur"])
-        if len(olcum) > n and all(olcum[-i] - olcum[-i - 1] < ayar["plato_esik"] for i in range(1, n + 1)):
-            st.DURUM["oto_beklet"] = "plato"
-        print(f"[Eğitim] Tur {tur} bitti. mAP50={kayit['map50']}")
-    else:
-        st.DURUM["oto_beklet"] = "iptal" if kayit["durum"] == "iptal" else "hata"
-        son = []
-        try:
-            son = (tdir / "log.txt").read_text(encoding="utf-8", errors="replace").splitlines()[-25:]
-        except OSError:
-            pass
-        st.DURUM["son_hata"] = {"tur": tur, "mesaj": kayit.get("mesaj"), "log": son} if kayit["durum"] == "hata" else None
-        print(f"[Eğitim] Tur {tur}: {kayit['durum']} - {kayit.get('mesaj')}")
-    st.DURUM["aktif_is"] = None
-    durum_yaz()
-
-
-def log_son_satirlar(tur, n=15):
-    try:
-        return calisma("turlar", f"tur_{tur:03d}", "log.txt").read_text(encoding="utf-8", errors="replace").splitlines()[-n:]
-    except OSError:
-        return []
-
-
-def is_kontrol():
-    p = st.IS["proc"]
-    if p is None:
-        return
-    if p.poll() is None:
-        if st.IS["iptal_zamani"] and time.time() - st.IS["iptal_zamani"] > 30:
-            p.kill()  # nazik iptal 30 sn içinde olmadıysa zorla kapat
-        return
-    tur = st.IS["tur"]
-    try:
-        st.IS["log"].close()
-    except Exception:  # noqa: BLE001
-        pass
-    guvenliydi = st.IS.get("guvenli")
-    st.IS.update(proc=None, tur=None, log=None, iptal_zamani=None, guvenli=False)
-    sonuc = O.json_oku(calisma("turlar", f"tur_{tur:03d}", "sonuc.json"))
-    kod = p.returncode or 0
-    kod = kod if kod < 0 else kod & 0xFFFFFFFF     # Linux/Mac: negatif = sinyal (ör. -11 SIGSEGV)
-    cokme = kod in COKME_KODLARI
-    if not sonuc:
-        son = log_son_satirlar(tur, 15)
-        if cokme:
-            kod_metni = f"0x{kod:08X}" if kod >= 0 else f"sinyal {-kod}"
-            mesaj = (f"Eğitim süreci çöktü: {COKME_KODLARI[kod]} ({kod_metni}). Bu genellikle programdaki "
-                     "bir hatadan değil; ekran kartı sürücüsü, bellek ya da veri yükleyici işçilerinden kaynaklanır.")
-        else:
-            mesaj = f"Eğitim süreci beklenmedik şekilde kapandı (kod {p.returncode}). Ayrıntı için turun log.txt dosyasına bak."
-        sonuc = {"durum": "hata", "mesaj": mesaj, "log_son": son}
-    tur_sonucunu_isle(tur, sonuc)
-    if cokme and not guvenliydi:
-        # Bir kez, güvenli modda (workers 0, küçük batch, AMP kapalı) kendiliğinden yeniden dene. Güvenli mod açık
-        # kalır; sonraki turlar da öyle çalışır. Kullanıcı Ayarlar'dan kapatabilir.
-        ayar_yaz_tek("guvenli_mod", True)
-        st.DURUM["oto_beklet"] = None
-        ok, msg = tur_baslat(manuel=False)
-        st.DURUM["guvenli_not"] = (f"Tur {tur} çöktü. Güvenli mod açıldı ve eğitim kendiliğinden yeniden başlatıldı."
-                                if ok else f"Tur {tur} çöktü; güvenli modda yeniden başlatılamadı: {msg}")
-        print("[Eğitim] " + st.DURUM["guvenli_not"])
-        durum_yaz()
-
-
-def oto_tetik():
-    if gpu_mesgul() or st.DURUM.get("oto_beklet"):
-        return
-    ayar = ayarlar_oku()
-    if not ayar["oto_egitim"]:
-        return
-    s = sayimlar(ayar)
-    if not test_onayli() or s["test_eksik"] or s["havuz_etiketli"] < MIN_ETIKETLI:
-        return
-    if s["sonraki_kalan"] == 0:
-        ok, mesaj = tur_baslat(manuel=False)
-        if not ok:
-            st.DURUM["oto_beklet"] = "hata"
-            st.DURUM["son_hata"] = {"tur": None, "mesaj": mesaj, "log": []}
-            durum_yaz()
-
-
-def izleyici():
-    while True:
-        try:
-            with st.KILIT:
-                xml_iceri_aktar()
-                test_seti_kontrol()
-                is_kontrol()
-                analiz_kontrol()
-                video_kontrol()
-                video_etiket_kontrol()
-                oto_tetik()
-        except Exception:  # noqa: BLE001
-            traceback.print_exc()
-        time.sleep(2)
-
-
 # ================================================================ sayfalar
 # ================================================================ etiketçi modu: yetki kapısı (v4.0)
 # Etiketçinin kullanabileceği uçlar. Geri kalan her şey (eğitim, ayarlar, test seti, dışa aktarma, Kılavuz)
@@ -741,16 +464,6 @@ def durum():
 # ================================================================ Eğitim Sonuçları Dashboard (v4.7)
 
 
-def egitim_kayitlari(yenile=False):
-    """Sık durum sorgularında aynı CSV'leri yeniden okumayı sınırla."""
-    yol = str(st.CFG.get("calisma") or (BASE / "calisma"))
-    with st.KILIT:
-        if yenile or st._EGITIM_ONB["yol"] != yol or time.monotonic() - st._EGITIM_ONB["zaman"] > 3:
-            liste = EGECMISI.egitimleri_listele(yol)
-            st._EGITIM_ONB.update(yol=yol, zaman=time.monotonic(), liste=liste)
-        return st._EGITIM_ONB["liste"]
-
-
 @app.get("/api/egitimler")
 def api_egitimler():
     """Eğitim geçmişi listesi (dashboard). Veri kümesi seçilmemiş olsa bile güvenli boş liste döner."""
@@ -854,30 +567,6 @@ def api_sistem():
 
 
 # ================================================================ veri bölümü (v4.2)
-def veri_bolumu(ayar):
-    """Etiketli karelerin şu anki bölümü: eğitim / doğrulama / test / tampon + model bekleyen ve etiketsiz.
-    Yüzdeler ETİKETLİ karelere göredir (yaygın 80/10/10 anlatımı gibi). Sunucu kilidi tutulurken çağrılır."""
-    kume_hepsi = etiketli_kume()
-    kume = kume_hepsi - model_etiket_kokleri()
-    adlar = goruntu_adlari()
-    havuz_et = [a for a in adlar if rol(a) == "havuz" and Path(a).stem in kume]
-    dogrulama, egitim = dogrulama_ayir(havuz_et, ayar["dogrulama_orani"]) if havuz_et else ([], [])
-    test = st.DURUM.get("test", [])
-    tampon = st.DURUM.get("tampon", [])
-    test_et = sum(1 for a in test if Path(a).stem in kume)
-    tampon_et = sum(1 for a in tampon if Path(a).stem in kume)
-    mset = set(st.DURUM.get("model_etiket", []))
-    return {
-        "egitim": len(egitim), "dogrulama": len(dogrulama), "test": len(test), "test_etiketli": test_et,
-        "tampon": len(tampon), "tampon_etiketli": tampon_et, "etiketli": len(havuz_et) + test_et + tampon_et,
-        "model_bekleyen": sum(1 for a in adlar if a in mset and Path(a).stem in kume_hepsi),
-        "etiketsiz": sum(1 for a in adlar if rol(a) == "havuz" and Path(a).stem not in kume_hepsi),
-        "toplam": len(adlar), "hedef": [ayar["bolum_egitim"], ayar["bolum_dogrulama"], ayar["bolum_test"]],
-        "tampon_ayar": (st.DURUM.get("test_secim") or {}).get("tampon", ayar["test_tampon"]),
-        "test_secim": st.DURUM.get("test_secim"), "kilitli": bool(basarili_turlar()),
-    }
-
-
 @app.post("/api/bolum")
 def bolum_uygula():
     """Veri bölümünü uygular: {"egitim": 80, "dogrulama": 10, "test": 10, "tampon": 5}.
@@ -2620,7 +2309,9 @@ def _veri_yolu_algila(secilen):
     return images, labels, classes, calisma
 
 
-def veri_seti_yukle(images, labels=None, classes=None, calisma=None, device=None, kullanici=None):
+def veri_seti_yukle(images, labels=None, classes=None, calisma=None, device=None, kullanici=None, *, mesgul):
+    """Veri klasörünü yükler; izleyici iş parçacığını (bir kez) başlatır.
+    mesgul: ekran kartı meşgul mü diye soran fonksiyon; izleyicinin otomatik eğitimi kullanır (app.py'deki gpu_mesgul)."""
     if labels is None and classes is None and calisma is None:
         images, labels, classes, calisma = _veri_yolu_algila(images)
     else:
@@ -2666,7 +2357,7 @@ def veri_seti_yukle(images, labels=None, classes=None, calisma=None, device=None
     durum_yaz()
 
     if not st.IZLEYICI_BASLATILDI["v"]:
-        threading.Thread(target=izleyici, daemon=True).start()
+        threading.Thread(target=izleyici, args=(mesgul,), daemon=True).start()
         st.IZLEYICI_BASLATILDI["v"] = True
 
     s = sayimlar()
@@ -2706,7 +2397,7 @@ def main():
     st.CFG["port"] = a.port
     st.CFG["theme"] = a.theme or "default"
     if a.images:
-        veri_seti_yukle(a.images, a.labels, a.classes, a.calisma, a.device, a.kullanici)
+        veri_seti_yukle(a.images, a.labels, a.classes, a.calisma, a.device, a.kullanici, mesgul=gpu_mesgul)
         # PAKET 1: komut satırıyla başlatılan seçim de kaydedilir; program yeniden
         # açılınca aynı veri klasörü --images olmadan otomatik yüklenir.
         veri_klasoru_kaydet(st.CFG["images"], st.CFG["labels"])
@@ -2714,7 +2405,7 @@ def main():
         kayitli = veri_klasoru_oku()
         if kayitli and Path(kayitli["images"]).is_dir():
             try:
-                veri_seti_yukle(kayitli["images"], kayitli["labels"])
+                veri_seti_yukle(kayitli["images"], kayitli["labels"], mesgul=gpu_mesgul)
                 print(f"[Bilgi] Kayıtlı veri klasörü yüklendi: {st.CFG['images']}")
             except Exception as e:  # noqa: BLE001
                 print(f"[Uyarı] Kayıtlı veri klasörü açılamadı ({e}); web arayüzünden yeniden seçilecek.")
@@ -2786,7 +2477,7 @@ def api_veri_seti_sec():
                                      "(YOLO düzeni: klasör içinde images/ ve labels/ olmalı)."), 400
             _veri_goruntuleri_kontrol(img_dir)
             labels_dir = kok_p / "labels" if (kok_p / "labels").is_dir() else img_dir
-            info = veri_seti_yukle(str(img_dir), str(labels_dir))
+            info = veri_seti_yukle(str(img_dir), str(labels_dir), mesgul=gpu_mesgul)
         elif mod == "ayni":
             kok = yol or images_yol
             if not kok:
@@ -2795,7 +2486,7 @@ def api_veri_seti_sec():
             if not kok_p.is_dir():
                 return jsonify(error=f"Klasör bulunamadı: {kok}"), 400
             _veri_goruntuleri_kontrol(kok_p)
-            info = veri_seti_yukle(str(kok_p), str(kok_p))
+            info = veri_seti_yukle(str(kok_p), str(kok_p), mesgul=gpu_mesgul)
         elif mod == "ayri":
             if not images_yol or not labels_yol:
                 return jsonify(error="Görüntü ve etiket klasörlerinin ikisini de seç."), 400
@@ -2805,7 +2496,7 @@ def api_veri_seti_sec():
             if not lbl_p.is_dir():
                 return jsonify(error=f"Etiket klasörü bulunamadı: {labels_yol}"), 400
             _veri_goruntuleri_kontrol(img_p)
-            info = veri_seti_yukle(str(img_p), str(lbl_p))
+            info = veri_seti_yukle(str(img_p), str(lbl_p), mesgul=gpu_mesgul)
         else:
             # eski davranış (geriye uyumluluk): otomatik algıla / pencere aç
             if not yol:
@@ -2816,7 +2507,7 @@ def api_veri_seti_sec():
             if not yol:
                 return jsonify(error="Klasör seçilmedi"), 400
             info = veri_seti_yukle(yol, veri.get("labels"), veri.get("classes"),
-                                  veri.get("calisma"), veri.get("device"), veri.get("kullanici"))
+                                  veri.get("calisma"), veri.get("device"), veri.get("kullanici"), mesgul=gpu_mesgul)
     except ValueError as e:
         return jsonify(error=str(e)), 400
     except Exception as e:  # noqa: BLE001

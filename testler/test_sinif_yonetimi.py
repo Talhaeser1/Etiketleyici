@@ -26,7 +26,7 @@ def veri(tmp_path):
     (d / "a.txt").write_text("0 0.5 0.5 0.2 0.2\n1 0.3 0.3 0.1 0.1\n", encoding="utf-8")
     (d / "b.txt").write_text("1 0.5 0.5 0.2 0.2\n1 0.7 0.7 0.1 0.1\n", encoding="utf-8")
     eski = dict(st.CFG)
-    A.veri_seti_yukle(str(d), str(d))
+    A.veri_seti_yukle(str(d), str(d), mesgul=A.gpu_mesgul)
     try:
         yield d, A.app.test_client()
     finally:
