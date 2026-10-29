@@ -1,5 +1,10 @@
 ## Refactor sonrası düzeltmeler
 
+- `testler/test_gomulu_yerlesim.py`: gömülü video bölümlerinin üç yerleşim nedeni (tek-sutun + yapışkan olmayan başlık,
+  ortak.css'ten özgül kapsayıcıya bağlı düzen, lejant). Elle: headless Chrome ile 4 tema × 2 menü × 1366×768 / 1920×1080,
+  bölümün başında ve içine kaydırılmış hâlde ölçüm + ekran görüntüsü (üst üste binme 0, taşma 0, gizli düğme 0);
+  Model ↔ Video sekme geçişinde diğer gömülü bölüm görünmez; gerçek tıklamayla dört istek (video tarama Aç, Yolu aç,
+  video araçları Aç, Bu klasörleri kullan) 200.
 - `testler/test_yol_istekleri.py`: `/api/video/yol` ve `/api/veri_seti/sec` boşluklu + Türkçe karakterli yollarla
   (geçici veri; `veri_klasoru.json` geçici dosyaya yönlendirilir, gerçeği değişmez) ve 6 `api()` yardımcısının hata
   türlerini ayırdığı. `test_video_etiket.py::test_takip_kapali_kullanici_etiketlerini_cizer` (NameError regresyonu).

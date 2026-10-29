@@ -1,3 +1,19 @@
+## Model > "Modelle video tarama" (ve Video > "Video kesme") yerleşimi bozuktu
+
+- **Belirti:** Bölüme kaydırınca başlık ve açıklama formun üstüne biniyordu; form ~410 px dar bir sütuna sıkışıyordu;
+  zaman şeridi lejantı "model buldudoldurulduyok" diye birleşik görünüyordu.
+- **Neden 1 (üst üste binme):** `tasarim.css` geniş ekranda (>1280 px) `.blok-bas`'ı `position: sticky` yapar; normalde
+  başlık kendi sol sütunundadır. Bu iki bölüm `glass-v58.css`'te `:has()` ile tek sütuna zorlanmıştı ama başlık yapışkan
+  kaldı: aynı sütunda, ~1600 px'lik form kaydırılırken üstünde sabit duruyordu.
+- **Neden 2 (dar sütun):** Gömülü sayfa Shadow DOM'a `ortak.css`'i de yükler. Oradaki bağımsız sayfa düzeni
+  `main.duzen { grid-template-columns: minmax(330px, 410px) 1fr; max-width: 1260px; padding: … }`, gömülü betiğin kendi
+  `.duzen` kuralından daha özgül olduğu için kazanıyordu; ayrıca sütun geçişi pencere genişliğine bağlıydı.
+- **Neden 3 (lejant):** lejant stili yalnızca `body.arac .lejant` altındaydı; gölgede `body.arac` yok.
+- **Düzeltme:** iki bölüm `class="blok tek-sutun"`: tek sütun, başlık normal akışta (`tasarim.css`); `:has()` kuralı
+  kaldırıldı. `arac-gomulu.css`: `:host` kapsayıcı sorgusu (`container-type: inline-size`), `:host main.duzen` ile
+  ortak.css'ten özgül düzen: dar bölümde tek sütun, ≥1100 px bölümde form + durum iki sütun; lejant kuralları.
+  Bağımsız sayfalar (`/video-etiketle`, `/video-araclari`) `arac-gomulu.css` yüklemediği için değişmedi.
+
 ## Refactor sonrası — "Failed to fetch" (Video → Yolu aç, Veri kaynağı → Bu klasörleri kullan)
 
 - **Belirti:** İki düğme "Failed to fetch" gösterdi.

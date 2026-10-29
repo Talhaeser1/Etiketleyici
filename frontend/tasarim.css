@@ -162,6 +162,10 @@ body:not([data-sekme="etiketleme"]) header :is(#fname, #progress, .modes, #saveS
 @media (max-width: 1280px) { #sayfaGovde.tam section.blok { grid-template-columns: minmax(0, 1fr); } }
 .blok-bas { position: sticky; top: 24px; }
 @media (max-width: 1280px) { .blok-bas { position: static; } }
+/* Gömülü araç bölümleri (Modelle video tarama, Video kesme): başlık üstte, içerik altında tam genişlikte. İçerik çok
+   uzun olduğu için başlık yapışkan değildir; aynı sütunda yapışkan kalınca kaydırırken formun üstüne biniyordu. */
+#sayfaGovde.tam section.blok.tek-sutun { grid-template-columns: minmax(0, 1fr); }
+.blok.tek-sutun > .blok-bas { position: static; }
 .blok-bas p { margin: 0 0 14px; color: var(--muted); font-size: 15.5px; }
 .blok-icerik { min-width: 0; }
 .adim-no {

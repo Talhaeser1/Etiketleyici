@@ -1,5 +1,7 @@
 ## Refactor sonrası düzeltmeler
 
+- Model > Modelle video tarama ve Video > Video kesme: başlık üstte, içerik altında normal akışta; form bölüm genişliğini
+  kullanır (dar bölümde tek sütun, geniş bölümde form + durum iki sütun); zaman şeridi lejantı düzeldi.
 - Etiketleme sol paneli: üst "ETİKETLEME ALANI / Görüntü koleksiyonu" bloğu kaldırıldı; kategoriler en üstte, liste kalan
   yüksekliği kullanır; rozet açıklamaları varsayılan kapalı "Kısayollar" bölümünde.
 - Arayüz `api()` yardımcıları bağlantı / HTTP / JSON hatasını ayrı bildirir ("Failed to fetch" yerine "Sunucuya

@@ -1,3 +1,9 @@
+## Refactor sonrası fark edildi (önceden var, düzeltilmedi)
+
+- Veri kaynağı değiştirildikten hemen sonra konsolda `TypeError: Cannot read properties of undefined (reading 'labeled')`
+  (`kategori()` ← `gorunumBilgi()`): `S.images` yeni veri setine geçtiği anda `S.order` bir an eski setin sıralarını
+  tutuyor. İşlem başarıyla tamamlanır; refactor öncesi kodda da aynı (taban kodla tarayıcıda denendi).
+
 ## Refactor Adım 4'te fark edildi (önceden var, düzeltilmedi)
 
 - ~~`isciler/video_etiket.py` `isle()` içinde tanımsız `job`~~ — düzeltildi (BUG_HISTORY).

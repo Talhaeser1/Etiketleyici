@@ -12,7 +12,9 @@ dosyalarının sunucu koduyla karışmamasını sağlar.
 - `video.html` — `/video`: Videoda göster ve Video araçları sekmeleri; ikisi iframe ile `/takip-onizleme?embed=1` ve `/video-araclari?embed=1` açar.
 - `takip_onizleme.html`, `video_araclari.html`, `video_etiket.html` — `/takip-onizleme`, `/video-araclari`, `/video-etiketle` sayfaları.
 - `rapor.html` — tur raporu sayfası. `/rapor` adresi ana sayfaya yönlendirdiği için bu dosyaya yalnızca `/static/rapor.html` ile ulaşılıyor; kullanımı belirsiz.
-- `video_araclari-inline.js`, `video_etiket-inline.js` — video araçlarını ana sayfada iframe yerine Shadow DOM içinde açar; stili `arac-gomulu.css`.
+- `video_araclari-inline.js`, `video_etiket-inline.js` — video araçlarını ana sayfada iframe yerine Shadow DOM içinde açar; stili `arac-gomulu.css`
+  (gölgeye `ortak.css` de yüklenir: oradaki `main.duzen` bağımsız sayfa düzenini ezmek için kurallar `:host main.duzen`
+  ile yazılır; sütunlar pencereye değil bölüm genişliğine göre). Bu bölümler `index.html`'de `blok tek-sutun`.
 - `ortak.css`, `ortak.js` — v4.7 temel stil ve bağımsız sayfaların ortak üst menüsü (`?embed=1` ile menü gizlenir).
 - `tasarim.css`, `tasarim.js` — v5.7 tasarım sistemi: renk token'ları, bölüm rayı, giriş hareketi, sayma.
 - `tema.js`, `temalar.css` — dört tema (`data-gorunum`) ve menü konumu (`data-menu`); tercih tarayıcının localStorage'ında.
