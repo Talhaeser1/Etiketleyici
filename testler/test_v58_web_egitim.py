@@ -10,15 +10,15 @@ from backend.cekirdek import durum as st
 from backend.servisler.egitim.web_egitim import ayar_hazirla
 
 @pytest.fixture
-def dataset(tmp_path, monkeypatch):
+def dataset(tmp_path, monkeypatch, yama):
     images=tmp_path/'images';images.mkdir()
     labels=tmp_path/'labels';labels.mkdir()
     for i in range(20):
         Image.new('RGB',(80,48),(i,10,20)).save(images/f'{i}.png')
         (labels/f'{i}.txt').write_text('0 0.5 0.5 0.2 0.2\n')
     monkeypatch.setattr(st,'CFG',dict(st.CFG,images=images,labels=labels,calisma=tmp_path/'work'))
-    monkeypatch.setattr(A,'read_classes',lambda:['insan'])
-    monkeypatch.setattr(A,'gpu_mesgul',lambda:None)
+    yama('read_classes',lambda:['insan'])
+    yama('gpu_mesgul',lambda:None)
     A.WEB_ISLER.jobs.clear()
     return dict(images=str(images),labels=str(labels),cikti=str(tmp_path/'output'),oranlar=[.8,.1,.1],seed=42)
 

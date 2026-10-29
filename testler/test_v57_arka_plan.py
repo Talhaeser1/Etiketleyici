@@ -103,7 +103,7 @@ def test_sahi_gecersiz_girdi_400_ve_is_baslamaz(monkeypatch):
     assert c.post("/api/sahi/iptal", json={}).get_json()["ok"] is False
 
 
-def test_model_indirme_arka_planda(monkeypatch):
+def test_model_indirme_arka_planda(monkeypatch, yama):
     olay = threading.Event()
 
     class SahteYOLO:
@@ -111,7 +111,7 @@ def test_model_indirme_arka_planda(monkeypatch):
             olay.wait(5)
 
     monkeypatch.setitem(sys.modules, "ultralytics", types.SimpleNamespace(YOLO=SahteYOLO))
-    monkeypatch.setattr(A, "_model_var_mi", lambda mid: False)
+    yama("_model_var_mi", lambda mid: False)
     st.MODEL_INDIRME.clear()
     c = A.app.test_client()
     mid = A.DESTEKLENEN_MODELLER[0]["id"]

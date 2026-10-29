@@ -12,7 +12,7 @@ from backend.servisler.ekip import etiketci as E
 
 
 @pytest.fixture
-def ortam(tmp_path, monkeypatch):
+def ortam(tmp_path, monkeypatch, yama):
     img, lab, work = (tmp_path / n for n in ("images", "labels", "work"))
     for p in (img, lab, work):
         p.mkdir()
@@ -23,7 +23,7 @@ def ortam(tmp_path, monkeypatch):
                                         calisma=work, classes=lab / "classes.txt", etiketci=depo))
     monkeypatch.setattr(st, "DURUM", {"test_onay": True, "turlar": [], "model_etiket": [], "test": ["test.png"]})
     monkeypatch.setattr(st, "ROL", {"test": {"test.png"}, "tampon": set()})
-    monkeypatch.setattr(A, "read_classes", lambda: ["nesne"])
+    yama("read_classes", lambda: ["nesne"])
     A.etiket_degisti()
     return A.app.test_client(), depo, lab
 

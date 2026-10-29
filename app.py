@@ -55,6 +55,11 @@ from backend.utils.bbox import _iou
 from backend.utils import gpu as G
 from backend.utils.gpu import _gpu_sayi
 from backend.utils.pencere import _dosya_penceresi, _klasor_penceresi
+from backend.depolama.calisma import _tur_dizini, arac_dizini, calisma, takip_dizini, ve_dizini, video_dizini
+from backend.depolama.etiketler import etiket_degisti, etiketli_kume, label_path
+from backend.depolama.goruntuler import find_image, goruntu_adlari
+from backend.depolama.siniflar import read_classes, sinif_dosyasi_yaz, sinif_renkleri
+from backend.depolama.veri_klasoru import _veri_modu_bul, veri_klasoru_kaydet, veri_klasoru_oku
 
 # Arayüz dosyaları frontend/ klasöründe; tarayıcının gördüğü adresler değişmesin diye URL yolu /static kalır.
 app = Flask(__name__, static_folder=str(BASE / "frontend"), static_url_path="/static")
@@ -130,12 +135,6 @@ AYAR_ADI = {
 
 
 # ================================================================ yardımcılar
-def calisma(*p):
-    # Web arayüzü veri kümesi seçilmeden de açılabilir. Bu durumda çalışma
-    # yolu uygulama klasörü altındaki varsayılan konumdur.
-    return Path(st.CFG.get("calisma") or BASE / "calisma").joinpath(*p)
-
-
 def cfg_get(anahtar, varsayilan=None):
     """CFG sözlüğüne güvenli erişim: eksik anahtar veya None durumunda varsayilan döner."""
     try:
@@ -143,76 +142,6 @@ def cfg_get(anahtar, varsayilan=None):
     except Exception:  # noqa: BLE001
         deger = varsayilan
     return varsayilan if deger is None else deger
-
-
-def goruntu_adlari():
-    simdi = time.time()
-    if simdi - st._ONB["zaman"] > 3:
-        try:
-            images = Path(st.CFG.get("images") or BASE / "images")
-            adlar = [e.name for e in os.scandir(images)
-                     if os.path.splitext(e.name)[1].lower() in O.IMG_EXTS and e.is_file()]
-        except OSError:
-            adlar = []
-        st._ONB["adlar"] = O.dogal_sirala(adlar)
-        st._ONB["zaman"] = simdi
-    return st._ONB["adlar"]
-
-
-def find_image(name):
-    images = st.CFG.get("images")
-    if not images:
-        abort(404)
-    images = Path(images)
-    p = images / name
-    if p.parent != images or p.suffix.lower() not in O.IMG_EXTS or not p.exists():
-        abort(404)
-    return p
-
-
-def label_path(img_path):
-    labels = Path(st.CFG.get("labels") or BASE / "labels")
-    return labels / (Path(img_path).stem + ".txt")
-
-
-def read_classes():
-    f = st.CFG.get("classes")
-    if not f:
-        # Veri kümesi henüz seçilmedi; geçici varsayılanlar dosya oluşturmaz.
-        return ["insan", "tasit"]
-    f = Path(f)
-    if not f.exists():
-        f.write_text("insan\ntasit\n", encoding="utf-8")
-    return [l.strip() for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
-
-
-def etiketli_kume():
-    """Etiket dosyası olan karelerin kök adları (uzantısız).
-
-    v3.6: Sonuç 2 saniye önbellekte tutulur. v3.5'te /api/durum her 2 saniyede bu klasörü yüzlerce kez baştan
-    tarıyordu (bir liste kurarken her resim için bir kez) ve bu sırada kilidi tuttuğu için kaydetme ve kare
-    geçişi bekliyordu. Program kendisi etiket yazınca etiket_degisti() önbelleği hemen geçersiz kılar; klasöre
-    dışarıdan eklenen dosyalar en geç 2 saniyede görülür. Dönen küme değiştirilemez (frozenset)."""
-    simdi = time.time()
-    if simdi - st._ETK["zaman"] > 2.0:
-        labels = st.CFG.get("labels")
-        if not labels:
-            st._ETK.update(zaman=simdi, kume=frozenset())
-            return st._ETK["kume"]
-        try:
-            kume = frozenset(e.name[:-4] for e in os.scandir(labels)
-                             if e.name.endswith(".txt") and e.name != "classes.txt" and e.is_file())
-        except OSError:
-            kume = frozenset()
-        if kume != st._ETK["kume"]:
-            st._ETK["surum"] += 1
-        st._ETK.update(zaman=simdi, kume=kume)
-    return st._ETK["kume"]
-
-
-def etiket_degisti():
-    """Program bir etiket dosyası yazdı ya da sildi: sonraki etiketli_kume() klasörü yeniden tarasın."""
-    st._ETK["zaman"] = 0.0
 
 
 def sinif_sayim(zorla=False):
@@ -1648,11 +1577,6 @@ VIDEO_MIME = {".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/quicktime
               ".mkv": "video/x-matroska", ".avi": "video/x-msvideo", ".wmv": "video/x-ms-wmv", ".mts": "video/mp2t"}
 
 
-def video_dizini(vid=None):
-    kok = calisma("video_test")
-    return kok / vid if vid else kok
-
-
 def _video_id(vid):
     if not vid or not re.fullmatch(r"[0-9a-z_-]{6,40}", vid):
         abort(404)
@@ -1942,11 +1866,6 @@ def dis_model_ekle():
 
 
 # ================================================================ videoyu etiketle (v4.4)
-def ve_dizini(jid=None):
-    kok = calisma("video_etiket", "isler")
-    return kok / jid if jid else kok
-
-
 def model_listesi():
     """Başarılı turların model dosyaları (yeniden eskiye)."""
     cikti = []
@@ -2278,11 +2197,6 @@ TAKIP_AYAR_SINIR = {   # ayar: (tür, en az, en çok); str için en az = izinli 
 }
 
 
-def takip_dizini(jid=None):
-    kok = calisma("takip_onizleme", "isler")
-    return kok / jid if jid else kok
-
-
 def takip_ayar_temizle(ham):
     cikti = {}
     for k, (tur, alt, ust) in TAKIP_AYAR_SINIR.items():
@@ -2521,11 +2435,6 @@ def modeller_sil():
 @app.get("/video-araclari")
 def video_araclari_sayfasi():
     return send_from_directory(app.static_folder, "video_araclari.html")
-
-
-def arac_dizini(jid=None):
-    kok = calisma("araclar", "isler")
-    return kok / jid if jid else kok
 
 
 def arac_kontrol():
@@ -3132,10 +3041,6 @@ def kilavuz_sayfasi():
     return send_from_directory(app.static_folder, "kilavuz.html")
 
 
-def _tur_dizini(tur):
-    return calisma("turlar", f"tur_{int(tur):03d}")
-
-
 def analiz_durumu():
     """Kılavuz için test tahmini işinin durumu (sunucu kilidi tutulurken çağrılır)."""
     if st.ANALIZ["proc"] is not None:
@@ -3331,25 +3236,12 @@ def oncelik_kaydet():
 
 
 # ---------------------------------------------------------------- sınıf yönetimi
-# classes.txt YOLO biçiminde kalır (satır sırası = sınıf numarası); etiket dosyalarına dokunulmaz.
-# Renkler classes.txt'ye yazılamayacağı için çalışma klasöründeki sinif_renkleri.json'da tutulur.
-def sinif_renkleri():
-    return O.json_oku(calisma("sinif_renkleri.json"), {}) or {}
-
-
 def sinif_liste_yaniti():
     adlar, kullanim, renkler = read_classes(), O.sinif_kullanimi(st.CFG.get("labels")), sinif_renkleri()
     return jsonify(siniflar=[
         {"id": i, "ad": ad, "renk": renkler.get(str(i)), "kisayol": str(i + 1) if i < 9 else "",
          "dosya": kullanim.get(i, [0, 0])[0], "kutu": kullanim.get(i, [0, 0])[1]}
         for i, ad in enumerate(adlar)])
-
-
-def sinif_dosyasi_yaz(adlar):
-    """Önce yedek, sonra atomik yazım. (Varsayılan 'insan/tasit' listesi dosya yoksa read_classes tarafından yazılır.)"""
-    f = Path(st.CFG["classes"])
-    O.sinif_yedekle(f, calisma("yedek"))
-    O.metin_yaz(f, "\n".join(adlar) + "\n")
 
 
 def sinif_hazir_mi():
@@ -3783,41 +3675,12 @@ def api_resim_yukle():
 # ================================================================ başlatma
 
 
-def _veri_modu_bul(images, labels):
-    """images/labels yollarından düzen etiketi: yolo / ayri / ayni (gösterim için)."""
-    if images == labels:
-        return "ayni"
-    try:
-        if (images.parent == labels.parent and images.name.lower() == "images"
-                and labels.name.lower() == "labels"):
-            return "yolo"
-    except Exception:  # noqa: BLE001
-        pass
-    return "ayri"
-
-
 def _veri_goruntuleri_kontrol(klasor):
     """Klasörde en az bir görüntü var mı? Yoksa kısa hata fırlatır (PAKET 1 kuralı)."""
     bulundu = next((f for f in Path(klasor).rglob("*")
                     if f.is_file() and f.suffix.lower() in VERI_UZANTILAR), None)
     if bulundu is None:
         raise ValueError(f"Klasörde görüntü bulunamadı: {klasor}")
-
-
-def veri_klasoru_kaydet(images, labels, mod=None):
-    """Veri klasörü seçimini diske yazar; program yeniden açılınca otomatik yüklenir."""
-    try:
-        O.json_yaz(VERI_KLASORU_DOSYASI,
-                   {"mod": mod or _veri_modu_bul(images, labels),
-                    "images": str(images), "labels": str(labels)})
-    except OSError:
-        print("[Uyarı] Veri klasörü seçimi diske yazılamadı.")
-
-
-def veri_klasoru_oku():
-    """Kayıtlı veri klasörü seçimi; yoksa/boşsa None döner."""
-    d = O.json_oku(VERI_KLASORU_DOSYASI, {}) or {}
-    return d if d.get("images") else None
 
 
 def _veri_yolu_algila(secilen):
