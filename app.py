@@ -51,25 +51,21 @@ from backend.cekirdek import durum as st
 from backend.cekirdek.config import (AGIRLIK_KLASORU, BASE, BOYUT_ORNEK_KARE, GIZLI_ALT_ORAN, KUYRUK_SURUM, MIN_ETIKETLI,
                                      MODELLER, ONIZLEME_KALITE, ONIZLEME_KENAR, RESIM_UZANTILAR,
                                      VERI_KLASORU_DOSYASI, VERI_UZANTILAR, VIDEO_UZANTI)
+from backend.utils.bbox import _iou
+from backend.utils import gpu as G
+from backend.utils.gpu import _gpu_sayi
+from backend.utils.pencere import _dosya_penceresi, _klasor_penceresi
 
 # Arayüz dosyaları frontend/ klasöründe; tarayıcının gördüğü adresler değişmesin diye URL yolu /static kalır.
 app = Flask(__name__, static_folder=str(BASE / "frontend"), static_url_path="/static")
 
 
 def gpu_mesgul():
-    """Ekran kartını kullanan bir iş var mı? Eğitim, analiz, video testi ve videoyu etiketle aynı anda çalışmaz.
+    """Ekran kartını kullanan bir iş var mı? (utils.gpu.gpu_mesgul'u bu sunucunun işleriyle çağırır.)
+    WEB_ISLER bu dosyanın sonunda kurulduğu için bağlama burada; Adım 6'da WebIsler ile birlikte taşınacak.
     Döner: işin adı ya da None."""
-    if globals().get("WEB_ISLER") and WEB_ISLER.active():
-        return "eğitim pipeline"
-    if st.IS["proc"] is not None:
-        return "eğitim"
-    if st.ANALIZ["proc"] is not None:
-        return "Kılavuz analizi"
-    if st.VIDEO["proc"] is not None:
-        return "video testi"
-    if st.VE["proc"] is not None:
-        return "videoyu etiketle"
-    return None
+    web = globals().get("WEB_ISLER")
+    return G.gpu_mesgul(web.active if web else None, st.IS, st.ANALIZ, st.VIDEO, st.VE)
 
 # ad: (tür, varsayılan, [min, max] ya da seçenekler)
 AYAR_TANIM = {
@@ -1534,11 +1530,6 @@ def api_egitim_karsilastir():
     return jsonify(sonuc)
 
 
-def _gpu_sayi(parts, index):
-    try: return float(parts[index])
-    except (IndexError, ValueError): return None
-
-
 @app.get("/api/sistem")
 def api_sistem():
     """Basit sistem bilgisi (dashboard). psutil yoksa güvenli varsayılanlar."""
@@ -2764,14 +2755,6 @@ def boyut_dizini():
     return dizin
 
 
-def _iou(a, b):
-    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
-    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
-    kes = ix * iy
-    bir = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - kes
-    return kes / bir if bir > 0 else 0.0
-
-
 def _kare_kutulari(ad, esik):
     """Bir karenin kutuları ve kaynağı: kullanıcının etiketi varsa o (gerçek), yoksa modelin önerisi."""
     kume = etiketli_kume() - model_etiket_kokleri()
@@ -3990,36 +3973,6 @@ def api_veri_seti_durum():
     return jsonify(configured=True, images=str(st.CFG["images"]), labels=str(st.CFG["labels"]),
                    classes=str(st.CFG["classes"]), calisma=str(st.CFG["calisma"]),
                    mod=st.CFG.get("veri_modu", "ayni"), toplam=s.get("toplam", 0))
-
-
-def _klasor_penceresi(baslik):
-    """Windows dosya gezgininden klasör seçtirir; UTF-8 güvenli (Türkçe karakter, boşluk).
-    Seçilirse tam yolu, iptal edilirse boş string döner."""
-    kod = ("import tkinter as tk; from tkinter import filedialog; "
-           f"r=tk.Tk(); r.withdraw(); r.attributes('-topmost', True); "
-           f"print(filedialog.askdirectory(title={str(baslik)!r})); r.destroy()")
-    env = os.environ.copy()
-    env.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
-    p = subprocess.run([sys.executable, "-c", kod], capture_output=True, text=True,
-                       encoding="utf-8", timeout=180, env=env)
-    if p.returncode != 0:
-        raise RuntimeError((p.stderr or "Klasör seçilemedi").strip())
-    return (p.stdout or "").strip().strip('"')
-
-
-def _dosya_penceresi(baslik, turler):
-    """Dosya seçtirir (tkinter ayrı süreçte: Flask iş parçacığında Tk açmak Windows'ta donma/çökme yapar).
-    turler: [(ad, "*.jpg *.png"), ...]. Seçilirse tam yol, iptal edilirse boş string."""
-    kod = ("import tkinter as tk; from tkinter import filedialog; "
-           f"r=tk.Tk(); r.withdraw(); r.attributes('-topmost', True); "
-           f"print(filedialog.askopenfilename(title={str(baslik)!r}, filetypes={list(turler)!r})); r.destroy()")
-    env = os.environ.copy()
-    env.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
-    p = subprocess.run([sys.executable, "-c", kod], capture_output=True, text=True,
-                       encoding="utf-8", timeout=180, env=env)
-    if p.returncode != 0:
-        raise RuntimeError((p.stderr or "Dosya seçilemedi").strip())
-    return (p.stdout or "").strip().strip('"')
 
 
 @app.post("/api/klasor_sec")

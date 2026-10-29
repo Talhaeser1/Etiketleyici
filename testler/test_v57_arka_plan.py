@@ -128,11 +128,11 @@ def test_model_indirme_arka_planda(monkeypatch):
     assert c.post("/api/model_indir", json={"id": "boyle-model-yok.pt"}).status_code == 400
 
 
-def test_sahi_secici_flask_isparcaciginda_tk_acmaz(monkeypatch):
+def test_sahi_secici_flask_isparcaciginda_tk_acmaz(yama):
     """Dosya seçici ayrı süreçte açılır (subprocess). Flask iş parçacığında tkinter Windows'ta donma yapıyordu."""
     cagrilar = []
-    monkeypatch.setattr(A, "_dosya_penceresi", lambda baslik, turler: cagrilar.append(("dosya", baslik)) or "")
-    monkeypatch.setattr(A, "_klasor_penceresi", lambda baslik: cagrilar.append(("klasor", baslik)) or "/tmp")
+    yama("_dosya_penceresi", lambda baslik, turler: cagrilar.append(("dosya", baslik)) or "")
+    yama("_klasor_penceresi", lambda baslik: cagrilar.append(("klasor", baslik)) or "/tmp")
     c = A.app.test_client()
     assert c.post("/api/sahi/girdi_sec", json={"tur": "model"}).get_json()["iptal"] is True
     assert c.post("/api/sahi/girdi_sec", json={"tur": "klasor"}).get_json()["ok"] is True
