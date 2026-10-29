@@ -70,6 +70,14 @@ from backend.servisler.aktif_ogrenme.model_etiket import (kare_seviyeleri, m_eti
                                                           model_etiketlenebilir, seviye_sayimlari)
 from backend.servisler.aktif_ogrenme.test_seti import (basarili_turlar, dogrulama_ayir, sayimlar, test_onayli,
                                                        test_seti_kontrol, test_seti_kur, test_seti_uygula)
+from backend.servisler.etiketleme import etiketci_kare_kontrol, guven_ekle, onizleme
+from backend.servisler.veri.ice_aktar import etiket_taramasi, xml_iceri_aktar
+from backend.servisler.video.arac_is import _yasak_yol_mu, arac_kontrol
+from backend.servisler.video.etiketle_is import (test_kare_numaralari, ve_ayar_temizle, video_etiket_kontrol,
+                                                 video_kareleri_onaysiz)
+from backend.servisler.video.takip_is import (_kiyas_satirlari, _video_karesi, takip_ayar_temizle, takip_kontrol,
+                                              takip_model_etiketleri, takip_yol)
+from backend.servisler.video.video_is import _video_id, video_kontrol, video_meta_olustur
 
 # Arayüz dosyaları frontend/ klasöründe; tarayıcının gördüğü adresler değişmesin diye URL yolu /static kalır.
 app = Flask(__name__, static_folder=str(BASE / "frontend"), static_url_path="/static")
@@ -358,64 +366,6 @@ def oto_tetik():
             durum_yaz()
 
 
-def xml_iceri_aktar():
-    """Klasörde .xml etiketi olup .txt karşılığı olmayan her resim için YOLO .txt yazar (.xml olduğu gibi kalır).
-    Sınıf adları classes.txt ile eşlenir ('Taşıt' = 'tasit', 'person' = 'insan' gibi); bilinmeyen ad yeni sınıf olur.
-    Çok sayıda etiket birden gelince otomatik eğitim, kullanıcı kontrol edene kadar bekletilir."""
-    try:
-        xmller = {}
-        for e in os.scandir(st.CFG["labels"]):
-            ad = e.name.lower()
-            if (ad.endswith(".xml") or ad.endswith(".json")) and e.is_file():
-                xmller.setdefault(e.name.rsplit(".", 1)[0], e.path)
-    except OSError:
-        return 0
-    if not xmller:
-        return 0
-    kume = etiketli_kume()
-    adlar = {Path(a).stem: a for a in goruntu_adlari()}
-    bekleyen = O.dogal_sirala(k for k in xmller if k in adlar and k not in kume and k not in st._XML_HATALI)
-    if not bekleyen:
-        return 0
-    siniflar = read_classes()
-    anahtar = {O.sinif_anahtar(c): i for i, c in enumerate(siniflar)}
-    yeni_sinif, sayi, kutu = [], 0, 0
-    for k in bekleyen:
-        try:
-            W, H, nesneler = (O.labelme_oku(xmller[k]) if xmller[k].lower().endswith(".json") else O.voc_oku(xmller[k]))
-            if W <= 0 or H <= 0:
-                W, H = O.goruntu_boyutu(st.CFG["images"] / adlar[k])
-        except Exception as e:  # noqa: BLE001
-            st._XML_HATALI.add(k)
-            print(f"[XML] Okunamadı, atlandı: {Path(xmller[k]).name} ({e})")
-            continue
-        satirlar = []
-        for ad, x1, y1, x2, y2 in nesneler:
-            i = O.sinif_bul(ad, anahtar)
-            if i is None:  # bilinmeyen sınıf adı: listeye ekle
-                siniflar.append(ad)
-                i = anahtar[O.sinif_anahtar(ad)] = len(siniflar) - 1
-                yeni_sinif.append(ad)
-            x1, y1, x2, y2 = max(0.0, x1), max(0.0, y1), min(float(W), x2), min(float(H), y2)
-            if x2 - x1 < 1 or y2 - y1 < 1:
-                continue
-            satirlar.append(f"{i} {(x1 + x2) / 2 / W:.6f} {(y1 + y2) / 2 / H:.6f} {(x2 - x1) / W:.6f} {(y2 - y1) / H:.6f}")
-        O.metin_yaz(st.CFG["labels"] / f"{k}.txt", "\n".join(satirlar) + ("\n" if satirlar else ""))
-        etiket_degisti()
-        sayi += 1
-        kutu += len(satirlar)
-    if yeni_sinif:
-        st.CFG["classes"].write_text("\n".join(siniflar) + "\n", encoding="utf-8")
-    if sayi:
-        st.DURUM["xml_aktarim"] = {"sayi": sayi, "kutu": kutu, "yeni_siniflar": yeni_sinif, "zaman": time.time()}
-        if sayi >= 5:
-            st.DURUM["oto_beklet"] = "ice_aktarma"
-        durum_yaz()
-        print(f"[XML] {sayi} karenin etiketi .xml/.json dosyalarından içe aktarıldı ({kutu} kutu). Sınıflar: {siniflar}"
-              + (f"  (yeni eklenen: {yeni_sinif})" if yeni_sinif else ""))
-    return sayi
-
-
 def izleyici():
     while True:
         try:
@@ -581,62 +531,6 @@ def image(name):
     return yanit
 
 
-def onizleme(p):
-    """Küçültülmüş q80 JPEG önizleme üretir; bir kez üretilir, sonra diskten okunur.
-    (yol, etag) döner; önizleme üretilemezse (dosya, None). Önbellek anahtarı dosya adı + tam yolun
-    özetidir: farklı klasörlerdeki aynı adlı kareler birbirinin önizlemesini ezmez."""
-    kaynak = Path(p)
-    yol = calisma("onizleme", O.guvenli_ad(str(kaynak.resolve()), f"{ONIZLEME_KENAR}q{ONIZLEME_KALITE}") + ".jpg")
-    try:
-        if yol.exists() and yol.stat().st_mtime >= kaynak.stat().st_mtime:
-            return yol, yol.stat().st_mtime_ns
-    except OSError:
-        pass
-    import cv2
-
-    img = O.goruntu_oku(kaynak)
-    if img is None:
-        return kaynak, None
-    h, w = img.shape[:2]
-    if max(w, h) > ONIZLEME_KENAR:
-        r = ONIZLEME_KENAR / max(w, h)
-        img = cv2.resize(img, (max(1, round(w * r)), max(1, round(h * r))), interpolation=cv2.INTER_AREA)
-    ok, veri = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, ONIZLEME_KALITE])
-    if not ok:
-        return kaynak, None
-    yol.parent.mkdir(exist_ok=True)
-    gecici = yol.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
-    gecici.write_bytes(veri.tobytes())
-    gecici.replace(yol)
-    return yol, yol.stat().st_mtime_ns
-
-
-def etiketci_kare_kontrol(name, k, kaydediyor=False):
-    """Etiketçi bu kareyi açabilir / kaydedebilir mi? Sorun yoksa (None, ikili_mi), varsa (yanıt, None)."""
-    depo = st.CFG["etiketci"]
-    with st.KILIT:
-        r = rol(name)
-        mset = set(st.DURUM.get("model_etiket", []))
-        test_hazir = test_onayli()
-    if not test_hazir:
-        return (jsonify(error="Yönetici henüz test setini onaylamadı."), 409), None
-    if r != "havuz":
-        return (jsonify(error="Test ve tampon kareleri yalnızca yönetici tarafından etiketlenir."), 403), None
-    lab = label_path(find_image(name)).exists()
-    bekleyen = depo.veri["inceleme"].get(name)
-    if bekleyen and bekleyen["kim"] != k["anahtar"]:
-        return (jsonify(error="Bu kare başka bir arkadaşın inceleme sırasında."), 409), None
-    sahip = depo.sahip(name) if lab else None
-    ikili = lab and name not in mset and sahip not in (None, k["anahtar"]) and (
-        depo.ikinci_bekliyor(name, k["anahtar"]) or (depo.ikinci(name) or {}).get("kim") == k["anahtar"])
-    if lab and name not in mset and sahip not in (None, k["anahtar"]) and not ikili:
-        return (jsonify(error=f"Bu kareyi {depo.ad(sahip)} etiketledi."), 403), None
-    ok, kimde = depo.rezerve(name, k["anahtar"])
-    if not ok:
-        return (jsonify(error=f"Bu kareyi şu an {depo.ad(kimde)} etiketliyor.", baskasinda=True), 409), None
-    return None, ikili
-
-
 @app.get("/api/labels/<path:name>")
 def get_labels(name):
     p = find_image(name)
@@ -690,28 +584,6 @@ def get_labels(name):
                    tahmin_var=tahmin_var, tahmin_tur=t["tur"] if t else None, oneri=oneri, aday=aday,
                    ikili=bool(ikili), esik=ayar["conf_on_etiket"], gizli_alt=GIZLI_ALT_ORAN * ayar["conf_on_etiket"],
                    gw=gw, gh=gh, **ek)
-
-
-def guven_ekle(kutular, tahmin, W, H, iou_esik=0.7):
-    """M karesinin etiket dosyasındaki kutulara modelin güvenini ekler ("m" alanı). Etiket dosyası YOLO biçiminde
-    olduğu için güven taşımaz; kutu, aynı sınıftan en çok örtüşen tahmin kutusuyla eşleştirilir. Kullanıcı kutuyu
-    değiştirdiyse eşleşme bulunmaz ve güven gösterilmez (kutu artık modelin değil, kullanıcınındır)."""
-    for b in kutular:
-        x1, y1 = (b["cx"] - b["w"] / 2) * W, (b["cy"] - b["h"] / 2) * H
-        x2, y2 = (b["cx"] + b["w"] / 2) * W, (b["cy"] + b["h"] / 2) * H
-        en_iyi, guven = 0.0, None
-        for k in tahmin:
-            if int(k[4]) != int(b["cls"]):
-                continue
-            ix = max(0.0, min(x2, k[2]) - max(x1, k[0]))
-            iy = max(0.0, min(y2, k[3]) - max(y1, k[1]))
-            kes = ix * iy
-            bir = (x2 - x1) * (y2 - y1) + (k[2] - k[0]) * (k[3] - k[1]) - kes
-            iou = kes / bir if bir > 0 else 0.0
-            if iou > en_iyi:
-                en_iyi, guven = iou, k[5]
-        if guven is not None and en_iyi >= iou_esik:
-            b["m"] = round(float(guven), 3)
 
 
 @app.post("/api/labels/<path:name>")
@@ -800,52 +672,6 @@ def emek_csv():
                     for a in alanlar])
     return Response("\ufeff" + buf.getvalue(), mimetype="text/csv; charset=utf-8",
                     headers={"Content-Disposition": "attachment; filename=emek.csv"})
-
-
-def etikete_benziyor(yol, uzanti):
-    """Dosyanın içi gerçekten etiket mi (not dosyalarını uyarıya katmamak için)?"""
-    try:
-        with open(yol, encoding="utf-8", errors="ignore") as f:
-            bas = f.read(4096)
-    except OSError:
-        return False
-    if uzanti == "xml":
-        return "<annotation" in bas
-    if uzanti == "json":
-        return '"shapes"' in bas
-    satir = next((l for l in bas.splitlines() if l.strip()), "")
-    return bool(re.fullmatch(r"\s*\d+(\s+-?[\d.eE+-]+){4}\s*", satir)) or satir == ""
-
-
-def etiket_taramasi():
-    """Okunmayan etiketleri bulur: hiçbir resimle eşleşmeyen .txt/.xml/.json dosyaları ve yan klasörlerdeki etiketler."""
-    if time.time() - st._TARAMA["zaman"] < 10 and st._TARAMA["sonuc"] is not None:
-        return st._TARAMA["sonuc"]
-    kokler = {Path(a).stem for a in goruntu_adlari()}
-    kume = etiketli_kume()
-    eslesmeyen = []
-    try:
-        for e in os.scandir(st.CFG["labels"]):
-            u = e.name.rsplit(".", 1)
-            if len(u) == 2 and u[1].lower() in ("txt", "xml", "json") and e.name != "classes.txt" \
-                    and u[0] not in kokler and e.is_file() and etikete_benziyor(e.path, u[1].lower()):
-                eslesmeyen.append(e.name)
-    except OSError:
-        pass
-    dis = []
-    im = st.CFG["images"]
-    for aday in {im.parent / (im.name + "_labels"), im.parent / "labels", im / "labels", im.parent / "Annotations"}:
-        if aday.is_dir() and aday.resolve() != st.CFG["labels"].resolve():
-            try:
-                n = sum(1 for e in os.scandir(aday) if e.name.rsplit(".", 1)[0] in kokler
-                        and e.name.rsplit(".", 1)[0] not in kume and e.name.lower().endswith((".txt", ".xml", ".json")))
-            except OSError:
-                n = 0
-            if n:
-                dis.append({"klasor": str(aday), "sayi": n})
-    st._TARAMA.update(zaman=time.time(), sonuc={"eslesmeyen": len(eslesmeyen), "ornek": O.dogal_sirala(eslesmeyen)[:3],
-                                            "dis": dis})
-    return st._TARAMA["sonuc"]
 
 
 @app.get("/api/kuyruk")
@@ -1112,36 +938,6 @@ VIDEO_MIME = {".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/quicktime
               ".mkv": "video/x-matroska", ".avi": "video/x-msvideo", ".wmv": "video/x-ms-wmv", ".mts": "video/mp2t"}
 
 
-def _video_id(vid):
-    if not vid or not re.fullmatch(r"[0-9a-z_-]{6,40}", vid):
-        abort(404)
-    if not video_dizini(vid).is_dir():
-        abort(404)
-    return vid
-
-
-def video_meta_olustur(yol, ad, kopya):
-    """Videonun özellikleri (OpenCV ile, kareler çözülmeden): çözünürlük, fps, kare sayısı, süre."""
-    import cv2
-
-    cap = cv2.VideoCapture(str(yol))
-    if not cap.isOpened():
-        return None, "Video açılamadı. Dosya bozuk olabilir ya da codec desteklenmiyor (H.264 MP4 en güvenlisi)."
-    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-    n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
-    W, H = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    fourcc = int(cap.get(cv2.CAP_PROP_FOURCC) or 0)
-    cap.release()
-    kod = "".join(chr((fourcc >> 8 * i) & 0xFF) for i in range(4)).strip("\x00 ") if fourcc else ""
-    vid = time.strftime("%Y%m%d-%H%M%S") + "-" + format(zlib.crc32(str(yol).encode("utf-8")) & 0xFFFF, "04x")
-    d = video_dizini(vid)
-    d.mkdir(parents=True, exist_ok=True)
-    meta = {"id": vid, "ad": ad, "yol": str(yol), "kopya": kopya, "fps": round(fps, 3), "kare": n, "W": W, "H": H,
-            "sure_sn": round(n / fps, 1) if fps else None, "codec": kod, "olusturma": round(time.time())}
-    O.json_yaz(d / "meta.json", meta)
-    return meta, None
-
-
 @app.get("/video")
 def video_sayfasi():
     return send_from_directory(app.static_folder, "video.html")
@@ -1301,29 +1097,6 @@ def video_iptal():
     return jsonify(ok=True)
 
 
-def video_kontrol():
-    p = st.VIDEO["proc"]
-    if p is None or p.poll() is None:
-        return
-    try:
-        st.VIDEO["log"].close()
-    except Exception:  # noqa: BLE001
-        pass
-    d = video_dizini(st.VIDEO["id"])
-    if not (d / "video_sonuc.json").exists():   # süreç sonuç yazamadan öldü (ör. yerel çökme)
-        kod = p.returncode or 0
-        kod = kod if kod < 0 else kod & 0xFFFFFFFF
-        son = []
-        try:
-            son = (d / "log.txt").read_text(encoding="utf-8", errors="replace").splitlines()[-12:]
-        except OSError:
-            pass
-        O.json_yaz(d / "video_sonuc.json", {"durum": "hata", "mesaj": f"Video testi süreci kapandı ({COKME_KODLARI.get(kod, f'kod {kod}')}).",
-                                            "log_son": son})
-    print(f"[Video] {st.VIDEO['id']} bitti.")
-    st.VIDEO.update(proc=None, id=None, log=None)
-
-
 @app.get("/api/video/<vid>/durum")
 def video_durum(vid):
     d = video_dizini(_video_id(vid))
@@ -1410,38 +1183,6 @@ def model_listesi():
             cikti.append({"tur": t["tur"], "map50": t.get("map50"), "map5095": t.get("map5095"),
                           "etiketli": t.get("etiketli"), "agirlik": str(agirlik[-1]), "dis": t.get("dis")})
     return cikti
-
-
-def ve_ayar_temizle(ham):
-    cikti = {}
-    for k, (tur, alt, ust) in AYAR_SINIR.items():
-        if k not in (ham or {}):
-            continue
-        v = ham[k]
-        if tur is bool:
-            cikti[k] = bool(v)
-            continue
-        try:
-            v = tur(v)
-        except (TypeError, ValueError):
-            raise ValueError(f"'{k}' sayı olmalı.")
-        if not alt <= v <= ust:
-            raise ValueError(f"'{k}' {alt} ile {ust} arasında olmalı.")
-        cikti[k] = v
-    if "imgsz" in cikti:
-        cikti["imgsz"] = int(round(cikti["imgsz"] / 32)) * 32
-    return cikti
-
-
-def test_kare_numaralari(onek):
-    """Bu videodan gelen test karelerinin video kare numaraları: test komşularını kaydetmemek için.
-    Ad biçimleri: <video>_004530.jpg (kare_ayikla) ve <video>_f004530.jpg (videoyu etiketle)."""
-    numara = []
-    for a in st.DURUM.get("test", []):
-        m = re.match(r"^(.*?)_f?(\d+)$", Path(a).stem)
-        if m and m.group(1) == onek:
-            numara.append(int(m.group(2)))
-    return sorted(numara)
 
 
 @app.get("/video-etiketle")
@@ -1546,78 +1287,6 @@ def video_etiket_iptal():
     return jsonify(ok=True)
 
 
-def video_etiket_kayit_al(d):
-    """İşçinin ara klasöre (sahne/) yazdığı kareleri veri setine alır. SIRA ÖNEMLİ: kare önce 'model etiketi'
-    (M, onaylanmadı) olarak işaretlenir, SONRA dosyası veri setine taşınır. Böylece kare
-    hiçbir an insan onaylı görünmez ve eğitime giremez. Sunucu kilidi tutulurken çağrılır."""
-    if st.VE.get("mod", "veri_seti") != "veri_seti" or (O.json_oku(d / "is.json", {}) or {}).get("mod") != "veri_seti":
-        return 0          # v4.6.2: "videoda göster" işi veri setine ASLA kare vermez (eski işler de mod alanı olmadan alınmaz)
-    yol = d / "kaydedilenler.jsonl"
-    if not yol.exists():
-        return 0
-    satirlar = yol.read_text(encoding="utf-8").splitlines(keepends=True)
-    yeni = [x for x in satirlar[st.VE["okunan"]:] if x.endswith("\n")]   # yarım yazılmış son satırı atla
-    if not yeni:
-        return 0
-    sahne, yan = d / "sahne", calisma("video_etiket", "kutular")
-    yan.mkdir(parents=True, exist_ok=True)
-    m, vk = list(st.DURUM.get("model_etiket", [])), list(st.DURUM.get("video_kareleri", []))
-    tasinacak = []
-    for satir in yeni:
-        k = json.loads(satir)
-        ad = k["ad"]
-        if (st.CFG["images"] / ad).exists() or not (sahne / "images" / ad).exists():
-            continue
-        m.append(ad)
-        vk.append(ad)
-        tasinacak.append(ad)
-    st.DURUM["model_etiket"], st.DURUM["video_kareleri"] = list(dict.fromkeys(m)), list(dict.fromkeys(vk))
-    durum_yaz()
-    for ad in tasinacak:
-        stem = Path(ad).stem
-        shutil.move(str(sahne / "labels" / (stem + ".txt")), str(label_path(ad)))
-        if (sahne / "kutular" / (stem + ".json")).exists():
-            shutil.move(str(sahne / "kutular" / (stem + ".json")), str(yan / (stem + ".json")))
-        shutil.move(str(sahne / "images" / ad), str(st.CFG["images"] / ad))   # resim en son: liste onu görünce her şey hazır
-    st.VE["okunan"] += len(yeni)
-    st.VE["tasinan"] += len(tasinacak)
-    if tasinacak:
-        etiket_degisti()
-        st._ONB["zaman"] = 0.0
-    return len(tasinacak)
-
-
-def video_etiket_kontrol():
-    if st.VE["id"] is None:
-        return
-    d = ve_dizini(st.VE["id"])
-    video_etiket_kayit_al(d)
-    p = st.VE["proc"]
-    if p is None or p.poll() is None:
-        return
-    video_etiket_kayit_al(d)   # son satırlar
-    try:
-        st.VE["log"].close()
-    except Exception:  # noqa: BLE001
-        pass
-    if not (d / "sonuc.json").exists():   # süreç sonuç yazamadan öldü (ör. yerel çökme)
-        kod = p.returncode or 0
-        kod = kod if kod < 0 else kod & 0xFFFFFFFF
-        son = []
-        try:
-            son = (d / "log.txt").read_text(encoding="utf-8", errors="replace").splitlines()[-15:]
-        except OSError:
-            pass
-        O.json_yaz(d / "sonuc.json", {"durum": "hata", "mesaj": f"Süreç kapandı ({COKME_KODLARI.get(kod, f'kod {kod}')}).",
-                                      "log_son": son})
-    O.json_yaz(d / "alinan.json", {"alinan": st.VE["tasinan"]})   # sayfa, iş bittikten sonra da kesin sayıyı göstersin
-    if st.VE.get("mod") == "video":
-        print(f"[Videoda göster] {st.VE['id']} bitti; video: {d / 'output' / 'etiketli_video.mp4'} (veri setine hiçbir şey yazılmadı)")
-    else:
-        print(f"[Videoyu etiketle] {st.VE['id']} bitti; {st.VE['tasinan']} kare veri setine alındı.")
-    st.VE.update(proc=None, id=None, log=None)
-
-
 VE_DOSYA = re.compile(r"^(etiketli_video\.mp4|analiz/kutular\.jsonl|analiz/rapor\.txt)$")
 
 
@@ -1631,14 +1300,6 @@ def video_etiket_dosya(jid, ad):
         abort(404)
     mime = {".mp4": "video/mp4", ".jsonl": "application/json", ".txt": "text/plain; charset=utf-8"}[yol.suffix]
     return send_file(yol, conditional=True, mimetype=mime, as_attachment=bool(request.args.get("indir")), download_name=yol.name)
-
-
-def video_kareleri_onaysiz():
-    """Daha önce "Videoyu etiketle" (veri setine ekle) ile gelen ve kullanıcının henüz ONAYLAMADIĞI kareler
-    (hâlâ model etiketi listesinde). Onaylananlar bu listeye girmez, geri almada dokunulmaz."""
-    m = set(st.DURUM.get("model_etiket", []))
-    korunan = set(st.DURUM.get("test", [])) | set(st.DURUM.get("tampon", []))
-    return [a for a in st.DURUM.get("video_kareleri", []) if a in m and a not in korunan]
 
 
 @app.post("/api/video_etiket/geri_al")
@@ -1711,57 +1372,6 @@ def video_etiket_durum():
 # Yetki: uç adları ETIKETCI_UCLARI'nda olmadığı için tünelden gelen etiketçiye otomatik kapalıdır (yalnızca yönetici).
 TAKIP_DOSYA = re.compile(r"^(etiketli_video\.mp4|analiz/(benzer_kareler|atlanan_kareler|kamera_hareketi|bbox_hareketleri)\.json"
                          r"|analiz/takip_raporu\.txt)$")
-def takip_ayar_temizle(ham):
-    cikti = {}
-    for k, (tur, alt, ust) in TAKIP_AYAR_SINIR.items():
-        if k not in (ham or {}):
-            continue
-        v = ham[k]
-        if tur is bool:
-            cikti[k] = bool(v)
-            continue
-        if tur is str:
-            if v not in alt:
-                raise ValueError(f"'{k}' şunlardan biri olmalı: {', '.join(alt)}.")
-            cikti[k] = v
-            continue
-        try:
-            v = tur(v)
-        except (TypeError, ValueError):
-            raise ValueError(f"'{k}' sayı olmalı.")
-        if not alt <= v <= ust:
-            raise ValueError(f"'{k}' {alt} ile {ust} arasında olmalı.")
-        cikti[k] = v
-    return cikti
-
-
-def takip_model_etiketleri():
-    """Senin kontrol edip kaydetmediğin model etiketlerinin kök adları (M listesi). Salt okunur.
-    Bunlar 'doğru etiket' sayılmaz; önizlemede referans alınmaz. Kaydedince (ya da D ile onaylayınca) listeden çıkarlar."""
-    return {Path(a).stem for a in st.DURUM.get("model_etiket", [])}
-
-
-def takip_yol(metin):
-    return Path(str(metin or "").strip().strip('"').strip("'"))
-
-
-def takip_kontrol():
-    """Biten süreci temizler; sonuç yazamadan ölmüşse hata sonucu yazar. Sunucu kilidi tutulurken çağrılır."""
-    p = st.TAKIP["proc"]
-    if p is None or p.poll() is None:
-        return
-    try:
-        st.TAKIP["log"].close()
-    except Exception:  # noqa: BLE001
-        pass
-    d = takip_dizini(st.TAKIP["id"])
-    if not (d / "sonuc.json").exists():
-        kod = p.returncode or 0
-        kod = kod if kod < 0 else kod & 0xFFFFFFFF
-        O.json_yaz(d / "sonuc.json", {"durum": "hata", "mesaj": f"Süreç kapandı ({COKME_KODLARI.get(kod, f'kod {kod}')})."})
-    st.TAKIP.update(proc=None, id=None, log=None)
-
-
 @app.get("/api/surum")
 def surum_bilgisi():
     """Çalışan kodun sürümü ve klasörü. Sayfalar bunu gösterir: eski klasörden başlatıldıysa hemen görülsün."""
@@ -1951,29 +1561,6 @@ def video_araclari_sayfasi():
     return send_from_directory(app.static_folder, "video_araclari.html")
 
 
-def arac_kontrol():
-    p = st.ARAC["proc"]
-    if p is None or p.poll() is None:
-        return
-    try:
-        st.ARAC["log"].close()
-    except Exception:  # noqa: BLE001
-        pass
-    d = arac_dizini(st.ARAC["id"])
-    if not (d / "sonuc.json").exists():
-        O.json_yaz(d / "sonuc.json", {"durum": "hata", "mesaj": f"Süreç kapandı (kod {p.returncode})."})
-    st.ARAC.update(proc=None, id=None, log=None)
-
-
-def _yasak_yol_mu(yol):
-    yr = Path(yol).resolve()
-    for k, ad in ((st.CFG["labels"], "etiket klasörünün"), (st.CFG["images"], "veri setinin (images)")):
-        kr = Path(k).resolve()
-        if yr == kr or kr in yr.parents:
-            return f"Çıktı {ad} içinde olamaz: bu araç etiketlere ve veri setine dokunmaz."
-    return None
-
-
 @app.post("/api/arac/video_bilgi")
 def arac_video_bilgi():
     yol = takip_yol((request.get_json(force=True) or {}).get("yol"))
@@ -2073,26 +1660,6 @@ def arac_durum():
 
 
 # ================================================================ v4.7: takip önizleme, kıyaslanan kareler
-
-
-def _kiyas_satirlari(jid):
-    if jid not in st._KIYAS:
-        kok = Path((O.json_oku(takip_dizini(jid) / "is.json", {}) or {}).get("cikti", ""))
-        j = O.json_oku(kok / "analiz" / "bbox_hareketleri.json", {}) or {}
-        st._KIYAS.clear()   # bellekte tek iş tut
-        st._KIYAS[jid] = {"satirlar": {(r["kare"], r["iz"]): r for r in j.get("satirlar", [])},
-                       "kare_boyutu": j.get("kare_boyutu_px"), "orijinal": j.get("orijinal_boyut_px")}
-    return st._KIYAS[jid]
-
-
-def _video_karesi(yol, no):
-    import cv2
-
-    cap = cv2.VideoCapture(str(yol))
-    cap.set(cv2.CAP_PROP_POS_FRAMES, int(no))
-    ok, img = cap.read()
-    cap.release()
-    return img if ok else None
 
 
 @app.get("/api/takip/<jid>/kiyas.jpg")
