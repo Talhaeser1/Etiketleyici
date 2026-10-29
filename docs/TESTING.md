@@ -1,3 +1,11 @@
+## Refactor sonrası düzeltmeler
+
+- `testler/test_yol_istekleri.py`: `/api/video/yol` ve `/api/veri_seti/sec` boşluklu + Türkçe karakterli yollarla
+  (geçici veri; `veri_klasoru.json` geçici dosyaya yönlendirilir, gerçeği değişmez) ve 6 `api()` yardımcısının hata
+  türlerini ayırdığı. `test_video_etiket.py::test_takip_kapali_kullanici_etiketlerini_cizer` (NameError regresyonu).
+- Elle: gerçek sunucu + headless Chrome (CDP) ile iki düğme başarı; 404 JSON, JSON olmayan yanıt ve sunucu kapalıyken
+  bağlantı hatası mesajları ayrı. Toplam pytest: 174.
+
 ## Refactor Adım 7 — README denetimi
 
 - Plan listesindeki 20 klasörün hepsinde README.md var; hepsinde zorunlu başlıklar var.

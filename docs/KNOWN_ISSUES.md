@@ -1,8 +1,6 @@
 ## Refactor Adım 4'te fark edildi (önceden var, düzeltilmedi)
 
-- `backend/isciler/video_etiket.py` `isle()` içinde (satır ~261) tanımsız `job` adı kullanılıyor
-  (`job.get("siniflar", [])`). Bu satıra ulaşan durumda `NameError` verir; hangi koşulda çalıştığı belirsiz. Refactor
-  öncesi `video_etiket.py`'de de aynı.
+- ~~`isciler/video_etiket.py` `isle()` içinde tanımsız `job`~~ — düzeltildi (BUG_HISTORY).
 - `backend/utils/logger.py` import edildiği anda geçerli klasörde `logs/etiketleyici.log` oluşturur. Modül hiçbir yerden
   import edilmediği için uygulamayı etkilemez; Adım 4 import taramasında bu yüzden kökte boş bir `logs/` oluştu ve silindi
   (tarama artık geçici klasörde çalışır).

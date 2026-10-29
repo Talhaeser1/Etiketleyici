@@ -1,3 +1,26 @@
+## Refactor sonrası — "Failed to fetch" (Video → Yolu aç, Veri kaynağı → Bu klasörleri kullan)
+
+- **Belirti:** İki düğme "Failed to fetch" gösterdi.
+- **İnceleme:** Bu proje klasöründen başlatılan gerçek sunucuda (`run.py`) iki istek HTTP düzeyinde ve headless Chrome'da
+  (CDP ile Network/Console kaydı) yeniden üretildi: `POST /api/video/yol` (boşluklu ve Türkçe karakterli yolda kısa
+  video) ve `POST /api/veri_seti/sec` (`{"mod": "ayni", "yol": ...}`; geçici klasör ve testt3) — ikisi de 200, JSON
+  geçerli, sunucu ayakta. Olay günlüğünde python çökmesi yok; kodda sunucuyu kapatan yol yok. "Failed to fetch"
+  yalnızca sunucu çalışmıyorken yeniden üretilebildi (`net::ERR_CONNECTION_REFUSED`): istek anında sayfanın bağlı
+  olduğu sunucu yoktu (kapanmış / yeniden başlatılmış / başka port). Kodda bu belirtiyi üreten bir hata bulunamadı.
+- **Düzeltme (teşhis edilebilirlik):** `api()` yardımcıları (index.html ve 5 bağımsız sayfa/inline betik) bağlantı
+  hatasını ("Sunucuya ulaşılamadı (URL) …"), HTTP hatasını (sunucunun mesajı / "Sunucu hatası (kod)") ve JSON olmayan
+  yanıtı ayrı bildirir. Önceden bağlantı hatası çıplak "Failed to fetch" idi; JSON olmayan başarılı yanıt sessizce `{}`
+  oluyordu.
+
+## Refactor sonrası — video_etiket.isle(): tanımsız `job` (NameError)
+
+- **Belirti:** Takip kapalı "videoda göster" işinde, etiket dosyası (`<önek>_fNNNNNN.txt`) olan ilk karede iş
+  `NameError: name 'job' is not defined` ile düşüyordu (refactor öncesinden; "Failed to fetch" ile ilgisi yok: işçi ayrı
+  süreçtir, sunucuyu etkilemez).
+- **Neden:** `isle()` sınıf listesini çağıranın değişkeni `job`'dan okuyordu; `isle()` içinde böyle bir ad yok.
+- **Düzeltme:** liste ayar sözlüğünden (`a["siniflar"]`; `videoda_goster()` oraya koyuyor). Test:
+  `test_takip_kapali_kullanici_etiketlerini_cizer`.
+
 ## v5.12.1 — Ayarlar'da sayfanın kendisi kayıyordu (üst bar ekrandan çıkıyordu)
 
 - **Belirti:** AI Studio Pro ve Classic Dark'ta Ayarlar → Tema'ya kaydırınca `<html>` 110 px kayıyor, üst bar görünmez oluyordu (`documentElement.scrollHeight` pencereden 40–973 px uzun).

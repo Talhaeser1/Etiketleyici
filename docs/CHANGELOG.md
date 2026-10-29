@@ -1,3 +1,11 @@
+## Refactor sonrası düzeltmeler
+
+- Etiketleme sol paneli: üst "ETİKETLEME ALANI / Görüntü koleksiyonu" bloğu kaldırıldı; kategoriler en üstte, liste kalan
+  yüksekliği kullanır; rozet açıklamaları varsayılan kapalı "Kısayollar" bölümünde.
+- Arayüz `api()` yardımcıları bağlantı / HTTP / JSON hatasını ayrı bildirir ("Failed to fetch" yerine "Sunucuya
+  ulaşılamadı (URL) …").
+- `video_etiket.isle()`: takip kapalıyken kullanıcı etiketlerini çizerken oluşan NameError düzeltildi.
+
 ## Refactor Adım 8 — Son kontrol
 
 - OKUBENI.md: başa klasör ağacı, her klasörün tek satırlık açıklaması ve `python run.py`; eski yapıya göre yazılmış
