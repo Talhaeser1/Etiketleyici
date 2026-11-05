@@ -7,7 +7,6 @@ from backend.cekirdek import durum as st
 from backend.cekirdek.config import AGIRLIK_KLASORU, BASE, MIN_ETIKETLI, MODELLER
 from backend.depolama.calisma import calisma
 from backend.depolama.goruntuler import goruntu_adlari
-from backend.isciler import takip_onizleme as TP
 from backend.utils import ortak as O
 
 
@@ -156,16 +155,4 @@ AYAR_SINIR = {   # videoyu etiketle ayarları: (tür, en az, en çok)
     "imgsz": (int, 320, 1920), "test_pay": (int, 0, 600), "on_genislik": (int, 0, 8000),
     "bytetrack": (bool, None, None), "bosluk_doldur": (bool, None, None), "geri_bakis": (bool, None, None),
     "benzer_atla": (bool, None, None),
-}
-
-
-TAKIP_AYAR_SINIR = {   # ayar: (tür, en az, en çok); str için en az = izinli değerler
-    "yontem": (str, tuple(TP.YONTEMLER), None),
-    "benzerlik_esik": (float, 0.5, 1.0), "hizalama_payi": (float, 0.0, 0.5), "maks_devam": (int, 1, 5000),
-    "kayip_tolerans": (int, 0, 60), "sahne_esik": (float, 0.0, 1.0), "min_gorunur": (float, 0.1, 1.0),
-    "olcek_genislik": (int, 0, 8000), "kare_ofset": (int, -100000, 100000), "video_yaz": (bool, None, None),
-    # kamera hareket telafisi (v4.6.1)
-    "kamera_telafisi": (bool, None, None), "kamera_modeli": (str, tuple(TP.KAMERA_MODELLERI), None),
-    "kamera_nokta": (int, 200, 10000), "kamera_genislik": (int, 0, 8000), "kamera_min_inlier": (int, 6, 500),
-    "maks_nesne_hizi": (float, 0.05, 5.0),
 }

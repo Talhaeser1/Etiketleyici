@@ -148,3 +148,44 @@ def test_report_only_import_without_csv(history,tmp_path):
     E.kaynak_ekle(work,model.parent.parent)
     r=E.egitimleri_listele(work)[0]
     assert r['metrics']['map50']==.9513 and r['epoch_yapilan'] is None
+
+
+def test_tasinan_calisma_klasorunde_tur_agirligi_bulunur(tmp_path):
+    """Çalışma klasörü taşınınca durum.json eski mutlak yolu gösterir; ağırlık yeni kökte aranır."""
+    eski = tmp_path / 'Downloads' / 'veri_calisma'
+    yeni = tmp_path / 'Projeler' / 'veri_calisma'
+    tur = yeni / 'turlar' / 'tur_006'
+    pt = tur / 'egitim_dis' / 'weights' / 'best.pt'
+    pt.parent.mkdir(parents=True)
+    pt.write_bytes(b'w')
+    yaz(tur / 'sonuc.json', {'durum': 'tamam'})
+    eski_yol = str(eski / 'turlar' / 'tur_006' / 'egitim_dis' / 'weights' / 'best.pt')
+    yaz(yeni / 'durum.json', {'turlar': [{'tur': 6, 'durum': 'tamam', 'agirlik': eski_yol, 'map50': .95,
+                                          'dis': {'ad': 'x', 'agirlik': 'y'}}]})
+    r = E.egitimleri_listele(yeni)[0]
+    assert r['model_mevcut'] is True
+    assert Path(r['model_yolu']) == pt
+
+
+def test_tasinmis_yol_bulunamazsa_kayit_aynen_kalir(tmp_path):
+    root = tmp_path / 'turlar' / 'tur_001'
+    root.mkdir(parents=True)
+    yok = str(tmp_path / 'baska' / 'tur_001' / 'egitim' / 'weights' / 'best.pt')
+    assert E._tasinmis_yol(yok, root) == yok
+    assert E._tasinmis_yol(None, root) is None
+
+
+def test_olcum_turu_is_json_ezilse_de_ozetten_dusar(tmp_path):
+    """is.json'da dis_model yoksa (sonraki bir iş ezmiş) tur kaydındaki 'dis' ölçümü belirler."""
+    work = tmp_path / 'work'
+    tur = work / 'turlar' / 'tur_006'
+    pt = tur / 'egitim_dis' / 'weights' / 'best.pt'
+    pt.parent.mkdir(parents=True)
+    pt.write_bytes(b'w')
+    yaz(tur / 'is.json', {'tur': 6})
+    yaz(work / 'durum.json', {'turlar': [{'tur': 6, 'durum': 'tamam', 'agirlik': str(pt), 'map50': .95,
+                                          'dis': {'ad': 'x', 'agirlik': 'y'}}]})
+    liste = E.egitimleri_listele(work)
+    assert liste[0]['olcum'] is True
+    o = E.ozet(liste)
+    assert o['toplam'] == 1 and o['tamamlanan'] == 0 and o['son'] is None

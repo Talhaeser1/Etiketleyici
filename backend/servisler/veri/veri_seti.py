@@ -12,19 +12,11 @@ from backend.servisler.aktif_ogrenme import davranis as D
 from backend.servisler.aktif_ogrenme.kuyruk import kuyruk_kur, roller_guncelle
 from backend.servisler.aktif_ogrenme.test_seti import sayimlar, test_seti_kur
 from backend.servisler.ayarlar import ayarlar_oku, durum_yaz
-from backend.servisler.egitim.tur import izleyici, tur_sonucunu_isle
+from backend.servisler.egitim.tur import gecersiz_olcumleri_isaretle, izleyici, tur_sonucunu_isle
 from backend.servisler.ekip import etiketci as E
+from backend.servisler.veri.duzen import proje_calisma, veri_klasoru_coz
 from backend.servisler.veri.ice_aktar import xml_iceri_aktar
 from backend.utils import ortak as O
-
-
-def cfg_get(anahtar, varsayilan=None):
-    """CFG sözlüğüne güvenli erişim: eksik anahtar veya None durumunda varsayilan döner."""
-    try:
-        deger = st.CFG.get(anahtar, varsayilan)
-    except Exception:  # noqa: BLE001
-        deger = varsayilan
-    return varsayilan if deger is None else deger
 
 
 def _veri_goruntuleri_kontrol(klasor):
@@ -36,7 +28,8 @@ def _veri_goruntuleri_kontrol(klasor):
 
 
 def _veri_yolu_algila(secilen):
-    p = Path(secilen).resolve()
+    # Tek klasör düzeni (servisler/veri/duzen.py): kök seçildiyse veri klasörü <kök>/<kök>_veri'dir
+    p = veri_klasoru_coz(Path(secilen).resolve())
     if not p.is_dir():
         raise ValueError(f"Klasör bulunamadı: {p}")
     if (p / "images").is_dir():
@@ -56,8 +49,8 @@ def _veri_yolu_algila(secilen):
         if cand.exists():
             classes = cand
             break
-    calisma = None
-    for cand in (kok / (kok.name + "_calisma"), labels.parent / (labels.name + "_calisma"), p.parent / (p.name + "_calisma")):
+    calisma = proje_calisma(p)   # yeni düzende her zaman <kök>/<kök>_calisma (yoksa oluşturulur)
+    for cand in () if calisma else (kok / (kok.name + "_calisma"), labels.parent / (labels.name + "_calisma"), p.parent / (p.name + "_calisma")):
         if cand.is_dir():
             calisma = cand
             break
@@ -80,7 +73,8 @@ def veri_seti_yukle(images, labels=None, classes=None, calisma=None, device=None
     if not images.is_dir():
         raise ValueError(f"Klasör bulunamadı: {images}")
     labels.mkdir(parents=True, exist_ok=True)
-    cal = Path(calisma).resolve() if calisma else (labels.parent / (labels.name + "_calisma"))
+    # Yeni düzende çalışma klasörü kökün içindedir; eski düzende etiket klasörünün yanında (geriye uyumlu)
+    cal = Path(calisma).resolve() if calisma else (proje_calisma(labels) or labels.parent / (labels.name + "_calisma"))
     cal.mkdir(parents=True, exist_ok=True)
     st.CFG.update(images=images, labels=labels, calisma=cal,
                classes=Path(classes).resolve() if classes else (labels / "classes.txt"),
@@ -100,6 +94,9 @@ def veri_seti_yukle(images, labels=None, classes=None, calisma=None, device=None
     st.DURUM.pop("doldurulan", None)
     st.DURUM.setdefault("turlar", [])
     st.DURUM.setdefault("sonraki_tur", len(st.DURUM["turlar"]) + 1)
+    if gecersiz_olcumleri_isaretle():   # v5.13: v5.12'de parçalı ölçülen tam kare model turları
+        print("[Bilgi] Yanlış (parçalı) ölçülmüş tam kare model turları 'geçersiz ölçüm' olarak işaretlendi.")
+        durum_yaz()
     if "test" not in st.DURUM:
         test_seti_kur(ayarlar_oku())
     roller_guncelle()

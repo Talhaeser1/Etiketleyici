@@ -122,7 +122,14 @@ def ekle(kok, pt_yolu, ad=None, kosu=None, imgsz=None, genislik=None, uygulama_s
     meta = {"kimlik": ozet, "ad": (ad or "").strip() or f"{pt.parent.parent.name}/{pt.name}" if pt.parent.name == "weights" else (ad or pt.name),
             "kaynak": str(pt), "eklenme": time.strftime("%Y-%m-%d %H:%M"), "kosu": str(k) if k else None,
             "egitim": egitim, "argumanlar": arg, "sinif_adlari": adlar,
+            # Açıkça verilen imgsz önce gelir; verilmezse eğitimin kendi args.yaml'ı, o da yoksa 640. Eskiden
+            # öncelik ters çevrilmişti (args.yaml önce), çünkü scripts/aktif_model_sec.py her zaman 640 gönderip gerçek
+            # 1280'i eziyordu; bu da API'ye bilerek verilen değeri sessizce yok sayıyordu. Betik artık değer
+            # göndermiyor; çelişki olursa meta'ya not düşülür, sessiz geçilmez.
             "imgsz": int(imgsz or egitim_imgsz or 640), "genislik": int(genislik or 0)}
+    if imgsz and egitim_imgsz and int(imgsz) != egitim_imgsz:
+        meta["imgsz_uyari"] = (f"Model {egitim_imgsz} px ile eğitilmiş (args.yaml), ama {int(imgsz)} px istendi; "
+                               "istenen değer kullanılıyor.")
     if adlar is not None and uygulama_siniflari:
         uy = [str(x).lower() for x in uygulama_siniflari]
         meta["sinif_uyumu"] = {"model": adlar, "uygulama": list(uygulama_siniflari),

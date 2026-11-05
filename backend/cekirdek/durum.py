@@ -16,17 +16,16 @@ IS = {"proc": None, "tur": None, "log": None, "baslangic": 0.0, "iptal_zamani": 
 ANALIZ = {"proc": None, "tur": None, "log": None, "baslangic": 0.0, "hata": None}   # Kılavuz için test tahmini işi
 VIDEO = {"proc": None, "id": None, "log": None, "baslangic": 0.0}                   # video testi işi (v4.3)
 VE = {"proc": None, "id": None, "log": None, "baslangic": 0.0, "okunan": 0, "tasinan": 0}   # videoyu etiketle işi (v4.4)
-TAKIP = {"proc": None, "id": None, "log": None, "baslangic": 0.0}
 ARAC = {"proc": None, "id": None, "log": None}
 # SAHI analizi arka planda çalışır (v5.7). Eskiden bütün klasör tek bir istek içinde işleniyordu; istek
 # dakikalarca açık kaldığı için arayüz donmuş görünüyordu ve ilerleme/iptal yoktu.
-SAHI_IS = {"calisiyor": False, "i": 0, "n": 0, "ad": None, "iptal": False, "sonuc": None, "hata": None, "baslangic": 0.0}
+SAHI_IS = {"calisiyor": False, "i": 0, "n": 0, "ad": None, "iptal": False, "sonuc": None, "hata": None, "baslangic": 0.0,
+           "kutular": None}   # v5.15: önizleme açıksa görüntü bazında kutular (durum yanıtına konmaz)
 SAHI_KILIT = threading.Lock()
 MODEL_INDIRME = {}   # id -> {"durum": "indiriliyor" | "hazir" | "hata", "mesaj": str}
 MODEL_INDIRME_KILIT = threading.Lock()
 IZLEYICI_BASLATILDI = {"v": False}
 _XML_HATALI = set()
-_KIYAS = {}   # iş -> {(kare, iz): satır}  (bbox_hareketleri.json bir kez okunur)
 
 # ---- önbellekler
 _ETK = {"zaman": 0.0, "kume": frozenset(), "surum": 0}   # etiket dosyası önbelleği (v3.6: donma düzeltmesi)

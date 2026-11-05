@@ -17,6 +17,7 @@ from backend.servisler.aktif_ogrenme.test_seti import basarili_turlar, test_seti
 from backend.servisler.ayarlar import AYAR_TANIM, ayar_dogrula, ayar_yaz_tek, ayarlar_oku, dinamik_varsayilan, durum_yaz
 from backend.servisler.egitim import egitim_gecmisi as EGECMISI
 from backend.servisler.egitim.tur import egitim_baslangici, egitim_kayitlari, tur_baslat, veri_bolumu
+from backend.servisler.model import aktif as AKTIF
 from backend.utils import ortak as O
 from backend.utils.gpu import _gpu_sayi
 
@@ -77,6 +78,57 @@ def api_egitim_detay(egitim_id):
     if detay is None:
         return jsonify(error="Eğitim bulunamadı."), 404
     return jsonify(detay)
+
+
+@bp.post("/api/egitim/<egitim_id>/ad")
+def api_egitim_ad(egitim_id):
+    """İncelenen eğitime kullanıcının verdiği ad ("köpek modeli v2"); boş ad varsayılan başlığa döndürür.
+
+    Neden: listelerde kayıtlar "dış: tur_003" gibi görünüyordu, kullanıcı hangi best.pt'nin ne olduğunu
+    ayırt edemiyordu. Ad yalnızca bir etikettir: dosya adı best.pt kalır, hiçbir yol değişmez.
+    """
+    with st.KILIT:
+        try:
+            ad = EGECMISI.ad_yaz(st.CFG.get("calisma") or (BASE / "calisma"), egitim_id,
+                                 (request.get_json(silent=True) or {}).get("ad"))
+        except ValueError as e:
+            return jsonify(error=str(e)), 404
+        except OSError as e:
+            return jsonify(error=f"Ad kaydedilemedi: {e}"), 400
+        egitim_kayitlari(True)   # liste önbelleği yeni adı hemen göstersin
+    return jsonify(ok=True, ad=ad)
+
+
+@bp.post("/api/egitim/<egitim_id>/agirlik/sil")
+def api_egitim_agirlik_sil(egitim_id):
+    """İncelenen eğitimin best.pt dosyasını siler; kayıt, grafikler, results.csv ve rapor kalır.
+
+    Kullanıcı bunu "modelin kafası karışıyor" durumunda ister: başlangıç ağırlığı araması diskte bulduğu
+    uyumlu her best.pt'yi seçebiliyor, bu yüzden istenmeyen bir ağırlık eğitime girebiliyordu.
+    Aktif seçili modelin ağırlığı silinmez (önce başka model seçilmeli) ve ekran kartını kullanan bir iş
+    sürerken hiçbir ağırlık silinmez.
+    """
+    with st.KILIT:
+        mesgul = gpu_mesgul()
+        if mesgul:
+            return jsonify(error=f"{mesgul} sürüyor; model dosyası şu an kullanılıyor olabilir. Bitince tekrar dene."), 409
+        # Yalnızca AÇIKÇA seçilmiş model korunur. Seçim yapılmamışken oku() son turu varsayılan olarak
+        # döndürüyor; onu da kilitlemek "karıştıran ağırlığı sil" isteğini hiç çalışmaz hâle getirirdi.
+        aktif = AKTIF.agirlik()
+        if aktif and aktif.get("varsayilan"):
+            aktif = None
+        try:
+            silinen = EGECMISI.agirlik_sil(st.CFG.get("calisma") or (BASE / "calisma"), egitim_id,
+                                           korunan=aktif["yol"] if aktif else None)
+        except ValueError as e:
+            return jsonify(error=str(e)), 404
+        except PermissionError:   # yalnızca korunan (aktif) model eşleşince; aktif o zaman hep doludur
+            return jsonify(error=f"Bu ağırlık şu an aktif seçili model ({aktif['ad'] if aktif else '?'}). "
+                                 "Önce başka bir model seç, sonra sil."), 400
+        except OSError as e:
+            return jsonify(error=f"Model dosyası silinemedi: {e}"), 400
+        egitim_kayitlari(True)   # 3 sn'lik liste önbelleği silinen ağırlığı hemen unutsun
+    return jsonify(ok=True, silinen=silinen)
 
 
 @bp.get("/api/egitim/karsilastir")
@@ -189,6 +241,13 @@ def ayar_kaydet():
         st._GOSTERIM["anahtar"] = None
         kuyruk_kur(ayar)
         durum_yaz()
+        # Paket 1 köprüsü: ayarlardaki başlangıç modeli değiştiyse aktif model kaydı da o hazır ağırlığa geçer,
+        # böylece Ayarlar penceresi ile diğer sayfaların model seçicisi ayrı düşmez.
+        if ayar["model"] != eski["model"]:
+            try:
+                AKTIF.sec("hazir", ayar["model"])
+            except ValueError:
+                pass   # henüz indirilmemiş ağırlık: aktif model değişmez, ayarlar.model yine kaydedildi
     return jsonify(ok=True, ayarlar=ayar)
 
 
@@ -208,7 +267,7 @@ def mevcut_model_oneri():
         b = egitim_baslangici(ayarlar_oku(), read_classes())
         if not b['egitilmis']:
             return jsonify(error=b['neden'] + ' Eğitim geçmişinden eski çıktı klasörünü bağlayabilirsin.'), 400
-        ok, mesaj = tur_baslat(manuel=True, dis={**b, 'ad': b['kaynak']})
+        ok, mesaj = tur_baslat(manuel=True, dis={**b, 'ad': b.get('ad') or b['kaynak']})
     return (jsonify(ok=True, mesaj='Mevcut model ölçülüyor ve etiket önerileri hazırlanıyor; yeniden eğitim yapılmayacak.'), 200) if ok else (jsonify(error=mesaj), 400)
 
 

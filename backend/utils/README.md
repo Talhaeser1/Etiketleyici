@@ -14,7 +14,6 @@ yardımcılar (`bbox.py`, `gpu.py`, `pencere.py`) buraya taşındı.
 - `gpu.py` — `gpu_mesgul(pipeline_aktif, egitim, analiz, video, video_etiket)`: ekran kartını kullanan işin adı ya
   da None; `_gpu_sayi(parts, index)`: nvidia-smi çıktısından sayı.
 - `pencere.py` — `_klasor_penceresi(baslik)`, `_dosya_penceresi(baslik, turler)`: tkinter seçicisini ayrı süreçte açar.
-- `logger.py` — standart `logging` yardımcısı (`logger`, `log_event`). **Şu anda hiçbir yerden import edilmiyor.**
 - `__init__.py` — paket işareti.
 
 ## Buraya ne girer, ne girmez?
@@ -24,7 +23,7 @@ alınır (`gpu_mesgul` gibi). Girmez: iş mantığı
 
 ## Bağımlılıklar
 Hiçbir proje modülünü import etmez (ortak.py: json, math, os, re, time, zlib, pathlib, numpy; pencere.py: os,
-subprocess, sys; logger.py: logging). `bbox`, `gpu`, `pencere`'yi `api/` ve `servisler/kalite/aciklama.py` kullanır.
+subprocess, sys). `bbox`, `gpu`, `pencere`'yi `api/` ve `servisler/kalite/aciklama.py` kullanır.
 `ortak.py`'yi kullananlar (`from backend.utils import ortak as O`): `api/`, servisler, `davranis.py`, `kalibrasyon.py`,
 `oncelik.py`, `veri_hazirla.py`, `egitim_pipeline.py`, işçiler `egitim.py` ve `video_etiket.py`, iki test.
 
@@ -37,8 +36,6 @@ subprocess, sys; logger.py: logging). `bbox`, `gpu`, `pencere`'yi `api/` ve `ser
 - `pencere.py`: tkinter Flask iş parçacığında açılmaz (Windows'ta donma). Testler `yama("_dosya_penceresi", ...)` ile
   değiştirir.
 - `ortak.py` işçilerde de çalışır: buraya torch/ultralytics importu ekleme (sunucu ve testler yavaşlar).
-- `logger.py` import edildiği anda `LOG_DIR` ortam değişkeninin (yoksa geçerli klasörün) altında `logs/` klasörü
-  açar. Kullanılmaya başlanırsa bu yan etki göz önünde tutulmalı.
 
 ## İleride yapılabilecekler
-- `logger.py` kullanılmıyor; tutulup tutulmayacağına kullanıcı karar vermeli.
+- Kullanılmayan `logger.py` 2026-11-06 ölü kod temizliğinde silindi.

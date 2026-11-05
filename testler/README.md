@@ -1,5 +1,13 @@
 # testler
 
+## Video kare seçimi testleri
+
+`test_kare_secim.py`: saf seçim, gerçek sklearn k-means (paket varsa), tekrar/blur, D², IoU, sınıf dengesi,
+yakınlık/test sınırları ve SAHI kararı. `test_kare_secim_is.py`: sentetik video, cache, OOM, CPU hook,
+Hızlı/Tam ve kayıt. `test_kare_secim_api.py`: Flask, iki yönlü GPU engeli, güncel sayım, modelsiz/M aktarımı,
+gerçek ayrı işçiyle uçtan uca kayıt, izinler. Kullanıcı verisi ve GPU gerektirmez.
+`python -m pytest -q testler -p no:cacheprovider`; sklearn yoksa yalnız gerçek k-means testi atlanır.
+
 ## Bu klasör ne için?
 Uygulamanın otomatik testleri ve elle çalıştırılan doğrulama betikleri. Testler geçici klasörlerde sentetik veri
 kullanır; gerçek GPU eğitimi gerektirmez (Ultralytics çoğunda sahte modüllerle değiştirilir). Refactor Adım 1'de

@@ -1,3 +1,116 @@
+## Ölü kod temizliği (2026-11-06)
+
+- `testler/test_v514_tek_video_etiketleme.py` +1: `/api/surum` 200 döner, `kod_klasoru` proje kökü.
+  İlgili testler (v514, etiketçi yetkisi, pipeline, video_etiket, takip_onizleme) 44 geçti; tam takım:
+  **300 geçti, 1 atlandı**.
+
+## v5.15 — Model listesinde aynı dosya bir kez
+
+- `testler/test_v515_hata_taramasi.py` +4: ölçüm kopyasının kütüphane satırına katılması ve eski "Tur 6" seçiminin
+  ona çözülmesi, ayarı ya da içeriği farklı kopyaların ayrı kalması, "dış:" adının yalnızca görüntüde değişmesi,
+  `dosya_ozeti`'nin kütüphane kimliğiyle aynı olması ve dosya değişince yenilenmesi. Tam takım: **265 test geçti**
+  (3 koşuda 3/3). Gerçek veride (dokunmadan) liste tek satır, aktif seçim uyarısız o satıra çözülüyor.
+
+## v5.15 — Tek klasör düzeni
+
+- `testler/test_v515_tek_klasor_duzeni.py` (16 test): kök/veri/alt klasörden tanıma, eski düzenin bozulmaması,
+  plan sayıları ve engelleri (hedef dolu, ayrı etiket klasörü, karışık kök), taşıma + yol düzeltme (JSON kaçışlı,
+  eğik çizgili ve çakışan önek `…/testt3` ⊂ `…/testt3/testt3_calisma`), yarıda kalınca tam geri alma, API uçtan uca
+  (plan → taşı → yeni yollarla yeniden yükleme, veri_klasoru.json, kök seçimi), iş sürerken/başka klasörde 409/400,
+  Pipeline boş çıktı varsayılanı, kayıtların çalışma klasörüne kopyalanıp kullanılması, taşınan eğitimin var olan
+  kayda bağlanması ve içeriği farklı aynı adlı klasörün bağlanmaması.
+- Tam takım: **261 test geçti** (3 koşuda 3/3).
+- Gerçek veride yalnızca plan denendi (dokunmadan): `Downloads\testt3` → 2248 dosya, `testt3_calisma` içeri, engel yok.
+  Taşımayı kullanıcı arayüzden yapacak. Pencerenin görsel kontrolü tarayıcıda yapılmadı.
+
+## v5.15 — Eğitim geçmişi: kütüphane kopyası ve ölçümler
+
+- `testler/test_v515_hata_taramasi.py` +4: taşınan pipeline eğitiminin kütüphane kopyasıyla görünmesi (süre, test
+  mAP, mAP eğrisi), kopyanın geçmişten silinememesi, kaynağı eşleşmeyen kütüphane modelinin bağlanmaması, panelin
+  ölçümleri listelememesi. Tam takım: **245 test geçti**.
+
+## v5.15 — Hata taraması, ikinci tur
+
+- `testler/test_v515_hata_taramasi.py` +3 test: klasör değişince görüntü/etiket önbelleğinin eski listeyi
+  dönmemesi, kütüphanede açık imgsz önceliği ve çelişki notu, satır içi yeniden adlandırma.
+- `testler/test_v515_sahi_detay.py`: önizleme kutularının bellekte değil çalışma klasöründeki JSONL'de durması,
+  dosya silinince 410; test çalışma klasörünü geçici klasöre yönlendirir.
+- Tam takım: `python -m pytest testler` → **241 test geçti**, art arda 6 koşuda 6/6 (önceden arada bir düşen
+  `test_veri_klasoru_bosluk_ve_turkce_karakterle_secilir` dahil).
+- Elle doğrulanmadı: satır içi yeniden adlandırmanın görsel kayma kontrolü (tarayıcı otomasyonu kurulu değil).
+
+## v5.15 — Hata taraması
+
+- `testler/test_v515_hata_taramasi.py` (12 test): eğitim turunda aktif modelin ilerlemesi ve ön-etiketlemenin
+  açılması, ölçüm turunda ve seçimsiz durumda dokunulmaması; NMM/IOS kalabalığın tek kutuya çökmemesi; dosya
+  kilidinin "aktif model" sanılmaması, aktif model korumasının sürmesi; damgalı parçalı ölçümün geçersiz
+  sayılmaması; bayat seçimde eğitimin durup ölçümün başlaması; iptal/hata turunda sayaç; hazır seçimde gereksiz
+  ayar yazılmaması; arayüzde tek handler, kayan turlar tablosu, etiketli bölüm girdileri.
+- Tam takım: `python -m pytest testler` → **238 test geçti** (6 koşunun 5'inde; 1 koşuda bilinen kararsız test
+  düştü, bkz. KNOWN_ISSUES).
+
+## v5.15 — Taşınan çalışma klasörü
+
+- `testler/test_v510_egitim_gecmisi.py` (+3 test): durum.json eski mutlak yolu gösterirken tur ağırlığının yeni
+  kökte bulunması, bulunamayan yolun aynen kalması, `is.json` ezilmiş ölçüm turunun özetten düşmesi.
+- Tam takım: `python -m pytest testler` → **226 test geçti**.
+
+## v5.15 — SAHI gelişmiş seçenekleri
+
+- `testler/test_v515_sahi_detay.py` (12 test). Gerçek `sahi_engine` çalışır; ultralytics yerine görüntüdeki beyaz
+  bölgeleri "tespit eden" sahte model konur, böylece parça kenarında kesilen nesne gerçek modeldeki gibi yarım
+  kutu döner. Kapsam: kesik kutunun NMS/IoU'da kalıp IOS/NMM ile temizlenmesi, büyüyen kutuyla yeniden eşleştirme
+  (yatay + dikey kesik büyük nesne), sınıf bazlı birleştirme, geçersiz seçenek, parçaların diske yazılmaması ve
+  toplu verilmesi, tam kare ekleme, Türkçe karakterli yol, TP/FP/FN ve boyut grupları, kutu + poligon etiket
+  okuma ve `images → labels` araması; API uçtan uca: seçenekler kapalıyken rapor anahtarlarının v5.14 ile aynı
+  kalması, hepsi açıkken doğruluk/detay/CSV/önizleme/CSV indirme, geçersiz gelişmiş seçenekte 400.
+- Tam takım: `python -m pytest testler` → **223 test geçti**.
+- Tarayıcı (Playwright, sunucunun ayrı bir kopyası + sahte model + 6 adet 3840×2160 deneme karesi, 5'i etiketli):
+  gelişmiş seçenekler, doğruluk tablosu, detaylı rapor, sıralama, satıra tıklayıp önizleme, katmanlar, orijinal
+  boyut. Konsol hatası yok. Bu kontrolde NMM'nin iki kenarda kesilen büyük nesnede bir yarım kutu bıraktığı
+  görüldü ve düzeltildi (regresyon testi eklendi). Gerçek YOLO modeli ve GPU ile çalıştırılmadı.
+
+## v5.13 — Tam kare ölçüm
+
+- `testler/test_v513_tam_kare_olcum.py` (3 test): ön küçültmesiz kütüphane modeli tam kare/imgsz 640 ölçülür
+  (eski kodda başarısız oluyordu), `tam_kare: false` işaretli model parçalı kalır, ölçüm turu "tamamlanan
+  eğitim" sayılmaz.
+- Tam takım: `python -m pytest testler` → **210 test geçti**.
+
+## Paket 3 — Tek best.pt
+
+- `testler/test_v512_tek_model.py` (12 test): ağırlık silme ucu (siler ve kaydı/`results.csv`'yi bırakır;
+  silinen ağırlık `egitim_baslangici()` aramasına artık takılmaz; açıkça seçilmiş aktif model → 400; eğitim
+  sürerken → 409; olmayan kayıt ve dosyası zaten yok olan ağırlık → 404), seçili tur modelinin başlangıç
+  ağırlığı olması, seçimin otomatik bulunan ağırlığı ezmesi, sınıf sırası tutmayan seçimin uyarıyla
+  kullanılması; arayüzde YOLO Dataset bölümünün `panel-video`'da (ve `panel-egitim`'de olmaması), düğme
+  adları/`#mdDugmeNot` ve `egitim-sonuclari.js`'teki silme düğmesi.
+- `test_aktif_model.py::test_sinif_sirasi_tutmayan_dis_model_egitim_baslangici_olmaz` kasıtlı olarak
+  `…_uyariyla_kullanilir` olarak değiştirildi: davranış değişti, test de onu sabitliyor.
+- Tam takım: `python -m pytest testler` → **199 test geçti**.
+- `node --check`: `egitim-sonuclari.js` ve `index.html` içindeki betik. HTML etiket dengesi `html.parser` ile
+  doğrulandı (taşınan bölüm sonrası açık/kapanmayan etiket yok).
+- Elle (gerçek sunucu, geçici veri klasörüyle `--port 5099`): `/`, `/api/durum`, `/api/model/aktif`,
+  `/api/egitimler` → 200; `POST /api/egitim/yok/agirlik/sil` → 404; sayfada yeni düğme adları ve `#mdModel`
+  göründü. Kullanıcının gerçek veri klasörüne dokunulmadı; deneme klasörü sonra silindi.
+- **Yapılmadı:** tarayıcıda görsel kontrol (Chrome eklentisi bu oturumda bağlı değildi). Taşınan YOLO Dataset
+  bölümünün Video Merkezi'ndeki görünümü ekranda doğrulanmalı.
+
+## Paket 1 — Tek aktif model
+
+- `testler/test_aktif_model.py` (10 test): seçim yokken varsayılan (ayarlar.model → hazır ağırlık), hazır model
+  seçimi + `ayarlar.model` köprüsü, kütüphane modeli seçimi (ayarlara dokunmaz), olmayan model/kaynak → 400,
+  dosyası silinen aktif model → `aktif: null` + uyarı ve listeden düşme, `/api/modeller`'in birleşik listesi,
+  dış modelin `egitim_baslangici()`'nde başlangıç ağırlığı olması ve sınıf sırası tutmayınca olmaması,
+  `/api/video_etiket/baslat`'ın gövdede model olmadan aktif modeli `is.json`'a yazması (süreç başlatılmaz:
+  `subprocess.Popen` sahteyle değiştirilir), model hiç yokken anlaşılır 400.
+- Geçici çalışma klasörü + geçici `weights/` kullanılır (`aktif.AGIRLIK_KLASORU`/`BASE` yamanır); görüntü ve etiket
+  önbellekleri sıfırlanır, böylece boş klasör sonraki testlere sızmaz.
+- Tam takım: `python -m pytest testler` → 187 test geçti. `python testler/duman_testi.py` → tüm kontroller geçti.
+- Elle: sunucu açıldı, `GET /api/model/aktif` ve `POST /api/model/aktif` (yolo11m) doğrulandı, `/api/durum`'da
+  `ayarlar.model` köprüsünün çalıştığı görüldü; deneme sonrası çalışma klasöründeki değişiklikler geri alındı.
+  `node --check` ile `model-secici.js`, `video_etiket-inline.js` ve index.html/video_etiket.html içindeki betikler.
+
 ## Refactor sonrası düzeltmeler
 
 - `testler/test_gomulu_yerlesim.py`: gömülü video bölümlerinin üç yerleşim nedeni (tek-sutun + yapışkan olmayan başlık,
@@ -135,4 +248,10 @@ Full suite: 128 passed. `duman_testi.py`: all checks passed. UI checked in headl
 `python -m pytest -q testler/test_etiketci.py testler/test_etiketci_yetki.py`:
 iki yetki, bekleyen etiketin ana klasörden ayrılması, onay, ret, çakışma, yönetici görünümü,
 arkadaş erişimi ve model olmadan etiketsiz kareler.
+
+## Videodan kare çıkar — 2026-11-05
+
+Başlangıç: 265 pytest + 12 duman kontrolü geçti. Son: **300 pytest (42,07 sn) + 12 duman kontrolü geçti**. Son koşuda scikit-learn yalnız `.verification_video/kare_secim_test_deps` üzerinden kullanıldı; üretim ortamına zorunlu bağımlılık eklenmedi. JUnit: `.verification_video/kare_secim_son_test.xml`.
+
+Chrome doğrulaması: 1440/850/390 px, dört tema, model/bağımlılık uyarıları ve gerçek sentetik projeye üç kare aktarımı başarılı; JavaScript istisnası yok. GPU modeli yerine sahte model ve gerçek CPU SPPF hook testi kullanıldı. Mevcut `test_pipeline.py` dışlaması korunur. Ayrıntılar: [bitiş raporu](raporlar/VIDEO_KARE_SECIM_BITIS_RAPORU.md).
 

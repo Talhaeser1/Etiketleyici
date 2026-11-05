@@ -46,7 +46,7 @@ def onizleme(p):
     return yol, yol.stat().st_mtime_ns
 
 
-def etiketci_kare_kontrol(name, k, kaydediyor=False):
+def etiketci_kare_kontrol(name, k):
     """Etiketçi bu kareyi açabilir / kaydedebilir mi? Sorun yoksa (None, ikili_mi), varsa (yanıt, None)."""
     depo = st.CFG["etiketci"]
     with st.KILIT:

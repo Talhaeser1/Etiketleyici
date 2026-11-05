@@ -30,6 +30,7 @@ Komut satırı (sunucu bunu ayrı süreç olarak başlatır):  python video_etik
 """
 import argparse
 import bisect
+import hashlib
 import json
 import sys
 import time
@@ -53,7 +54,8 @@ VARSAYILAN = {
     "bosluk_doldur": True,
     "geri_bakis": True,           # geri ve ileri bakış
     "benzer_atla": True,
-    "takip": False,               # Takip + doldurma aktif; kapalıysa kullanıcı onaylı kutular çizilir
+    "takip": False,               # Kapalıysa her karede yalnız YOLO tespiti
+    "nms_iou": 0.40,
     "atla_esik": 0.95,            # son kaydedilenle SSIM bundan büyükse kare kaydedilmez
     "yeniden_guven": 0.05,        # (b) düşük güvenli yeniden tespit
     "yeniden_iou": 0.5,           # (b) yeniden tespit kutusunun tahmine IoU'su en az bu kadar
@@ -229,7 +231,6 @@ def isle(kare_kaynagi, tespit, yeniden_tespit, ayar, kaydet=None, durum=None, ip
     yasak                  kaydedilmeyecek kare numaraları (sıralı liste, ör. test karelerinin komşuları ±test_pay)
     Döner: özet sözlüğü (sayaçlar, şerit, izler)."""
     import cv2
-    from backend.utils import ortak as O
 
     a = {**VARSAYILAN, **(ayar or {})}
     M = int(a["maks_bakis"])
@@ -242,42 +243,32 @@ def isle(kare_kaynagi, tespit, yeniden_tespit, ayar, kaydet=None, durum=None, ip
         if iptal and iptal():
             raise Iptal()
 
-    # Takip kapalıysa: kullanıcının onayladığı (kaydedilmiş) etiketleri çiz, model tespiti yok
+    # Takip kapalıysa her karede bağımsız YOLO tespiti; interpolasyon ve etiket okuma yok.
     if not a.get("takip", True):
-        import cv2
         boyut = None
-        labels_dir = Path(a.get("labels", ""))
-        onek = a.get("onek", "")
+        serit = []
+        son_kare = -1
         for no, img in kare_kaynagi():
             kontrol()
             boyut = boyut or (img.shape[1], img.shape[0])
-            H, W = img.shape[:2]
-            # Kullanıcı etiketlerini oku
-            kutular = []
-            if labels_dir.exists() and onek:
-                etiket_yolu = labels_dir / f"{onek}_f{no:06d}.txt"
-                if etiket_yolu.exists():
-                    for c, cx, cy, w, h in O.etiket_oku(etiket_yolu):
-                        if 0 <= c < len(a.get("siniflar", [])):   # sınıf listesi ayarla gelir (videoda_goster)
-                            x1, y1 = (cx - w / 2) * W, (cy - h / 2) * H
-                            x2, y2 = (cx + w / 2) * W, (cy + h / 2) * H
-                            kutular.append({"cls": int(c), "kutu": [x1, y1, x2, y2], "kaynak": KAYNAK_MODEL, "skor": 1.0})
+            son_kare = no
+            kutular = [{"cls": int(c), "kutu": [float(v) for v in k], "kaynak": KAYNAK_MODEL, "skor": float(g)}
+                       for _, c, g, k in tespit(img, no)]
+            if kaydet and no % int(a["kayit_araligi"]) == 0 and not (yasak and any(abs(no - y) <= a["test_pay"] for y in yasak)):
+                if kaydet(no, img, kutular):
+                    sayac["kaydedilen"] += 1
             if goster is not None:
-                olcek = 1.0
-                if kaydet:
-                    olcek = min(1.0, float(a.get("olcek_genislik", 1920)) / W)
-                goster(no, img, kutular, olcek)
+                goster(no, img, kutular, 1.0)
             sayac["islenen"] += 1
+            serit.append(SERIT_MODEL if kutular else SERIT_YOK)
             gecen = time.time() - t0
             hiz = sayac["islenen"] / max(gecen, 1e-6)
-            bildir({"asama": "takip", "asama_ad": "Etiketler (takip kapalı)", **sayac, "toplam": toplam,
+            bildir({"asama": "tespit", "asama_ad": "Her karede model tespiti", **sayac, "toplam": toplam,
                     "hiz": round(hiz, 1), "kalan_sn": round((toplam - sayac["islenen"]) / hiz) if toplam and hiz else None,
                     **(ek_durum or {})})
-        sayac["toplam_kare"] = no + 1
-        serit = "".join(SERIT_MODEL if kutular else SERIT_YOK for _ in range(no + 1))
-        if goster is None and kaydet:
-            return {"sayac": sayac, "serit": serit, "izler": 0, "sure_sn": round(time.time() - t0, 1), "boyut": boyut}
-        return {"sayac": sayac, "serit": serit, "izler": 0, "sure_sn": round(time.time() - t0, 1), "boyut": boyut}
+        sayac["toplam_kare"] = son_kare + 1
+        return {"sayac": sayac, "serit": "".join(serit), "izler": 0,
+                "sure_sn": round(time.time() - t0, 1), "boyut": boyut}
 
     # ---------------- 1. geçiş: algılama + takip
     izci = BasitIzci(maks_kayip=M) if not a["bytetrack"] else None
@@ -334,7 +325,7 @@ def isle(kare_kaynagi, tespit, yeniden_tespit, ayar, kaydet=None, durum=None, ip
                     for iz, c, g, k in d] for no, d in tespitler.items()}
 
     # ---------------- 2. geçiş: doldurma ve kayıt
-    olcek = min(1.0, float(a["olcek_genislik"]) / W)
+    olcek = 1.0 if goster is not None else min(1.0, float(a["olcek_genislik"]) / W)
     pencere = deque()          # (kare, ölçekli gri, ölçekli BGR)
     bellek = {}                # kare -> (gri, bgr)
     tam = {}                   # yalnızca kaydedilecek karelerin orijinal görüntüsü
@@ -374,6 +365,8 @@ def isle(kare_kaynagi, tespit, yeniden_tespit, ayar, kaydet=None, durum=None, ip
         k = [max(0.0, k[0]), max(0.0, k[1]), min(float(W), k[2]), min(float(H), k[3])]
         if k[2] - k[0] < 2 or k[3] - k[1] < 2:
             return False
+        if any(iou(x["kutu"], k) >= 0.3 for x in kutular.get(no, [])):
+            return False  # doğrulanmış model kutusunun üstüne ikinci takip katmanı çizme
         kutular.setdefault(no, []).append({"cls": c, "kutu": k, "kaynak": kaynak, "skor": round(float(skor), 3), "iz": iz})
         sayac["doldurulan"] += 1
         sayac[kaynak] += 1
@@ -386,7 +379,7 @@ def isle(kare_kaynagi, tespit, yeniden_tespit, ayar, kaydet=None, durum=None, ip
             ekle(no, c, k2, KAYNAK_YENIDEN, g2, iz)
             return True, k2, (no, k2)
         s, hiz = benzerlik(ref[0], ref[1], no, tahmin)
-        if s >= a["benzerlik_esik"]:
+        if s >= a["benzerlik_esik"] and iou(hiz, tahmin) >= 0.5:
             ekle(no, c, hiz, KAYNAK_BENZERLIK, s, iz)
             return True, hiz, None
         return False, None, None
@@ -501,14 +494,15 @@ def yolo_fonksiyonlari(agirlik, ayar, siniflar, cihaz):
     from ultralytics import YOLO
 
     a = {**VARSAYILAN, **ayar}
-    izleyen, tahminci = YOLO(agirlik), YOLO(agirlik)
+    izleyen = YOLO(agirlik)
+    tahminci = YOLO(agirlik) if a["takip"] else None
     adlar = izleyen.names if isinstance(izleyen.names, dict) else dict(enumerate(izleyen.names))
     hedef = {str(c).lower(): i for i, c in enumerate(siniflar)}
     esle = {int(k): hedef.get(str(v).lower(), int(k) if int(k) < len(siniflar) else None) for k, v in adlar.items()}
-    bilinen = set()
+    bilinen = {}  # iz -> (sınıf, son güvenilir kutu)
     dusuk = min(float(a["guven"]), 0.1)    # ByteTrack'in ikinci eşleştirmesi düşük güvenli kutulara ihtiyaç duyar
 
-    on_g = int(a.get("on_genislik") or 0)
+    on_g = int(a.get("on_genislik") or 0) if a["takip"] else 0
 
     def onisle(img):
         """Eğitimdeki gibi: önce on_genislik'e INTER_AREA ile küçült. Döner: (görüntü, ölçek)."""
@@ -529,9 +523,9 @@ def yolo_fonksiyonlari(agirlik, ayar, siniflar, cihaz):
 
     def tespit(img, no):
         img, k = onisle(img)
-        if a["bytetrack"]:
-            r = izleyen.track(img, persist=True, tracker="bytetrack.yaml", conf=dusuk, iou=0.7,
-                              imgsz=int(a["imgsz"]), device=cihaz, verbose=False)[0]
+        if a["takip"] and a["bytetrack"]:
+            r = izleyen.track(img, persist=True, tracker="bytetrack.yaml", conf=dusuk, iou=float(a["nms_iou"]),
+                              imgsz=int(a["imgsz"]), agnostic_nms=False, device=cihaz, verbose=False)[0]
             d, ids = cikar(r, k)
             if ids is None:
                 return []
@@ -540,24 +534,65 @@ def yolo_fonksiyonlari(agirlik, ayar, siniflar, cihaz):
                 c2 = esle.get(c)
                 if c2 is None:
                     continue
-                if g >= a["guven"] or iz in bilinen:    # yeni iz yalnızca güven eşiğiyle başlar
-                    bilinen.add(iz)
+                if g >= a["guven"]:
+                    bilinen[iz] = (c2, k)
+                    cikti.append((iz, c2, g, k))
+                elif iz in bilinen and bilinen[iz][0] == c2 and iou(bilinen[iz][1], k) >= 0.2:
+                    bilinen[iz] = (c2, k)
                     cikti.append((iz, c2, g, k))
             return cikti
-        r = izleyen.predict(img, conf=float(a["guven"]), iou=0.7, imgsz=int(a["imgsz"]), device=cihaz, verbose=False)[0]
+        r = izleyen.predict(img, conf=float(a["guven"]), iou=float(a["nms_iou"]), imgsz=int(a["imgsz"]),
+                            agnostic_nms=False, device=cihaz, verbose=False)[0]
         d, _ = cikar(r, k)
         return [(None, esle[c], g, k) for c, g, k in d if esle.get(c) is not None]
 
     def yeniden_tespit(img_olcekli, no):
         img_olcekli, k = onisle(img_olcekli)
         olcek = img_olcekli.shape[1] / max(1, yeniden_tespit.W)
-        r = tahminci.predict(img_olcekli, conf=float(a["yeniden_guven"]), iou=0.7, imgsz=int(a["imgsz"]),
+        r = tahminci.predict(img_olcekli, conf=float(a["yeniden_guven"]), iou=float(a["nms_iou"]), imgsz=int(a["imgsz"]),
                              device=cihaz, verbose=False)[0]
         d, _ = cikar(r, olcek)
         return [(esle[c], g, k) for c, g, k in d if esle.get(c) is not None]
 
     yeniden_tespit.W = 0
     return tespit, yeniden_tespit
+
+
+def kare_kaydedici(sahne, hedef_img, onek, siniflar, *, model_var=True):
+    """Mevcut video kaydedicisi; eski iş ve seçim işi aynı yordamı kullanır."""
+    import cv2
+    sahne, hedef_img = Path(sahne), Path(hedef_img)
+    d, stem, nc = sahne.parent, onek, len(siniflar)
+    for alt in ("images", "labels", "kutular"):
+        (sahne / alt).mkdir(parents=True, exist_ok=True)
+    def kaydet(no, img, kutular):
+        ad = f"{stem}_f{no:06d}.jpg"
+        if (hedef_img / ad).exists():
+            return False                       # veri setinde bu ad zaten var: üzerine yazma
+        for uz in (".jpg", ".jpeg", ".png"):    # aynı video karesi kare_ayikla adıyla (<video>_009976.jpg) zaten varsa
+            if (hedef_img / f"{stem}_{no:06d}{uz}").exists():
+                return False                   # ikinci kez ekleme (aynı kare iki farklı etiketle olmasın)
+        H, W = img.shape[:2]
+        satir, kaynaklar = [], []
+        for x in kutular:
+            x1, y1, x2, y2 = x["kutu"]
+            if not 0 <= x["cls"] < nc:
+                continue
+            satir.append(f"{x['cls']} {(x1 + x2) / 2 / W:.6f} {(y1 + y2) / 2 / H:.6f} {(x2 - x1) / W:.6f} {(y2 - y1) / H:.6f}")
+            kaynaklar.append({"kaynak": x["kaynak"], "skor": x["skor"]})
+        ok, jpg = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 95])
+        if not ok:
+            raise OSError("Kare JPEG olarak kodlanamadı.")
+        jpg.tofile(str(sahne / "images" / ad))
+        if model_var:
+            (sahne / "labels" / (ad[:-4] + ".txt")).write_text("\n".join(satir) + ("\n" if satir else ""), encoding="utf-8")
+        dolgu = sum(1 for k in kaynaklar if k["kaynak"] != KAYNAK_MODEL)
+        (sahne / "kutular" / (ad[:-4] + ".json")).write_text(json.dumps({"kutular": kaynaklar}), encoding="utf-8")
+        with open(d / "kaydedilenler.jsonl", "a", encoding="utf-8") as f:   # sunucu bu satırı okuyunca kayıt alır
+            f.write(json.dumps({"ad": ad, "dolgu": dolgu, "kutu": len(satir), "kare": no, "model_var": model_var}) + "\n")
+        return True
+
+    return kaydet
 
 
 def main():
@@ -610,32 +645,7 @@ def main():
                 no += 1
             cap.release()
 
-        stem, hedef_img = job["onek"], Path(job["images"])
-        nc = len(job["siniflar"])
-
-        def kaydet(no, img, kutular):
-            ad = f"{stem}_f{no:06d}.jpg"
-            if (hedef_img / ad).exists():
-                return False                       # veri setinde bu ad zaten var: üzerine yazma
-            for uz in (".jpg", ".jpeg", ".png"):    # aynı video karesi kare_ayikla adıyla (<video>_009976.jpg) zaten varsa
-                if (hedef_img / f"{stem}_{no:06d}{uz}").exists():
-                    return False                   # ikinci kez ekleme (aynı kare iki farklı etiketle olmasın)
-            H, W = img.shape[:2]
-            satir, kaynaklar = [], []
-            for x in kutular:
-                x1, y1, x2, y2 = x["kutu"]
-                if not 0 <= x["cls"] < nc:
-                    continue
-                satir.append(f"{x['cls']} {(x1 + x2) / 2 / W:.6f} {(y1 + y2) / 2 / H:.6f} {(x2 - x1) / W:.6f} {(y2 - y1) / H:.6f}")
-                kaynaklar.append({"kaynak": x["kaynak"], "skor": x["skor"]})
-            ok, jpg = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 95])
-            jpg.tofile(str(sahne / "images" / ad))
-            (sahne / "labels" / (ad[:-4] + ".txt")).write_text("\n".join(satir) + ("\n" if satir else ""), encoding="utf-8")
-            dolgu = sum(1 for k in kaynaklar if k["kaynak"] != KAYNAK_MODEL)
-            (sahne / "kutular" / (ad[:-4] + ".json")).write_text(json.dumps({"kutular": kaynaklar}), encoding="utf-8")
-            with open(d / "kaydedilenler.jsonl", "a", encoding="utf-8") as f:   # sunucu bu satırı okuyunca kayıt alır
-                f.write(json.dumps({"ad": ad, "dolgu": dolgu, "kutu": len(satir), "kare": no}) + "\n")
-            return True
+        kaydet = kare_kaydedici(sahne, job["images"], job["onek"], job["siniflar"])
 
         ozet = isle(kaynak, tespit, yeniden, ayar, kaydet=kaydet,
                     durum=lambda v: yaz_durum({**v, "gpu": gpu}), iptal=iptal_yolu.exists, toplam=toplam,
@@ -663,7 +673,7 @@ def video_goster_main(job, d):
     KESİN: veri setine, etiket klasörüne, etiketleyici listelerine HİÇBİR ŞEY yazılmaz. kaydet fonksiyonu hiç verilmez;
     iş dosyasında veri seti yolu bile yoktur. Yazılan tek yer: <iş>/output/ (etiketli_video.mp4 + analiz/)."""
     import cv2
-    from backend.isciler import takip_onizleme as TP   # yalnızca video yazıcı ve çizim (etikete dokunmaz)
+    from backend.isciler import takip_onizleme as TP   # yalnızca video yazıcı (etikete dokunmaz)
 
     cikti = d / "output"
     (cikti / "analiz").mkdir(parents=True, exist_ok=True)
@@ -679,6 +689,13 @@ def video_goster_main(job, d):
     ad = lambda c: siniflar[c] if 0 <= c < len(siniflar) else f"sinif_{c}"   # noqa: E731
     sayim = {"kare": 0, "kutulu_kare": 0, "model_kutu": 0, "dolgu_kutu": 0}
     try:
+        agirlik = Path(job["agirlik"])
+        if not agirlik.is_file():
+            raise FileNotFoundError(f"Seçili model bulunamadı: {agirlik}")
+        with open(agirlik, "rb") as model_dosyasi:
+            model_sha256 = hashlib.file_digest(model_dosyasi, "sha256").hexdigest()
+        if job.get("model_sha256") and model_sha256 != job["model_sha256"]:
+            raise ValueError("Seçili model iş oluşturulduktan sonra değişti; işlem durduruldu.")
         import torch
 
         cihaz = 0 if torch.cuda.is_available() else "cpu"
@@ -695,6 +712,8 @@ def video_goster_main(job, d):
             cap = cv2.VideoCapture(job["video"])
             no = 0
             while True:
+                if job.get("maks_kare") is not None and no >= int(job["maks_kare"]):
+                    break
                 ok, img = cap.read()
                 if not ok:
                     break
@@ -712,6 +731,7 @@ def video_goster_main(job, d):
         codec = goster.kapat()
         (cikti / "analiz" / "rapor.txt").write_text(_video_rapor(job, ozet, sayim, ayar, codec), encoding="utf-8")
         sonuc = {"durum": "tamam", **ozet, "mod": "video", "fps": fps, "ayar": ayar, "video": job["video"], "model": job["agirlik"],
+                 "model_sha256": model_sha256,
                  "gosterim": sayim, "codec": codec, "video_var": codec is not None, "cikti_klasoru": str(cikti)}
         log(f"Bitti: {json.dumps(sayim, ensure_ascii=False)} | video: {cikti / 'etiketli_video.mp4'}")
     except Iptal:
@@ -730,7 +750,7 @@ def video_goster_main(job, d):
             pass
     sonuc["kod_surumu"], sonuc["kod_yolu"] = KOD_SURUMU, str(Path(__file__).resolve())
     yaz_durum({"asama": "bitti", "durum": sonuc["durum"], "mod": "video"}, zorla=True)
-    ozet = {k: sonuc.get(k) for k in ("durum", "mesaj", "sayac", "izler", "sure_sn", "ayar", "video", "model", "boyut", "fps", "mod",
+    ozet = {k: sonuc.get(k) for k in ("durum", "mesaj", "sayac", "izler", "sure_sn", "ayar", "video", "model", "model_sha256", "boyut", "fps", "mod",
                                       "gosterim", "codec", "video_var")}
     (d / "ozet.json").write_text(json.dumps(ozet, ensure_ascii=False, indent=1), encoding="utf-8")
     (d / "sonuc.json").write_text(json.dumps(sonuc, ensure_ascii=False), encoding="utf-8")
@@ -745,18 +765,19 @@ def _video_gosterici(cikti, fps, ad, sayim, jsonl, TP):
     def goster(no, img, kutular, olcek):
         if durum["yazici"] is None:
             durum["yazici"] = TP.VideoYazici(cikti / "etiketli_video.mp4", fps, (img.shape[1], img.shape[0]))
-        cizim, satir = [], []
+        import cv2
+        cizim, satir = img.copy(), []
         for x in kutular:
             k = [v * olcek for v in x["kutu"]]
             model = x["kaynak"] == KAYNAK_MODEL
-            cizim.append({"ad": f"{ad(x['cls'])} {x['skor']:.2f}" if model else f"{ad(x['cls'])} (doldu)",
-                          "kutu": k, "tur": "etiket" if model else "takip"})
-            satir.append({"sinif": ad(x["cls"]), "kaynak": x["kaynak"], "skor": x["skor"], "kutu_px": [round(v, 1) for v in x["kutu"]]})
+            renk = (255, 0, 0) if x["cls"] == 0 else (0, 255, 255) if x["cls"] == 1 else (60, 200, 60)
+            cv2.rectangle(cizim, (round(k[0]), round(k[1])), (round(k[2]), round(k[3])), renk, 2)
+            satir.append({"sinif": ad(x["cls"]), "kaynak": x["kaynak"],
+                          "skor": x["skor"] if model else None, "kutu_px": [round(v, 1) for v in x["kutu"]]})
             sayim["model_kutu" if model else "dolgu_kutu"] += 1
         sayim["kare"] += 1
         sayim["kutulu_kare"] += bool(kutular)
-        nm = sum(1 for x in kutular if x["kaynak"] == KAYNAK_MODEL)
-        durum["yazici"].yaz(TP.ciz(img.copy(), cizim, no, f"model {nm} | doldurulan {len(kutular) - nm}"))
+        durum["yazici"].yaz(cizim)
         if satir:
             jsonl.write(json.dumps({"kare": no, "kutular": satir}, ensure_ascii=False) + "\n")
 

@@ -18,3 +18,20 @@
 ## Test sonucu
 - pytest: 107/107 geçti
 - py_compile: OK
+
+## v5.15 — Ayrıntılandırma (hepsi opsiyonel)
+
+Kaynak: Akyon, Altinuc, Temizel, "Slicing Aided Hyper Inference and Fine-tuning for Small Object Detection",
+IEEE ICIP 2022 (arXiv:2202.06934).
+
+| Seçenek | Makaledeki karşılığı | Ne değişir |
+|---|---|---|
+| Tam kare ekle | FI (full inference) | Büyük nesneler parçalara sığmasa da bulunur |
+| NMM + IOS + sınıf bazlı | SAHI paketinin GREEDYNMM / IOS varsayılanı | Parça kenarında kesilen nesne çift sayılmaz |
+| Etiketlerle karşılaştır | Tablo 1–2'deki AP50, AP50s/m/l yaklaşımı | Kutu sayısı yerine doğru/yanlış/kaçan |
+| Görüntü bazlı önizleme | Şekil 1 | Hangi nesnenin nerede bulunup kaçırıldığı görülür |
+| Detaylı rapor | — | Sınıf/boyut dağılımı, süre, CSV |
+
+Değişen/eklenen dosyalar: `backend/servisler/model/sahi_engine.py`, `sahi_is.py`, yeni `sahi_degerlendirme.py`,
+`backend/api/sahi.py`, `backend/cekirdek/durum.py`, `frontend/index.html`, `testler/test_v515_sahi_detay.py`.
+Test: 223/223 geçti.

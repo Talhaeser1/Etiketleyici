@@ -12,6 +12,7 @@ from backend.depolama.calisma import calisma
 from backend.depolama.siniflar import read_classes
 from backend.servisler.ayarlar import durum_yaz
 from backend.servisler.egitim.tur import tur_baslat
+from backend.servisler.model import aktif as AKTIF
 from backend.servisler.model import model_kutuphane as MK
 from backend.servisler.model.indirme import DESTEKLENEN_MODELLER, _model_indir_calistir, _model_var_mi
 from backend.servisler.model.listeler import model_listesi
@@ -71,10 +72,40 @@ def dis_model_ekle():
 
 @bp.get("/api/modeller")
 def modeller_bilgi():
+    """Model kütüphanesi, tur modelleri ve (v5.12) tek listede birleşik model seçenekleri + aktif model.
+    `modeller`/`aktif` Paket 1'in ortak model seçicisi içindir; eski alanlar (kutuphane, turlar) korunuyor."""
     with st.KILIT:
         turlar = model_listesi()
         test = len(st.DURUM.get("test", []))
-    return jsonify(kutuphane=MK.listele(calisma("modeller")), turlar=turlar, siniflar=read_classes(), test_kare=test)
+        secenekler = AKTIF.secenekler()
+        secili, uyari = AKTIF.oku(secenekler)
+    return jsonify(kutuphane=MK.listele(calisma("modeller")), turlar=turlar, siniflar=read_classes(), test_kare=test,
+                   modeller=secenekler, aktif=secili, uyari=uyari)
+
+
+@bp.get("/api/model/aktif")
+def model_aktif_oku():
+    """Tek aktif model kaydı + seçilebilecek bütün modeller (yalnızca diskte var olanlar)."""
+    with st.KILIT:
+        secenekler = AKTIF.secenekler()
+        secili, uyari = AKTIF.oku(secenekler)
+    return jsonify(aktif=secili, modeller=secenekler, uyari=uyari)
+
+
+@bp.post("/api/model/aktif")
+def model_aktif_yaz():
+    """Aktif modeli değiştirir. Gövde: {"kaynak": "hazir|tur|kutuphane", "kimlik": ...} ya da {"anahtar": "tur:7"}."""
+    v = request.get_json(force=True) or {}
+    kaynak, kimlik = v.get("kaynak"), v.get("kimlik")
+    if not kaynak and v.get("anahtar"):
+        kaynak, _, kimlik = str(v["anahtar"]).partition(":")
+    try:
+        with st.KILIT:
+            secili = AKTIF.sec(kaynak, kimlik)
+            secenekler = AKTIF.secenekler()
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
+    return jsonify(ok=True, aktif=secili, modeller=secenekler)
 
 
 @bp.post("/api/modeller/ekle")

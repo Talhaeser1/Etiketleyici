@@ -6,7 +6,7 @@ web eğitim işlerinin ayrı süreçte yönetimi. Servis katmanındadır. Refact
 taşındı; Adım 4'te `app.py`'den `tur.py` (aktif öğrenme turu yönetimi) geldi.
 
 ## İçindeki dosyalar
-- `tur.py` — aktif öğrenme turları: `egitim_baslangici` (uyumlu son ağırlık), `tur_baslat` (eğitim işçisini
+- `tur.py` — aktif öğrenme turları: `egitim_baslangici` (önce seçili aktif model, seçim yoksa uyumlu son ağırlık), `tur_baslat` (eğitim işçisini
   `-m backend.isciler.egitim` ile başlatır), `tur_sonucunu_isle`, `is_kontrol` (çökmede güvenli modla yeniden dener),
   `oto_tetik(mesgul)`, `izleyici(mesgul)` (2 sn'lik arka plan döngüsü), `egitim_kayitlari`, `veri_bolumu`,
   `sinif_say_liste`, `log_son_satirlar`.
@@ -15,8 +15,10 @@ taşındı; Adım 4'te `app.py`'den `tur.py` (aktif öğrenme turu yönetimi) ge
 - `web_egitim.py` — web dataset/eğitim işleri: `ayar_hazirla` (istek doğrulama), `WebIsler` (6 URL'yi kaydeder:
   `/api/yolo_dataset_olustur`, `/api/egitim_pipeline` ve ikisinin `/durum`, `/iptal`'i), `worker` (ayrı süreç girişi).
 - `egitim_gecmisi.py` — ortak eğitim geçmişi: `egitimleri_listele`, `egitim_detay`, `ozet`, `kaynak_ekle`,
-  `egitimleri_karsilastir`. Ağırlık dosyalarını çalıştırmaz.
-- `egitim_iyilestirme.py` — `egitim_iyilestirme_raporu`. **Hiçbir yerden import edilmiyor.**
+  `egitimleri_karsilastir`, `agirlik_sil` (kaydın `best.pt`'sini siler; kayıt/grafik/rapor kalır, `korunan`
+  eşleşirse PermissionError), `adlar`/`ad_yaz` (kullanıcının kayda verdiği ad; `<çalışma>/egitim_adlari.json`
+  haritası, eğitim çıktılarına dokunulmaz, listedeki her kayda `ad` alanı olarak eklenir).
+  Ağırlık dosyalarını çalıştırmaz.
 - `__init__.py` — paket işareti.
 
 ## Buraya ne girer, ne girmez?
@@ -24,9 +26,9 @@ Girer: eğitimi hazırlayan, başlatan ve sonuçlarını okuyan iş mantığı. 
 (`isciler/egitim.py`), HTTP route'ları (`api/`), veri seti dönüştürme (`servisler/veri/`).
 
 ## Bağımlılıklar
-`egitim_pipeline` → `utils.ortak`, `aktif_ogrenme` (K, P), `veri.veri_hazirla`, `cekirdek.config`, `web_egitim.atomik_yaz`.
+`egitim_pipeline` → `utils.ortak`, `veri.veri_hazirla`, `cekirdek.config`, `web_egitim.atomik_yaz`.
 `web_egitim` → `cekirdek.config.BASE`, `veri.veri_hazirla`, `egitim_gecmisi`, `egitim_pipeline` (son üçü fonksiyon içinde).
-`egitim_iyilestirme` → `model.model_analiz`. `tur` → `cekirdek`, `depolama/`, `servisler/ayarlar`, `servisler/aktif_ogrenme/` (kuyruk, test_seti,
+`tur` → `cekirdek`, `depolama/`, `servisler/ayarlar`, `servisler/aktif_ogrenme/` (kuyruk, test_seti,
 model_etiket, analiz), `veri.ice_aktar`, `video` (video_is, etiketle_is), `egitim_gecmisi`. Kullananlar: `api/`
 (`egitim_gecmisi as EGECMISI`, `WebIsler`, `tur`), `veri/veri_seti.py` (izleyici), testler.
 
@@ -42,7 +44,17 @@ model_etiket, analiz), `veri.ice_aktar`, `video` (video_is, etiketle_is), `egiti
 - `izleyici` / `oto_tetik` ekran kartı kontrolünü `mesgul` parametresiyle alır (`api/egitim_pipeline.gpu_mesgul`):
   `WEB_ISLER` api katmanında kurulduğu için servis onu import etmez. İzleyici süreç başına bir kez başlar
   (`st.IZLEYICI_BASLATILDI`, `veri_seti_yukle(..., mesgul=...)` içinde).
+- `durum.json` tur ağırlıklarını mutlak yolla saklar; çalışma klasörü taşınınca `egitim_gecmisi._tasinmis_yol` yolun
+  tur klasöründen sonraki kuyruğunu bugünkü kökte arar. Ölçüm turu `is.json` (`dis_model`) **ya da** tur kaydındaki
+  `dis` ile tanınır: `is.json` sonradan ezilebiliyor.
+- Kayıttaki model yolu yoksa `_kutuphane_kopyalari` model kütüphanesinde `meta.kaynak`'ı TAM o yol olan kopyayı
+  kullanır (`kutuphane_kopyasi: true`, `egri_yedek` = kütüphanenin mAP eğrisi). `agirlik_sil` bu kopyayı silmez.
+- "Hep kayıt tutulsun": `web_egitim._kayitlari_sakla` eğitim bitince `kayitlari_kopyala` ile results.csv, grafik verisi,
+  ayarlar, rapor ve YOLO grafiklerini `web_isler/pipeline_*/kayit/`'a kopyalar (best.pt değil). `_kayit` çıktı
+  klasöründe results.csv yoksa oraya düşer. `kaynak_ekle` bağlanan klasör taşınmış bir pipeline kaydıysa
+  `egitim_tasimalari.json`'a yazıp o kayda bağlar (ad + varsa içerik özeti eşleşmeli). Pipeline "Çıktı klasörü" boşsa
+  `duzen.egitim_cikti_varsayilani` (yalnızca tek klasör düzeninde).
 
 ## İleride yapılabilecekler
 - Dosya okuma/yazmaları (geçmiş, sonuç JSON'ları) kendi içinde; ileride `depolama/`'ya ayrılabilir.
-- `egitim_iyilestirme.py` kullanılmıyor; kullanıcı karar vermeli.
+- Kullanılmayan `egitim_iyilestirme.py` 2026-11-06 ölü kod temizliğinde silindi.

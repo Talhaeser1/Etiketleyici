@@ -3,3 +3,9 @@ ultralytics>=8.3
 # PyTorch ekran karti (CUDA) surumuyle ayrica kurulmali, bkz. OKUBENI.md
 psutil>=5.9
 PyYAML>=6.0
+
+# Videodan kare çıkar — isteğe bağlı; uygulamanın temel kurulumu için gerekmez:
+# DINOv2: python -m pip install transformers
+# CLIP: python -m pip install open_clip_torch
+# k-means: python -m pip install scikit-learn
+# Alternatif k-means motoru: python -m pip install faiss-cpu

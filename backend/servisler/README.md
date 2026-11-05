@@ -8,7 +8,7 @@ klasörlere taşındı; Adım 4'te `app.py`'deki yardımcı fonksiyonlar da bura
 ## İçindeki dosyalar
 - `tunel.py` — Cloudflare hızlı tüneli (`--tunel` ile): `bul` (cloudflared'ı PATH'te ve verilen klasörde arar),
   `baslat` (arka planda başlatır, adresi kendi `DURUM` sözlüğüne yazar). Betik değil, sunucu kullanır.
-- `ayarlar.py` — ayarlar: `AYAR_TANIM`, `AYAR_ADI`, `AYAR_SINIR` (videoyu etiketle), `TAKIP_AYAR_SINIR`,
+- `ayarlar.py` — ayarlar: `AYAR_TANIM`, `AYAR_ADI`, `AYAR_SINIR` (videoyu etiketle),
   `ayarlar_oku`, `ayar_dogrula`, `ayar_yaz_tek`, `durum_yaz` (`st.DURUM` → durum.json), `dinamik_varsayilan`,
   `model_secenekleri`. Plan `cekirdek/ayarlar.py` diyordu; çalışma klasörüne ve görüntü listesine eriştiği için
   burada (kullanıcı kararı).

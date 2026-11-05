@@ -218,6 +218,9 @@ body:not([data-sekme="etiketleme"]) header :is(#fname, #progress, .modes, #saveS
 #sayfaGovde.tam th { text-align: left; font-weight: 600; font-size: 13px; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); }
 #sayfaGovde.tam td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .tablo-kap { overflow-x: auto; }
+/* Tek klasör düzeni penceresindeki klasör ağacı (dlgDuzen) */
+.duzen-agac { margin: 8px 0; padding: 10px 12px; overflow-x: auto; border-radius: var(--r-kucuk);
+  background: var(--panel-2); font: 12.5px/1.5 ui-monospace, Consolas, monospace; }
 /* Veri bölünmesi tablosu mobilde (390 px) kutusundan ~47 px geniş; .tablo-kap gibi kendi içinde kaysın */
 #mdBolum { overflow-x: auto; }
 /* Etiketçi ekleme satırı: düğme iki girişin yanında sıkışıp "Link / oluştur" diye iki satıra bölünüyordu */
@@ -350,3 +353,9 @@ body.arac h2 { font-family: var(--baslik); }
 #sayfaGovde.tam #dbKartlar .sayi b { display: block; font: 700 clamp(24px, 2vw, 34px)/1.1 var(--baslik); letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #sayfaGovde.tam #dbKartlar .sayi span { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); }
 #sayfaGovde.tam .sayilar { font-size: 15px; }
+
+/* Düğme açıklamaları: düğmelerin altında "hangi düğme ne yapar" listesi (Eğitim > Aktif öğrenme durumu).
+   Düğme adları tek başına yetmediği için eklendi; dt düğmenin yazısıyla birebir aynı olmalı. */
+.dugme-notlari { display: grid; gap: 10px; margin: 12px 0 0; }
+.dugme-notlari dt { font-weight: 600; color: var(--text); }
+.dugme-notlari dd { margin: 2px 0 0; }

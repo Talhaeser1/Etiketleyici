@@ -49,8 +49,18 @@ def video_etiket_kayit_al(d):
     """İşçinin ara klasöre (sahne/) yazdığı kareleri veri setine alır. SIRA ÖNEMLİ: kare önce 'model etiketi'
     (M, onaylanmadı) olarak işaretlenir, SONRA dosyası veri setine taşınır. Böylece kare
     hiçbir an insan onaylı görünmez ve eğitime giremez. Sunucu kilidi tutulurken çağrılır."""
-    if st.VE.get("mod", "veri_seti") != "veri_seti" or (O.json_oku(d / "is.json", {}) or {}).get("mod") != "veri_seti":
+    job = O.json_oku(d / "is.json", {}) or {}
+    if st.VE.get("mod", "veri_seti") != "veri_seti" or job.get("mod") != "veri_seti":
         return 0          # v4.6.2: "videoda göster" işi veri setine ASLA kare vermez (eski işler de mod alanı olmadan alınmaz)
+    mevcut, test = set(), []
+    secim = job.get("is_turu") == "kare_secim"
+    if secim:
+        from backend.servisler.video.kare_secim_is import mevcut_kare_numaralari
+        # Çıktı yanlışlıkla sonradan açılan başka projeye alınmasın.
+        if any(Path(job[k]).resolve() != Path(st.CFG[k]).resolve() for k in ("images", "labels")):
+            return 0
+        mevcut = set(mevcut_kare_numaralari(job["onek"], st.CFG["images"], st.CFG["labels"]))
+        test = test_kare_numaralari(job["onek"])
     yol = d / "kaydedilenler.jsonl"
     if not yol.exists():
         return 0
@@ -62,19 +72,28 @@ def video_etiket_kayit_al(d):
     yan.mkdir(parents=True, exist_ok=True)
     m, vk = list(st.DURUM.get("model_etiket", [])), list(st.DURUM.get("video_kareleri", []))
     tasinacak = []
+    aktarilan_no, atlanan = [], []
     for satir in yeni:
         k = json.loads(satir)
         ad = k["ad"]
-        if (st.CFG["images"] / ad).exists() or not (sahne / "images" / ad).exists():
+        if secim and (k["kare"] in mevcut or any(abs(k["kare"] - n) <= job["test_pay"] for n in test)):
+            atlanan.append(k["kare"])
             continue
-        m.append(ad)
+        if (st.CFG["images"] / ad).exists() or label_path(ad).exists() or not (sahne / "images" / ad).exists():
+            continue
+        if k.get("model_var", True):
+            m.append(ad)
         vk.append(ad)
         tasinacak.append(ad)
+        aktarilan_no.append(k.get("kare"))
+        if secim:
+            mevcut.add(k["kare"])
     st.DURUM["model_etiket"], st.DURUM["video_kareleri"] = list(dict.fromkeys(m)), list(dict.fromkeys(vk))
     durum_yaz()
     for ad in tasinacak:
         stem = Path(ad).stem
-        shutil.move(str(sahne / "labels" / (stem + ".txt")), str(label_path(ad)))
+        if (sahne / "labels" / (stem + ".txt")).exists():
+            shutil.move(str(sahne / "labels" / (stem + ".txt")), str(label_path(ad)))
         if (sahne / "kutular" / (stem + ".json")).exists():
             shutil.move(str(sahne / "kutular" / (stem + ".json")), str(yan / (stem + ".json")))
         shutil.move(str(sahne / "images" / ad), str(st.CFG["images"] / ad))   # resim en son: liste onu görünce her şey hazır
@@ -83,6 +102,9 @@ def video_etiket_kayit_al(d):
     if tasinacak:
         etiket_degisti()
         st._ONB["zaman"] = 0.0
+    if secim:
+        from backend.depolama.kare_secim import gunluk_yaz
+        gunluk_yaz(d / "aktarim.jsonl", {"alinan_kareler": aktarilan_no, "atlanan_kareler": atlanan})
     return len(tasinacak)
 
 
@@ -114,7 +136,7 @@ def video_etiket_kontrol():
         print(f"[Videoda göster] {st.VE['id']} bitti; video: {d / 'output' / 'etiketli_video.mp4'} (veri setine hiçbir şey yazılmadı)")
     else:
         print(f"[Videoyu etiketle] {st.VE['id']} bitti; {st.VE['tasinan']} kare veri setine alındı.")
-    st.VE.update(proc=None, id=None, log=None)
+    st.VE.update(proc=None, id=None, log=None, is_turu=None)
 
 
 def video_kareleri_onaysiz():

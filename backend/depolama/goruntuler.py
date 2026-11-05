@@ -11,17 +11,22 @@ from backend.utils import ortak as O
 
 
 def goruntu_adlari():
+    """Görüntü klasöründeki resim adları (doğal sıralı). 3 sn önbellekte; önbellek KLASÖRE bağlıdır.
+
+    Eskiden önbellek yalnızca zamana bakıyordu. Arka plan izleyicisi (2 sn'de bir) listeyi eski klasörle
+    tazeledikten hemen sonra veri klasörü değişirse, 3 sn boyunca yeni klasör için eski klasörün listesi
+    dönüyordu (testlerde arada bir düşen test_veri_klasoru_bosluk_ve_turkce_karakterle_secilir de buydu)."""
     simdi = time.time()
-    if simdi - st._ONB["zaman"] > 3:
+    images = Path(st.CFG.get("images") or BASE / "images")
+    onb = st._ONB
+    if simdi - onb["zaman"] > 3 or onb.get("yol") != images:
         try:
-            images = Path(st.CFG.get("images") or BASE / "images")
             adlar = [e.name for e in os.scandir(images)
                      if os.path.splitext(e.name)[1].lower() in O.IMG_EXTS and e.is_file()]
         except OSError:
             adlar = []
-        st._ONB["adlar"] = O.dogal_sirala(adlar)
-        st._ONB["zaman"] = simdi
-    return st._ONB["adlar"]
+        onb.update(adlar=O.dogal_sirala(adlar), zaman=simdi, yol=images)
+    return onb["adlar"]
 
 
 def find_image(name):

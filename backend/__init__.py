@@ -21,8 +21,8 @@ def create_app():
 
     # Blueprint'ler (Adım 6). url_prefix YOK: adresler eskisiyle aynı; endpoint adları "<blueprint>.<fonksiyon>" olur
     # (cekirdek/yetki.py'deki ETIKETCI_UCLARI bu tam adları kullanır).
-    from backend.api import (sayfalar, sahi, arac, takip, egitim_pipeline, video_etiket, video, modeller, veri_seti, siniflar, davranis, ekip, egitim, aktif_ogrenme, etiketleme)
-    for modul in (sayfalar, sahi, arac, takip, egitim_pipeline, video_etiket, video, modeller, veri_seti, siniflar, davranis, ekip, egitim, aktif_ogrenme, etiketleme):
+    from backend.api import (sayfalar, sahi, arac, egitim_pipeline, video_etiket, video, modeller, veri_seti, siniflar, davranis, ekip, egitim, aktif_ogrenme, etiketleme, kare_secim)
+    for modul in (sayfalar, sahi, arac, egitim_pipeline, video_etiket, video, modeller, veri_seti, siniflar, davranis, ekip, egitim, aktif_ogrenme, etiketleme, kare_secim):
         app.register_blueprint(modul.bp)
 
     @app.before_request
@@ -34,7 +34,7 @@ def create_app():
     def _hata_404(e):
         if request.path.startswith("/api/"):
             return jsonify(ok=False, error=f"İşlem adresi tanımlı değil: {request.path}. Güncel uygulamayı yeniden başlatıp sayfayı yenile.", path=request.path), 404
-        return Response(Y.ERISIM_YOK_SAYFASI if False else "Sayfa bulunamadı.", status=404, mimetype="text/plain; charset=utf-8")
+        return Response("Sayfa bulunamadı.", status=404, mimetype="text/plain; charset=utf-8")
 
     @app.errorhandler(500)
     def _hata_500(e):

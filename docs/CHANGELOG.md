@@ -1,3 +1,175 @@
+## Ölü kod temizliği (2026-11-06)
+
+- `/api/surum` yeniden çalışıyor (bkz. BUG_HISTORY); menüde sürüm görünür.
+- Hiçbir yerden import edilmeyen modüller silindi: `servisler/aktif_ogrenme/{aktif_ogrenme,hard_example}.py`,
+  `servisler/egitim/egitim_iyilestirme.py`, `servisler/model/model_analiz.py`, `servisler/veri/dataset_islemleri.py`,
+  `servisler/kalite/{etiket_kalite,istatistik}.py`, `utils/logger.py`, `core/`.
+- Takip uçlarından kalanlar silindi: `takip_is.py`'de yalnız `takip_yol` kaldı; `durum.TAKIP`, `durum._KIYAS`,
+  `calisma.takip_dizini`, `ayarlar.TAKIP_AYAR_SINIR` (sunucu artık `takip_onizleme` işçisini import etmiyor).
+- Kullanılmayan tanımlar ve importlar: `kalibrasyon.ozet_metin`, `veri_seti.cfg_get`, `etiketci_kare_kontrol`'ün hiç
+  okunmayan `kaydediyor` parametresi, `backend/__init__.py` 404 yanıtındaki `if False` dalı; `egitim_pipeline.py`,
+  `veri_hazirla.py` (numpy dahil), `sahi_engine.py`, `web_egitim.py`, `isciler/video_etiket.py` importları.
+  Davranış değişmedi; adresler aynı.
+
+## v5.15 — Model listesinde aynı dosya bir kez
+
+- "Eğitmeden etiket öner"in ölçüm için yaptığı kopya, kütüphanedeki aynı modelle (içerik + ayarlar aynıysa) tek
+  satırda görünür; yanında uygulamanın test ölçümü yazar. Daha önce "Tur N" seçildiyse seçim bu satıra geçer.
+- Model listesinde "(dışarıdan)" yerine "(kütüphane)"; grup adı "Model kütüphanesi".
+- Eğitim geçmişinde eski "dış: …" adları "Eğitimsiz ölçüm: …" olarak görünür.
+
+## v5.15 — Tek klasör düzeni, kalıcı eğitim kayıtları
+
+- Yeni veri seti düzeni `<ad>/<ad>_veri`, `<ad>_calisma`, `<ad>_egitim`; eski düz klasörler onayla taşınır
+  (bkz. FEATURES). Eski düzen değişmeden çalışır.
+- Pipeline "Çıktı klasörü" yeni düzende boş bırakılabilir.
+- Pipeline eğitim kayıtları çalışma klasörüne de kopyalanır; taşınan eğitim "Geçmiş eğitimi bul" ile var olan kayda
+  bağlanır (ikinci kopya kayıt açılmaz).
+- `GET /api/veri_seti/duzen`, `POST /api/veri_seti/duzen/tasi` (yönetici uçları).
+
+## v5.15 — Eğitim geçmişinde yalnızca eğitimler
+
+- Eğitim geçmişi paneli "Eğitmeden etiket öner" ölçümlerini artık listelemez (Aktif öğrenme turları tablosunda
+  "(ölçüm)" olarak görünmeye devam ederler). Varsayılan olarak son gerçek eğitim açılır.
+- Eğitim klasörü taşınmış bir pipeline eğitimi, modeli kütüphanede kayıtlıysa oradaki kopyasıyla görünür
+  (test ölçümleri, süre, mAP eğrisi). Kayıp/öğrenme hızı grafikleri için taşınan klasör "Geçmiş eğitimi bul" ile
+  bağlanabilir.
+
+## v5.15 — Hata taraması, ikinci tur
+
+- Eğitim geçmişinde "Yeniden adlandır" artık başlığı yerinde düzenler (tarayıcı penceresi açılmaz):
+  Enter ya da başka yere tıklamak kaydeder, Esc vazgeçer.
+- Veri klasörü değişince görüntü ve etiket listesi hemen yeni klasörden okunur (eskiden birkaç saniye eski
+  klasörün listesi görünebiliyordu).
+- SAHI görüntü bazlı önizleme kutuları sunucu belleği yerine çalışma klasöründeki bir dosyada tutulur.
+- `scripts/aktif_model_sec.py` modelin girdi boyutunu artık sabit 640 yazmaz: `--imgsz` verilmezse eğitimin
+  `args.yaml`'ındaki değer kullanılır. Kütüphaneye açıkça verilen imgsz yeniden önceliklidir.
+
+## v5.15 — Hata taraması düzeltmeleri
+
+- Açık bir model seçiliyken eğitim turu bitince aktif model o tura geçer (üst çubuk ve seçici kendiliğinden
+  tazelenir). Ölçüm turları seçimi değiştirmez.
+- SAHI'de NMM birleştirme kalabalıkta komşu nesneleri artık tek kutuya zincirlemez (önerilen ayar dahil).
+- İptal edilen ya da hatalı tur "Sonraki eğitime N kare kaldı" sayacını tüketmez.
+- Kütüphane modelinin mAP50'si her yerde "doğrulama mAP50" olarak yazılır (kendi eğitiminin ölçümü; tur
+  değerleri sabit test seti).
+- Silinmiş seçili model, yeni modeli "Dışarıdan model ekle" ile ölçmeyi engellemez.
+- best.pt silinemediğinde (dosya açık) anlaşılır bir hata mesajı döner.
+
+## v5.15 — Taşınan çalışma klasöründe eğitim kayıtları kaybolmuyor
+
+- Veri/çalışma klasörü başka bir yere taşınınca tur ağırlıkları yeni yerde aranır; eğitim geçmişi onları
+  artık "dosyasız" göstermez.
+- Tur klasöründeki `is.json` ezilmiş olsa bile ölçüm turları `durum.json`'daki kayıttan tanınır; "Tamamlanan
+  eğitim" ve "Son eğitim" kartları ölçüm turunu gerçek eğitim saymaz.
+
+## v5.15 — Eğitim geçmişi özeti sayfanın geri kalanıyla aynı şeyi söylüyor
+
+- Eğitim sayfasındaki özet kartları ("Tamamlanan eğitim / Toplam kayıt / Son eğitim / Son eğitim süresi")
+  artık `/api/egitimler` yanıtındaki `ozet` alanından, yani bütün kayıtlardan geliyor. Eskiden yalnızca
+  best.pt'si diskte duran kayıtlar sayıldığı için kartlar "0 kayıt · Son eğitim Henüz yok" diyebiliyor,
+  aynı sayfadaki Eğitim Pipeline özeti ve tur tablosuyla çelişiyordu (bkz. docs/BUG_HISTORY.md).
+- "Tamamlanan eğitim" eğitimsiz ölçüm turlarını saymaz (sunucudaki kuralın aynısı); ölçüm turu varsa kartın
+  altında bunu söyleyen bir satır çıkar. Dosyası diskte olmayan kayıt sayısı "Toplam kayıt" kartının altında.
+- Alttaki eğitim listesi, seçici ve detay paneli eskisi gibi yalnızca best.pt'si duran kayıtları gösterir;
+  "Dosyasız kayıtları da göster" kutusu aynen çalışır.
+
+## v5.15 — SAHI ayrıntılandı (hepsi isteğe bağlı)
+
+- SAHI sekmesine **Gelişmiş seçenekler** bölümü eklendi. Hiçbiri açılmazsa istek, rapor ve sayılar v5.14 ile aynı
+  (testle sabitlendi: `test_secenekler_kapaliyken_rapor_v514_ile_ayni`). Seçimler tarayıcıda hatırlanır.
+- **Kutu birleştirme** (`secenek`): tam kare tahmini ekleme (FI), NMS/NMM, IoU/IOS, sınıf bazlı, eşik.
+  "Önerilen birleştirme ayarları" düğmesi: FI + NMM + IOS + sınıf bazlı. NMM birleşik kutu büyüdükçe yeniden eşleştirir.
+- **Doğruluk ölçümü** (`dogruluk`, `etiket_klasoru`, `iou_esik`): etiketi olan görüntülerde normal ve SAHI için
+  TP/FP/FN, precision, recall, F1 ve boyuta göre recall; sade bir yorum satırı. Yeni modül `servisler/model/sahi_degerlendirme.py`.
+- **Görüntü bazlı önizleme** (`onizleme`): tablodan satıra tıkla; normal (mavi), SAHI (yeşil), etiket (sarı),
+  parça ızgarası katmanları; ekrana sığdır / 2560 px / orijinal boyut; önceki-sonraki. Yeni uç `GET /api/sahi/onizleme`.
+- **Detaylı rapor** (`detayli`): sınıf ve kutu boyutu dağılımı, model adı, süre, görüntü başı süre;
+  `sahi_rapor.csv` (`;` ayraçlı, UTF-8 BOM) ve `GET /api/sahi/csv` ile indirme.
+- Her zaman geçerli değişiklikler (sonucu değiştirmez): parçalar artık görüntünün yanına geçici `.jpg` olarak
+  yazılmıyor, bellekten 8'li gruplar hâlinde modele veriliyor; normal tahmin ile SAHI görüntüyü bir kez okuyor;
+  görüntüler `np.fromfile + imdecode` ile okunuyor (Türkçe karakterli Windows yolları). Klasör taramasında gizli
+  dosyalar (eski sürümden kalmış `._sahi_tile_` parçaları) atlanıyor.
+- SAHI sekmesine **Aktif modeli kullan** düğmesi ve **Model girdi boyutu (imgsz)** alanı eklendi (API zaten destekliyordu).
+
+## v5.14 — Video etiketleme tek yerde ve basit
+
+- Kaldırıldı: Model sayfasındaki "Modelle video tarama" bölümü (`video_etiket-inline.js`), Video Merkezi'ndeki
+  takip önizlemesi ("Videoda göster" / mevcut etiketlerle izle), `/api/takip/*` uçları ve bağımsız
+  `video.html`, `video_etiket.html`, `takip_onizleme.html` sayfaları. Eski adresler `/?tab=video`'ya yönlenir.
+- Tek akış: Video > İşlem > **Videoyu etiketle**. Aktif model her karede çalışır (takip, boşluk doldurma yok),
+  kutular `etiketli_video.mp4`'e çizilir; veri setine ve etiketlere dokunulmaz. Güven eşiği ayarlanabilir, iptal var.
+- `POST /api/video_etiket/baslat` takibi her zaman kapatır.
+- SAHI, Kareleri çıkar, YOLO Dataset ve Video kesme araçları değişmedi.
+
+## v5.13.1 — Eski yanlış ölçümler "geçersiz ölçüm" oldu
+
+- Açılışta `gecersiz_olcumleri_isaretle()` (servisler/egitim/tur.py): kütüphanedeki tam kare modelin kopyasıyla
+  parçalı ölçülmüş turlar (içerik özeti eşleşmesiyle, tahminsiz) `durum: gecersiz` olur. Dosya silinmez.
+  Son model, öğrenme eğrisi, İyileştirme analizi ve eğitim sayısı bu turları kullanmaz; tabloda "geçersiz ölçüm".
+- İyileştirme analizi kartı: "son tamamlanan eğitim" yerine "aktif öğrenmenin son geçerli turu · sabit test seti";
+  ölçüm turlarında "(eğitimsiz ölçüm)".
+
+## v5.13 — Tam kare model doğru ölçülüyor, ölçüm turları eğitim sayılmıyor
+
+- `egitim_baslangici()`: seçili modelin tam kare/parçalı bilgisi modelin kaydından (`tam_kare`) okunuyor;
+  ön küçültmesiz tam kare modeller artık parçalı ölçülmüyor.
+- `aktif.secenekler()`: her seçeneğe `tam_kare` alanı eklendi.
+- Eğitim geçmişi: `dis_model` turları `olcum: true`; `ozet()` bunları tamamlanan eğitim saymıyor.
+- Tur adı "dış: …" yerine "Eğitimsiz ölçüm: …", tabloda "(dış)" yerine "(ölçüm)".
+- `model_kutuphane.ekle()`: imgsz için eğitimin `args.yaml` değeri öncelikli.
+- Model sayfası, hazır modeller: "Aktif / Kullanılıyor" rozeti `ayarlar.model` yerine tek aktif model kaydına bakıyor.
+
+## Paket 3 — Tek best.pt (seçtiğin model her yerde geçerli)
+
+- `egitim_baslangici()` artık kullanıcının seçtiği aktif modeli **koşulsuz** kullanıyor. Önceden yalnızca
+  "dışarıdan eklenen" (kütüphane) modeller kabul ediliyordu; bir tur modeli seçilince uygulama kendi uyumluluk
+  aramasını yapıp diskte bulduğu başka bir `best.pt`'ye geçebiliyordu. Tur ağırlıkları da artık doğrudan kabul
+  ediliyor (`aktif.EGITILMIS_KAYNAKLAR`), uyumluluk araması **yalnızca hiç seçim yapılmamışken** çalışıyor.
+- Sınıf listesi tutmayan seçim sessizce yok sayılmıyor: model yine kullanılıyor ve
+  `egitim_baslangici().sinif_uyari` ile risk arayüzde yazılıyor.
+- Yeni uç `POST /api/egitim/<id>/agirlik/sil`: "İncelenen eğitim" bölümündeki kaydın `best.pt` dosyasını siler.
+  Eğitim kaydı, grafikler, `results.csv` ve rapor kalır. Açıkça seçilmiş aktif modelin ağırlığı silinmez (400),
+  ekran kartını kullanan bir iş sürerken hiçbir ağırlık silinmez (409).
+- Eğitim sonuçları listesi `model_mevcut` olan kayıtlarla sınırlandı (`egitim-sonuclari.js`, `yukle()`):
+  seçici, tablo, karşılaştırma seçicileri ve özet kartları süzülmüş listeden üretiliyor; "Tamamlanan eğitim"
+  ve "Son eğitim" artık sunucu özeti yerine görünen listeden hesaplanıyor. Gizlenenler `#runShowMissing`
+  kutusuyla geri gelir (tercih `localStorage`). `/api/egitimler` değişmedi.
+- Eğitim kayıtlarına ad verilebiliyor: yeni uç `POST /api/egitim/<id>/ad`, adlar `<çalışma>/egitim_adlari.json`
+  haritasında. Liste, tablo, karşılaştırma seçicileri ve detay başlığı `e.ad` varsa onu gösteriyor
+  (`title()` yardımcısı). Dosya adı `best.pt` kalıyor; eğitim çıktıları değişmiyor.
+- "Yeniden adlandır" ve "best.pt sil" düğmeleri **"İncelenen eğitim" seçicisinin yanına** taşındı
+  (`#runToolbarActions`). Detayın altındaki `.run-weight` kutusu kaldırıldı; açıklaması düğmenin ipucunda.
+  Seçili kaydın ağırlığı diskte yoksa sil düğmesi pasif.
+- `best.pt` silme düğmesi artık kapalı "Model dosyası ve eğitim ayarları" bölümünün içinde değil, onun
+  hemen üstünde, açmaya gerek kalmadan görünüyor. Neden: kullanıcı düğmeyi bulamadı; `<details>` kapalıyken
+  içeriği ne görünüyor ne de sayfa metnine kopyalanıyordu.
+- **YOLO Dataset Oluştur** bölümü Eğitim sekmesinden **Video Merkezi**'ne taşındı (5. adım). Element id'leri
+  (`ydOlustur`, `ydCikti`, …) ve uçlar değişmedi.
+- Aktif öğrenme düğmeleri ne yaptıklarını yazıyor: "Şimdi eğit / Mevcut modelden eğitime devam et" → **Yeni tur
+  eğit** (model yoksa "İlk eğitimi başlat"), "Mevcut modelle etiket öner" → **Eğitmeden etiket öner**,
+  "İptal" → **Çalışan turu iptal et**, "Ayarlar" → **Eğitim ayarları**; altlarında `.dugme-notlari` açıklamaları.
+- Aktif öğrenme bölümüne kendi model seçicisi eklendi (`#mdModel`, aynı `/api/model/aktif` kaydı) ve ekranı
+  dolduran tam dosya yolu `#mdDugmeNot`'ta kısaltıldı (`…\tur_005\weights\best.pt`), tamamı ipucunda.
+
+## Paket 1 — Tek aktif model
+
+- Yeni kayıt `<çalışma>/aktif_model.json`: hangi modelin seçili olduğu tek yerde tutulur. Üç kaynak tek listede
+  birleşti (hazır ağırlıklar, eğitim turları, model kütüphanesi) ve **yalnızca diskte var olan** modeller listelenir.
+- Yeni uçlar: `GET /api/model/aktif` (aktif model + seçenekler + silinmişse uyarı), `POST /api/model/aktif`
+  (`{"anahtar": "tur:7"}` ya da `{"kaynak", "kimlik"}`). `GET /api/modeller` aynı listeyi `modeller`/`aktif`
+  alanlarıyla da döndürür; eski alanları (`kutuphane`, `turlar`) korudu.
+- Arayüzde tek model seçici: `frontend/model-secici.js`. Videoyu etiketle (bağımsız sayfa + Model sekmesindeki gömülü
+  kopya), Eğitim Pipeline "Model" listesi ve Model sayfasındaki "Kullan" düğmesi aynı kaydı okur/yazar. Seçim değişince
+  açık bütün sayfalar (ve diğer sekmeler) `aktif-model-degisti` + BroadcastChannel ile güncellenir.
+- Üst çubuk rozeti (`#modelOzet`) eğitim yokken "Aktif model: … · mAP50 %…" yazar; eğitim sürerken eskisi gibi tur
+  ilerlemesini gösterir. Aktif modelin dosyası silinmişse "Aktif model yok" + uyarı.
+- `POST /api/video_etiket/baslat` artık model almadan da çalışır: gövdede `tur`/`kutuphane` yoksa aktif model kullanılır
+  (hazır ağırlıklar da seçilebilir; önceden yalnızca tur ya da kütüphane modeli mümkündü).
+- Köprüler: hazır ağırlık seçilince `ayarlar.model` de yazılır (aktif öğrenme başlangıç ağırlığını oradan okuyor);
+  Ayarlar penceresinden `model` değişince aktif model kaydı da o ağırlığa geçer. Kullanıcı *dışarıdan eklenmiş*
+  (kütüphane) bir modeli açıkça seçtiyse `egitim_baslangici()` turu ondan başlatır — sınıf adları uyuşuyorsa.
+
 ## Refactor sonrası düzeltmeler
 
 - Model > Modelle video tarama ve Video > Video kesme: başlık üstte, içerik altında normal akışta; form bölüm genişliğini
@@ -133,4 +305,13 @@
 İki davet yetkisi eklendi: inceleme bekleyen dosyalar onaylanmadan eğitim etiketlerine yazılmaz;
 doğrudan yetki mevcut kayıt yolunu kullanır. Arkadaşlar model önerisi olmadan etiketsiz kareleri
 görebilir. Kalıcı Cloudflare alan adı için `--public-url` eklendi.
+
+# Videodan kare çıkar — 2026-11-05
+
+- Video sekmesine Çeşitli seç, Bulanık ele, Tekrar at, Akıllı seç, Çelişenler ve Az sınıf eklendi.
+- 1280 px ön küçültme, eğitim ölçeğine göre SAHI, Hızlı/Tam tarama, JSONL ve cache eklendi.
+- Mevcut kare kayıt yordamı paylaşıldı; modelsiz kayıt onaylı boş etiket üretmez.
+- Yeni seçim işi SAHI ile karşılıklı dışlanır; mevcut GPU kontrolü eğitim/video çakışmasını engeller.
+- Sınıf sayımının zorla yenilemesi aynı dosyada değişen kutuları yeniden okur.
+- Yeni bağımlılıklar isteğe bağlı; eski video etiketleme/dışa aktarma ve eğitim korunur.
 

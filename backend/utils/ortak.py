@@ -8,12 +8,14 @@ Terimler:
   IoU           : iki kutunun kesişim alanı / birleşim alanı (0 = hiç örtüşmüyor, 1 = aynı kutu).
   IoS           : kesişim alanı / küçük kutunun alanı (küçük kutu büyüğün içindeyse 1 olur).
 """
+import hashlib
 import json
 import math
 import os
 import re
 import time
 import zlib
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -39,6 +41,22 @@ def yerel_model(model, klasor):
     if ad and Path(ad).name == ad and (Path(klasor) / ad).is_file():
         return str(Path(klasor) / ad)
     return model
+
+
+@lru_cache(maxsize=32)
+def _dosya_ozeti(yol, boyut, zaman):
+    h = hashlib.sha256()
+    with open(yol, "rb") as f:
+        for parca in iter(lambda: f.read(1 << 20), b""):
+            h.update(parca)
+    return h.hexdigest()
+
+
+def dosya_ozeti(yol):
+    """Dosyanın sha256 özeti (hex). Yol + boyut + değişme zamanıyla önbellekte: aynı (değişmemiş) dosya bir kez
+    okunur. Model kütüphanesi kimliği bunun ilk 16 hanesidir. Dosya yoksa OSError."""
+    s = os.stat(yol)
+    return _dosya_ozeti(str(yol), s.st_size, s.st_mtime_ns)
 
 
 def json_oku(yol, varsayilan=None):

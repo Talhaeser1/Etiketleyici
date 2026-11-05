@@ -12,7 +12,7 @@ ulaşmasını sağlar.
   `VERI_UZANTILAR`), `VERI_KLASORU_DOSYASI` ve `COKME_KODLARI` (alt süreç çökme kodlarının açıklaması; Adım 4'te
   `app.py`'den geldi).
 - `durum.py` — paylaşılan durum: `CFG`, `KILIT`, `DURUM`, `ROL`, iş sözlükleri (`IS`, `ANALIZ`, `VIDEO`, `VE`,
-  `TAKIP`, `ARAC`, `SAHI_IS`, `MODEL_INDIRME`), kilitler, `IZLEYICI_BASLATILDI`, `_XML_HATALI`, `_KIYAS` ve
+  `ARAC`, `SAHI_IS`, `MODEL_INDIRME`), kilitler, `IZLEYICI_BASLATILDI`, `_XML_HATALI` ve
   önbellekler (`_ETK`, `_MEO`, `_EMEK`, `_SINIF`, `_GOSTERIM`, `_ANALIZ_ONB`, `_ONB`, `_TARAMA`, `_DETAY`,
   `_GIZLI`, `_EGITIM_ONB`, `_BOYUT`, `_EKIP`).
 - `yetki.py` — `ETIKETCI_UCLARI` (etiketçinin açabileceği endpoint adları), `CEREZ`, `CEREZ_OMRU`, `ERISIM_YOK_SAYFASI`,

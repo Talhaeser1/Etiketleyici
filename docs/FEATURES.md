@@ -1,3 +1,88 @@
+## v5.15 — Tek klasörlük veri seti düzeni ve kalıcı eğitim kayıtları
+
+Bir veri seti için üretilen her şey tek klasörün içinde durur:
+
+```
+testt3/
+├─ testt3_veri/      resimler + .txt etiketler + classes.txt
+├─ testt3_calisma/   çalışma klasörü (turlar, modeller, durum.json …)
+└─ testt3_egitim/    Eğitim Pipeline çıktıları (her koşu kendi <tarih-saat> klasöründe)
+```
+
+- **Seçim:** Ayarlar'da `testt3`'ü ya da `testt3/testt3_veri`'yi seçmek aynıdır. Eski (düz) düzen çalışmaya devam eder.
+- **Taşıma:** Yüklü veri seti eski düzendeyse (resimler doğrudan klasörde, `testt3_calisma` yanında) sayfa açılınca
+  "Veri setini tek klasörde topla" penceresi ne taşınacağını sayılarla gösterir. **Yeni düzene taşı**: dosyalar
+  `testt3_veri`'ye, yandaki çalışma klasörü içeri taşınır (kopya yok, aynı diskte anında), çalışma klasöründeki
+  kayıtlarda eski mutlak yollar düzeltilir (tahmin klasörü, model yolları …). Hiçbir dosya silinmez ya da üzerine
+  yazılmaz; her adım `testt3/duzen_tasima_kaydi.json`'a yazılır; arada hata olursa yapılanlar geri alınır.
+  **Şimdilik böyle kalsın**: o klasör için pencere bir daha kendiliğinden açılmaz; Ayarlar › Veri Klasörü'nde
+  "Bu klasörü yeni düzene taşı" düğmesi kalır. İş sürerken taşınmaz. Uçlar: `GET /api/veri_seti/duzen` (plan, dokunmaz),
+  `POST /api/veri_seti/duzen/tasi`.
+- **Pipeline çıktısı:** "Çıktı klasörü" boş bırakılırsa `testt3/testt3_egitim/<tarih-saat>` kullanılır.
+- **Hep kayıt tutulsun:** Her Pipeline eğitimi bitince küçük kayıtları (results.csv, grafik verisi, ayarlar, rapor,
+  YOLO grafikleri) çalışma klasörüne de kopyalanır (`web_isler/pipeline_*/kayit/`). Çıktı klasörü taşınsa ya da
+  silinse Eğitim geçmişi grafiklerini kaybetmez.
+- **Taşınan eski eğitimi bağlama:** "Geçmiş eğitimi bul" ile bağlanan klasör, dosyası kayıtlı yerinde olmayan bir
+  pipeline kaydının taşınmış hâliyse (koşu klasörü adı aynı; kütüphane kopyası varsa içerik özeti de aynı) yeni kayıt
+  açılmaz: o kayda bağlanır, kayıtları çalışma klasörüne kopyalanır.
+
+## v5.15 — SAHI gelişmiş seçenekleri
+
+SAHI sekmesi > **Gelişmiş seçenekler (hepsi isteğe bağlı)**. Kapalıyken analiz önceki sürümdeki gibi çalışır.
+
+- **Kutu birleştirme:** "Tam kare tahminini de ekle (FI)" büyük nesneleri geri getirir (makalede büyük nesne
+  AP'sini kurtaran adım). "NMM" eşleşen kutuları tek kutuda birleştirir, "IOS" parça kenarında kesilen yarım kutuyu
+  yakalar, "Sınıf bazlı" farklı sınıfların birbirini silmesini önler. Tek tıkla: "Önerilen birleştirme ayarlarını uygula".
+- **Etiketlerle karşılaştır:** etiket (.txt) önce verilen klasörde, sonra görüntünün yanında, sonra `images` →
+  `labels` klasöründe aranır; kutu ve poligon satırları okunur. Normal ve SAHI için doğru / yanlış alarm / kaçan,
+  precision, recall, F1 ve küçük/orta/büyük nesne recall'u yan yana; parantez içinde SAHI'nin farkı. Tablo
+  "SAHI yanlış alarm" ve "SAHI kaçan"a göre sıralanabilir.
+- **Görüntü bazlı önizleme:** sonuç tablosunda satıra tıkla; katmanlar (normal mavi, SAHI yeşil, etiket sarı,
+  parça ızgarası) açılıp kapanır; orijinal boyutta kaydırarak bakılabilir.
+- **Detaylı rapor:** sınıf bazında normal/SAHI sayıları, kutu boyutu dağılımı, model adı, süre, `sahi_rapor.csv`.
+- **Aktif modeli kullan:** Model sayfasında seçili modelin yolunu SAHI'nin model alanına yazar.
+
+## Paket 3 — Tek best.pt
+
+- **Tek model kuralı**: aktif model kaydı (`<çalışma>/aktif_model.json`) artık yalnızca listeleri değil, işin
+  kendisini de yönetir. Seçtiğin `best.pt` şurada kullanılır: yeni eğitim turu, "Eğitmeden etiket öner"
+  (etiketsiz karelere kutu önerisi) ve Video Merkezi / Videoyu etiketle. Hiç seçim yapılmamışken eski otomatik
+  arama (uyumlu son eğitilmiş ağırlık) sürer.
+- **Sınıf uyarısı**: seçtiğin modelin sınıf listesi uygulamanınkiyle tutmuyorsa model yine kullanılır, risk
+  yazılır (`egitim_baslangici().sinif_uyari`). Seçim sessizce yok sayılmaz.
+- **Liste yalnızca var olan modelleri gösterir**: "İncelenen eğitim" seçicisi, "Bütün eğitimler" tablosu,
+  karşılaştırma seçicileri ve özet kartları yalnızca `best.pt`'si diskte duran kayıtları gösterir — kendi
+  eğittiğin ya da dışarıdan aldığın modeller. Dosyası silinmiş kayıtlar listeden düşer; ölçümlerini görmek
+  istersen seçicinin altındaki **"Dosyasız kayıtları da göster (N)"** kutusunu işaretle (tercih tarayıcıda
+  saklanır). Süzme arayüzdedir: `/api/egitimler` bütün kayıtları döndürmeye devam eder (gösterge paneli).
+- **Eğitime ad verme**: Eğitim > "İncelenen eğitim" seçicisinin yanındaki **"Yeniden adlandır"**. Verdiğin ad
+  açılır listede, "Bütün eğitimler" tablosunda, karşılaştırma seçicilerinde ve detay başlığında `dış: tur_003`
+  yerine görünür. Ad bir etikettir: diskteki dosya adı `best.pt` kalır, hiçbir yol değişmez. Adlar çalışma
+  klasöründeki tek dosyada tutulur (`egitim_adlari.json`), eğitim çıktılarına dokunulmaz; bu yüzden dışarıdan
+  bağlanan klasörler de adlandırılabilir. Boş ad verirsen varsayılan başlığa döner (uç: `POST /api/egitim/<id>/ad`).
+- **Ağırlık silme**: Eğitim > "İncelenen eğitim" seçicisinin yanındaki **"best.pt sil"**. Yalnızca ağırlık silinir; kayıt, grafikler, `results.csv` ve rapor
+  kalır ve kayıt listede "model dosyası yok" olarak görünmeye devam eder. İstenmeyen bir ağırlığın başlangıç
+  modeli aramasına takılmasını böyle engellersin. Açıkça seçilmiş aktif modelin ağırlığı silinmez.
+- **Model seçicisi aktif öğrenme bölümünde** (`#mdModel`): eğitim ve etiket önerisi için kullanılacak model
+  düğmelerin yanında seçilir; değişiklik Video Merkezi ve Eğitim Pipeline'da da geçerli olur.
+- **YOLO Dataset Oluştur** Video Merkezi'nin 5. adımı. Etiketli kareleri `images/labels` + train/val/test
+  düzenine çevirir, eğitim çalıştırmaz.
+
+## Paket 1 — Tek aktif model (her yerde geçerli)
+
+- **Aktif model kaydı**: `<çalışma>/aktif_model.json` (`kaynak`, `kimlik`, `ad`, `yol`, `secildi`). Kaynaklar:
+  `hazir` (weights/*.pt), `tur` (aktif öğrenme turunun best.pt'si), `kutuphane` (Model sayfasından eklenen best.pt).
+  Anahtar biçimi `kaynak:kimlik`, ör. `tur:7`.
+- **Uçlar**: `GET/POST /api/model/aktif`. Liste yalnızca dosyası diskte duran modelleri içerir; aktif model silinmişse
+  `aktif: null` + `uyari` döner.
+- **Ortak seçici** (`/static/model-secici.js`): `AktifModel.bagla(select)` listeyi doldurur, seçimi kaydeder ve
+  `aktif-model-degisti` olayını yayar; `AktifModel.veri()`, `.sec(anahtar)`, `.etiket(model)` de kullanılabilir.
+  Gömülü (Shadow DOM) bölümlerde ve bağımsız sayfalarda da çalışır.
+- **Nerede görünür**: üst çubuk rozeti, Videoyu etiketle ekranı, Eğitim Pipeline "Model" listesi, Model sayfasındaki
+  hazır model listesinin "Kullan" düğmesi. Seçim uygulama kapanıp açılınca korunur.
+- Hazır ağırlık seçimi `ayarlar.model`'i de günceller; böylece aktif öğrenme turunun başlangıç ağırlığı seçimle aynı
+  kalır. Dışarıdan eklenen model açıkça seçilirse tur o ağırlıktan devam eder (sınıf adları uyuşmazsa kullanılmaz).
+
 ## v5.12.1 — Tema görsel kalitesi ve menü konumu
 
 - **Menü konumu** (`#menuSecici`): Üstte / Solda, her temada aynı. `<html data-menu>`, `window.TEMA.menuUygula()`, olay `menu-degisti`. Solda iken Etiketleme'de simge şeridi (CSS mask simgeleri, `title` ipucu).
@@ -47,4 +132,11 @@ Tam kare ve aktif öğrenme geçmişi; seçilebilir eğitim, son test metrikleri
 - İnceleme kayıtları çalışma klasörünün `inceleme/` bölümünde bekler; yönetici kutuları görür, onaylar veya reddeder.
 - Eski davetlerin doğrudan kayıt hakkı sürer. Etiketsiz kareler, model eğitilmemiş olsa da arkadaş listesinde görünür.
 - `--public-url` kalıcı Cloudflare tünelinin HTTPS adresini davet bağlantısına ekler.
+
+# Video: videodan kare çıkar
+
+Video sekmesinde altı seçim yöntemi, ortak 100 kare/±15/SAHI Otomatik/Hızlı/1280 px ayarları,
+opsiyonel DINOv2/CLIP, disk vektör cache'i, mevcut YOLO SPPF temsili, ilerleme/ETA/iptal ve bilimsel JSONL.
+Projeye ekleme mevcut kaydedici/aktarıcıyla yapılır; modelsiz kareler etiketsiz, modelli kareler M durumundadır.
+Algoritmalar ve kaynaklar: [video servis README](../backend/servisler/video/README.md).
 

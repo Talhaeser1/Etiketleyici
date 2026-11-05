@@ -13,6 +13,7 @@ güncellenmesini ister (hata → BUG_HISTORY, özellik → FEATURES vb.).
 - `KNOWN_ISSUES.md` — bilinen, henüz düzeltilmemiş sorunlar.
 - `TESTING.md` — eklenen testler ve çalıştırılan doğrulamaların sonuçları.
 - `TODO.md` — ileride yapılacak işler.
+- `harita.md` — arayüz haritası: sayfa → bileşen → backend fonksiyonu/uç tablosu (`etiketleyici iş akışı.md` Paket 0 çıktısı).
 - `architecture.dot`, `architecture.png`, `architecture.svg` — Graphviz mimari diyagramı (kaynak + çıktılar).
 - `theme-comparison.html` — dört temayı yan yana gösteren karşılaştırma sayfası (çift tıklayıp açılır).
 - `theme-previews/` — o sayfanın ekran görüntüleri ve ölçümleri (`olcumler.js`); eski turlar alt klasörlerde.

@@ -6,7 +6,9 @@ from pathlib import Path
 from flask import Blueprint, Response, current_app, jsonify, redirect, request, send_from_directory
 
 from backend.cekirdek import durum as st
+from backend.cekirdek.config import BASE
 from backend.cekirdek.yetki import CEREZ, CEREZ_OMRU, etiketci_mi
+from backend.isciler import video_etiket as VET
 from backend.servisler.ekip import etiketci as E
 
 bp = Blueprint("sayfalar", __name__)
@@ -38,19 +40,12 @@ def index():
     return yanit
 
 
+# v5.14: video etiketleme tek yerde (ana sayfa > Video). Eski bağımsız sayfalar oraya yönlenir.
 @bp.get("/video")
-def video_sayfasi():
-    return send_from_directory(current_app.static_folder, "video.html")
-
-
 @bp.get("/video-etiketle")
-def video_etiket_sayfasi():
-    return send_from_directory(current_app.static_folder, "video_etiket.html")
-
-
 @bp.get("/takip-onizleme")
-def takip_sayfasi():
-    return send_from_directory(current_app.static_folder, "takip_onizleme.html")
+def video_sayfasi():
+    return redirect("/?tab=video")
 
 
 # Kütüphaneye ekleme eğitim turu BAŞLATMAZ, etiketsiz kareleri tahmin etmez, etiket/veri setine dokunmaz.
@@ -92,6 +87,14 @@ def rehber_sayfasi():
 @bp.get("/modela")
 def modela_sayfasi():
     return redirect("/model")
+
+
+@bp.get("/api/surum")
+def surum_bilgisi():
+    """Çalışan kodun sürümü ve klasörü. Sayfalar bunu gösterir: eski klasörden başlatıldıysa hemen görülsün.
+    (api/takip.py silinirken bu uç da gitmişti; ortak.js menüsü her açılışta 404 alıyordu.)"""
+    return jsonify(surum=VET.KOD_SURUMU, kod_klasoru=str(BASE),
+                   video_etiket=str(BASE / "backend" / "isciler" / "video_etiket.py"))
 
 
 @bp.get("/health")

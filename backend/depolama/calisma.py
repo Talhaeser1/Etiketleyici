@@ -21,11 +21,6 @@ def ve_dizini(jid=None):
     return kok / jid if jid else kok
 
 
-def takip_dizini(jid=None):
-    kok = calisma("takip_onizleme", "isler")
-    return kok / jid if jid else kok
-
-
 def arac_dizini(jid=None):
     kok = calisma("araclar", "isler")
     return kok / jid if jid else kok

@@ -209,7 +209,9 @@ def test_video_modu_uctan_uca_veri_setine_hicbir_sey_yazmaz():
         if eski_torch is None:
             sys.modules["torch"] = types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda: False))
         try:
-            job = {"cikti": str(isd), "video": str(video), "agirlik": "best.pt", "siniflar": ["insan", "tasit"], "mod": "video",
+            model = t / "best.pt"
+            model.write_bytes(b"mock-model")
+            job = {"cikti": str(isd), "video": str(video), "agirlik": str(model), "siniflar": ["insan", "tasit"], "mod": "video",
                    "ayar": {"olcek_genislik": W, "kayit_araligi": 1, "takip": True}}
             assert V.video_goster_main(job, isd) == 0, (isd / "sonuc.json").read_text(encoding="utf-8")
         finally:
@@ -229,17 +231,22 @@ def test_video_modu_uctan_uca_veri_setine_hicbir_sey_yazmaz():
         assert ozet_al(images) == once_img and ozet_al(labels) == once_lbl
 
 
-def test_takip_kapali_kullanici_etiketlerini_cizer(tmp_path):
-    """Takip kapalı 'videoda göster': kullanıcının <önek>_fNNNNNN.txt etiketleri çizilir. Önceden isle() içinde
-    tanımsız 'job' adı kullanıldığı için etiket dosyası olan ilk karede NameError ile iş düşüyordu."""
+def test_takip_kapali_her_karede_model_calisir_etiket_okumaz(tmp_path):
+    """Yalnız tespit modu eski TXT etiketlerini okumaz ve her karede modeli çalıştırır."""
     (tmp_path / "vid_f000003.txt").write_text("0 0.5 0.5 0.2 0.2\n5 0.5 0.5 0.1 0.1\n", encoding="utf-8")
     gosterilen = {}
-    ozet = V.isle(kareler(), None, None, {"takip": False, "labels": str(tmp_path), "onek": "vid",
+    cagrilar = []
+    def tespit(img, no):
+        cagrilar.append(no)
+        return [(None, 0, 0.73, [0.4 * W, 0.4 * H, 0.6 * W, 0.6 * H])] if no == 3 else []
+    ozet = V.isle(kareler(), tespit, None, {"takip": False, "labels": str(tmp_path), "onek": "vid",
                                           "siniflar": ["insan", "tasit"], "olcek_genislik": W},
                   goster=lambda no, img, kutular, olcek: gosterilen.__setitem__(no, kutular), toplam=N)
     assert len(gosterilen) == N and ozet is not None
+    assert cagrilar == list(range(N))
     assert [k["cls"] for k in gosterilen[3]] == [0]          # sınıf 5 listede yok: çizilmez
     assert gosterilen[3][0]["kutu"] == [0.4 * W, 0.4 * H, 0.6 * W, 0.6 * H]
+    assert gosterilen[3][0]["skor"] == 0.73
     assert all(not k for no, k in gosterilen.items() if no != 3)
 
 

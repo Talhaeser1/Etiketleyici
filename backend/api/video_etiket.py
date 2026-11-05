@@ -1,6 +1,7 @@
 """Videoyu etiketle uçları: bilgi, başlat, iptal, çıktı dosyası, geri al, durum (işçi: isciler/video_etiket.py).
 Refactor Adım 6'da app.py'den taşındı. url_prefix yok: adresler aynı."""
 import os
+import hashlib
 import re
 import shutil
 import subprocess
@@ -18,6 +19,7 @@ from backend.depolama.etiketler import etiket_degisti, label_path
 from backend.depolama.siniflar import read_classes
 from backend.isciler import video_etiket as VET
 from backend.servisler.ayarlar import ayarlar_oku, durum_yaz
+from backend.servisler.model import aktif as AKTIF
 from backend.servisler.model import model_kutuphane as MK
 from backend.servisler.model.listeler import model_listesi
 from backend.servisler.video.etiketle_is import (test_kare_numaralari, ve_ayar_temizle, video_etiket_kontrol,
@@ -62,32 +64,50 @@ def video_etiket_baslat():
             ayar = ve_ayar_temizle(v.get("ayar"))
         except ValueError as e:
             return jsonify(error=str(e)), 400
-        kutup = str(v.get("kutuphane") or "").strip()
-        if kutup:   # v4.7: Modeller sayfasından eklenen kendi best.pt'n (eğitim turu değil)
+        if v.get("kutuphane") or v.get("tur") not in (None, ""):
+            return jsonify(error="Video işi yalnız kayıtlı aktif modeli kullanır; önce aktif modeli seç."), 400
+        kutup = ""
+        istek_tur = None
+        hazir = None
+        if not kutup and istek_tur in (None, ""):
+            # Paket 1: istek model belirtmediyse tek aktif model kaydı kullanılır (Video/Model/Eğitim aynı modeli görür).
+            am = AKTIF.agirlik()
+            if am is None:
+                return jsonify(error="Aktif model yok: Model sekmesinden bir model seç."), 400
+            if am["kaynak"] == "kutuphane":
+                kutup = am["kimlik"]
+            elif am["kaynak"] == "tur":
+                istek_tur = am["kimlik"]
+            else:
+                hazir = am
+        if hazir:   # hazır ağırlık (weights/*.pt): tur numarası yok, doğrudan dosya yoluyla çalışılır
+            secilen = {"tur": None, "agirlik": hazir["yol"], "ad": hazir["ad"]}
+        elif kutup:   # v4.7: Modeller sayfasından eklenen kendi best.pt'n (eğitim turu değil)
             km = next((m for m in MK.listele(calisma("modeller")) if m["kimlik"] == kutup), None)
             if km is None:
                 return jsonify(error="Seçilen model kütüphanede yok."), 400
             secilen = {"tur": None, "agirlik": km["agirlik"], "ad": km["ad"]}
-            if "on_genislik" not in ayar and km.get("genislik"):
-                ayar["on_genislik"] = int(km["genislik"])
         else:
             modeller = {m["tur"]: m for m in model_listesi()}
             try:
-                tur = int(v.get("tur") or next(iter(modeller), 0))
+                tur = int(istek_tur or next(iter(modeller), 0))
             except (TypeError, ValueError):
                 return jsonify(error="Tur sayı olmalı."), 400
             if tur not in modeller:
                 return jsonify(error="Bu tur için model dosyası yok. Modeller sayfasından kendi best.pt'ni ekleyebilirsin."), 400
             secilen = {"tur": tur, "agirlik": modeller[tur]["agirlik"], "ad": f"Tur {tur}"}
             dis = modeller[tur].get("dis")
-            if "on_genislik" not in ayar and dis and dis.get("tam_kare"):
-                ayar["on_genislik"] = int(dis.get("genislik") or 0)   # modelin eğitildiği resim genişliği
+            # Video tespiti model.predict(frame, imgsz=640) ile aynı tam kareyi kullanır.
+        if not Path(secilen["agirlik"]).is_file():
+            return jsonify(error=f"Seçili model bulunamadı: {secilen['agirlik']}"), 400
+        ayar["on_genislik"] = 0
+        ayar["takip"] = False   # v5.14: video etiketleme tek ve basit: her karede aktif model, takip/doldurma yok
         onek = re.sub(r"[^A-Za-z0-9_.-]+", "_", Path(meta["yol"]).stem) or "video"
         # v4.6.2: VARSAYILAN mod "video" = sadece videoda göster. Veri setine ekleme yalnızca açıkça
         # mod="veri_seti" ve veri_setine_ekle_onay=true gönderilirse yapılır.
         mod = str(v.get("mod") or "video")
-        if mod not in ("video", "veri_seti"):
-            return jsonify(error="mod 'video' ya da 'veri_seti' olmalı."), 400
+        if mod != "video":
+            return jsonify(error="Video etiketleme yalnız ayrı video çıktı klasörüne yazar."), 400
         if mod == "veri_seti" and v.get("veri_setine_ekle_onay") is not True:
             return jsonify(error="Veri setine ekleme için açık onay gerekli."), 400
         if mod == "veri_seti" and secilen["tur"] is None:
@@ -97,8 +117,10 @@ def video_etiket_baslat():
         d = ve_dizini(jid)
         d.mkdir(parents=True, exist_ok=True)
         if mod == "video":   # iş dosyasında veri seti yolu YOK: işçi oraya yazamaz bile
+            with open(secilen["agirlik"], "rb") as model_dosyasi:
+                model_sha256 = hashlib.file_digest(model_dosyasi, "sha256").hexdigest()
             job = {"cikti": str(d), "video": meta["yol"], "agirlik": secilen["agirlik"], "tur": tur, "model_ad": secilen["ad"],
-                   "siniflar": read_classes(), "ayar": ayar, "mod": "video"}
+                   "model_sha256": model_sha256, "siniflar": read_classes(), "ayar": ayar, "mod": "video"}
         else:
             job = {"cikti": str(d), "video": meta["yol"], "agirlik": secilen["agirlik"], "tur": tur,
                    "siniflar": read_classes(), "images": str(st.CFG["images"]), "onek": onek, "ayar": ayar,

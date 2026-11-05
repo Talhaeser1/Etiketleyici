@@ -1,5 +1,12 @@
 # backend
 
+## Video kare seçimi
+
+`api/kare_secim.py` → `servisler/video/kare_secim_is.py` → ayrı `isciler/kare_secim.py`;
+saf seçim `servisler/video/kare_secim.py`, vektörler `kare_vektor.py`, disk kayıtları `depolama/kare_secim.py`.
+Yeni blueprint yalnız dört yönetici ucu ekler. Mevcut VE iş yuvası ve kare aktarımı paylaşılır.
+Yöntemler ve kaynaklar: [video README](servisler/video/README.md).
+
 ## Bu klasör ne için?
 Sunucu tarafının (Flask + YOLO) katmanlı evi. Refactor Adım 3'te kökteki modüller, Adım 4'te `app.py`'nin
 yardımcıları, Adım 5'te yetki ve uygulama kurulumu, Adım 6'da route'lar (blueprint'ler) buraya taşındı. Kökte
@@ -10,7 +17,7 @@ yalnızca başlatıcılar kaldı: `run.py` (`main()`, `app = create_app()`) ve g
   kaydı (url_prefix yok), yetki kapısı (`before_request`) ve 404/500 işleyicileri. Importları fonksiyon içindedir: bu dosya işçiler dahil her
   `backend.*` importunda çalışır, işçiler Flask'ı ve `cekirdek.durum`'u yüklememeli.
 - `cekirdek/` — sabitler (`config.py`) ve paylaşılan global durum (`durum.py`).
-- `utils/` — saf yardımcılar (`ortak.py`, `bbox.py`, `gpu.py`, `pencere.py`, kullanılmayan `logger.py`).
+- `utils/` — saf yardımcılar (`ortak.py`, `bbox.py`, `gpu.py`, `pencere.py`).
 - `servisler/` — iş mantığı: `ayarlar.py`, `etiketleme.py`, `tunel.py` ve `veri/`, `kalite/`, `model/`,
   `aktif_ogrenme/`, `ekip/`, `egitim/`, `video/`.
 - `depolama/` — disk yolu hesabı ve okuma/yazma (`calisma`, `goruntuler`, `etiketler`, `siniflar`, `veri_klasoru`).

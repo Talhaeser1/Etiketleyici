@@ -57,11 +57,11 @@ def hamming(a, b):
     return int(np.unpackbits(np.bitwise_xor(a, b)).sum())
 
 
-def olc(kare):
+def olc(kare, genislik=OLCU_GENISLIK):
     gri = cv2.cvtColor(kare, cv2.COLOR_BGR2GRAY) if kare.ndim == 3 else kare
     h, w = gri.shape[:2]
-    if w > OLCU_GENISLIK:
-        gri = cv2.resize(gri, None, fx=OLCU_GENISLIK / w, fy=OLCU_GENISLIK / w, interpolation=cv2.INTER_AREA)
+    if w > genislik:
+        gri = cv2.resize(gri, None, fx=genislik / w, fy=genislik / w, interpolation=cv2.INTER_AREA)
     return keskinlik(gri), dhash(gri)
 
 

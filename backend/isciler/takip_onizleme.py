@@ -684,7 +684,10 @@ def ciz(img, cizimler, kare_no, durum_metni):
             kesikli_dikdortgen(img, (x1, y1), (x2, y2), renk, kal)
         else:
             cv2.rectangle(img, (x1, y1), (x2, y2), renk, kal)
-        etiket = ascii_yap(c["ad"]) + (f" ~%{c['benzerlik'] * 100:.0f}" if takip and c.get("benzerlik") is not None else "")
+        # Takip kutusundaki yüzde MODEL GÜVENİ DEĞİL: referans etiket bölgesine benzerlik (SSIM). "insan ~%92" model
+        # tahmini sanılıyordu; artık açıkça "takip" yazılır.
+        etiket = ascii_yap(c["ad"]) + (f" takip %{c['benzerlik'] * 100:.0f}" if takip and c.get("benzerlik") is not None
+                                       else " takip" if takip else "")
         (tw, th), _ = cv2.getTextSize(etiket, cv2.FONT_HERSHEY_SIMPLEX, yazi, max(1, kal - 1))
         ty = y1 - 4 if y1 - th - 8 > 0 else y2 + th + 6
         cv2.rectangle(img, (x1, ty - th - 4), (x1 + tw + 6, ty + 4), renk, -1)

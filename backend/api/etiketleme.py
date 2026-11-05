@@ -161,7 +161,7 @@ def save_labels(name):
     depo = st.CFG["etiketci"]
     ikili = False
     if k["rol"] == "etiketci":
-        hata, ikili = etiketci_kare_kontrol(name, k, kaydediyor=True)
+        hata, ikili = etiketci_kare_kontrol(name, k)
         if hata:
             return hata
     govde = request.get_json(force=True) or {}

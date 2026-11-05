@@ -11,24 +11,15 @@ Kullanım:
 """
 
 import json
-import os
-import random
 import shutil
-import subprocess
 import sys
 import time
 import traceback
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Dict, List, Optional, Any, Callable
-import threading
-
-import numpy as np
+from typing import Dict, Optional, Any, Callable
 
 from backend.utils import ortak as O
 from backend.cekirdek.config import AGIRLIK_KLASORU
-from backend.servisler.aktif_ogrenme import kalibrasyon as K
-from backend.servisler.aktif_ogrenme import oncelik as P
 
 
 class EgitimPipeline:

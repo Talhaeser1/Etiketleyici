@@ -18,7 +18,7 @@ def oku(ad):
 
 def test_gomulu_bolumler_tek_sutun_ve_baslik_yapiskan_degil():
     html = oku("index.html")
-    for kap in ("videoTaramaIcerik", "videoAracIcerik"):
+    for kap in ("videoAracIcerik",):   # v5.14: Model > video tarama kaldırıldı
         bolum = html[html.rfind("<section", 0, html.index(f'id="{kap}"')):html.index(f'id="{kap}"')]
         assert 'class="blok tek-sutun"' in bolum, kap
     css = oku("tasarim.css")
@@ -32,7 +32,7 @@ def test_gomulu_duzen_ortak_css_ten_ozgul_ve_kapsayiciya_gore():
     assert re.search(r":host main\.duzen \{[^}]*max-width:none[^}]*grid-template-columns:minmax\(0,1fr\)", css)
     assert re.search(r"@container \(min-width: 1100px\) \{ :host main\.duzen \{ grid-template-columns:", css)
     # Her iki gömülü betik de bu dosyayı yükler (iç <style>'dan sonra, böylece kazanır)
-    for ad in ("video_etiket-inline.js", "video_araclari-inline.js"):
+    for ad in ("video_araclari-inline.js",):
         assert "/static/arac-gomulu.css" in oku(ad)
 
 

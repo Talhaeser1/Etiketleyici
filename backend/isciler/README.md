@@ -1,5 +1,12 @@
 # isciler
 
+## Kare seçim işçisi
+
+`python -m backend.isciler.kare_secim --is <is.json>`: altı [seçim yöntemini](../servisler/video/README.md)
+tarama → seçim → ön etiket → mevcut `video_etiket.kare_kaydedici` akışında çalıştırır. Varsayılan 1280 px,
+Hızlı tarama; yalnız seçilenlerde SAHI. Durum yüzdesi/ETA, iptal bayrağı, seçim JSONL ve aday vektör kaydı üretir.
+Model/embedding yükleyicileri testte stub olabilir. Eğitim işçisi ve takip kodu değişmez.
+
 ## Bu klasör ne için?
 Sunucunun **ayrı bir süreç** olarak başlattığı uzun işler. Böylece bir eğitim ya da video işi çökse bile etiketleme
 arayüzü çalışmaya devam eder ve iş iptal edilebilir. Refactor Adım 3'te kökteki dört işçi buraya taşındı.
@@ -11,6 +18,8 @@ arayüzü çalışmaya devam eder ve iş iptal edilebilir. Refactor Adım 3'te k
   kutuları tamamlar; "sadece videoda göster" modunda hiçbir şey kaydetmez. Giriş: `--is`.
 - `takip_onizleme.py` — etiketli video önizleme (v4.6, `SURUM`): doğru etiketleri videoda gösterir, etiketsiz
   karelerde kutuyu takip eder. Otomatik etiketleme değildir; etiket klasörüne yazmaz. Giriş: `--is`.
+  Sunucu artık bu işçiyi başlatmaz (takip uçları kaldırıldı); `video_etiket.py` `VideoYazici`'yı kullanır, testler
+  işçiyi doğrudan çalıştırır.
 - `video_araclari.py` — video bölme ve kareye bölme (v4.7, `SURUM`); YOLO çalıştırmaz, etikete yazmaz. Giriş: `--is`.
 - `__init__.py` — paket işareti.
 
@@ -30,7 +39,7 @@ proje modülü import etmez. `api/` ve `run.py` sabit/fonksiyon kullanır: `TP` 
   dosyasından okur, sonucu dosyaya yazar.
 - `takip_onizleme` ve `video_araclari`, `video_etiket` / `egitim` / ultralytics / torch'u yüklememeli; testler
   (`test_takip_onizleme.py`, `test_v47.py`) bunu tam modül adıyla denetler.
-- `/api/surum`, `video_etiket.py` ve `takip_onizleme.py`'nin yeni yollarını gösterir; işçiler sonuçlarına
+- `/api/surum` (`api/sayfalar.py`) `video_etiket.py`'nin yolunu gösterir; işçiler sonuçlarına
   `kod_yolu` olarak kendi dosya yolunu yazar.
 
 ## İleride yapılabilecekler

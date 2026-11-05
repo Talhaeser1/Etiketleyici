@@ -1,5 +1,12 @@
 # api
 
+## Video kare seçimi
+
+`kare_secim.py`: GET `/api/video/kare_secim/bilgi`, POST `/api/video/<vid>/kare_secim/baslat`,
+GET `/api/video/kare_secim/<jid>/durum`, POST `/api/video/kare_secim/<jid>/iptal`. Yönetici uçlarıdır.
+Başlatma KILIT + SAHI_KILIT altında mevcut VE yuvasını kullanır; SAHI analizi seçimle karşılıklı dışlanır.
+Eski video etiketleme ve dışa aktarma uçları korunur. Yöntemler ve kaynaklar: [video README](../servisler/video/README.md).
+
 ## Bu klasör ne için?
 HTTP katmanı: Flask blueprint'leri. Her dosya bir konunun route'larını tutar, isteği ayrıştırır, servisi çağırır ve
 yanıtı kurar. Refactor Adım 6'da `app.py`'deki 106 route ve WebIsler'in 6 ucu buraya taşındı. **url_prefix yok**:
@@ -8,21 +15,20 @@ yanıtı kurar. Refactor Adım 6'da `app.py`'deki 106 route ve WebIsler'in 6 ucu
 ## İçindeki dosyalar
 | Dosya (blueprint) | Karşıladığı adresler (yöntem belirtilmeyen GET) |
 |---|---|
-| `sayfalar.py` | `/`, `/video`, `/video-etiketle`, `/takip-onizleme`, `/modeller`, `/video-araclari`, `/rapor`, `/kilavuz`, `/model`, `/sahi`, `/rehber`, `/modela`, `/health` |
+| `sayfalar.py` | `/`, `/video`, `/video-etiketle`, `/takip-onizleme`, `/modeller`, `/video-araclari`, `/rapor`, `/kilavuz`, `/model`, `/sahi`, `/rehber`, `/modela`, `/health`, `/api/surum` |
 | `etiketleme.py` | `/api/info`, `/api/image/<ad>`, `/api/labels/<ad>` (GET+POST), `/api/kuyruk`, `/api/durum`, `/api/acikla/<ad>`, `/api/kirpinti/<ad>`, `/api/resim/yukle` (POST) |
 | `davranis.py` | `/api/davranis.csv`, `/api/davranis_ozet`, `/api/emek.csv` |
 | `ekip.py` | `/api/etiketci_ekle`, `/api/etiketci_incele`, `/api/etiketci_erisim`, `/api/etiketci_birak` (POST); `/api/etiketci_incele/<ad>`, `/api/etiketci_ben`, `/api/etiketci_zip` |
 | `siniflar.py` | `/api/siniflar`; `/api/siniflar/ekle`, `/yeniden_adlandir`, `/sil`, `/renk` (POST) |
 | `aktif_ogrenme.py` | `/api/oncelik` (GET+POST), `/api/model_etiketle`, `/api/oto_kabul`, `/api/oto_kabul_geri`, `/api/test_seti`, `/api/oto_devam`, `/api/analiz_hazirla` (POST); `/api/analiz`, `/api/egri.csv` |
-| `egitim.py` | `/api/egit`, `/api/iptal`, `/api/mevcut_model_oneri`, `/api/ayarlar`, `/api/egitimler/kaynak`, `/api/bolum` (POST); `/api/egitimler`, `/api/egitim/<id>`, `/api/egitim/<id>/gorsel/<dosya>`, `/api/egitim/<id>/epoch.csv`, `/api/egitim/karsilastir`, `/api/sistem`, `/api/gpu_oneri` |
+| `egitim.py` | `/api/egit`, `/api/iptal`, `/api/mevcut_model_oneri`, `/api/ayarlar`, `/api/egitimler/kaynak`, `/api/bolum` (POST); `/api/egitimler`, `/api/egitim/<id>`, `/api/egitim/<id>/gorsel/<dosya>`, `/api/egitim/<id>/epoch.csv`, `/api/egitim/<id>/agirlik/sil` (POST), `/api/egitim/<id>/ad` (POST), `/api/egitim/karsilastir`, `/api/sistem`, `/api/gpu_oneri` |
 | `egitim_pipeline.py` | `/api/yolo_dataset_olustur`, `/api/egitim_pipeline` (POST) ve ikisinin `/durum` (GET), `/iptal` (POST) — WebIsler |
-| `modeller.py` | `/api/modeller`, `/api/desteklenen_modeller`, `/api/model_indir/durum`; `/api/modeller/ekle`, `/api/modeller/sil`, `/api/dis_model`, `/api/model_indir` (POST) |
+| `modeller.py` | `/api/modeller`, `/api/model/aktif`, `/api/desteklenen_modeller`, `/api/model_indir/durum`; `/api/model/aktif`, `/api/modeller/ekle`, `/api/modeller/sil`, `/api/dis_model`, `/api/model_indir` (POST) |
 | `video.py` | `/api/video/bilgi`, `/<vid>/kaynak`, `/<vid>/kare/<no>`, `/<vid>/durum`, `/<vid>/tespit`; `/api/video/yukle`, `/yol`, `/<vid>/baslat`, `/iptal` (POST) |
 | `video_etiket.py` | `/api/video_etiket/bilgi`, `/durum`, `/<jid>/dosya/<ad>`; `/baslat`, `/iptal`, `/geri_al` (POST) |
-| `takip.py` | `/api/takip/bilgi`, `/durum`, `/<jid>/dosya/<ad>`, `/<jid>/kiyas.jpg`, `/api/surum`; `/api/takip/etiket_tara`, `/baslat`, `/iptal` (POST) |
 | `arac.py` | `/api/arac/durum`; `/api/arac/video_bilgi`, `/baslat`, `/iptal` (POST) |
-| `sahi.py` | `/api/sahi/durum`, `/api/sahi_oneri`; `/api/sahi/girdi_sec`, `/api/sahi_tahmin`, `/api/sahi/iptal` (POST) |
-| `veri_seti.py` | `/api/veri_seti/durum`, `/api/yollar`, `/api/dataset/saglik`, `/api/rapor`; `/api/veri_seti/sec`, `/api/klasor_sec` (POST) |
+| `sahi.py` | `/api/sahi/durum`, `/api/sahi_oneri`, `/api/sahi/onizleme`, `/api/sahi/csv`; `/api/sahi/girdi_sec`, `/api/sahi_tahmin`, `/api/sahi/iptal` (POST) |
+| `veri_seti.py` | `/api/veri_seti/durum`, `/api/yollar`, `/api/dataset/saglik`, `/api/rapor`; `/api/veri_seti/sec`, `/api/klasor_sec` (POST), `/api/veri_seti/duzen` (GET, plan), `/api/veri_seti/duzen/tasi` (POST) |
 
 `__init__.py` boştur; blueprint'leri `backend.create_app()` kaydeder.
 

@@ -21,10 +21,11 @@ def etiketli_kume():
     geçişi bekliyordu. Program kendisi etiket yazınca etiket_degisti() önbelleği hemen geçersiz kılar; klasöre
     dışarıdan eklenen dosyalar en geç 2 saniyede görülür. Dönen küme değiştirilemez (frozenset)."""
     simdi = time.time()
-    if simdi - st._ETK["zaman"] > 2.0:
-        labels = st.CFG.get("labels")
+    labels = st.CFG.get("labels")
+    # Önbellek klasöre bağlı (bkz. goruntuler.goruntu_adlari): klasör değişince eski küme dönmez.
+    if simdi - st._ETK["zaman"] > 2.0 or st._ETK.get("yol") != labels:
         if not labels:
-            st._ETK.update(zaman=simdi, kume=frozenset())
+            st._ETK.update(zaman=simdi, kume=frozenset(), yol=labels)
             return st._ETK["kume"]
         try:
             kume = frozenset(e.name[:-4] for e in os.scandir(labels)
@@ -33,7 +34,7 @@ def etiketli_kume():
             kume = frozenset()
         if kume != st._ETK["kume"]:
             st._ETK["surum"] += 1
-        st._ETK.update(zaman=simdi, kume=kume)
+        st._ETK.update(zaman=simdi, kume=kume, yol=labels)
     return st._ETK["kume"]
 
 

@@ -12,10 +12,26 @@ from backend.servisler.ayarlar import ayarlar_oku
 from backend.utils import ortak as O
 
 
+def tahmin_aktif_modele_ait():
+    """Eski turun tahminlerini farklı aktif modele öneri olarak gösterme."""
+    from backend.servisler.model import aktif as AKTIF
+    t = st.DURUM.get("tahmin")
+    if not t:
+        return False
+    aktif, _ = AKTIF.oku()
+    eski = (st.DURUM.get("son_basarili") or {}).get("agirlik")
+    if not aktif or not eski:
+        return False
+    try:
+        return O.dosya_ozeti(aktif["yol"]) == O.dosya_ozeti(eski)
+    except OSError:
+        return False
+
+
 def model_etiketlenebilir():
     """Modelin önerisi olan, henüz etiketi olmayan havuz kareleri (test, tampon ve denetim kareleri hariç)."""
     t = st.DURUM.get("tahmin")
-    if not t:
+    if not t or not tahmin_aktif_modele_ait():
         return []
     kume, adlar = etiketli_kume(), goruntu_adlari()
     anahtar = (t["tur"], t["dizin"], id(kume), id(adlar), st.DURUM.get("test_surum"), tuple(st.DURUM.get("denetim", [])))
@@ -37,7 +53,11 @@ def model_etiketi_yaz(ad, dizin, esik, nc, pq_esik=None):
 
     Faz 3 (Smart Validation): kutunun kalite puanı (PQ) varsa ve pq_esik'in altındaysa o kutu yazılmaz.
     Model kendi etiketini sorgular: güvenmediği kutuyu kendi etiketine koymaz, böylece o kutu eğitime de
-    girmez ve kullanıcının silmesi gerekmez."""
+    girmez ve kullanıcının silmesi gerekmez.
+
+    Tahminlerin aktif modele ait olduğunu ÇAĞIRAN bir kez kontrol eder (model_etiketlenebilir() ya da
+    tahmin_aktif_modele_ait()): eskiden her karede yeniden kontrol ediliyordu; yüzlerce karelik toplu
+    yazmada model listesi, kilit altında yüzlerce kez diskten çıkarılıyordu."""
     veri = O.json_oku(Path(dizin) / "kareler" / (Path(ad).stem + ".json"))
     if not veri or not veri.get("w"):
         return False
@@ -73,7 +93,7 @@ def seviye_sayimlari():
 def m_etiketlerini_yenile():
     """Kontrol edilmemiş M karelerini son modelin önerileri ve güncel eşikle yeniden yazar."""
     t = st.DURUM.get("tahmin")
-    if not t:
+    if not t or not tahmin_aktif_modele_ait():
         return 0
     ayar = ayarlar_oku()
     esik, nc, kume = ayar["conf_on_etiket"], len(read_classes()), etiketli_kume()

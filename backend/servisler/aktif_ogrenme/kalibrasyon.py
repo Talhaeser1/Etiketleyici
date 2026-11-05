@@ -321,17 +321,6 @@ def ece_mce(skor, dogru, kutu=KUTU_SAYISI, mce_min=MCE_MIN_ORNEK):
     return {"ece": round(ece, 4), "mce": round(mce, 4), "n": int(len(skor))}
 
 
-def ozet_metin(T):
-    """Sıcaklığın insan diliyle anlamı (Model sekmesi ve Kılavuz için)."""
-    if T is None:
-        return None
-    if T > 1.15:
-        return "Model aşırı güvenliydi; güvenleri gerçek doğruluğa göre aşağı çekildi."
-    if T < 0.87:
-        return "Model çekingendi; güvenleri gerçek doğruluğa göre yukarı çekildi."
-    return "Modelin güvenleri zaten gerçek doğruluğa yakındı; çok az düzeltme gerekti."
-
-
 # ------------------------------------------------------------------ eşleştirmeden örnek çıkarma
 def ornekler(tahmin, gercek, nc, min_skor=0.05):
     """Kalibrasyon verisi: her tahmin kutusu için (güven, doğru mu, sınıf).

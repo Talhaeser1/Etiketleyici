@@ -66,8 +66,7 @@ def test_veri_klasoru_bosluk_ve_turkce_karakterle_secilir(ortam):
     assert once == sonra   # kökteki gerçek veri_klasoru.json'a dokunulmadı
 
 
-@pytest.mark.parametrize("ad", ["index.html", "takip_onizleme.html", "video_etiket.html", "video_araclari.html",
-                                "video_etiket-inline.js", "video_araclari-inline.js"])
+@pytest.mark.parametrize("ad", ["index.html", "video_araclari.html", "video_araclari-inline.js"])
 def test_api_yardimcisi_baglanti_http_ve_json_hatasini_ayirir(ad):
     s = (KOK / "frontend" / ad).read_text(encoding="utf-8")
     govde = s[s.index("async function api(url"):]

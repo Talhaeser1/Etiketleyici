@@ -20,9 +20,7 @@ import random
 import shutil
 import sys
 from pathlib import Path
-from typing import Dict, List, Tuple, Optional, Any
-
-import numpy as np
+from typing import Dict, List, Tuple
 
 from backend.utils import ortak as O
 from backend.utils.ortak import dogal_anahtar

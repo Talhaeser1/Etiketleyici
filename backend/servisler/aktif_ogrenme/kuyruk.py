@@ -19,10 +19,12 @@ def sinif_sayim(zorla=False):
     """Etiketli (ve kullanıcı onaylı) karelerdeki kutuların sınıf histogramı: {"0": 1200, "1": 95}.
     Sınıf dengesi bileşeni bunu kullanır. Etiket listesi değişmedikçe yeniden sayılmaz; değişince
     yalnızca eklenen dosyalar okunur, bütün klasör baştan taranmaz."""
+    if zorla:
+        st._ETK["zaman"] = 0.0
     kume = etiketli_kume() - model_etiket_kokleri()
     if not zorla and st._SINIF["surum"] == st._ETK["surum"] and st._SINIF.get("kume") is not None:
         return st._SINIF["sayim"]
-    eski = st._SINIF.get("kume")
+    eski = None if zorla else st._SINIF.get("kume")
     sayim = dict(st._SINIF["sayim"]) if eski is not None else {}
     if eski is None:
         eski, sayim = frozenset(), {}

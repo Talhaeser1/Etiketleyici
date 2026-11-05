@@ -1,3 +1,15 @@
+## Tek klasör düzeni sonrası
+
+- Başarılı taşımayı geri alan bir "Geri al" düğmesi (`duzen_tasima_kaydi.json`'dan).
+- `images/` + `labels/` düzenindeki veri setlerini de `<ad>_veri` altına taşıma.
+
+## SAHI (v5.15 sonrası)
+
+- Dilimli ince ayar (SF, makale Bölüm 3): veri setini parçalara bölüp etiketleri kırpan bir "SAHI eğitim verisi
+  hazırla" adımı (YOLO Dataset Oluştur'a seçenek olarak).
+- Video etiketlemede SAHI'yi isteğe bağlı tahmin yöntemi olarak sunma.
+- Doğruluk ölçümüne sınıf adı eşleştirmesi (model `names` ↔ `classes.txt`) ve mAP50.
+
 
 - Class Management: delete a non-last unused class safely (needs an explicit id-remap/relabel flow with preview + backup of label files).
 - Class Management: custom keyboard shortcuts (currently 1-9 = class order) and shortcuts for classes beyond 9.
@@ -6,3 +18,4 @@
 - Tema: tercihi sunucuda kullanıcı bazında saklama (şu an tarayıcıya özel).
 - Menü konumu "Solda": bağımsız sayfalara (.ust-menu) da uygulama.
 - Kullanılmayan static/themes/*.css ve sunucunun data-theme enjeksiyonunu (eski --theme) kaldırma kararı.
+- Ölü kod temizliği, kalanlar (KNOWN_ISSUES "Ölü kod taraması 2026-11-06"): çağrılmayan uçlar (adres değişmemeli kuralı nedeniyle karar gerekli), frontend ölü JS/CSS, IoU kopyalarının `utils/bbox`ta birleştirilmesi.

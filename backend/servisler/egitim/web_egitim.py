@@ -30,7 +30,13 @@ def ayar_hazirla(data, cfg, siniflar, egitim=False):
         d[key] = str(p)
     raw = str(d.get('cikti') or '').strip().strip('"')
     if not raw:
-        raise ValueError('Çıktı için yeni veya boş bir klasör yolu yaz.')
+        # Tek klasör düzeninde boş bırakılabilir: <kök>/<kök>_egitim/<tarih-saat> (her koşu kendi klasöründe)
+        from backend.servisler.veri.duzen import egitim_cikti_varsayilani
+        varsayilan = egitim_cikti_varsayilani(d['images'])
+        if varsayilan is None:
+            raise ValueError('Çıktı için yeni veya boş bir klasör yolu yaz. (Veri seti tek klasör düzenine '
+                             'taşınırsa boş bırakabilirsin: çıktı <veri seti>_egitim klasörüne yazılır.)')
+        raw = str(varsayilan)
     out = Path(raw).expanduser().resolve()
     for key in ('images', 'labels'):
         src = Path(d[key])
@@ -58,7 +64,7 @@ def ayar_hazirla(data, cfg, siniflar, egitim=False):
             raise ValueError('Model girdi boyutu 32’nin katı olmalı (640, 960, 1280, 1600, 1920).')
         if not str(d.get('model', '')).strip():
             raise ValueError('Eğitilecek modeli seç.')
-        from backend.servisler.veri.veri_hazirla import veri_analiz_et, bolme_yap, goruntu_adlari, veri_dogru_mu
+        from backend.servisler.veri.veri_hazirla import bolme_yap, goruntu_adlari, veri_dogru_mu
         img, lbl = Path(d['images']), Path(d['labels'])
         valid = [n for n in goruntu_adlari(img) if veri_dogru_mu(img/n, lbl/(Path(n).stem+'.txt'))[0]]
         if not all(bolme_yap(valid, oran, d['seed'])):
@@ -150,6 +156,21 @@ class WebIsler:
             return jsonify(ok=True)
 
 
+def _kayitlari_sakla(result, cfg, root):
+    """Eğitim bitince küçük kayıtları (results.csv, grafikler, rapor ...) iş klasörüne de kopyalar ("hep kayıt
+    tutulsun"): çıktı klasörü sonradan taşınsa ya da silinse eğitim geçmişi grafiklerini kaybetmez.
+    Kopyalama hatası eğitimi başarısız saymaz; yalnızca günlüğe yazılır."""
+    if not result.get('model_yolu'):
+        return
+    try:
+        from backend.servisler.egitim.egitim_gecmisi import KAYIT_KLASORU, kayitlari_kopyala
+        n = kayitlari_kopyala(Path(result['model_yolu']).parent, root / KAYIT_KLASORU,
+                              Path(cfg['cikti_klasoru']) / 'egitim_raporu.txt')
+        print(f'[Eğitim] {n} kayıt dosyası çalışma klasörüne kopyalandı: {root / KAYIT_KLASORU}', flush=True)
+    except OSError as e:
+        print(f'[Eğitim] Kayıtlar çalışma klasörüne kopyalanamadı: {e}', flush=True)
+
+
 def worker(kind, root):
     cfg = json.loads((root/'config.json').read_text(encoding='utf-8'))
     def progress(faz, yuzde, mesaj, detay=None):
@@ -169,6 +190,7 @@ def worker(kind, root):
                 raise FileNotFoundError(f'Model dosyası bulunamadı: {model}')
             from backend.servisler.egitim.egitim_pipeline import EgitimPipeline
             result = EgitimPipeline(cfg, progress).calistir()
+            _kayitlari_sakla(result, cfg, root)
         atomik_yaz(root/'sonuc.json', result)
     except BaseException as e:
         atomik_yaz(root/'sonuc.json', dict(basarili=False, hata=str(e)))

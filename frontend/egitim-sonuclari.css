@@ -28,7 +28,13 @@ body { font-size: 16px; }
 .run-toolbar label { flex:1; font-size:14px; font-weight:600; min-width:0; }
 .run-toolbar select { display:block; width:100%; margin-top:8px; }
 .run-title { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin:28px 0 10px; }
-#egitim-sonuclari .run-title h3 { font-size:28px; margin:0 0 8px; overflow-wrap:anywhere; }
+#egitim-sonuclari .run-title h3 { font-size:28px; line-height:1.2; margin:0 0 8px; overflow-wrap:anywhere; }
+/* Satır içi ad düzenleme: başlıkla aynı kutu (yazı tipi, yükseklik) — altındaki satırlar kaymaz. Alt çizgi gölgeyle
+   çizilir, kutunun boyutunu değiştirmez. */
+#egitim-sonuclari .run-title .run-ad-giris { display:block; width:100%; height:1.2em; margin:0; padding:0; border:0;
+  border-radius:0; background:transparent; color:inherit; font:inherit; line-height:inherit;
+  box-shadow:inset 0 -2px 0 var(--isaret); }
+#egitim-sonuclari .run-title .run-ad-giris::placeholder { color:var(--muted); }
 .run-title p, .run-source { color:var(--muted); font-size:14px; line-height:1.6; margin:6px 0 18px; }
 .run-status { display:inline-flex; align-items:center; padding:7px 12px; border-radius:99px; white-space:nowrap; font-size:14px; border:1px solid var(--line); }
 .run-status.complete { color:var(--pos); background:color-mix(in srgb,var(--pos) 10%,transparent); }
@@ -66,6 +72,10 @@ body { font-size: 16px; }
 .run-table-scroll small { display:block; font-size:13px; color:var(--muted); }
 .run-settings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
 .run-settings dt { color:var(--muted); font-size:14px; }.run-settings dd { margin:6px 0 0; }
+.run-toolbar-actions { display:flex; gap:8px; flex:none; }
+.run-filter { display:flex; align-items:center; gap:8px; margin:12px 0 0; font-size:14px; color:var(--muted); }
+.btn.tehlike { color:var(--neg); border-color:var(--neg); }
+.btn.tehlike:hover:not(:disabled) { background:var(--neg); color:var(--accent-ink); }
 .run-report { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.7 ui-monospace,monospace; }
 .run-artifacts { display:grid; gap:24px; }.run-artifacts figure { margin:0; }.run-artifacts img { display:block; max-width:100%; height:auto; margin-top:12px; background:white; border-radius:12px; }
 #epRapor { max-height:400px; overflow:auto; padding:16px; border:1px solid var(--line); border-radius:12px; }

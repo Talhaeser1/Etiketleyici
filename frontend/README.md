@@ -1,5 +1,14 @@
 # frontend
 
+## Videodan kare çıkar paneli
+
+Video sekmesinde tek `#kareSecimPanel`; `kare-secim.js` ve `kare-secim.css` ile altı yöntem:
+Çeşitli seç, Bulanık ele, Tekrar at, ★ Akıllı seç, Çelişenler, Az sınıf. Türkçe açıklama/öneriler,
+model ve paket yokluğunda disabled + tooltip, 100/±15/Otomatik/Hızlı/1280 varsayılanları, yüzde/ETA/İptal.
+Mevcut video `VM.video` ve `video-secildi` olayıyla paylaşılır; model değişiminde bilgi yenilenir.
+Model sayfasına video işi eklenmez. Açıklama ve kaynaklar `kilavuz.html#video-kare-secimi` ile
+[video README](../backend/servisler/video/README.md) içinde.
+
 ## Bu klasör ne için?
 Tarayıcıda çalışan arayüzün tamamı: HTML sayfaları, CSS ve JavaScript. Eskiden `static/` adını taşıyordu.
 Flask bu klasörü `static_folder` olarak sunar, ama adres yolu `static_url_path="/static"` ile aynı kaldı:
@@ -17,9 +26,24 @@ dosyalarının sunucu koduyla karışmamasını sağlar.
   ile yazılır; sütunlar pencereye değil bölüm genişliğine göre). Bu bölümler `index.html`'de `blok tek-sutun`.
 - `ortak.css`, `ortak.js` — v4.7 temel stil ve bağımsız sayfaların ortak üst menüsü (`?embed=1` ile menü gizlenir).
 - `tasarim.css`, `tasarim.js` — v5.7 tasarım sistemi: renk token'ları, bölüm rayı, giriş hareketi, sayma.
+- `model-secici.js` — tek aktif model (Paket 1): `/api/model/aktif`'i okur/yazar, `<select>` bağlar (`AktifModel.bagla`), değişince `aktif-model-degisti` olayı ve BroadcastChannel ile bütün sayfaları günceller.
+  Yanıtlar sıra numarasıyla uygulanır (yalnızca en yeni istek). Kütüphane modelinin mAP50'si "doğrulama mAP50"
+  diye yazılır (modelin kendi eğitimi), turlarınki düz "mAP50" (sabit test seti).
 - `tema.js`, `temalar.css` — dört tema (`data-gorunum`) ve menü konumu (`data-menu`); tercih tarayıcının localStorage'ında.
 - `glass-v58.css`, `experience-v58.js` — v5.8 cam yüzeyler; canlı GPU/eğitim okumaları ve çözünürlük rehberi.
-- `egitim-sonuclari.css`, `egitim-sonuclari.js` — Eğitim sonuçları paneli (gerçek epoch kayıtlarından grafik).
+- `egitim-sonuclari.css`, `egitim-sonuclari.js` — Eğitim sonuçları paneli (gerçek epoch kayıtlarından grafik) ve
+  "İncelenen eğitim" seçicisinin yanındaki iki düğme (`#runToolbarActions`): `#runRename` (başlığı `#runAd` yerinde
+  düzenler, `prompt()` yok; düzenlenirken `yukle()` detayı yeniden çizmez). Panel ölçüm kayıtlarını
+  (`olcum`) listelemez; `kutuphane_kopyasi` kayıtlarında "best.pt sil" kapalıdır
+- `index.html` tek klasör düzeni: `duzenKontrol()` sayfa açılışında bir kez `/api/veri_seti/duzen`'e bakar; eski düzende
+  `#dlgDuzen` penceresini açar (o klasör için `localStorage['duzenErtele:<kök>']` yoksa) ve Ayarlar › Veri Klasörü'ne
+  `#avkDuzen` durum satırı + "Bu klasörü yeni düzene taşı" düğmesi koyar. Etiketçi modunda çalışmaz.
+  (→ `POST /api/egitim/<id>/ad`) ve `#runWeightDelete` (→ `POST /api/egitim/<id>/agirlik/sil`).
+  Olay dinleyicileri belgeye bağlı, çünkü detay her yenilenişte yeniden yazılır. Liste yalnızca
+  `model_mevcut` kayıtları gösterir; `#runShowMissing` kutusu dosyasızları geri getirir.
+  Tuzak: `#dbKartlar` özeti bu filtreden değil, yanıttaki `ozet` alanından (bütün kayıtlar) yazılır —
+  yoksa dosyası silinmiş kayıtlarda kartlar "0 kayıt / Son eğitim Henüz yok" deyip sayfanın geri kalanıyla
+  çelişiyor.
 - `fonts/` — yerel yazı tipleri (IBM Plex Sans, Space Grotesk; SIL OFL lisansları yanında).
 - `tema-onizleme/` — Ayarlar → Tema kartlarındaki dört önizleme görseli.
 - `themes/` — v5.6 öncesi beş eski tema CSS'i. Hiçbir sayfa yüklemiyor (kod içinde `themes/` geçmiyor).

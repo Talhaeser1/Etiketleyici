@@ -1,5 +1,11 @@
 # aktif_ogrenme
 
+## Video kare seçimiyle paylaşım
+
+Yeni [video seçimi](../video/README.md) `oncelik.hesapla`, `ham_olculer`, PQ ve `eslestir` yordamlarını çağırır;
+kalibratör varsa yalnız kaydı okunur. Eksik öğretmen verisi uydurulmaz. `sinif_sayim(zorla=True)` aynı dosyada
+değişen kutuları da yeniden sayar; Az sınıf güncel onaylı veriyi kullanır. Eğitim/test/tampon kodu değişmez.
+
 ## Bu klasör ne için?
 Aktif öğrenme döngüsünün iş mantığı: hangi karenin önce etiketleneceği (öncelik), modelin güveninin kalibre
 edilmesi ve kullanıcı davranışının kaydı. Servis katmanındadır. Refactor Adım 3'te kökteki beş dosya buraya
@@ -9,7 +15,7 @@ taşındı; Adım 4'te `app.py`'den `kuyruk.py`, `test_seti.py`, `model_etiket.p
 - `oncelik.py` — öncelik puanı ve gösterimi: bileşenler (belirsizlik, titreme, kopya, sınıf dengesi, pseudo
   kalite ...), `hesapla`, `yildiz`, `nedenler`, `gosterim`, `seviye`, ağırlık okuma/yazma (`agirlik_oku/yaz`).
 - `kalibrasyon.py` — güven kalibrasyonu (Faz 4): `Sicaklik`, `Platt`, `Izotonik`, `SinifKalibratoru`,
-  `guvenilirlik`, `ece_mce`, `ozet_metin`.
+  `guvenilirlik`, `ece_mce`.
 - `davranis.py` — kullanıcı davranışı kaydı (v3.7): `Gunluk` (davranis.jsonl'e satır yazar), `kayit_olustur`,
   `kutu_farki`, `sinif_ozeti`, `csv_metni`.
 - `kuyruk.py` — öneri sırası: `rol` (test / tampon / havuz), `roller_guncelle`, `sinif_sayim`, `oncelik_agirlik`,
@@ -18,11 +24,10 @@ taşındı; Adım 4'te `app.py`'den `kuyruk.py`, `test_seti.py`, `model_etiket.p
 - `test_seti.py` — dondurulmuş test seti: `test_seti_hesapla` / `_kur` / `_uygula` / `_kontrol`, `test_onayli`,
   `basarili_turlar`, `sayimlar`, `dogrulama_ayir` (kare adından sabit doğrulama ayrımı).
 - `model_etiket.py` — modelin ön etiketleri: `model_etiketlenebilir`, `model_etiketi_yaz`, `kare_seviyeleri`,
-  `seviye_sayimlari`, `m_etiketlerini_yenile`.
+  `seviye_sayimlari`, `m_etiketlerini_yenile`. `model_etiketi_yaz` tahminlerin aktif modele ait olduğunu kendisi
+  kontrol ETMEZ: çağıran bir kez kontrol eder (`model_etiketlenebilir()` ya da `tahmin_aktif_modele_ait()`).
 - `analiz.py` — Kılavuz analizi: `analiz_durumu`, `analiz_kontrol` (işçi bitince), `_analiz_hesapla` (önbellekli).
 - `emek.py` — `davranis_kaydet` (kayıt yazılamasa da etiket kaydı başarılı), `emek_kayitlari`, `emek_ozeti`.
-- `aktif_ogrenme.py` — `oncelik_puani`, `oncelikli_sirala`. **Hiçbir yerden import edilmiyor.**
-- `hard_example.py` — `hard_example_bul`, `zor_ornekleri_kaydet`. **Hiçbir yerden import edilmiyor.**
 - `__init__.py` — paket işareti.
 
 ## Buraya ne girer, ne girmez?
@@ -45,4 +50,4 @@ Kullananları: `api/`, `servisler/egitim/tur.py`, `veri/veri_seti.py`, `etiketle
 
 ## İleride yapılabilecekler
 - `davranis.py` ve `oncelik.py` (ağırlık dosyası) kendi okuma/yazmalarını yapar; ileride `depolama/`'ya ayrılabilir.
-- `aktif_ogrenme.py` ve `hard_example.py` kullanılmıyor; kullanıcı karar vermeli.
+- Kullanılmayan `aktif_ogrenme.py` ve `hard_example.py` 2026-11-06 ölü kod temizliğinde silindi.

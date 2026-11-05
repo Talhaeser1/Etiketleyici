@@ -14,6 +14,7 @@ from backend.servisler.ayarlar import ayarlar_oku
 from backend.servisler.egitim import egitim_gecmisi as EGECMISI
 from backend.servisler.egitim.tur import egitim_kayitlari, veri_bolumu
 from backend.servisler.kalite.saglik import dataset_saglik
+from backend.servisler.veri import duzen as DUZEN
 from backend.servisler.veri.veri_seti import _veri_goruntuleri_kontrol, veri_seti_yukle
 from backend.utils.pencere import _klasor_penceresi
 
@@ -88,7 +89,7 @@ def api_veri_seti_sec():
             kok = yol or images_yol
             if not kok:
                 return jsonify(error="Önce klasör seç."), 400
-            kok_p = Path(kok).expanduser()
+            kok_p = DUZEN.veri_klasoru_coz(Path(kok).expanduser())   # tek klasör düzeni: kök -> <kök>_veri
             if not kok_p.is_dir():
                 return jsonify(error=f"Klasör bulunamadı: {kok}"), 400
             img_dir = kok_p / "images"
@@ -102,7 +103,7 @@ def api_veri_seti_sec():
             kok = yol or images_yol
             if not kok:
                 return jsonify(error="Önce klasör seç."), 400
-            kok_p = Path(kok).expanduser()
+            kok_p = DUZEN.veri_klasoru_coz(Path(kok).expanduser())   # tek klasör düzeni: kök -> <kök>_veri
             if not kok_p.is_dir():
                 return jsonify(error=f"Klasör bulunamadı: {kok}"), 400
             _veri_goruntuleri_kontrol(kok_p)
@@ -136,6 +137,51 @@ def api_veri_seti_sec():
     # PAKET 1: seçim kalıcı olarak kaydedilir (program kapansa da kalır)
     veri_klasoru_kaydet(st.CFG["images"], st.CFG["labels"], mod or None)
     return jsonify(ok=True, configured=True, mod=st.CFG.get("veri_modu", "ayni"), **info)
+
+
+def _duzen_plani():
+    """Yüklü veri setinin klasör düzeni planı (servisler/veri/duzen.py). Veri seti yoksa None."""
+    if not st.CFG.get("configured") or not st.CFG.get("images"):
+        return None
+    images, labels = Path(st.CFG["images"]), Path(st.CFG["labels"])
+    kok = DUZEN.proje_koku(images) or images
+    return DUZEN.plan(kok, images, labels)
+
+
+@bp.get("/api/veri_seti/duzen")
+def api_veri_seti_duzen():
+    """Tek klasör düzeni: yüklü veri seti yeni düzende mi, değilse taşıma planı (hiçbir şeye dokunmaz)."""
+    p = _duzen_plani()
+    return jsonify(p if p else {"durum": "yok", "tasinabilir": False})
+
+
+@bp.post("/api/veri_seti/duzen/tasi")
+def api_veri_seti_duzen_tasi():
+    """Yüklü düz veri setini yeni düzene taşır: <kök>/<kök>_veri + <kök>/<kök>_calisma, eski yollar düzeltilir.
+
+    Yalnızca şu an yüklü veri seti taşınır; herhangi bir iş sürerken reddedilir. Taşıma ve yeniden yükleme
+    st.KILIT altında yapılır: arka plan izleyicisi arada eski çalışma klasörüne yazamaz."""
+    v = request.get_json(silent=True) or {}
+    p = _duzen_plani()
+    if not p:
+        return jsonify(error="Önce bir veri klasörü seç."), 400
+    if str(v.get("yol") or "") and Path(v["yol"]).resolve() != Path(p["kok"]).resolve():
+        return jsonify(error="Yalnızca şu an kullanılan veri klasörü taşınabilir."), 400
+    with st.SAHI_KILIT:
+        sahi = st.SAHI_IS.get("calisiyor")
+    mesgul = gpu_mesgul() or (WEB_ISLER.active("dataset") and "Veri hazırlama") or (sahi and "SAHI analizi")
+    if mesgul:
+        return jsonify(error=f"{mesgul} sürüyor; taşıma için bitmesini bekle."), 409
+    try:
+        with st.KILIT:
+            sonuc = DUZEN.uygula(p["kok"])
+            info = veri_seti_yukle(sonuc["veri"], sonuc["veri"], mesgul=gpu_mesgul)
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
+    except OSError as e:
+        return jsonify(error=str(e)), 409
+    veri_klasoru_kaydet(st.CFG["images"], st.CFG["labels"], "ayni")
+    return jsonify(ok=True, **sonuc, toplam=info.get("toplam"))
 
 
 @bp.get("/api/dataset/saglik")

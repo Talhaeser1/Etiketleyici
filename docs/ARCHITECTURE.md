@@ -1,3 +1,12 @@
+## v5.15 — Tek klasör düzeni
+
+- `backend/servisler/veri/duzen.py` (yalnızca standart kütüphane): `proje_koku`, `veri_klasoru_coz`, `proje_calisma`,
+  `egitim_cikti_varsayilani`, `plan` (dokunmaz), `uygula` (taşır + `yollari_duzelt` + geri alma). Kilit, iş kontrolü ve
+  yeniden yükleme API katmanında (`api/veri_seti.py`, `st.KILIT` altında).
+- Çalışma klasörü türetme: yeni düzende `<kök>/<kök>_calisma`, değilse eski kural (`<etiketler>_calisma` kardeş).
+- `egitim_gecmisi`: `kayitlari_kopyala` (`web_egitim` işçisi eğitim bitince çağırır), `_kayit` çıktı klasöründe
+  kayıt yoksa `<iş>/kayit/`'a düşer; `egitim_tasimalari.json` {kayıt: yeni best.pt} taşınan eğitimi bağlar.
+
 ## Refactor Adım 6 — HTTP katmanı
 
 - `backend/api/`: sayfalar, etiketleme, davranis, ekip, siniflar, aktif_ogrenme, egitim, egitim_pipeline, modeller, video,
@@ -35,7 +44,7 @@
 - `app.py` modül kısaltmalarını korur (`from backend.servisler.ekip import etiketci as E` ...); gövdesi değişmedi.
 - `AGIRLIK_KLASORU` `backend/cekirdek/config.py`'de; `ortak.yerel_model(model, klasor)` klasörü parametre olarak alır (utils proje modülü import etmez).
 - İşçiler `cekirdek.durum` ve `api` import etmez (denetlendi); `servisler` → `isciler` sabit/fonksiyon kullanımı plan kuralına uygun.
-- `core/` klasöründe yalnızca `__init__.py` kaldı (silinmedi).
+- `core/` klasöründe yalnızca `__init__.py` kalmıştı; 2026-11-06 ölü kod temizliğinde silindi.
 
 ## Refactor Adım 2 — backend/ iskeleti ve çekirdek
 
@@ -82,3 +91,16 @@ Note: the XAI module is drawn dashed because no XAI code exists in the repo yet.
 
 
 - v5.8: `web_egitim.py` Flask route'larını kaydeder; `veri_hazirla.py` ve `egitim_pipeline.py` ayrı işçi sürecinde çalışır. İş konfigurasyonu, ilerleme, sonuç ve günlük seçili veri setinin `calisma/web_isler/` altında saklanır. `static/*-inline.js` önceki video araçlarının markup/olaylarını iframe kullanmadan Shadow DOM içinde izole eder.
+
+- v5.15: SAHI = `servisler/model/sahi_engine.py` (parçalama, toplu tahmin, NMS/NMM birleştirme) +
+  `sahi_degerlendirme.py` (etiket bulma/okuma, TP/FP/FN eşleştirme; proje modülü import etmez) +
+  `sahi_is.py` (arka plan işi, rapor/CSV, önizleme çizimi). Görüntü bazlı kutular `st.SAHI_IS["kutular"]`'da
+  durur ve `/api/sahi/durum` yanıtına konmaz; `/api/sahi/onizleme` tek görüntüyü çizer.
+# Video kare seçimi eklentisi
+
+Yeni dört API ucu, mevcut `st.VE` süreç yuvasını kullanır. İş dosyası model/video/proje/ayarları sabitler;
+işçi Flask veya sunucu durumu import etmez. Saf numpy seçimi, isteğe bağlı model adaptörleri ve disk cache'i
+ayrı modüllerdedir. `video_etiket.kare_kaydedici` iki akış tarafından paylaşılır; kopya kayıt uygulaması yoktur.
+`video_etiket_kayit_al` yeni işlerde test/mevcut kareleri aktarımda yeniden kontrol eder. Eğitim/test seçimi
+ve kalibrasyon koduna değişiklik yapılmaz. Ayrıntı: [video README](../backend/servisler/video/README.md).
+

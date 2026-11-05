@@ -25,6 +25,8 @@ from backend.servisler.aktif_ogrenme.test_seti import (basarili_turlar, dogrulam
                                                        test_seti_kontrol)
 from backend.servisler.ayarlar import ayar_yaz_tek, ayarlar_oku, durum_yaz
 from backend.servisler.egitim import egitim_gecmisi as EGECMISI
+from backend.servisler.model import aktif as AKTIF
+from backend.servisler.model import model_kutuphane as MK
 from backend.servisler.veri.ice_aktar import xml_iceri_aktar
 from backend.servisler.video.etiketle_is import video_etiket_kontrol
 from backend.servisler.video.video_is import video_kontrol
@@ -41,7 +43,26 @@ def sinif_say_liste(adlar):
 
 
 def egitim_baslangici(ayar, siniflar):
-    """Seçili model ve sınıf sırasıyla uyumlu son eğitilmiş ağırlığı bul."""
+    """Turun başlangıç ağırlığı: önce kullanıcının seçtiği aktif model, yoksa uyumlu son eğitilmiş ağırlık.
+
+    v5.12: kullanıcı aktif model olarak eğitilmiş bir model (tur ya da dışarıdan eklenen) seçtiyse tur
+    koşulsuz ondan devam eder; aşağıdaki uyumluluk araması yalnızca HİÇ seçim yapılmamışken çalışır.
+    Hazır ağırlıklar ayarlar.model üzerinden geldiği için o yol değişmez."""
+    okunan = AKTIF.oku()   # /api/durum her saniye buradan geçer: model listesi bir kez çıkarılır
+    _, aktif_uyari = okunan
+    if aktif_uyari:
+        return {'agirlik': None, 'egitilmis': False, 'kaynak': 'Aktif model', 'neden': aktif_uyari}
+    secili = AKTIF.egitim_agirligi(siniflar, okunan)
+    if secili:
+        # Tam kare/parçalı bilgisi modelin kendi kaydından gelir. Eskiden genişlikten çıkarılıyordu
+        # (tam_kare = genislik > 0); ön küçültmesiz tam kare modeller (Eğitim Pipeline'ın best.pt'si) bu yüzden
+        # 640 px parçalarla ölçülüyor ve etiket öneriyordu: nesneler eğitimdekinden ~6 kat büyük görünüyor,
+        # çim insan sanılıyor, gerçek insanlar kaçıyordu (mAP50 0,95 -> 0,51).
+        tam = bool(secili.get('tam_kare', secili.get('genislik')))
+        return {'agirlik': secili['yol'], 'egitilmis': True, 'kaynak': f"Aktif model: {secili['ad']}", 'ad': secili['ad'],
+                'tam_kare': tam, 'imgsz': int(secili.get('imgsz') or (640 if tam else ayar['parca'])),
+                'genislik': int(secili.get('genislik') or 0) if tam else 0, 'sinif_uyari': secili.get('sinif_uyari')}
+
     def uyumlu(model, names):
         if isinstance(names, dict):
             try:
@@ -70,6 +91,40 @@ def egitim_baslangici(ayar, siniflar):
                 'tam_kare': False, 'imgsz': ayar['parca'], 'genislik': 0}
     return {'agirlik': ayar['model'], 'egitilmis': False, 'kaynak': 'Başlangıç modeli',
             'neden': 'Seçili model ve sınıf sırasıyla uyumlu, dosyası mevcut bir tamamlanmış eğitim bulunamadı.'}
+
+
+OLCUM_SURUMU = 2   # ölçüm turu kaydı düzeltilmiş (v5.13+) tam kare/parçalı kararıyla açıldı; bkz. gecersiz_olcumleri_isaretle
+GECERSIZ_MESAJ = ("Geçersiz ölçüm: tam kare eğitilmiş model 640 px parçalarla ölçüldü (v5.12 hatası, v5.13'te "
+                  "düzeltildi). Bu sayılar modelin gerçek başarısı değil. 'Eğitmeden etiket öner'i yeniden çalıştır.")
+
+
+def gecersiz_olcumleri_isaretle():
+    """v5.13 göçü: v5.12 hatasıyla PARÇALI ölçülmüş tam kare modellerin ölçüm turlarını 'gecersiz' yapar.
+
+    Ölçüt tahmine dayanmaz: turun içine kopyalanan ağırlığın (egitim_dis/weights/best.pt) içerik özeti, model
+    kütüphanesindeki bir modelin kimliğiyle aynıysa ve o model tam kareyse, tur ise parçalı ölçülmüşse ölçüm
+    yanlış modla yapılmıştır. Dosyalar silinmez; yalnızca durum 'tamam' -> 'gecersiz' olur, böylece
+    "son model", öğrenme eğrisi, iyileştirme analizi ve "tamamlanan eğitim" sayısı bu turları kullanmaz.
+    Döner: işaretlenen tur sayısı."""
+    # Damgalı (OLCUM_SURUMU) turlar düzeltilmiş kodla açıldı: parçalıysa kullanıcı bunu bilerek seçmiştir
+    # (Model › Dışarıdan model ekle › "Parçalı"). Eskiden onlar da her açılışta yeniden geçersiz sayılıyordu.
+    adaylar = [t for t in st.DURUM.get("turlar", [])
+               if t.get("dis") and not t["dis"].get("tam_kare") and t.get("durum") == "tamam"
+               and "olcum_surumu" not in t["dis"]]
+    if not adaylar:
+        return 0
+    kutup = {m["kimlik"]: m for m in MK.listele(calisma("modeller"))}
+    say = 0
+    for t in adaylar:
+        try:
+            pt = calisma("turlar", f"tur_{int(t['tur']):03d}", "egitim_dis", "weights", "best.pt")
+            m = kutup.get(MK._ozet_sha(pt)) if pt.is_file() else None
+        except (OSError, ValueError, TypeError):
+            continue
+        if m and m.get("tam_kare", True):
+            t["durum"], t["mesaj"] = "gecersiz", GECERSIZ_MESAJ
+            say += 1
+    return say
 
 
 def tur_baslat(manuel, dis=None):
@@ -103,8 +158,13 @@ def tur_baslat(manuel, dis=None):
     tahmin = [a for a in havuz if Path(a).stem not in kume]
 
     baslangic = egitim_baslangici(ayar, siniflar)
+    # Eğitimsiz ölçümde başlangıç ağırlığı kullanılmaz (aşağıda ölçülecek modelle değiştirilir); bayat bir seçim
+    # kaydı (silinmiş model) yeni modeli ölçmeyi engellememeli: kullanıcıya tekrar seçecek geçerli model veren iş bu.
+    if baslangic['agirlik'] is None and not dis:
+        return False, baslangic['neden']
     sicak = baslangic['egitilmis']
-    agirlik = O.yerel_model(baslangic['agirlik'], AGIRLIK_KLASORU)   # düz "yolo11n.pt" -> weights/ altındaki dosya (varsa)
+    # düz "yolo11n.pt" -> weights/ altındaki dosya (varsa)
+    agirlik = O.yerel_model(baslangic['agirlik'], AGIRLIK_KLASORU) if baslangic['agirlik'] else None
     epochs = ayar["tur_epoch"] if sicak else ayar["ilk_epoch"]
 
     tur = int(st.DURUM.get("sonraki_tur", 1))
@@ -160,11 +220,11 @@ def tur_baslat(manuel, dis=None):
         "veri": veri,
         "tur": tur, "durum": "calisiyor", "baslangic": time.time(), "etiketli": len(etiketli),
         "egitim_kare": len(egitim), "dogrulama_kare": len(dogrulama), "test_kare": len(test), "kutu": kutu,
-        "epochs": epochs, "model": f"dış: {dis['ad']}" if dis else ayar["model"], "sicak": sicak, "secim": ayar["secim"],
+        "epochs": epochs, "model": f"Eğitimsiz ölçüm: {dis['ad']}" if dis else ayar["model"], "sicak": sicak, "secim": ayar["secim"],
         "baslangic_agirlik": agirlik, "baslangic_kaynagi": baslangic['kaynak'],
-        "parca": ayar["parca"], "tetik": "dış model" if dis else ("elle" if manuel else "otomatik"),
+        "parca": ayar["parca"], "tetik": "eğitimsiz ölçüm" if dis else ("elle" if manuel else "otomatik"),
         **({"dis": {"ad": dis["ad"], "tam_kare": bool(dis.get("tam_kare", True)), "imgsz": int(dis.get("imgsz", 640)),
-                    "genislik": int(dis.get("genislik") or 0)}} if dis else {}),
+                    "genislik": int(dis.get("genislik") or 0), "olcum_surumu": OLCUM_SURUMU}} if dis else {}),
     })
     st.DURUM["son_baslangic_etiketli"] = len(etiketli)
     st.DURUM["aktif_is"] = {"tur": tur}
@@ -197,6 +257,7 @@ def tur_sonucunu_isle(tur, sonuc):
         st.DURUM["son_basarili"] = {"tur": tur, "agirlik": sonuc["agirlik"], "model": kayit.get("model"),
                                  "siniflar": read_classes(), "parca": kayit.get("parca")}
         st.DURUM["tahmin"] = {"tur": tur, "dizin": str(tdir / "tahmin")}
+        _aktif_modeli_ilerlet(tur, kayit)   # m_etiketlerini_yenile() aktif modele bakar: önce bu
         kareler = (O.json_oku(tdir / "tahmin" / "ozet.json", {}) or {}).get("kareler", {})
         k = math.ceil(ayar["denetim_orani"] * ayar["tur_buyuklugu"]) if ayar["denetim_orani"] > 0 else 0
         aday = O.dogal_sirala(kareler)
@@ -218,6 +279,12 @@ def tur_sonucunu_isle(tur, sonuc):
         print(f"[Eğitim] Tur {tur} bitti. mAP50={kayit['map50']}")
     else:
         st.DURUM["oto_beklet"] = "iptal" if kayit["durum"] == "iptal" else "hata"
+        # "Sonraki eğitime N kare kaldı" tur BAŞLARKEN sıfırlanıyordu; iptal/hata olan tur model üretmediği hâlde
+        # sayacı kendi başlangıcına çekiyordu (ör. tur 6: 841 kare, iptal edilen tur 7: 898 -> "53 kaldı", oysa
+        # eşik çoktan dolmuştu). Sayaç son başarılı turun başladığı yerden sayar. Otomatik eğitim zaten
+        # oto_beklet ile beklediği için bu kendiliğinden yeni tur başlatmaz.
+        onceki = basarili_turlar()
+        st.DURUM["son_baslangic_etiketli"] = onceki[-1].get("etiketli", 0) if onceki else 0
         son = []
         try:
             son = (tdir / "log.txt").read_text(encoding="utf-8", errors="replace").splitlines()[-25:]
@@ -227,6 +294,22 @@ def tur_sonucunu_isle(tur, sonuc):
         print(f"[Eğitim] Tur {tur}: {kayit['durum']} - {kayit.get('mesaj')}")
     st.DURUM["aktif_is"] = None
     durum_yaz()
+
+
+def _aktif_modeli_ilerlet(tur, kayit):
+    """Eğitim turu bitince, açık bir model seçimi varsa aktif model o turun best.pt'sine geçer.
+
+    Tur aktif modelden devam ederek eğitildi ve yeni öneriler (tahmin/) bu turun ağırlığından çıktı. Seçim eski
+    ağırlıkta kalınca tahmin_aktif_modele_ait() hep False dönüyor, model ön-etiketlemesi ve M etiketlerinin
+    yenilenmesi sessizce duruyor, sonraki tur da yeni modelden değil yine eskisinden başlıyordu. Seçim kaydı
+    yoksa oku() zaten en yeni tura düşer; ona dokunulmaz. Eğitimsiz ölçüm turu yeni model üretmez: seçim kalır."""
+    if kayit.get("dis") or not AKTIF.acik_secim():
+        return
+    try:
+        AKTIF.sec("tur", tur)
+        print(f"[Eğitim] Aktif model tur {tur}'e geçti.")
+    except ValueError as e:
+        print(f"[Eğitim] Aktif model tur {tur}'e geçirilemedi: {e}")
 
 
 def log_son_satirlar(tur, n=15):

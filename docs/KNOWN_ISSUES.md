@@ -1,8 +1,72 @@
+## Tek klasör düzeni (v5.15)
+
+- Yalnızca düz klasörler taşınır (resimler + etiketler aynı klasörde). `images/` + `labels/` düzeni ve ayrı etiket
+  klasörü (`veriseti_labels` gibi) taşınmaz; olduğu gibi çalışır.
+- Eski Pipeline çıktıları (ör. `Surumler\testt3_yolo_train`, `testt1`) taşınmaz; "Geçmiş eğitimi bul" ile bağlanır.
+- Taşıma geri alma yalnızca hata anında otomatiktir; başarılı taşımayı geri almak için ayrı bir düğme yok
+  (`duzen_tasima_kaydi.json` neyin nereye gittiğini yazar).
+- Kökte hem doğrudan resimler hem `<ad>_veri` klasörü varsa durum "karışık" sayılır: kullanılan veri `<ad>_veri`'dir,
+  taşıma yapılmaz, Ayarlar'da uyarı görünür.
+
+## Eğitim Pipeline çıktısı taşınınca
+
+- Pipeline eğitiminin `best.pt`'si ve grafikleri, çalışma klasörünün dışındaki çıktı klasöründe durur (ör.
+  `…\testt1\models\yolo11m_…`). O klasör taşınınca kayıt dosyasız görünür; tur ağırlıklarındaki gibi otomatik
+  bulunamaz, çünkü uygulama yeni yeri bilemez. Çözüm: Eğitim › "Geçmiş eğitimi bul" alanına yeni çıktı kökünü
+  (ör. `…\Projeler\YOLOVeri\Surumler\testt1`) bir kez yaz. Eski dosyasız kayıt listede gizli kalır.
+
+## v5.15 SAHI
+
+- Görüntü bazlı önizlemenin kutuları `<çalışma>/sahi_onizleme/*.jsonl`'e yazılır; bellekte yalnızca satır
+  ofsetleri kalır. Ofsetler sunucu belleğinde olduğu için sunucu yeniden başlarsa ya da yeni analiz başlarsa
+  önizleme kaybolur (dosya yeni analizde silinir). Görüntü ya da JSONL taşınır/silinirse önizleme 410 döner.
+- Doğruluk ölçümü sınıf kimliklerini olduğu gibi karşılaştırır: modelin sınıf sırası etiketlerinkiyle aynı
+  değilse (ör. COCO `yolo11n.pt` ile kendi etiketlerin) bütün tahminler yanlış alarm görünür.
+- Boyut grupları COCO eşikleriyle (32², 96² px, orijinal görüntüde) hesaplanır; 4K görüntüde nesnelerin çoğu
+  "küçük" grubuna düşer.
+- Seçenekler kapalıyken (varsayılan) parça kenarında kesilen nesne hâlâ iki kutu sayılabilir; bu, sonuçlar
+  değişmesin diye bilinçli korundu. "Önerilen birleştirme ayarları" bunu giderir.
+
+## Paket 3 (tek best.pt) sırasında kalanlar
+
+- **Görsel kontrol yapılmadı:** Video Merkezi'ne taşınan "YOLO Dataset Oluştur" bölümünün ekrandaki görünümü
+  tarayıcıda doğrulanmadı (Chrome eklentisi oturumda bağlı değildi). Etiket dengesi ve id'ler testle doğrulandı,
+  yerleşim gözle kontrol edilmeli.
+- **Sınıf uyuşmazlığı artık engel değil, uyarı:** kullanıcı sınıf listesi tutmayan bir modeli seçerse eğitim o
+  modelden başlar ve yalnızca `sinif_uyari` yazılır. Bu bilinçli bir seçim (kullanıcının seçimi her yerde geçerli
+  olsun istendi), ama yanlış sınıf sırasıyla eğitilen tur bozuk ölçüm üretebilir. Tur ağırlıklarının sınıf listesi
+  kayıtlı olmadığı için onlarda uyarı hiç üretilemiyor; `st.DURUM["turlar"]` kayıtlarına `siniflar` eklenirse
+  üretilebilir.
+- **Ağırlık silme geri alınamaz** ve yedek almaz: dosya doğrudan `unlink` edilir (çöp kutusuna gitmez). Onay
+  penceresi bunu yazıyor; isteniyorsa `<çalışma>/silinen_agirliklar/` altına taşıma biçimine çevrilebilir.
+
+## Paket 1 sırasında fark edildi (önceden var, düzeltilmedi)
+
+- `python testler/duman_testi.py` proje kökündeki `veri_klasoru.json`'u geçici klasörüyle **üzerine yazıyor**:
+  duman testi gerçek sunucuyu `--images <geçici>` ile başlatıyor, `run.py` de seçimi kalıcı kaydediyor. Testten sonra
+  uygulama boş bir klasörle açılıyor; kullanıcının veri klasörü elle (ya da `git checkout -- veri_klasoru.json` ile)
+  geri alınmalı. Çözüm: duman testine `VERI_KLASORU_DOSYASI`'nı geçici dosyaya yönlendiren bir ortam değişkeni
+  (test_yol_istekleri.py'deki gibi) eklenmeli.
+- Eğitim Pipeline'daki model listesi artık yalnızca **indirilmiş** hazır ağırlıkları gösteriyor (Paket 1: "sadece
+  diskte var olan modeller"). Önce indirilmemiş bir YOLO modeli de seçilebiliyor ve Ultralytics onu eğitim sırasında
+  indiriyordu. İndirme Model sekmesindeki "Hazır YOLO modelleri" listesinden yapılıyor; Paket 6'da bu akış birleşecek.
+
 ## Refactor sonrası fark edildi (önceden var, düzeltilmedi)
 
 - Veri kaynağı değiştirildikten hemen sonra konsolda `TypeError: Cannot read properties of undefined (reading 'labeled')`
   (`kategori()` ← `gorunumBilgi()`): `S.images` yeni veri setine geçtiği anda `S.order` bir an eski setin sıralarını
   tutuyor. İşlem başarıyla tamamlanır; refactor öncesi kodda da aynı (taban kodla tarayıcıda denendi).
+
+## Ölü kod taraması (2026-11-06)
+
+Temizlenenler CHANGELOG'da ("Ölü kod temizliği"); `/api/surum` 404'ü düzeltildi (BUG_HISTORY). Kalanlar:
+
+- **Şüpheli hata:** `frontend/ortak.js:33` `data-aktif="/kilavuz"` ile `'kilavuz'` karşılaştırılıyor; `aria-current` hiç işaretlenmiyor.
+- `isciler/takip_onizleme.py` artık yalnız testten başlatılıyor (uygulama sadece `VideoYazici`'yı kullanıyor); testleri olduğu için silinmedi.
+- Çağıranı olmayan uçlar: `/api/modeller/ekle`, `/api/modeller/sil`, `/api/sahi_oneri`, `/api/video/bilgi`, `/api/video/iptal`, `/api/video_etiket/bilgi`, `/api/video_etiket/geri_al` (şüpheli: `/api/davranis_ozet`, `/api/etiketci_ben`).
+- `EgitimPipeline.iptal_et` hiç çağrılmıyor; `_iptal_kontrol` bu yüzden hiç tetiklenmez (iptal tasarımı kararı bekliyor).
+- Frontend: `islem.js` hiçbir sayfada yüklenmiyor (ve git'te değil); `tasarim.js` `MOD_UYGULA`, `gomuluKur`; `ortak.js` `GOMULU`/`anaSayfa`/`YOL_SEKME` dalları; kullanılmayan CSS (`ortak.css` `.gitler`, `.git-ust`, `.sayfa-govde`; `index.html` `#hint`, `.tabs`; `glass-v58.css` `#videoTaramaIcerik`; `arac-gomulu.css` `.lejant`, `#serit` — testle korunuyor).
+- Tekrarlanan yardımcı: IoU 4 kopya (`utils/bbox._iou`, `ekip/etiketci._iou`, `isciler/video_etiket.iou`, `isciler/takip_onizleme.iou`); `egitim_gecmisi._json_yaz` `ortak.json_yaz` ile aynı işi yapıyor (Windows yeniden denemesi yok).
 
 ## Refactor Adım 4'te fark edildi (önceden var, düzeltilmedi)
 
@@ -16,7 +80,7 @@
 
 ## Refactor Adım 3'te fark edildi (önceden var, düzeltilmedi)
 
-- **Hiçbir yerden import edilmeyen modüller** (kullanılmayan kod olabilir; taşındı, silinmedi): `servisler/kalite/etiket_kalite.py`, `servisler/kalite/istatistik.py`, `servisler/aktif_ogrenme/aktif_ogrenme.py`, `servisler/aktif_ogrenme/hard_example.py`, `servisler/veri/dataset_islemleri.py`, `servisler/egitim/egitim_iyilestirme.py` (ve yalnızca onun kullandığı `servisler/model/model_analiz.py`), `utils/logger.py`. Eski raporlarda adı geçen bazı uçlar (ör. `/api/etiket_istatistik`) bugünkü URL haritasında yok.
+- ~~**Hiçbir yerden import edilmeyen modüller**~~ — 2026-11-06'da silindi (CHANGELOG): `servisler/kalite/etiket_kalite.py`, `servisler/kalite/istatistik.py`, `servisler/aktif_ogrenme/aktif_ogrenme.py`, `servisler/aktif_ogrenme/hard_example.py`, `servisler/veri/dataset_islemleri.py`, `servisler/egitim/egitim_iyilestirme.py` (ve yalnızca onun kullandığı `servisler/model/model_analiz.py`), `utils/logger.py`. Eski raporlarda adı geçen bazı uçlar (ör. `/api/etiket_istatistik`) bugünkü URL haritasında yok.
 - **pytest sırasında arada bir arka plan iş parçacığı uyarısı**: bir test `veri_seti_yukle()` ile izleyici iş parçacığını başlatıyor; sonraki testler `CFG`'yi varsayılana döndürünce iş parçacığı `<proje>/calisma/durum.json` yazmaya çalışıp `FileNotFoundError` basıyor (klasör yok). Zamanlamaya bağlı; test sonuçlarını etkilemiyor (165 passed).
 - `egitim_pipeline` ↔ `web_egitim` karşılıklı import ediyor (ikisi de fonksiyon içinde, refactor öncesinden).
 
@@ -51,3 +115,10 @@ Eski eğitimde results.csv/grafik_verisi.json saklanmadıysa epoch eğrisi üret
 
 - Web pipeline iş durumu sunucu belleğinde tutulur; sunucu yeniden başlarsa eski işin tarayıcıda canlı durumu geri yüklenmez. Çıktı/iş günlüğü çalışma klasöründe kalır.
 - Gerçek GPU eğitimi ve 4K VRAM sınırları, kullanıcının kendi CUDA ortamında doğrulanmalıdır.
+## Videodan kare çıkar — doğrulama sınırları
+
+- Gerçek DINOv2/CLIP ağırlıkları, FAISS ve RTX üzerinde GPU yolu bu oturumda denenmedi; sahte model/CPU hook testleri geçti. İsteğe bağlı paket veya ilk ağırlık indirmesi yoksa ilgili yöntem kullanılamaz.
+- 224 px sahne vektörleri küçük nesne çeşitliliğini garanti etmez. IoU tutarlılığı hızlı kamera hareketinde yanlış çelişki verebilir.
+- Yakınlık/test koruması veya aynı vektörler nedeniyle istenenden az kare seçilebilir. İptal tamamlanmış kayıtları geri silmez; model indirme/kümeleme sırasında gecikebilir.
+- Eğitim bilgisi bilinmeyen modelde otomatik SAHI kapalı kalır ve uyarı gösterilir. Farklı donanım/paket sürümleri arasında bit düzeyinde tekrar üretim garanti edilmez.
+

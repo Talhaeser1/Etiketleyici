@@ -1,3 +1,193 @@
+## Menüde sürüm hiç görünmüyordu: `/api/surum` her sayfa açılışında 404 (2026-11-06)
+
+- **Belirti:** Bağımsız sayfaların üst menüsündeki sürüm alanı (`#menuSurum`) hep boştu.
+- **Neden:** `/api/surum` ucu `api/takip.py` içindeydi; takip önizlemesi kaldırılırken dosya bütünüyle silindi ve uç
+  da gitti. `frontend/ortak.js` her açılışta bu ucu çağırmaya devam etti; 404 `.catch(() => {})` ile yutulduğu için
+  hata görünmedi.
+- **Düzeltme:** Uç `api/sayfalar.py`'ye geri kondu (aynı adres, aynı `surum`/`kod_klasoru` alanları; takip işçisinin
+  yolu artık yok).
+- **Test:** `test_v514_tek_video_etiketleme.py::test_surum_ucu_takip_ile_birlikte_kaybolmadi`.
+
+## Kendi best.pt'm "kayboldu", listede "Tur 6", "dış", "Eğitimsiz ölçüm" çıkıyor (v5.15)
+
+- **Belirti:** Aktif model "yolo11m_1793171688/best.pt (dışarıdan)" iken bir gün "Tur 6 · yolo11m_1793171688/best.pt"
+  oldu; kullanıcı kendi eğittiği modeli bulamadı. Listelerde "dış: …", "Eğitimsiz ölçüm: …", "(dışarıdan)" görünüyordu.
+- **Neden:** Model kaybolmadı. "Eğitmeden etiket öner" modeli eğitmeden ölçer ve bunun için best.pt'nin birebir
+  kopyasını `turlar/tur_N/egitim_dis/weights/` altına koyar. Bu kopya model listesine ikinci bir satır ("Tur 6 · …")
+  olarak giriyordu; aynı dosya (sha256 özeti 10c40f1840519c06: Pipeline çıktısı, kütüphane kopyası ve tur 6 kopyası)
+  iki satırda göründü, seçim 01:25'te listeden "Tur 6" satırına geçince ad değişti. "dış: X" eski sürümün ölçüm
+  turu adıydı (durum.json'da kaldı); "(dışarıdan)" kütüphane modellerinin etiketiydi, oysa bu model uygulamanın
+  kendi Pipeline'ında eğitilmişti.
+- **Düzeltme:** `aktif._olcum_kopyalarini_birlestir`: ölçüm turunun kopyası bir kütüphane modeliyle içerik ve tahmin
+  ayarları (tam kare, imgsz, ön küçültme) bakımından aynıysa tek satırda gösterilir; mAP uygulamanın sabit test
+  setindeki ölçümüdür (`olcum: "test"`). Eski "Tur N" seçimi o satıra çözülür (`_bul`, `birlesen_turlar`); ayarlar
+  farklıysa iki satır ayrı kalır. Kütüphane etiketi "kütüphane", grubu "Model kütüphanesi". Eğitim geçmişinde eski
+  "dış: X" adı "Eğitimsiz ölçüm: X" gösterilir (durum.json'a dokunulmaz). Dosya özeti tek önbellekli yardımcıda:
+  `utils/ortak.dosya_ozeti` (model_etiket'teki kopya kaldırıldı). Hiçbir dosya silinmedi ya da taşınmadı.
+- **Test:** `test_v515_hata_taramasi.py` (+4).
+
+## Eğitim geçmişi kendi eğitimini ("kendiPT") göstermiyor, yerine 25 sn'lik bir ölçümü açıyordu (v5.15)
+
+- **Belirti:** "Son eğitim: kendiPT" kartta yazıyor ama listede yok; "İncelenen eğitim" olarak "Eğitimsiz ölçüm:
+  yolo11m_1793171688/best.pt · Tamamlandı · Toplam işlem süresi 0 dk 25 sn" açılıyordu.
+- **Neden 1:** Liste yalnızca best.pt'si diskte duran kayıtları gösteriyor. kendiPT (pipeline_1793167058888988600)
+  modeli `Downloads\testt1\models\...\best.pt` olarak tutuyor; `testt1` taşınmış. Aynı dosyanın birebir kopyası
+  model kütüphanesinde duruyordu (meta.json `kaynak` = tam o eski yol) ama geçmiş ona bakmıyordu.
+- **Neden 2:** Dosyası duran tek kayıt, "Eğitmeden etiket öner" ölçümü (tur 6) idi. Ölçümler eğitim değildir ama
+  panel onları listeliyor ve varsayılan olarak açıyordu; 25 sn o ölçümün süresiydi.
+- **Düzeltme:** `egitim_gecmisi._kutuphane_kopyalari`: kayıttaki model yolu yoksa, kaynağı TAM o yol olan
+  kütüphane kopyası kullanılır (tahminle eşleştirme yok); epoch grafiği results.csv yoksa kütüphanenin sakladığı
+  mAP eğrisinden gelir. Bu kopya eğitim geçmişinden silinemez (`agirlik_sil` reddeder, düğme kapalı).
+  Eğitim geçmişi paneli ölçüm kayıtlarını (`olcum`) hiç listelemez; "Toplam kayıt" da onları saymaz.
+- **Test:** `test_v515_hata_taramasi.py` (+4).
+
+## v5.15 hata taraması — ikinci tur
+
+- **Kararsız test / veri klasörü değişince eski görüntü listesi.** `goruntu_adlari()` (3 sn) ve `etiketli_kume()`
+  (2 sn) önbellekleri yalnızca zamana bakıyordu. Arka plan izleyicisi (2 sn'de bir, `st.KILIT` altında) listeyi
+  eski klasörle tazeledikten hemen sonra klasör değişirse, yeni klasör için birkaç saniye eski klasörün listesi
+  dönüyordu. Testlerde bu `test_yol_istekleri.py::test_veri_klasoru_bosluk_ve_turkce_karakterle_secilir`'i arada
+  bir düşürüyordu (`9a32127` önbelleği test başında sıfırlamıştı ama izleyici yarışı açık kalmıştı); üretimde
+  veri klasörü değiştirilince arayüz kısa süre eski görüntüleri gösterebiliyordu. **Düzeltme:** iki önbellek de
+  klasörü (`yol`) saklar; klasör değişince süre dolmamış olsa da yeniden taranır (`_EGITIM_ONB` ile aynı desen).
+- **Kütüphaneye eklerken açıkça verilen imgsz yok sayılıyordu.** Öncelik `args.yaml > verilen` yapılmıştı, çünkü
+  `scripts/aktif_model_sec.py` her zaman `imgsz=640` gönderip gerçek 1280'i eziyordu. Kök sebep betikti: artık
+  değer göndermiyor (`--imgsz` isteğe bağlı). `MK.ekle` yeniden `verilen > args.yaml > 640` sırasını kullanır;
+  ikisi çelişirse `meta.imgsz_uyari` yazılır.
+- **SAHI önizleme kutuları bellekte birikiyordu.** Bütün görüntülerin normal + SAHI + etiket kutuları analiz
+  boyunca ve sonrasında `st.SAHI_IS["kutular"]`'da kalıyordu. **Düzeltme:** her görüntü yazılır yazılmaz
+  `<çalışma>/sahi_onizleme/<zaman>.jsonl`'e gider; bellekte yalnızca satır ofsetleri kalır, önizleme ucu satırı
+  diskten okur. Yeni analiz eski dosyayı siler. SAHI testi artık projenin `calisma/` klasörüne yazmıyor.
+- **Yeniden adlandırma tarayıcının `prompt()` penceresiyle yapılıyordu.** Başlık artık yerinde düzenlenir
+  (Enter/odaktan çıkma kaydeder, Esc vazgeçer); giriş kutusu başlıkla aynı boyutta, satırlar kaymaz. Düzenleme
+  sürerken 6 sn'lik yoklama detayı yeniden çizmez.
+- **Değişmeyen:** "sınıf uyarısı arayüze gitmiyor" bulgusu yanlıştı (`index.html` "Kullanılacak model" notunda
+  gösteriliyor); düzeltilecek bir şey yok.
+- **Test:** `testler/test_v515_hata_taramasi.py` (+3), `test_v515_sahi_detay.py` (önizleme diskte, dosya yoksa 410).
+
+## v5.15 hata taraması: kod incelemesinde doğrulanan 7 hata
+
+- **Eğitim turundan sonra model ön-etiketlemesi duruyordu.** `tahmin_aktif_modele_ait()` aktif modeli
+  `son_basarili` ile içerik özetinden karşılaştırır. Tur bitince `son_basarili` yeni turun `best.pt`'sine
+  geçiyor, açık seçim (`aktif_model.json`, ör. kütüphane modeli) ise eskide kalıyordu: etiketlenebilir kare 0,
+  `/api/model_etiket` ve `/api/oto_kabul` hiçbir şey yazmadan `ok` dönüyor, M etiketleri yenilenmiyor, sonraki tur
+  da yeni modelden değil eskisinden başlıyordu. **Düzeltme:** `tur._aktif_modeli_ilerlet` — açık seçim varken
+  EĞİTİM turu bitince seçim o tura geçer (`m_etiketlerini_yenile()`'den önce). Ölçüm turu seçimi değiştirmez.
+- **SAHI "önerilen birleştirme" kalabalığı tek kutu yapıyordu.** NMM büyüyen kutuyu kullanıcı eşiğiyle yeniden
+  eşleştiriyordu; IOS'ta komşu kutular zincirleme yutuldu (8 kişi → 1 kutu). **Düzeltme:** ilk eşleşme standart
+  eşikle, büyüme turları `NMM_BUYUME_ESIGI = 0,8` örtme ile (kenarda kesilen parçanın dikey dilimi ≈1, komşu ≈0,5).
+- **best.pt silmede dosya kilidi 500 veriyordu.** Windows'ta açık dosyada `unlink` PermissionError atar; API onu
+  "aktif model" dalında yakalayıp `aktif['ad']` okuyordu (aktif yoksa `None` → TypeError). **Düzeltme:**
+  `agirlik_sil` kilidi açıklayıcı bir `OSError`'a çevirir; PermissionError yalnızca aktif model korumasıdır.
+- **Bilerek parçalı ölçülen modelin turu her açılışta "geçersiz" işaretleniyordu.** v5.13 göçü bütün parçalı
+  ölçüm turlarına bakıyordu. **Düzeltme:** yeni ölçüm turları `dis.olcum_surumu` damgası taşır; göç yalnızca
+  damgasız (v5.12 dönemi) turlara uygulanır.
+- **Bayat seçim kaydı yeni modeli ölçmeyi engelliyordu.** `tur_baslat`, başlangıç ağırlığı yoksa ölçüm (`dis`)
+  turunu da reddediyordu; oysa ölçümde başlangıç ağırlığı kullanılmaz. **Düzeltme:** kontrol yalnızca eğitimde.
+- **"Sonraki eğitime N kare kaldı" iptal edilen turdan sayıyordu.** Sayaç tur başlarken sıfırlanıyor, iptal/hata
+  olunca geri alınmıyordu (tur 6: 841, iptal tur 7: 898 → "53 kaldı", eşik çoktan dolmuşken). **Düzeltme:**
+  iptal/hata turunda sayaç son başarılı turun başlangıcına döner; otomatik eğitim `oto_beklet` ile beklemeye devam eder.
+- **Hazır ağırlık seçimi `ayarlar.json`'a gereksiz kayıt yazıyordu.** Ayarlar kaydedildikten sonra `AKTIF.sec`
+  aynı modeli yeniden yazıyordu; varsayılana eşit model kalıcı "elle değiştirildi" oluyordu. **Düzeltme:** yalnızca
+  değer farklıysa yazılır.
+- **Yan düzeltmeler:** `/api/durum` başına aktif model listesi bir kez eksik çıkarılır (`egitim_agirligi(okunan=)`);
+  toplu ön-etiketlemede aktif model kontrolü kare başına değil bir kez yapılır; model seçicide eski yanıt yenisini
+  ezmez (sıra numarası); aynı best.pt'nin üç farklı mAP50'si: kütüphane değeri "doğrulama mAP50" diye yazılır.
+- **Arayüz:** `#bEgit`/`#bIptal` için ikinci (ölü) handler kaldırıldı; turlar tablosu `.tablo-kap` ile kendi içinde
+  kayar; bölüm yüzdesi/tampon girdileri `<label>` içinde; hazır bölüm düğmelerinde `aria-pressed`.
+- **Yanlış alarm:** "sinif_uyari arayüze hiç gitmiyor" bulgusu doğru değil (`index.html` "Kullanılacak model" notu).
+  `model_kutuphane` imgsz önceliği ve SAHI önizleme belleği ilk anda bilinçli tasarım sanıldı; ikisi de
+  "Hata taraması — ikinci tur" girdisinde düzeltildi.
+- **Test:** `testler/test_v515_hata_taramasi.py` (12 test).
+
+## Çalışma klasörü taşınınca eğitim kayıtları "dosyasız", ölçüm turu "son eğitim" görünüyordu (v5.15)
+
+- **Belirti:** Eğitim geçmişinde "İncelenen eğitim: Eğitim kaydı bulunamadı" ve "9 kaydın best.pt dosyası diskte
+  yok" yazıyordu, oysa tur 6'nın ağırlığı diskteydi. Özet kartı da "Son eğitim: Eğitimsiz ölçüm: … · 0 dk 25 sn"
+  gösteriyordu; altında "Eğitimsiz ölçüm turları sayılmaz" yazarken.
+- **Neden 1:** `durum.json` tur ağırlığını mutlak yol olarak saklar (`…\Downloads\testt3_calisma\turlar\…`).
+  Kullanıcı veri ve çalışma klasörünü `…\Projeler\YOLOVeri\Surumler\` altına taşıyınca yollar eski yeri gösterdi;
+  `_kayit()` yalnızca yol boşken tur klasöründe arıyordu, bu yüzden var olan dosya "yok" sayıldı.
+- **Neden 2:** Ölçüm turu yalnızca tur klasöründeki `is.json`'daki `dis_model` ile tanınıyordu. Tur 6'nın
+  `is.json`'u sonradan başka bir işle ezilmişti (klasörde `egitim0/` ve `veri.yaml` de var); `durum.json`'daki
+  tur kaydı ise `dis` taşıyordu. `ozet()` onu gerçek eğitim saydı ve "son eğitim" yaptı.
+- **Düzeltme:** `egitim_gecmisi._tasinmis_yol()`: kayıttaki yol yoksa, yolun tur klasör adından sonraki kuyruğu
+  bugünkü tur klasöründe aranır; bulunamazsa kayıt aynen kalır (uydurma eşleşme yok). `olcum` artık
+  `is.json`'daki `dis_model` **ya da** tur kaydındaki `dis` ile belirlenir.
+- **Kapsam dışı:** Eğitim Pipeline çıktısı çalışma klasörünün dışında olduğu için (`…\Downloads\testt1\models\…`)
+  taşınınca otomatik bulunamaz; "Geçmiş eğitimi bul" ile yeni yer bir kez bağlanır (bkz. KNOWN_ISSUES).
+- **Test:** `test_tasinan_calisma_klasorunde_tur_agirligi_bulunur`, `test_tasinmis_yol_bulunamazsa_kayit_aynen_kalir`,
+  `test_olcum_turu_is_json_ezilse_de_ozetten_dusar`.
+
+## Eğitim geçmişi kartları "0 kayıt / Son eğitim Henüz yok" diyordu (v5.15)
+
+- **Belirti:** Eğitim sayfasında üstteki özet kartları "Tamamlanan eğitim 0 · Toplam kayıt 0 · Son eğitim
+  Henüz yok · Son eğitim süresi Kayıt yok" gösteriyor, ama aynı sayfadaki "Eğitim Pipeline" satırı
+  "Tamamlandı · 1 sa 17 dk 35 sn · mAP50 %95,1", tur tablosu da 7 tur listeliyordu. Kartların hemen altında
+  "Dosyasız kayıtları da göster (9)" yazması, "Toplam kayıt 0" ile açıkça çelişiyordu.
+- **Neden:** Kartlar `egitim-sonuclari.js` içinde **filtreli** listeden (`list` = yalnızca `model_mevcut`,
+  yani best.pt'si diskte duran kayıtlar) sayılıyordu. Sayfanın geri kalanı (Pipeline özeti, "Son model")
+  sunucunun `egitim_gecmisi.ozet()` çıktısını kullanır; o bütün kayıtları sayar. Kullanıcının durumunda
+  turların hepsi ölçüm/hata/iptal olduğu için hiçbir turda best.pt üretilmemiş, pipeline modelinin yolu da
+  eski veri klasörünü (`…\testt1\models\…`) gösteriyordu: 9 kayıt da filtreden düşüp kartlar sıfırlandı.
+  Aynı sayfada iki ayrı "geçmiş özeti" hesabı vardı; biri dosya varlığına, diğeri kayıtlara bakıyordu.
+- **Düzeltme:** Kartlar artık `/api/egitimler` yanıtındaki `ozet` alanını kullanıyor (sunucuyla aynı hesap):
+  "Tamamlanan eğitim" eğitimsiz ölçüm turlarını saymaz, "Son eğitim" son gerçek eğitimdir. Dosyası diskte
+  olmayan kayıt sayısı "Toplam kayıt" kartının altında yazıyor. Aşağıdaki liste/detay eskisi gibi filtreli
+  kalır (kullanıcı orada elindeki modelleri görmek istiyor); yenileme damgası tam listeden üretildiği için
+  gizlenen bir kayıt değişince kartlar da tazelenir.
+- **Test:** `testler/test_v510_egitim_gecmisi.py`, `testler/test_v58_web_egitim.py` (22 test) ve tam takım
+  (223 test) geçiyor; `ozet()` davranışı değişmedi, yalnızca arayüz onu kullanıyor.
+
+## SAHI: Türkçe karakterli yollar ve görüntünün yanına yazılan geçici parçalar (v5.15)
+
+- **Belirti:** `cv2.imread` Windows'ta ASCII olmayan yollarda `None` döner; SAHI motoru böyle bir görüntüyü
+  "okunamadı" sayıyordu. Ayrıca her parça görüntünün yanına `.<ad>_sahi_tile_x_y.jpg` olarak yazılıp siliniyordu:
+  yavaştı, salt okunur klasörde parçalar atlanıyordu, analiz yarıda kesilirse gizli dosyalar kalıyor ve sonraki
+  klasör taramasına giriyordu.
+- **Düzeltme:** `sahi_engine.goruntu_oku` (`np.fromfile + imdecode`); parçalar bellekten, 8'li gruplar hâlinde
+  `model.predict`'e veriliyor; klasör taraması `.` ile başlayan dosyaları atlıyor.
+- **Test:** `test_turkce_karakterli_yol_okunur`, `test_parca_kenarindaki_nesne_...` (diske dosya yazılmadığını da sınar).
+
+## Seçili tam kare model "Eğitmeden etiket öner"de parçalı çalışıyordu (çim = %92 insan, mAP50 0,95 → 0,51)
+
+- **Belirti:** Eğitim Pipeline'da %95 mAP50 alan `best.pt` aktif model seçilip "Eğitmeden etiket öner" denince
+  aynı model aktif öğrenme test setinde 0,51 ölçülüyordu (insan 0,18). Öneriler boş çime yüksek güvenle "insan"
+  diyor, gerçek insanları kaçırıyordu. Bu turlar "(dış)" / "dış: …" adıyla listelere ve "4 eğitim" sayısına
+  giriyor, Model sayfasındaki "Son eğitilen model" gerçek eğitimin yerine bu bozuk ölçümü gösteriyordu.
+- **Neden:** v5.12'de `egitim_baslangici()` seçili modelin tahmin biçimini ön küçültme genişliğinden çıkarıyordu:
+  `tam_kare = bool(genislik)`. Pipeline modeli ön küçültmesiz (genislik 0) ama **tam kareyle** eğitilir; bu
+  yüzden `tam_kare=False` oldu ve işçi `parcali_tahmin()` ile 4K kareyi 640 px parçalara bölerek tahmin etti.
+  Model nesneleri eğitimde gördüğünden ~6 kat büyük gördü: doku ve gölgeler insan sanıldı, gerçek insanlar
+  kaçtı. Kalibrasyon da bu bozuk çıktıya göre yapıldı.
+- **Düzeltme:** `aktif.secenekler()` her modele açık `tam_kare` alanı veriyor (kütüphane: varsayılan evet;
+  tur: `dis.tam_kare`; hazır: hayır). `egitim_baslangici()` bu alanı kullanıyor, tam karede imgsz varsayılanı
+  640. Ölçüm turları (`dis_model`) eğitim geçmişinde `olcum: true` ile işaretleniyor ve `ozet()` onları
+  "tamamlanan eğitim" / "son eğitilen model" saymıyor; adları "Eğitimsiz ölçüm: …", tabloda "(ölçüm)".
+  Model kütüphanesine eklerken eğitimin `args.yaml` imgsz'si elle yazılan değerden önce geliyor.
+  Hazır modeller listesindeki "Aktif" rozeti artık gerçekten seçili modele bakıyor.
+- **Not:** Videoda tarama (`isciler/video_etiket.py`) zaten tam kare çalışıyordu; aynı modelle doğrulama işinde
+  30 karede 218 doğru insan kutusu bulundu. Eski bozuk ölçüm turları geçmişte kalır; "Eğitmeden etiket öner"
+  yeniden çalıştırılınca öneriler ve kalibrasyon doğru modla yenilenir.
+- **Testler:** `testler/test_v513_tam_kare_olcum.py`.
+
+## Seçilen model her yerde geçerli değildi ("ben bir model seçiyorum, uygulama başka pt'ler buluyor")
+
+- **Belirti:** Kullanıcı aktif model olarak bir tur modeli seçiyor, ama eğitim/etiket önerisi başka bir
+  `best.pt` ile başlıyordu. Ekranlardaki ölçümler de çelişiyordu: Eğitim Pipeline kartı %95 mAP50 gösterirken
+  aktif öğrenme durumu 0,51 yazıyordu — ikisi farklı modele ait olduğu hiçbir yerde yazmıyordu.
+- **Neden:** `aktif.egitim_agirligi()` yalnızca `kaynak == "kutuphane"` seçimlerini kabul ediyordu. Tur ya da
+  hazır ağırlık seçildiğinde `None` dönüyor, `egitim_baslangici()` de kendi uyumluluk aramasına geçip
+  `egitim_kayitlari()` içinde bulduğu **son uyumlu** ağırlığı kullanıyordu. Kısıt bilinçliydi (sınıf listesi
+  değişmişken yanlış ağırlıkla eğitim başlamasın diye), ama kullanıcının açık seçimini sessizce eziyordu.
+- **Düzeltme:** `EGITILMIS_KAYNAKLAR = ("tur", "kutuphane")`; seçim varsa arama hiç çalışmıyor. Sınıf listesi
+  tutmuyorsa model gene kullanılıyor, ama `sinif_uyari` ile arayüzde yazılıyor — sessiz değişim yerine görünür
+  uyarı. Hiç seçim yapılmamışken (`varsayilan: True`) eski otomatik davranış korundu.
+- **İkinci neden (karıştıran ağırlıklar):** eski eğitimlerin `best.pt` dosyaları diskte durdukça aramaya
+  takılmaya devam ediyordu. `POST /api/egitim/<id>/agirlik/sil` ile o dosya tek tek silinebiliyor; eğitim kaydı,
+  grafikleri ve raporu kalıyor.
+- **Testler:** `testler/test_v512_tek_model.py`.
+
 ## Model > "Modelle video tarama" (ve Video > "Video kesme") yerleşimi bozuktu
 
 - **Belirti:** Bölüme kaydırınca başlık ve açıklama formun üstüne biniyordu; form ~410 px dar bir sütuna sıkışıyordu;
@@ -117,4 +307,10 @@ Etiketçi arayüzü kategori düğmelerini gizliyor ve listeyi yalnızca `oneri`
 Model henüz yoksa sunucu uygun etiketsiz kareler gönderse bile arkadaş onları açamıyordu.
 Kategori seçimi açıldı ve başlangıç listesi eldeki karelere göre seçiliyor; test onayı ve
 kare ayırma kuralları korunuyor.
+
+# Kare seçiminde güncel sınıf sayımı — 2026-11-05
+
+`sinif_sayim(zorla=True)` önbellek dönüşünü atlasa da aynı dosya kümesindeki değişen içerikleri saymıyordu.
+Zorlanmış çağrıda etiket listesi yenilenip histogram baştan hesaplanır. Az sınıf yeni iş başlangıcında bu
+yolu kullanır. Regresyon: aynı dosyadaki insan kutusu taşıta çevrildiğinde sayımların yenilenmesi.
 
