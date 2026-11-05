@@ -4,3 +4,7 @@ __pycache__/
 data/
 calisma/
 .pytest_cache/
+# eğitim çıktıları, doğrulama artıkları, başka ajan araçlarının ayarları
+runs/
+.verification_video/
+.opencode/
