@@ -131,7 +131,7 @@ def test_hizli_tarama_sahi_yalniz_on_etikette(job, monkeypatch, tarama, sahi_say
     job["ayar"]["tarama"] = tarama
     say = {"sahi": 0, "normal": 0}
     def kutular(img):
-        assert img.shape[1] == 224
+        assert img.shape[1] == 320
         return [dict(x1=10, y1=10, x2=30, y2=30, cls=0, score=.8)]
     def normal(m, img, **kw):
         say["normal"] += 1

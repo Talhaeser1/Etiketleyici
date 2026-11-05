@@ -20,6 +20,7 @@ def atomik_yaz(path, value):
 
 def ayar_hazirla(data, cfg, siniflar, egitim=False):
     d = dict(data)
+    d['model_kutuphane'] = str(Path(cfg['calisma']) / 'modeller') if cfg.get('calisma') else None
     for key in ('images', 'labels'):
         value = str(d.get(key) or cfg.get(key) or '').strip().strip('"')
         if not value:
@@ -189,6 +190,7 @@ def worker(kind, root):
             if (model.is_absolute() or model.parent != Path('.')) and not model.is_file():
                 raise FileNotFoundError(f'Model dosyası bulunamadı: {model}')
             from backend.servisler.egitim.egitim_pipeline import EgitimPipeline
+            cfg.setdefault('model_kutuphane', str(root.parent.parent / 'modeller'))
             result = EgitimPipeline(cfg, progress).calistir()
             _kayitlari_sakla(result, cfg, root)
         atomik_yaz(root/'sonuc.json', result)

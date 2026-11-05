@@ -1,3 +1,8 @@
+## A1 — Tek çıkarım regresyonları (2026-11-06)
+`python -m pytest testler/test_tek_cikarim.py -q`: yerel yolov8n.pt/yolo11n.pt ve Ultralytics bus.jpg ile dört adaptörün kutuları karşılaştırılır (tam, küçültmeli, parçalı); model/örnek yoksa atlanır, indirme yapılmaz. Ad eşlemesi, varsayılan karar, video 400 yanıtı ve taklit eğitimden gerçek kütüphane kaydı da sınanır. Taşınan yardımcılar yama fixture'ıyla değiştirilir.
+`python scripts/cikarim_karsilastir.py`: yalnız TEMP/abdul_test_veri içindeki ilk beş kareyi ve TEMP/abdul_test_model/yolov8n_kullanici_best.pt dosyasını okur; etiket yazmaz. Sayıların yanında kutu/sınıf/güven eşitliği de doğrulanır. Sonuç: `gece-raporu/02-model-tahmin-hatasi.md`.
+Windows geçici dizin erişimi kısıtlıysa PYTEST_ADDOPTS ile çalışma alanında yeni, boş bir --basetemp ve cache_dir belirtilebilir.
+
 ## Ölü kod temizliği (2026-11-06)
 
 - `testler/test_v514_tek_video_etiketleme.py` +1: `/api/surum` 200 döner, `kod_klasoru` proje kökü.

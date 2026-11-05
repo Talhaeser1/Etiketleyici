@@ -163,10 +163,12 @@ def on_kucult(img, genislik=0):
     return img
 
 
-def normal_tahmin(model, img, conf=0.25, imgsz=640):
-    """Tam kare (normal) tahmin; kutu listesi döner."""
-    res = model.predict(img, imgsz=imgsz, conf=conf, verbose=False)
-    return _sonuctan_kutular(res[0]) if res else []
+def normal_tahmin(model, img, conf=0.25, imgsz=640, meta=None, ayar=None):
+    """Ortak çıkarımın SAHI sözlük biçimi; koordinatlar özgün kare üzerindedir."""
+    from backend.utils.cikarim import cikarim_ayari, tahmin_et
+    karar = cikarim_ayari(meta, {"conf": conf, **({"imgsz": imgsz} if meta is None else {}), **(ayar or {})})
+    return [{"cls": c, "score": g, "x1": x1, "y1": y1, "x2": x2, "y2": y2}
+            for c, g, x1, y1, x2, y2 in tahmin_et(model, img, karar)]
 
 
 def sahi_tahmin(model_yolu, goruntu_yolu, tile=1024, overlap=0.2, conf=0.25, imgsz=640, model_obj=None,
@@ -226,7 +228,7 @@ def sahi_tahmin(model_yolu, goruntu_yolu, tile=1024, overlap=0.2, conf=0.25, img
 
 
 def sahi_vs_normal(model_yolu, goruntu_yolu, tile=1024, overlap=0.2, conf=0.25, imgsz=640, model_obj=None,
-                   secenek=None):
+                   secenek=None, meta=None):
     """Normal YOLO vs SAHI karşılaştırması. Görüntü bir kez okunur, normal tahmin FI için yeniden kullanılır."""
     if model_obj is None:
         from ultralytics import YOLO
@@ -236,7 +238,7 @@ def sahi_vs_normal(model_yolu, goruntu_yolu, tile=1024, overlap=0.2, conf=0.25, 
         rapor = {"normal_kutu": 0, "sahi_kutu": 0, "tile_sayisi": 0, "tile": tile, "overlap": overlap,
                  "hata": "görüntü okunamadı"}
         return rapor, {"hata": "görüntü okunamadı", "kutular": [], "normal_kutular": []}
-    normal = normal_tahmin(model_obj, img, conf, imgsz)
+    normal = normal_tahmin(model_obj, img, conf, imgsz, meta=meta)
     sahi_sonuc = sahi_tahmin(model_yolu, goruntu_yolu, tile, overlap, conf, imgsz, model_obj=model_obj,
                              secenek=secenek, img=img, tam_kare_kutular=normal)
     sahi_sonuc["normal_kutular"] = normal

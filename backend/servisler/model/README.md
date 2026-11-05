@@ -74,3 +74,7 @@ Kullananlar:
 ## İleride yapılabilecekler
 - `model_kutuphane.py` kendi klasör okuma/yazmasını yapar; ileride `depolama/`'ya ayrılabilir.
 - Kullanılmayan `model_analiz.py` 2026-11-06 ölü kod temizliğinde silindi.
+
+## A1 — 2026-11-06
+
+Model kütüphanesi tam_kare alanını saklar. sinif_adlari 128 kayıtlık, dosya boyutu/mtime anahtarlı önbellek kullanır. Aktif seçeneklerin sinif_uyumu alanında eslesen, eslesmeyen, biliniyor, uyumlu, uyari bulunur. Hazır model metası yoksa tam kare/640 kabul edilir. SAHI normal kolu ortak çıkarımı ve model metasını kullanır; SAHI dilim birleştirmesi ayrıdır.

@@ -39,3 +39,7 @@ subprocess, sys). `bbox`, `gpu`, `pencere`'yi `api/` ve `servisler/kalite/acikla
 
 ## İleride yapılabilecekler
 - Kullanılmayan `logger.py` 2026-11-06 ölü kod temizliğinde silindi.
+
+## A1 — 2026-11-06
+
+cikarim.py: saf model kararı, ad tabanlı sınıf eşleme, ön küçültme, tam/parçalı tahmin ve özgün piksel koordinatları. Mevcut parcalar/parca_birlestir uygulaması buraya taşındı; ortak.py geriye uyumlu adları dışa aktarır. Yeni modül proje importu yapmaz; Ultralytics fonksiyon içinde yüklenir.

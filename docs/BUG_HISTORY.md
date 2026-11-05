@@ -1,3 +1,6 @@
+## 2026-11-06 — A1: Videoda yanlış model ve sınıf eşlemesi
+Pipeline eğitiminin best.pt çıktısı model kütüphanesine eklenmediği için kullanıcı hazır COCO yolov8n.pt dosyasını kendi modeli sanabiliyordu. Başarılı pipeline artık anlaşılır adla otomatik kaydedilir. Sınıflar yalnız adla eşlenir; hiç eşleşme yoksa video başlatma 400 döner. İndeksle yanlış sınıf atama kaldırıldı. Ortak çıkarım ve beş gerçek kare karşılaştırması: `gece-raporu/02-model-tahmin-hatasi.md`.
+
 ## Menüde sürüm hiç görünmüyordu: `/api/surum` her sayfa açılışında 404 (2026-11-06)
 
 - **Belirti:** Bağımsız sayfaların üst menüsündeki sürüm alanı (`#menuSurum`) hep boştu.

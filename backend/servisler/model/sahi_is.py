@@ -168,6 +168,14 @@ def _sahi_calistir(model_yolu, girdi, goruntuler, tile, overlap, conf, imgsz, lo
         model_obj = YOLO(O.yerel_model(model_yolu, AGIRLIK_KLASORU))   # düz ad önce weights/ altında aranır
         adlar = getattr(model_obj, "names", {})
         ek = {"secenek": a["secenek"]} if a["secenek"] else {}   # seçenek yoksa çağrı v5.14'teki gibi kalır
+        from backend.servisler.model import model_kutuphane as MK
+        yol = Path(O.yerel_model(model_yolu, AGIRLIK_KLASORU)).resolve()
+        meta = O.json_oku(yol.parent / "meta.json")
+        if not meta:
+            meta = next((m for m in MK.listele(calisma("modeller"))
+                         if any(Path(m[k]).resolve() == yol for k in ("agirlik", "kaynak") if m.get(k))), None)
+        if meta:
+            ek["meta"] = meta
         etiket_klasoru = Path(a["etiket_klasoru"]).expanduser() if a["etiket_klasoru"] else None
         detaylar, ilk_sahi = [], None
         on = _onizleme_ac() if a["onizleme"] else None

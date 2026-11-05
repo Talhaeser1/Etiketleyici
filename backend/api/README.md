@@ -56,3 +56,7 @@ hesaplar (`servisler/`), dosya okuma/yazma (`depolama/`), yetki kuralı (`cekird
 ## İleride yapılabilecekler
 - Bazı route'lar hâlâ orta uzunlukta hesap içeriyor (ör. `etiketleme.info`, `etiketleme.durum`, `video_etiket_baslat`,
   `arac_baslat`); yalnızca plandaki uzun hesaplar (`dataset/saglik`, `acikla`, `kirpinti`, etiket yazma) servise alındı.
+
+## A1 — 2026-11-06
+
+Video başlatma, iş dizini/süreç oluşturmadan sınıf adlarını denetler; uyumsuz modelde açıklayıcı 400 döner. Aktif model metası ortak çıkarım kararına aktarılır; ön genişlik sıfıra zorlanmaz. URL ve yetki listesi değişmedi.

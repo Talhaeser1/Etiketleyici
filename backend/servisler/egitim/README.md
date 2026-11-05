@@ -58,3 +58,7 @@ model_etiket, analiz), `veri.ice_aktar`, `video` (video_is, etiketle_is), `egiti
 ## İleride yapılabilecekler
 - Dosya okuma/yazmaları (geçmiş, sonuç JSON'ları) kendi içinde; ileride `depolama/`'ya ayrılabilir.
 - Kullanılmayan `egitim_iyilestirme.py` 2026-11-06 ölü kod temizliğinde silindi.
+
+## A1 — 2026-11-06
+
+Başarılı EgitimPipeline.calistir best.pt dosyasını model_kutuphane.ekle ile kaydeder; tam_kare=True, imgsz ve varsa genislik saklanır. WebIsler çalışma/modeller hedefini verir; bağımsız çağrı çıktı/modeller kullanır. Aktif öğrenme turunun parçalı eğitim kaydı tam_kare=False taşır. Kütüphane kaydı başarısızsa sonuç hata verir, eğitim ağırlığı korunur.

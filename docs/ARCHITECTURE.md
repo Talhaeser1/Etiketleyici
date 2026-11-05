@@ -1,3 +1,7 @@
+## A1 — Ortak çıkarım sınırı (2026-11-06)
+`backend/utils/cikarim.py` proje/Flask/durum modülü import etmez. YOLO ancak ağırlık yolu verildiğinde fonksiyon içinde yüklenir. `cikarim_ayari(meta, ayar)` tam_kare, imgsz, on_genislik, parca, conf, iou üretir; `tahmin_et` özgün piksel koordinatlarını döndürür. `sinif_eslemesi` yalnız ad eşler. İlk çıkarım öncesi cihaz taşıması ortak yapılır; CPU/GPU üzerinde farklı füzyon sırasından doğan sayısal farklar önlenir. Eski parçalama ve parça birleştirme kodu buraya taşınmış, ortak.py adları geriye uyumlu importla korunmuştur.
+Pipeline servis katmanında `model_kutuphane.ekle` çağırır. Web servisinin verdiği kütüphane kökü çalışma klasörüdür; bağımsız pipeline çağrısında çıktı/modeller kullanılır. Pipeline tam_kare=True, aktif öğrenme tur kaydı parçalı eğitimde False taşır. İşçilerde sunucu durumu veya Flask importu eklenmez. Kare seçiminde kayıt çözünürlüğü çıkarımdan sonra uygulanır. SAHI işi kütüphane/yan meta.json bilgisini normal kola aktarır.
+
 ## v5.15 — Tek klasör düzeni
 
 - `backend/servisler/veri/duzen.py` (yalnızca standart kütüphane): `proje_koku`, `veri_klasoru_coz`, `proje_calisma`,

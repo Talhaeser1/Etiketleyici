@@ -56,7 +56,7 @@ class BeyazKutuModeli:
             out.append(_Kutu(x, y, x + w, y + h, min(0.99, 0.5 + alan / 10000), cls))
         return _Sonuc(out)
 
-    def predict(self, kaynak, imgsz=640, conf=0.25, verbose=False):
+    def predict(self, kaynak, imgsz=640, conf=0.25, verbose=False, **kwargs):
         self.cagri += 1
         if isinstance(kaynak, list):
             return [self._bul(k) for k in kaynak]

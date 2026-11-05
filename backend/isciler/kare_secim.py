@@ -24,6 +24,10 @@ from backend.servisler.video.kare_vektor import GoruntuVektoru, YoloVektorHook, 
 from backend.utils import ortak as O
 
 
+def kare_tahmin(model, img, meta=None, conf=.25):
+    return normal_tahmin(model, img, conf=conf, meta=meta)
+
+
 def _paket_surumu():
     sonuc = {"python": platform.python_version(), "platform": platform.platform()}
     for paket in ("numpy", "opencv-python", "torch", "ultralytics", "transformers", "open_clip_torch", "scikit-learn", "faiss-cpu"):
@@ -103,10 +107,10 @@ def secim_isini_calistir(job, *, model_yukle=None, vektor_yukle=None, ilerleme=N
             model = YOLO(job["model"]["yol"])
             model.to(cihaz)
         adlar = model.names if isinstance(model.names, dict) else dict(enumerate(model.names))
-        hedef = {O.sinif_anahtar(ad): i for i, ad in enumerate(job["siniflar"])}
-        esle = {int(c): hedef.get(O.sinif_anahtar(ad)) for c, ad in adlar.items()}
+        from backend.utils.cikarim import sinif_eslemesi, sinif_hatasi
+        esle = sinif_eslemesi(adlar, job["siniflar"])
         if not any(v is not None for v in esle.values()):
-            raise ValueError("Aktif modelin sınıfları proje sınıflarıyla eşleşmiyor.")
+            raise ValueError(sinif_hatasi(job["siniflar"]))
         return model
 
     def tahmin(img, parcali=False):
@@ -128,7 +132,7 @@ def secim_isini_calistir(job, *, model_yukle=None, vektor_yukle=None, ilerleme=N
                     if torch.cuda.is_available():
                         torch.cuda.empty_cache()
         else:
-            ham = normal_tahmin(m, img, conf=min(.05, job["guven"]), imgsz=imgsz)
+            ham = kare_tahmin(m, img, meta=job["model"], conf=min(.05, job["guven"]))
         t = [{**k, "cls": esle[k["cls"]]} for k in ham if esle.get(k["cls"]) is not None]
         if t:
             scores = kal.donustur([k["score"] for k in t], [k["cls"] for k in t])
@@ -183,7 +187,6 @@ def secim_isini_calistir(job, *, model_yukle=None, vektor_yukle=None, ilerleme=N
                     if len(grup) >= batch:
                         vektor_grubu()
             elif yontem in MODELLI:
-                img = on_kucult(img, a["on_genislik"])
                 t = tahmin(img, a["tarama"] == "tam" and job["sahi"]["acik"])
                 tespitler.append(t)
                 if yontem == "akilli":
@@ -246,7 +249,7 @@ def secim_isini_calistir(job, *, model_yukle=None, vektor_yukle=None, ilerleme=N
                         if no not in hedef:
                             continue
                         hook.sifirla()
-                        tahmin(on_kucult(img, a["on_genislik"]), False)
+                        tahmin(img, False)
                         xs.append(hook.al())
                         numaralar.append(no)
                         bildir("Adayların YOLO vektörleri çıkarılıyor", .65 + .15 * len(xs) / len(aday))
@@ -269,8 +272,12 @@ def secim_isini_calistir(job, *, model_yukle=None, vektor_yukle=None, ilerleme=N
         for no, img in kareler():
             if no not in hedef or no in mevcut:
                 continue
-            img = on_kucult(img, a["on_genislik"])
             t = tahmin(img, job["sahi"]["acik"]) if job.get("model") else []
+            h, w = img.shape[:2]
+            img = on_kucult(img, a["on_genislik"])
+            sx, sy = img.shape[1] / w, img.shape[0] / h
+            t = [{**k, "x1": k["x1"]*sx, "x2": k["x2"]*sx,
+                  "y1": k["y1"]*sy, "y2": k["y2"]*sy} for k in t]
             kutular = [{"cls": k["cls"], "kutu": [k[c] for c in ("x1", "y1", "x2", "y2")],
                         "kaynak": "model", "skor": k["score"]} for k in t if k["score"] >= job["guven"]]
             kontrol()

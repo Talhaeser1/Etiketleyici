@@ -53,3 +53,7 @@ etiketci as E` gibi, eski kısaltmalarla) import eder; ortak durumu `backend.cek
 - Modül adına bakan denetimler tam adı kullanmalı: `sys.modules["backend.servisler.model.sahi_engine"]`, yasak modül
   listeleri (`backend.isciler.egitim` ...). Kısa ad (`egitim`) artık hiç yüklenmediği için denetim boşa geçer.
   İşçiler testte de `-m backend.isciler.<ad>` ve `cwd` = proje kökü ile başlatılır.
+
+## A1 — 2026-11-06
+
+test_tek_cikarim.py: gerçek küçük YOLO + bus.jpg ile dört çıkarım adaptörü, meta kararları, ad eşlemesi, HTTP 400 ve yama ile hafifletilmiş pipeline kütüphane kaydı. SAHI sahte modeli ortak iou/max_det argümanlarını kabul eder; kare seçimi testi çıkarıma özgün kare verildiğini denetler.

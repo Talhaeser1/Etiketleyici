@@ -17,7 +17,11 @@ import shutil
 import subprocess
 import sys
 import time
+import zipfile
+from functools import lru_cache
 from pathlib import Path
+
+from backend.utils.cikarim import pt_sinif_adlari
 
 ALANLAR = {"mAP50": "metrics/mAP50(B)", "mAP50_95": "metrics/mAP50-95(B)", "precision": "metrics/precision(B)", "recall": "metrics/recall(B)"}
 
@@ -76,7 +80,23 @@ def kosu_klasoru(pt_yolu, verilen=None):
 
 
 def sinif_adlari(pt_yolu, zaman_asimi=120):
-    """Modelin sınıf adları (ayrı süreçte: Ultralytics/torch sunucu sürecine yüklenmesin). Okunamazsa None."""
+    """Dosya değişince geçersizleşen sınırlı sınıf adı önbelleği."""
+    try:
+        p = Path(pt_yolu).resolve()
+        stat = p.stat()
+    except OSError:
+        return None
+    return _sinif_adlari(str(p), stat.st_mtime_ns, stat.st_size, zaman_asimi)
+
+
+
+@lru_cache(maxsize=128)
+def _sinif_adlari(pt_yolu, mtime, boyut, zaman_asimi):
+    """Modelin sınıf adları. Önce torch'suz okuyucu (ms); okuyamazsa ayrı süreçte Ultralytics (Ultralytics/torch
+    sunucu sürecine yüklenmesin). .pt (zip) olmayan dosyada alt süreç hiç açılmaz. Okunamazsa None."""
+    adlar = pt_sinif_adlari(pt_yolu)
+    if adlar is not None or not zipfile.is_zipfile(pt_yolu):
+        return adlar
     kod = ("import json,sys\n"
            "try:\n"
            " from ultralytics import YOLO\n n=YOLO(sys.argv[1]).names\n"
@@ -101,7 +121,7 @@ def _ozet_sha(yol):
     return h.hexdigest()[:16]
 
 
-def ekle(kok, pt_yolu, ad=None, kosu=None, imgsz=None, genislik=None, uygulama_siniflari=None):
+def ekle(kok, pt_yolu, ad=None, kosu=None, imgsz=None, genislik=None, uygulama_siniflari=None, tam_kare=True):
     """best.pt'yi kütüphaneye kopyalar, meta.json yazar. Aynı dosya (içerik özeti) zaten varsa onu günceller."""
     pt = Path(str(pt_yolu).strip().strip('"').strip("'"))
     if not pt.is_file():
@@ -126,7 +146,7 @@ def ekle(kok, pt_yolu, ad=None, kosu=None, imgsz=None, genislik=None, uygulama_s
             # öncelik ters çevrilmişti (args.yaml önce), çünkü scripts/aktif_model_sec.py her zaman 640 gönderip gerçek
             # 1280'i eziyordu; bu da API'ye bilerek verilen değeri sessizce yok sayıyordu. Betik artık değer
             # göndermiyor; çelişki olursa meta'ya not düşülür, sessiz geçilmez.
-            "imgsz": int(imgsz or egitim_imgsz or 640), "genislik": int(genislik or 0)}
+            "imgsz": int(imgsz or egitim_imgsz or 640), "genislik": int(genislik or 0), "tam_kare": bool(tam_kare)}
     if imgsz and egitim_imgsz and int(imgsz) != egitim_imgsz:
         meta["imgsz_uyari"] = (f"Model {egitim_imgsz} px ile eğitilmiş (args.yaml), ama {int(imgsz)} px istendi; "
                                "istenen değer kullanılıyor.")

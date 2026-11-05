@@ -55,7 +55,7 @@ VARSAYILAN = {
     "geri_bakis": True,           # geri ve ileri bakış
     "benzer_atla": True,
     "takip": False,               # Kapalıysa her karede yalnız YOLO tespiti
-    "nms_iou": 0.40,
+    "nms_iou": 0.70,
     "atla_esik": 0.95,            # son kaydedilenle SSIM bundan büyükse kare kaydedilmez
     "yeniden_guven": 0.05,        # (b) düşük güvenli yeniden tespit
     "yeniden_iou": 0.5,           # (b) yeniden tespit kutusunun tahmine IoU'su en az bu kadar
@@ -497,32 +497,28 @@ def yolo_fonksiyonlari(agirlik, ayar, siniflar, cihaz):
     izleyen = YOLO(agirlik)
     tahminci = YOLO(agirlik) if a["takip"] else None
     adlar = izleyen.names if isinstance(izleyen.names, dict) else dict(enumerate(izleyen.names))
-    hedef = {str(c).lower(): i for i, c in enumerate(siniflar)}
-    esle = {int(k): hedef.get(str(v).lower(), int(k) if int(k) < len(siniflar) else None) for k, v in adlar.items()}
+    from backend.utils.cikarim import cikarim_ayari, tahmin_et, sinif_eslemesi, sinif_hatasi, on_isle
+    karar = cikarim_ayari(a.get("model_meta"), ayar)
+    esle = sinif_eslemesi(adlar, siniflar)
+    if not any(v is not None for v in esle.values()):
+        raise ValueError(sinif_hatasi(siniflar))
+    a["imgsz"] = karar["imgsz"]
     bilinen = {}  # iz -> (sınıf, son güvenilir kutu)
     dusuk = min(float(a["guven"]), 0.1)    # ByteTrack'in ikinci eşleştirmesi düşük güvenli kutulara ihtiyaç duyar
 
-    on_g = int(a.get("on_genislik") or 0) if a["takip"] else 0
-
-    def onisle(img):
-        """Eğitimdeki gibi: önce on_genislik'e INTER_AREA ile küçült. Döner: (görüntü, ölçek)."""
-        if on_g and img.shape[1] > on_g:
-            import cv2
-
-            k = on_g / img.shape[1]
-            return cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA), k
-        return img, 1.0
-
-    def cikar(r, olcek=1.0):
+    def cikar(r, olcek):
         if r.boxes is None or len(r.boxes) == 0:
             return [], None
         b = r.boxes
         ids = b.id.cpu().numpy().astype(int).tolist() if getattr(b, "id", None) is not None else None
         return list(zip(b.cls.cpu().numpy().astype(int).tolist(), b.conf.cpu().numpy().tolist(),
-                        (b.xyxy.cpu().numpy() / olcek).tolist())), ids
+                        (b.xyxy.cpu().numpy() * [olcek[0], olcek[1], olcek[0], olcek[1]]).tolist())), ids
 
     def tespit(img, no):
-        img, k = onisle(img)
+        if not (a["takip"] and a["bytetrack"]):
+            return [(None, c, g, [x1, y1, x2, y2]) for c, g, x1, y1, x2, y2
+                    in tahmin_et(izleyen, img, karar, esle, device=cihaz)]
+        img, k = on_isle(img, karar["on_genislik"])
         if a["takip"] and a["bytetrack"]:
             r = izleyen.track(img, persist=True, tracker="bytetrack.yaml", conf=dusuk, iou=float(a["nms_iou"]),
                               imgsz=int(a["imgsz"]), agnostic_nms=False, device=cihaz, verbose=False)[0]
@@ -541,18 +537,11 @@ def yolo_fonksiyonlari(agirlik, ayar, siniflar, cihaz):
                     bilinen[iz] = (c2, k)
                     cikti.append((iz, c2, g, k))
             return cikti
-        r = izleyen.predict(img, conf=float(a["guven"]), iou=float(a["nms_iou"]), imgsz=int(a["imgsz"]),
-                            agnostic_nms=False, device=cihaz, verbose=False)[0]
-        d, _ = cikar(r, k)
-        return [(None, esle[c], g, k) for c, g, k in d if esle.get(c) is not None]
-
     def yeniden_tespit(img_olcekli, no):
-        img_olcekli, k = onisle(img_olcekli)
         olcek = img_olcekli.shape[1] / max(1, yeniden_tespit.W)
-        r = tahminci.predict(img_olcekli, conf=float(a["yeniden_guven"]), iou=float(a["nms_iou"]), imgsz=int(a["imgsz"]),
-                             device=cihaz, verbose=False)[0]
-        d, _ = cikar(r, olcek)
-        return [(esle[c], g, k) for c, g, k in d if esle.get(c) is not None]
+        return [(c, g, [x1/olcek, y1/olcek, x2/olcek, y2/olcek])
+                for c, g, x1, y1, x2, y2 in tahmin_et(
+                    tahminci, img_olcekli, {**karar, "conf": float(a["yeniden_guven"])}, esle, device=cihaz)]
 
     yeniden_tespit.W = 0
     return tespit, yeniden_tespit

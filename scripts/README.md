@@ -25,3 +25,7 @@ modüllerini import etmez. Hiçbir proje dosyası bu klasörü kullanmaz.
 - Bu betik etiket dosyalarını değiştirir. Önce `--uygula` olmadan çalıştırıp raporu oku.
 - Betiğin kendi açıklamasındaki örnek komut eski konumu (`python sinif_sirasi_duzelt.py`) gösterir; içerik
   bilerek değiştirilmedi, yukarıdaki komutları kullan.
+
+## A1 — 2026-11-06
+
+cikarim_karsilastir.py: TEMP deneme klasöründen beş görüntüyü üç gerçek adaptörde çalıştırır; sayıları Markdown tabloyla verir ve kutuların eşitliğini doğrular. --veri/--model isteğe bağlıdır. Kaynak görüntü veya etikete yazmaz.

@@ -32,3 +32,7 @@ Hiçbir şeyi import etmez, hiçbir kod tarafından kullanılmaz. `theme-compari
 - Kökteki `CHANGELOG.md` ile `docs/CHANGELOG.md` ayrı dosyalardır. Güncel sürüm notları `docs/CHANGELOG.md`'de;
   kökteki daha eski kayıtlar içerir. Refactor planı Adım 8'de kökteki dosyaya refactor notu eklenecek.
 - `raporlar/` içindeki dosyalar geçmiş kayıtlardır; içlerindeki `static/` gibi eski yollar düzeltilmez.
+
+## A1 — 2026-11-06
+
+A1 model tahmin düzeltmesi ve ölçüm tablosu gece-raporu/02-model-tahmin-hatasi.md içinde; ilgili mimari, özellik, hata ve test kayıtları güncellendi.

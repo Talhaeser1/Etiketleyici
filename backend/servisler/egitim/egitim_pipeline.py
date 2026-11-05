@@ -95,6 +95,13 @@ class EgitimPipeline:
             rapor = self._rapor_olustur(metrikler, veri_raporu)
             self.sonuc["rapor"] = rapor
             
+            from backend.servisler.model import model_kutuphane as MK
+            kayit = MK.ekle(self.config.get("model_kutuphane") or Path(self.config["cikti_klasoru"]) / "modeller",
+                           model_yolu,
+                           ad=f"{Path(self.config.get('model', 'YOLO')).stem} · {time.strftime('%Y-%m-%d %H:%M')} · Pipeline",
+                           imgsz=self.config.get("imgsz", 640), genislik=self.config.get("genislik", 0),
+                           tam_kare=True, uygulama_siniflari=self.config.get("siniflar"))
+            self.sonuc["kutuphane_kimlik"] = kayit["kimlik"]
             self.sonuc["basarili"] = True
             self.sonuc["sure_sn"] = round(time.time() - self.baslangic_zamani, 1)
             self.durum_bildir("tamam", 100, "Eğitim tamamlandı!", {"sure_sn": self.sonuc["sure_sn"]})

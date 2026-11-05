@@ -44,3 +44,7 @@ proje modülü import etmez. `api/` ve `run.py` sabit/fonksiyon kullanır: `TP` 
 
 ## İleride yapılabilecekler
 - İşçilerin iş/sonuç dosyası okuma-yazması kendi içlerinde; ileride `depolama/`'ya ayrılabilir.
+
+## A1 — 2026-11-06
+
+Etiket önerisi ve video utils/cikarim.py kullanır; kare seçiminin kare_tahmin adaptörü aynı normal çıkarımı çağırır. Sınıf indeksiyle geri dönüş yoktur. ByteTrack ortak imgsz/ön küçültmeyi kullanır, kimlik/takip davranışı ayrı kalır. Kare seçimi kutuları yalnız görüntü kaydında çıktı çözünürlüğüne ölçekler. Flask veya sunucu durumu import edilmez.

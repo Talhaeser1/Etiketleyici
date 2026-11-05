@@ -330,20 +330,6 @@ def labelme_oku(yol):
 
 
 # ------------------------------------------------------------------ parçalama
-def parca_konumlari(uzunluk, boyut, ortusme):
-    """Bir eksen boyunca parça başlangıçları. Parçalar eşit aralıklı dağıtılır, son parça kenara dayanır.
-    Gerçek örtüşme istenen örtüşmeden az olmaz."""
-    if uzunluk <= boyut:
-        return [0]
-    adim = max(1, int(round(boyut * (1 - ortusme))))
-    n = math.ceil((uzunluk - boyut) / adim) + 1
-    return sorted({int(round(i * (uzunluk - boyut) / (n - 1))) for i in range(n)})
-
-
-def parcalar(W, H, boyut, ortusme):
-    """[(x, y, w, h), ...] parça listesi."""
-    pw, ph = min(boyut, W), min(boyut, H)
-    return [(x, y, pw, ph) for y in parca_konumlari(H, boyut, ortusme) for x in parca_konumlari(W, boyut, ortusme)]
 
 
 # ------------------------------------------------------------------ kutu geometrisi
@@ -361,71 +347,6 @@ def iou_matrisi(a, b):
     ab = (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1])
     return kes / np.maximum(aa[:, None] + ab[None, :] - kes, 1e-9)
 
-
-def parca_birlestir(kutular, skorlar, siniflar, parca_no, kenarda, iou_esik=0.5, ios_tek=0.85, ios_cift=0.5, hiza=0.8):
-    """Parçalardan gelen tahminleri tek görüntüde birleştirir.
-
-    Örtüşen parçalar aynı nesneyi iki kez bulabilir; parça kenarında kesilen nesne de iki yarım kutu olarak
-    gelebilir. Kural: FARKLI parçalardan gelen, aynı sınıftaki iki kutu
-      - IoU >= iou_esik ise aynı nesnedir: yüksek skorlu kutu kalır,
-      - parça kenarında kesilmiş kutular aynı nesnenin parçaları olabilir; birleşim kutusu alınır. v3.6'da temkinli:
-          * yalnızca biri kenardaysa: kesik parça diğerinin neredeyse tamamen içinde olmalı (IoS >= ios_tek, 0,85),
-          * ikisi de kenardaysa (büyük nesne iki parçaya bölünmüş): IoS >= ios_cift (0,5),
-          * ve iki kutu en az bir eksende hizalı olmalı (o eksendeki örtüşme / kısa kenar >= hiza, 0,8).
-        Böylece kesik bir insan, yanındaki BAŞKA bir insanla tek kutuda birleşmez (grup kutusu oluşmaz).
-    Aynı parçanın kendi kutularına dokunulmaz (onları model zaten kendi içinde ayıkladı).
-    Her parçadan en fazla bir kutu birleştirilir, böylece yan yana iki insan tek kutuya dönmez.
-    """
-    kutular = np.asarray(kutular, dtype=np.float64).reshape(-1, 4)
-    n = len(kutular)
-    if n == 0:
-        return kutular, np.zeros(0), np.zeros(0, dtype=np.int64)
-    sira = np.argsort(-np.asarray(skorlar), kind="stable")
-    b = kutular[sira].copy()
-    s = np.asarray(skorlar, dtype=np.float64)[sira]
-    c = np.asarray(siniflar, dtype=np.int64)[sira]
-    t = np.asarray(parca_no, dtype=np.int64)[sira]
-    k = np.asarray(kenarda, dtype=bool)[sira]
-    alan = np.clip(b[:, 2] - b[:, 0], 0, None) * np.clip(b[:, 3] - b[:, 1], 0, None)
-    canli = np.ones(n, dtype=bool)
-    ob, os_, oc = [], [], []
-    for i in range(n):
-        if not canli[i]:
-            continue
-        canli[i] = False
-        bi = b[i].copy()
-        aday = np.nonzero(canli & (c == c[i]) & (t != t[i]))[0]
-        if len(aday):
-            ix1 = np.maximum(b[i, 0], b[aday, 0])
-            iy1 = np.maximum(b[i, 1], b[aday, 1])
-            ix2 = np.minimum(b[i, 2], b[aday, 2])
-            iy2 = np.minimum(b[i, 3], b[aday, 3])
-            kes = np.clip(ix2 - ix1, 0, None) * np.clip(iy2 - iy1, 0, None)
-            iou = kes / np.maximum(alan[i] + alan[aday] - kes, 1e-9)
-            ios = kes / np.maximum(np.minimum(alan[i], alan[aday]), 1e-9)
-            ox, oy = np.clip(ix2 - ix1, 0, None), np.clip(iy2 - iy1, 0, None)
-            gx = np.minimum(b[i, 2] - b[i, 0], b[aday, 2] - b[aday, 0])
-            gy = np.minimum(b[i, 3] - b[i, 1], b[aday, 3] - b[aday, 1])
-            hizali = np.maximum(ox / np.maximum(gx, 1e-9), oy / np.maximum(gy, 1e-9)) >= hiza
-            iki_kenar, tek_kenar = k[i] & k[aday], k[i] ^ k[aday]
-            parcali = hizali & ((iki_kenar & (ios >= ios_cift)) | (tek_kenar & (ios >= ios_tek)))
-            esles = (iou >= iou_esik) | parcali
-            if esles.any():
-                sec = aday[esles]
-                anahtar = (iou + ios)[esles]
-                gorulen = set()
-                for j in sec[np.argsort(-anahtar, kind="stable")]:
-                    if t[j] in gorulen:
-                        continue
-                    gorulen.add(int(t[j]))
-                    canli[j] = False
-                    if k[i] or k[j]:
-                        bi[0], bi[1] = min(bi[0], b[j, 0]), min(bi[1], b[j, 1])
-                        bi[2], bi[3] = max(bi[2], b[j, 2]), max(bi[3], b[j, 3])
-        ob.append(bi)
-        os_.append(s[i])
-        oc.append(c[i])
-    return np.array(ob).reshape(-1, 4), np.array(os_), np.array(oc, dtype=np.int64)
 
 
 # ------------------------------------------------------------------ ölçümler
@@ -727,3 +648,6 @@ def titreme_skorlari(sira, varlik, hedefler):
         payda = len(C[0]) + vyv
         sonuc[ad] = (vyv + yvy) / payda if payda else 0.0
     return sonuc
+
+# Eski çağıranlar için aynı yardımcı adları korunur.
+from backend.utils.cikarim import parca_konumlari, parcalar, parca_birlestir

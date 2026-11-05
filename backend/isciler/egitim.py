@@ -51,6 +51,7 @@ import numpy as np
 from backend.servisler.aktif_ogrenme import kalibrasyon as K
 from backend.servisler.aktif_ogrenme import oncelik as P
 from backend.utils import ortak as O
+from backend.utils.cikarim import cikarim_ayari, tahmin_et, sinif_eslemesi, sinif_hatasi
 
 
 class Iptal(Exception):
@@ -323,42 +324,18 @@ class Isci:
                 yield ad, img
 
     def parcali_tahmin(self, model, img, conf, max_det):
-        H, W = img.shape[:2]
-        tiles = O.parcalar(W, H, self.P, self.ov)
-        kesitler = [np.ascontiguousarray(img[ty:ty + th, tx:tx + tw]) for (tx, ty, tw, th) in tiles]
-        B, S, C, T, K = [], [], [], [], []
-        k = 0
-        while k < len(kesitler):
-            try:
-                sonuc = model.predict(kesitler[k:k + self.tahmin_batch], imgsz=self.P, conf=conf, iou=0.7,
-                                      max_det=max_det, device=self.cihaz, verbose=False, **self.hassasiyet)
-            except Exception as e:  # noqa: BLE001
-                if bellek_hatasi(e) and self.tahmin_batch > 1:
-                    import torch
+        return self._ortak_tahmin(model, img, {"tam_kare": False, "imgsz": self.P,
+                                            "genislik": self.job.get("tam_genislik", 0)}, conf, max_det)
 
-                    self.tahmin_batch = max(1, self.tahmin_batch // 2)
-                    torch.cuda.empty_cache()
-                    continue
-                raise
-            for j, r in enumerate(sonuc):
-                tx, ty, tw, th = tiles[k + j]
-                if r.boxes is None or len(r.boxes) == 0:
-                    continue
-                xyxy = r.boxes.xyxy.cpu().numpy().astype(np.float64)
-                kenar = (((tx > 0) & (xyxy[:, 0] <= 2)) | ((tx + tw < W) & (xyxy[:, 2] >= tw - 2))
-                         | ((ty > 0) & (xyxy[:, 1] <= 2)) | ((ty + th < H) & (xyxy[:, 3] >= th - 2)))
-                xyxy[:, [0, 2]] += tx
-                xyxy[:, [1, 3]] += ty
-                B.append(xyxy)
-                S.append(r.boxes.conf.cpu().numpy().astype(np.float64))
-                C.append(r.boxes.cls.cpu().numpy().astype(np.int64))
-                T.append(np.full(len(xyxy), k + j))
-                K.append(kenar)
-            k += self.tahmin_batch
-        if not B:
-            return np.zeros((0, 4)), np.zeros(0), np.zeros(0, dtype=np.int64)
-        return O.parca_birlestir(np.concatenate(B), np.concatenate(S), np.concatenate(C),
-                                 np.concatenate(T), np.concatenate(K))
+    def _ortak_tahmin(self, model, img, meta, conf, max_det):
+        esle = sinif_eslemesi(model.names, self.siniflar)
+        if not any(v is not None for v in esle.values()):
+            raise ValueError(sinif_hatasi(self.siniflar))
+        kutular = tahmin_et(model, img, cikarim_ayari(meta, {"conf": conf}), esle,
+                           max_det=max_det, batch=getattr(self, "tahmin_batch", 1),
+                           ortusme=getattr(self, "ov", .2), device=getattr(self, "cihaz", None))
+        a = np.asarray(kutular, dtype=float).reshape(-1, 6)
+        return a[:, 2:], a[:, 1], a[:, 0].astype(np.int64)
 
     def temizle(self, b, s, c):
         """Önerileri temizler: grup kutusu + sınıf başına NMS (Ayarlar: oneri_nms, grup_filtre)."""
@@ -656,25 +633,8 @@ class Isci:
         return self.parcali_tahmin(model, img, conf=conf, max_det=max_det)
 
     def tam_tahmin(self, model, img, conf, imgsz=1280, max_det=300, on_genislik=0):
-        """Parçalamadan, resmin tamamında tek tahmin. Küçük nesnelerde zayıftır.
-
-        on_genislik (v4.5.1): kare önce bu genişliğe ALAN ortalamasıyla (cv2.INTER_AREA) küçültülür, sonra modele
-        verilir; kutular orijinal boyuta geri ölçeklenir. Neden: Ultralytics kareyi imgsz'ye doğrusal ara değerle
-        (INTER_LINEAR) küçültür. 4K -> 640 gibi 6 katlık küçültmede bu yöntem piksellerin çoğunu atlar (örtüşme);
-        20-50 px'lik insan 3-8 px'e inip şeklini kaybeder. Kareler 1280'e küçültülerek eğitilmiş bir model, eğitimde
-        bu bozulmayı hiç görmedi. Eğitimdeki önişlemeyi aynen tekrarlamak gerekir."""
-        k = 1.0
-        if on_genislik and img.shape[1] > on_genislik:
-            import cv2
-
-            k = on_genislik / img.shape[1]
-            img = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
-        r = model.predict(img, imgsz=imgsz, conf=conf, iou=0.7, max_det=max_det, device=self.cihaz, verbose=False,
-                          **self.hassasiyet)[0]
-        if r.boxes is None or len(r.boxes) == 0:
-            return np.zeros((0, 4)), np.zeros(0), np.zeros(0, dtype=np.int64)
-        return (r.boxes.xyxy.cpu().numpy().astype(np.float64) / k, r.boxes.conf.cpu().numpy().astype(np.float64),
-                r.boxes.cls.cpu().numpy().astype(np.int64))
+        return self._ortak_tahmin(model, img, {"tam_kare": True, "imgsz": imgsz,
+                                            "genislik": on_genislik}, conf, max_det)
 
     def video(self):
         """Video testi (v4.3): seçilen turun modeliyle bir videoyu kare kare tahmin eder.

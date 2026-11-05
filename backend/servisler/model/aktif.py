@@ -21,6 +21,8 @@ from pathlib import Path
 
 from backend.cekirdek.config import AGIRLIK_KLASORU, BASE
 from backend.depolama.calisma import calisma
+from backend.depolama.siniflar import read_classes
+from backend.utils.cikarim import sinif_eslemesi, sinif_hatasi
 from backend.servisler.ayarlar import ayar_yaz_tek, ayarlar_oku
 from backend.servisler.model import model_kutuphane as MK
 from backend.servisler.model.listeler import model_listesi
@@ -66,14 +68,26 @@ def secenekler():
         dis = m.get("dis") or {}
         liste.append({"kaynak": "tur", "kimlik": str(m["tur"]), "ad": f"Tur {m['tur']}" + (f" · {dis['ad']}" if dis.get("ad") else ""),
                       "yol": m["agirlik"], "map50": m.get("map50"), "map5095": m.get("map5095"),
-                      "imgsz": dis.get("imgsz"), "genislik": int(dis.get("genislik") or 0) if dis.get("tam_kare") else 0,
+                      "imgsz": dis.get("imgsz") or m.get("imgsz", 640), "genislik": int(dis.get("genislik") or m.get("genislik") or 0),
                       "tam_kare": bool(dis.get("tam_kare")), "eklenme": None, "sinif_adlari": None,
                       "olcum_turu": bool(dis)})
     for ad, p in sorted(_hazir_dosyalar().items()):
         liste.append({"kaynak": "hazir", "kimlik": ad, "ad": ad, "yol": str(p), "map50": None, "map5095": None,
-                      "imgsz": None, "genislik": 0, "tam_kare": False, "eklenme": None, "sinif_adlari": None})
+                      "imgsz": 640, "genislik": 0, "tam_kare": True, "eklenme": None, "sinif_adlari": None})
     _olcum_kopyalarini_birlestir(liste)
+    siniflar = read_classes()
     for m in liste:
+        adlar = m.get("sinif_adlari")
+        if adlar is None:
+            adlar = MK.sinif_adlari(m["yol"])
+        m["sinif_adlari"] = adlar
+        esle = sinif_eslemesi(adlar, siniflar)
+        isimler = adlar if isinstance(adlar, dict) else dict(enumerate(adlar or []))
+        uyumlu = any(v is not None for v in esle.values())
+        m["sinif_uyumu"] = {"eslesen": [isimler[k] for k, v in esle.items() if v is not None],
+                            "eslesmeyen": [isimler[k] for k, v in esle.items() if v is None],
+                            "biliniyor": adlar is not None, "uyumlu": uyumlu,
+                            "uyari": None if uyumlu else sinif_hatasi(siniflar)}
         m["anahtar"] = f"{m['kaynak']}:{m['kimlik']}"
         m["kaynak_adi"] = KAYNAK_ADI[m["kaynak"]]
     return liste

@@ -1,3 +1,9 @@
+## 2026-11-06 — A1
+- Başarılı pipeline modeli kütüphaneye otomatik eklenir; meta: tam_kare, imgsz, genislik.
+- Model satırları sinif_uyumu içerir; ad uyuşmazlığı sınıf numarasına düşmez.
+- Etiket önerisi, video, kare seçimi ve SAHI normal kolu ortak çıkarımı kullanır. Varsayılan NMS IoU 0.70; açık kullanıcı ayarı korunur.
+- Kare seçimi özgün görüntüde tahmin eder, çıktı küçültülürken kutular da ölçeklenir. URL değişmedi.
+
 ## Ölü kod temizliği (2026-11-06)
 
 - `/api/surum` yeniden çalışıyor (bkz. BUG_HISTORY); menüde sürüm görünür.

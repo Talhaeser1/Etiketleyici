@@ -26,6 +26,7 @@ from backend.servisler.video.etiketle_is import (test_kare_numaralari, ve_ayar_t
                                                  video_kareleri_onaysiz)
 from backend.servisler.video.video_is import _video_id
 from backend.utils import ortak as O
+from backend.utils.cikarim import cikarim_ayari, sinif_eslemesi, sinif_hatasi
 
 bp = Blueprint("video_etiket", __name__)
 
@@ -100,7 +101,17 @@ def video_etiket_baslat():
             # Video tespiti model.predict(frame, imgsz=640) ile aynı tam kareyi kullanır.
         if not Path(secilen["agirlik"]).is_file():
             return jsonify(error=f"Seçili model bulunamadı: {secilen['agirlik']}"), 400
-        ayar["on_genislik"] = 0
+        siniflar = read_classes()
+        adlar = am.get("sinif_adlari")
+        if adlar is None:
+            adlar = MK.sinif_adlari(secilen["agirlik"])
+        if adlar is None:
+            return jsonify(error="Modelin sınıf adları okunamadı. Model dosyasını kontrol et."), 400
+        if not any(v is not None for v in sinif_eslemesi(adlar, siniflar).values()):
+            return jsonify(error=sinif_hatasi(siniflar)), 400
+        karar = cikarim_ayari(am, ayar)
+        ayar.update(imgsz=karar["imgsz"], on_genislik=karar["on_genislik"],
+                    tam_kare=karar["tam_kare"], nms_iou=karar["iou"], model_meta=am)
         ayar["takip"] = False   # v5.14: video etiketleme tek ve basit: her karede aktif model, takip/doldurma yok
         onek = re.sub(r"[^A-Za-z0-9_.-]+", "_", Path(meta["yol"]).stem) or "video"
         # v4.6.2: VARSAYILAN mod "video" = sadece videoda göster. Veri setine ekleme yalnızca açıkça

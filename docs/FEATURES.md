@@ -1,3 +1,6 @@
+## A1 — Eğitimden çıkarıma tek model bilgisi (2026-11-06)
+Pipeline modelleri “model · tarih · Pipeline” adıyla kütüphanede görünür. Model seçeneklerinde eşleşen/eşleşmeyen sınıflar, okunabilirlik ve Türkçe uyarı bulunur. Sınıf adları dosya yolu, boyutu ve değiştirilme zamanına göre önbelleğe alınır. Tam kare/parçalı karar ve özgün piksel kutuları bütün normal çıkarım yollarında ortaktır.
+
 ## v5.15 — Tek klasörlük veri seti düzeni ve kalıcı eğitim kayıtları
 
 Bir veri seti için üretilen her şey tek klasörün içinde durur:
