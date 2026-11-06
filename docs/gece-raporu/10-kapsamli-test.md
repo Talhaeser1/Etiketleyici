@@ -49,3 +49,27 @@ Geçici `abdul_e2e/d2` altında altı küçük görüntü, 1080p ve 4K örnek, t
 ## 4. Verdiğim kararlar ve emin olmadığım yerler
 
 Model gerektirebilen kare seçimi işlerinde gerçek uzun işlem ve GPU çalıştırılmadı; her yöntemin başlatma, durum ve iptal yolu doğrulandı. SAHI, video etiketleme ve öneri tarayıcı istekleri gövdeleri denetlenip ağır arka plan işlemlerini çalıştırmamak için yakalandı. Deney başlatılıp iptal edildi; eğitim sonucunun kalitesi bu testin kapsamında değildir. Gerçek veri klasörü açılmadı veya yazılmadı.
+
+# D3 — SAHI ve dayanıklılık
+
+## 1. Ne yapıldı
+
+5103 portunda izole geçici görselle SAHI gerçek CPU modeli iki parça boyutunda (256, 512 px) ve NMS/IoU ile NMM/IOS ayarlarında çalıştırıldı. Eşzamanlı ikinci başlatmanın 409 yanıtı, iş sırasında yenileme ve bitişte arayüzün toparlanması sınandı. Kısa videodan kare seçimi işi başlatılıp iptal edildi. 390 px mobil genişlikte yatay taşma ve düğme erişimi denetlendi.
+
+## 2. Hangi dosyalar değişti
+
+`testler/e2e/test_e2e_sahi_dayaniklilik.py`, `testler/e2e/conftest.py`, `testler/e2e/README.md`, `docs/TESTING.md`, bu rapor ve `docs/gece-raporu/ekran/e2e-d3-*.png`.
+
+## 3. Nasıl denendi ve sonuç
+
+`python run.py --help` ile sunucu seçenekleri doğrulandı. D3 dosyası baştan üç başarılı tur çalıştırıldı: **5/5, 5/5, 5/5 geçti**. Birleşik Playwright kapsamı **31 test** (D1: 13, D2: 13, D3: 5). Sunucu her koşunun sonunda kapandı.
+`python -m pytest testler/e2e -m e2e -q`: **31 geçti**. `python -m pytest testler -q`: **408 geçti, 2 atlandı, 31 E2E seçilmedi**.
+
+| Bulgu | Bulunan | Düzeltilen | Açık |
+| --- | ---: | ---: | ---: |
+| Uygulama hatası | 0 | 0 | 0 |
+| Test varsayımı/seçici hatası | 3 | 3 | 0 |
+
+## 4. Verdiğim kararlar ve emin olmadığım yerler
+
+SAHI gerçek `yolo11n.pt` modeliyle CPU üzerinde çalıştırıldı; büyük veri setinde uzun GPU taraması yapılmadı. Mobil test SAHI ekranında 390 px genişliği kapsar. Gerçek veri klasörüne erişilmedi.

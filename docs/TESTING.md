@@ -334,3 +334,8 @@ Son tam koşu: `python -m pytest testler -q` → **327 geçti, 1 atlandı**, 176
 ## D2 — Veri ve akış E2E testleri (2026-11-06)
 
 `python -m pytest testler/e2e/test_e2e_akislar.py -m e2e -q` komutu 5102 portunda, yalnız `abdul_e2e/d2` geçici veri kopyasıyla çalışır. `python -m pytest testler/e2e -m e2e -q` D1 ve D2 testlerini birlikte çalıştırır. Fixture sunucuyu CPU modunda açar ve test sonunda kapatır. Kısa video okunur kaynak videonun ilk yaklaşık 10 saniyesinden üretilir. Testler etiket kaydı ve yeniden açma, etkin model rozetleri ve istek gövdeleri, on kare seçimi yöntemi, deney başlatma/durum/iptal akışını kapsar. Üç ardışık D2 koşusu: **13/13, 13/13, 13/13 geçti**. Birleşik E2E: **26 geçti**. Varsayılan tam takım: **408 geçti, 2 atlandı, 26 E2E seçilmedi**. Ekran görüntüleri `docs/gece-raporu/ekran/e2e-d2-*.png` altındadır.
+
+### D3: SAHI ve dayanıklılık
+
+`python -m pytest testler/e2e/test_e2e_sahi_dayaniklilik.py -m e2e -q` komutu 5103 portunda izole `abdul_e2e/d3` verisi ve CPU ile çalışır. `python -m pytest testler/e2e -m e2e -q` tüm D1, D2 ve D3 tarayıcı testlerini çalıştırır. SAHI gerçek modelle iki parça ve birleştirme ayarında, eşzamanlı başlatma 409 yanıtıyla, sayfa yenileme sonrası takip ve 390 px görünümle sınanır. Video işi kısa geçici videodan başlatılıp iptal edilir. Ekranlar `docs/gece-raporu/ekran/e2e-d3-*.png` altındadır.
+Üç ardışık D3 koşusu: **5/5, 5/5, 5/5 geçti**. Birleşik E2E: **31/31 geçti**. Varsayılan tam takım: **408 geçti, 2 atlandı, 31 E2E seçilmedi**.
