@@ -431,3 +431,7 @@ Model seçicide eğitilmiş ve hazır modeller ayrıldı. Hazır veya sınıf uy
 
 Kare Çıkarma ve SAHI metinleri, parçalı tahminin ancak uygun eğitim ölçeğinde yardımcı olabileceğini açıklar. Ölçülmemiş kesin piksel örneği kaldırıldı; demo karşılaştırmasındaki doğru / yanlış / kaçırılan sayıları öne çıkarıldı.
 
+# 2026-11-07 — Kök geçici dosya temizliği
+
+Üç SAHI/tarayıcı ölçüm artığı kaldırıldı. Kilitli pytest geçici dizinleri ve bozuk Windows yol adları `.gitignore` kalıplarıyla dışlandı. Test geçici dizinleri sistemin `%TEMP%` yolunda tutuluyor.
+
