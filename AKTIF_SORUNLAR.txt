@@ -1,0 +1,32 @@
+AKTİF SORUNLAR VE ÖNCELİKLER (tarih: 2026-11-07)
+
+1) ŞU AN ÇALIŞILAN (sıra ile)
+- yok
+
+2) AÇIK SORUNLAR (önem sırasına göre: Yüksek / Orta / Düşük / Bilgi)
+
+YÜKSEK
+- yok
+
+ORTA
+1) #dlgDuzen 'Veri setini tek klasörde topla' penceresi açılışta arka planı kilitliyor (masaüstünde doğrulanmalı)
+2) bazı düğmeler (Klasör seç, Resimleri Yükle, Analiz Et, Link oluştur) headless testte 1,5 sn'de bitmiyor, masaüstünde doğrulanmalı
+3) SAHI kullanıcının modelinde (tam kareyle 640 eğitilmiş) kötüleştiriyor, model parçalarla eğitilmedikçe kullanılmamalı
+
+DÜŞÜK
+1) testlerde sahte süreç nesnesi (object()) tur.py izleyicisinde uyarı üretiyor, ürün hatası değil
+2) Model sekmesinde dosya seçmeden 'Modeli kütüphaneye ekle' konsola hata yazıyor
+
+BILGI
+- Isı haritası 200 maske: varsayılan ayar
+
+3) KARAR
+- tam deney (8 saat) şimdilik hayır
+- DINOv2 kurulmadı
+- 3 özgün yöntemden TracIn (G6) denenecek; 100→100 deneyiyle
+
+4) TAMAMLANANLAR (son 1 gün, tek satırlık maddeler)
+1) 100→100 kısadeney gerçekleştirildi; her yöntemin rastgeleyi geçemediği doğrulandı
+2) Isı haritası sınırları ve performans notları KNOWN_ISSUES.md'ye eklendi
+3) SAHI demosu davranışı KNOWN_ISSUES.md ile TODO.md güncellendi
+4) Kare Çıkarma sayfası yeni yöntem kartları ve demolar eklendi
