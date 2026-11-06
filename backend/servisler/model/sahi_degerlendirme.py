@@ -108,6 +108,22 @@ def eslestir(tahminler: List[Dict[str, Any]], gercekler: List[Dict[str, Any]], i
     return sayac
 
 
+def kutu_durumlari(tahminler, gercekler, iou_esik=0.5):
+    """Özgün sıradaki tahmin ve etiketlere doğru/yanlış/kaçırılan durumunu ekler."""
+    durum = ["yanlis"] * len(tahminler)
+    eslesen = set()
+    for i in sorted(range(len(tahminler)), key=lambda n: -tahminler[n].get("score", 0.0)):
+        t = tahminler[i]
+        adaylar = [(_iou(t, g), j) for j, g in enumerate(gercekler)
+                    if j not in eslesen and t["cls"] == g["cls"]]
+        if adaylar:
+            iou, j = max(adaylar)
+            if iou >= iou_esik:
+                durum[i] = "dogru"
+                eslesen.add(j)
+    return durum, ["dogru" if j in eslesen else "kacirilan" for j in range(len(gercekler))]
+
+
 def topla(hedef: Dict[str, Any], ek: Dict[str, Any]) -> Dict[str, Any]:
     for k in ("tp", "fp", "fn"):
         hedef[k] += ek[k]

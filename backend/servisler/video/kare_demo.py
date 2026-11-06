@@ -243,4 +243,5 @@ def sahi_karsilastir(model_meta, img, parca):
 
     return {"W": W, "H": H, "parca": parca, "normal": [kutu(k) for k in normal],
             "sahi": [kutu(k) for k in sahi.get("kutular", [])],
+            "normal_detay": normal, "sahi_detay": sahi.get("kutular", []),
             "izgara": [[x / W, y / H, min(W, x + parca) / W, min(H, y + parca) / H] for y in ys for x in xs]}

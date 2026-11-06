@@ -12,6 +12,7 @@ from backend.cekirdek import durum as st
 from backend.depolama.etiketler import label_path
 from backend.depolama.goruntuler import goruntu_adlari
 from backend.servisler.model import aktif as AKTIF
+from backend.servisler.model import sahi_degerlendirme as SD
 from backend.servisler.video import kare_demo as D
 from backend.utils import ortak as O
 
@@ -168,4 +169,29 @@ def sahi():
         sonuc = D.sahi_sonucu(D.model_anahtari(model), str(yol), yol.stat().st_mtime_ns, parca)
     except ValueError as e:
         return jsonify(error=str(e)), 400
-    return jsonify(ad=ad, model=model.get("ad"), **sonuc)
+    etiket_yolu = label_path(yol)
+    etiket_var = etiket_yolu.is_file()
+    gercekler = SD.etiket_oku(etiket_yolu, sonuc["W"], sonuc["H"]) if etiket_var else []
+    uyum = model.get("sinif_uyumu") or {}
+    from backend.utils.cikarim import sinif_eslemesi
+    from backend.depolama.siniflar import read_classes
+    esleme = sinif_eslemesi(model.get("sinif_adlari"), read_classes())
+
+    def olc(detay):
+        tahmin = [{**k, "cls": esleme.get(k["cls"], -1)} for k in detay]
+        if not etiket_var:
+            return None, [], []
+        td, gd = SD.kutu_durumlari(tahmin, gercekler)
+        return {"dogru": td.count("dogru"), "yanlis": td.count("yanlis"),
+                "kacirilan": gd.count("kacirilan")}, td, gd
+
+    normal_olcu, normal_durum, normal_etiket_durum = olc(sonuc.pop("normal_detay"))
+    sahi_olcu, sahi_durum, sahi_etiket_durum = olc(sonuc.pop("sahi_detay"))
+    etiketler = [[round(k[a] / b, 5) for a, b in (("x1", sonuc["W"]), ("y1", sonuc["H"]),
+                                               ("x2", sonuc["W"]), ("y2", sonuc["H"]))] for k in gercekler]
+    return jsonify(ad=ad, model=model.get("ad"), model_kaynak=model.get("kaynak"),
+                   uyum=uyum, etiket_var=etiket_var, etiketler=etiketler,
+                   normal_olcu=normal_olcu, sahi_olcu=sahi_olcu,
+                   normal_kacirilan=[k for k, d in zip(etiketler, normal_etiket_durum) if d == "kacirilan"],
+                   sahi_kacirilan=[k for k, d in zip(etiketler, sahi_etiket_durum) if d == "kacirilan"],
+                   normal_durum=normal_durum, sahi_durum=sahi_durum, **sonuc)

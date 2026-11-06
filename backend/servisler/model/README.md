@@ -78,3 +78,6 @@ Kullananlar:
 ## A1 — 2026-11-06
 
 Model kütüphanesi tam_kare alanını saklar. sinif_adlari 128 kayıtlık, dosya boyutu/mtime anahtarlı önbellek kullanır. Aktif seçeneklerin sinif_uyumu alanında eslesen, eslesmeyen, biliniyor, uyumlu, uyari bulunur. Hazır model metası yoksa tam kare/640 kabul edilir. SAHI normal kolu ortak çıkarımı ve model metasını kullanır; SAHI dilim birleştirmesi ayrıdır.
+Kare Çıkarma SAHI demosu `sahi_degerlendirme.kutu_durumlari` ile her tahmini etikete IoU ≥ 0,5 ve sınıf eşitliğiyle eşler; aynı etiket yalnız bir tahmine verilir.
+
+Aktif model seçeneklerinin `sinif_uyumu.eksik` alanı modelin tanımadığı proje sınıflarını listeler; kısmi uyum uyarısında kullanılır.

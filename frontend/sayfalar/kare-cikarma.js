@@ -502,8 +502,10 @@
       <div class="kc-sahne kc-ikili" id="kcSahiSahne"></div>
       ${kaydirici('kcSahiParca', 'Parça boyutu', 0, parcalar.length - 1, 1, Math.max(0, parcalar.indexOf(640)))}
       <div class="olculer kc-olculer">${olcu('kcSahiNormal', 'Normal · doğru / yanlış / kaçırılan')}${olcu('kcSahiSahi', 'SAHI · doğru / yanlış / kaçırılan')}${olcu('kcSahiAdet', 'Parça (ayrı tahmin)')}</div>
+      <div id="kcSahiUyari" class="not-uyari" role="alert" hidden><strong>Bu model senin sınıflarını tanımıyor</strong><p>Neden? Hazır model genel nesneler için eğitildi; veri setindeki sınıfların onda yok. Ne yapmalıyım? Model sekmesinden kendi eğittiğin modeli seç ya da kendi modelini ekle.</p><button type="button" class="btn" id="kcSahiModelGit">Kendi modelimi seç</button></div>
       <p class="kucuk" id="kcSahiNot"></p>`;
     const sec = $('kcSahiKare'), kay = $('kcSahiParca');
+    $('kcSahiModelGit').addEventListener('click', () => document.querySelector('[data-sekme="model"]')?.click());
     const ciz = async () => {
       const parca = parcalar[+kay.value];
       $('kcSahiParcaDeger').textContent = parca + ' px';
@@ -524,6 +526,7 @@
       $('kcSahiNormal').textContent = say(d.normal_olcu);
       $('kcSahiSahi').textContent = say(d.sahi_olcu);
       $('kcSahiAdet').textContent = d.izgara.length;
+      $('kcSahiUyari').hidden = !(d.model_kaynak === 'hazir' || d.uyum?.uyumlu === false);
       $('kcSahiNot').textContent = `Model: ${d.model} (${d.model_kaynak === 'hazir' ? 'hazır COCO' : 'senin modelin'}). Doğru: düz yeşil; yanlış: kesik kırmızı; kaçırılan: noktalı sarı. IoU ≥ 0,5. ${d.model_kaynak === 'hazir' || d.uyum?.uyumlu === false ? 'Bu model senin sınıflarını tanımıyor; bu sayılar sınıf uyumu olmadan anlamlı değil.' : ''}`;
     };
     const calistir = () => ciz().catch(e => { $('kcSahiNot').textContent = e.message; $('kcSahiSahne').removeAttribute('aria-busy'); if (e.bos) bos(s, e.message); });

@@ -36,3 +36,4 @@ cikarim_karsilastir.py: TEMP deneme klasöründen beş görüntüyü üç gerçe
 `python scripts/al_deney_calistir.py --veri <etiketli-klasör> --on-ayar duman --cikti <yeni-klasör>`.
 `--sure-siniri 1500` 25 dakika sınırıdır. Klasör yeni olmalı ve kaynak dışında bulunmalı; kaynak yalnız okunur.
 Ön ayarlar duman/kisa/tam. Gerçek eğitim yapar; pytest içinde çağrılmaz.
+`sahi_dogruluk_olc.py` test kopyasında 20 kareyi yalnız okuyarak normal ve 480/640/960 SAHI doğruluğunu ölçer.

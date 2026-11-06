@@ -96,3 +96,4 @@ Yalnız yönetici (`ETIKETCI_UCLARI`'nda yok).
 varsayılan 500). Ekran kartını kullanan bir iş sürerken 409, aynı anda başka bir harita hesaplanıyorsa 409,
 model/kutu yoksa 400 döner. Yalnız yönetici (`ETIKETCI_UCLARI`'nda yok); dosya yazmaz. Hesap
 `servisler/kalite/aciklama.py:isi_haritasi_hesapla`.
+`GET /api/kare_demo/sahi` aynı karedeki etiketlere göre normal ve SAHI doğru/yanlış/kaçırılan sayılarını, model adını ve kutu durumlarını döndürür.

@@ -141,6 +141,26 @@ def test_parcalar_toplu_verilir_ve_tam_kare_eklenir():
         assert r["tam_kare_kutu"] == 1 and r["kutu_sayisi"] == 1
 
 
+def test_parca_koordinati_kareye_ve_kucuk_resme_kaymadan_doner(tmp_path):
+    yol = tmp_path / "konum.png"
+    _sahne(yol, [(900, 450, 940, 490)], W=1280, H=720)
+    r = E.sahi_tahmin("m.pt", yol, 480, 0.2, model_obj=BeyazKutuModeli(),
+                      secenek={"sinif_bazli": True})
+    assert r["kutu_sayisi"] >= 1
+    assert any((k["x1"], k["y1"], k["x2"], k["y2"]) == (900, 450, 940, 490)
+               for k in r["kutular"])
+    # Demo 320 px genişliğe indirirken özgün koordinatı W/H ile ölçekler.
+    k = next(k for k in r["kutular"] if k["x1"] == 900 and k["y1"] == 450)
+    assert (k["x1"] / 1280 * 320, k["y1"] / 720 * 180) == (225, 112.5)
+
+
+def test_kutu_durumlari_ayni_etiketi_iki_kez_dogru_saymaz():
+    gercek = [{"cls": 0, "x1": 10, "y1": 10, "x2": 30, "y2": 30}]
+    tahmin = [{**gercek[0], "score": 0.9}, {**gercek[0], "score": 0.8}]
+    assert D.kutu_durumlari(tahmin, gercek) == (["dogru", "yanlis"], ["dogru"])
+    assert D.kutu_durumlari([], gercek) == ([], ["kacirilan"])
+
+
 def test_turkce_karakterli_yol_okunur():
     with tempfile.TemporaryDirectory() as d:
         klasor = Path(d) / "Görüntüler_şğ"

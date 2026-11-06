@@ -105,3 +105,8 @@ Her iki panelin stilleri `tasarim.css` içindedir; yönetici uçları etiketçi 
 # Kare çıkarma metinleri
 
 Yöntem kartları genel veri setleri için yazılır; Tipik, Kapsama ve PPAL notları yöntemin kendi ölçüsünü açıklar.
+
+Etiketleme ekranındaki tek satırlık yöntem düğmeleri `/api/ayarlar` üzerinden veri seti kuyruğunu yeniden sıralar.
+Kare Çıkarma SAHI demosu model adını, doğru/yanlış/kaçırılan sayılarını ve farklı çizgi biçimli kutuları gösterir.
+
+Model seçici eğitilmiş ve hazır COCO modellerini ayırır; uyumsuz sınıflarda Model sekmesine geçiş düğmesi gösterir.

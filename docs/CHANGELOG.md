@@ -412,3 +412,10 @@ görebilir. Kalıcı Cloudflare alan adı için `--public-url` eklendi.
 # Kare çıkarma metinleri
 
 Yöntem kartlarındaki özel video örnekleri ve tekrarlanan notlar sadeleştirildi.
+## 2026-11-06 — SAHI demo doğruluğu
+
+Kare Çıkarma demosunda kutu sayısı yerine etiket eşleşmesi gösterilir. Normal ve SAHI sonuçları ayrı ölçülür; sınıf uyumsuzluğu belirtilir. SAHI açıklaması yanlış alarm ve parçalanma riskini anlatır.
+
+## 2026-11-06 — Model kaynakları
+
+Model seçicide eğitilmiş ve hazır modeller ayrıldı. Hazır veya sınıf uyumu eksik modeller için sade uyarı ve Model sekmesine geçiş eklendi.

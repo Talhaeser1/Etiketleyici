@@ -140,6 +140,9 @@
 #panel-kare .kc-kutu { fill: transparent; stroke: var(--isaret); stroke-width: 2; cursor: pointer; vector-effect: non-scaling-stroke; }
 #panel-kare .kc-kutu.gizli { stroke: var(--sahne-cizgi); stroke-dasharray: 3 3; opacity: .7; }
 #panel-kare .kc-kutu.tahmin { cursor: default; stroke-width: 1.5; }
+#panel-kare .kc-kutu.dogru { stroke: var(--pos, #2fa36b); stroke-width: 2.5; }
+#panel-kare .kc-kutu.yanlis { stroke: var(--neg, #d34b4b); stroke-dasharray: 8 4; stroke-width: 2.5; }
+#panel-kare .kc-kutu.kacirilan { stroke: #e8ad17; stroke-dasharray: 2 4; stroke-width: 3; }
 #panel-kare .kc-parca { fill: none; stroke: var(--sahne-cizgi); stroke-width: 1; opacity: .55; vector-effect: non-scaling-stroke; }
 #panel-kare .kc-kutu:focus-visible { stroke-width: 4; }
 

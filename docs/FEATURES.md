@@ -237,3 +237,13 @@ Video panelinde aktif YOLO vektörü ve üç yeni yöntem seçilebilir; sklearn/
 Deney ön ayarları: duman = 1 tekrar/2 kol/3 epoch; kisa = 3 tekrar/5 kol/15 epoch; tam = 3 tekrar/5 kol/25 epoch.
 Varsayılan 100 tohum + 100 seçim, yolov8n.pt, 640 px parçalı eğitim. Test: test1_ adlı ayrı video; yoksa son %15 ve 10 kare tampon.
 Tekrarın tüm kolları aynı 100 rastgele tohumla ve aynı başlangıç ağırlığıyla çalışır. JSON/CSV, grafik ve eşli fark raporu üretir.
+## Etiketleme kuyruğu kısa yöntemleri
+
+Etiketleme listesinin üstünde Akıllı seç, Çelişenler, Az sınıf, Tipik, Kapsama, PPAL ve Rastgele düğmeleri bulunur. Seçim mevcut `secim` ayarını kaydeder ve kuyruğu yeniden kurar.
+## SAHI demo doğruluk karşılaştırması (2026-11-06)
+
+Kare Çıkarma SAHI demosu model adını, etiketlerle IoU ≥ 0,5 karşılaştırmasını ve doğru/yanlış/kaçırılan kutuları ayrı çizgilerle gösterir. Hazır modelin sınıf uyumsuzluğu açıkça belirtilir.
+
+## Model kaynağı ve sınıf uyumu
+
+Model seçici eğitilmiş ve hazır COCO modellerini ayrı gösterir. Sınıf uyumsuzluğunda ilgili ekranlarda neden ve kendi modeli seçme yolu görünür; kısmi uyum ayrıca belirtilir.

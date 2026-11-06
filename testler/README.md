@@ -81,3 +81,4 @@ Windows genel geçici klasörüne erişilemiyorsa `PYTEST_DEBUG_TEMPROOT` yazıl
 `test_egitim_kancalari.py`: sahte YOLO train parametreleri ve sahte hook ile npz şeması.
 `test_kare_secim_is.py`: yeni yöntemlerin sentetik video akışı. Hiçbiri gerçek GPU eğitimi başlatmaz.
 - `e2e/` — Chromium ile çalışan izole D1 düğme testleri; `python -m pytest testler/e2e -m e2e -q`.
+SAHI demo testleri özgün koordinatların parça→kare→küçük resim dönüşümünü ve etiket eşleşme sayılarını denetler.

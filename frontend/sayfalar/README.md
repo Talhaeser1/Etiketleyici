@@ -72,3 +72,4 @@ Ana uygulamadan (`index.html`) ayrı duran ve kendi dosyalarını taşıyan sayf
   metni ve `al-lab.js` birlikte güncellenmeli.
 - `/api/deney/durum` yalnız bu sunucu oturumunda başlatılan son deneyi bilir; sunucu yeniden başlarsa eski deney
   görünmez (bkz. docs/KNOWN_ISSUES.md). Kalıcı gösterim için `al-lab-sonuc.json` kullan.
+SAHI demosu etiketlerle IoU ≥ 0,5 eşleşmesini iki yöntem için ayrı gösterir; kutu sayısını başarı ölçüsü saymaz.

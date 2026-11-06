@@ -339,3 +339,11 @@ Son tam koşu: `python -m pytest testler -q` → **327 geçti, 1 atlandı**, 176
 
 `python -m pytest testler/e2e/test_e2e_sahi_dayaniklilik.py -m e2e -q` komutu 5103 portunda izole `abdul_e2e/d3` verisi ve CPU ile çalışır. `python -m pytest testler/e2e -m e2e -q` tüm D1, D2 ve D3 tarayıcı testlerini çalıştırır. SAHI gerçek modelle iki parça ve birleştirme ayarında, eşzamanlı başlatma 409 yanıtıyla, sayfa yenileme sonrası takip ve 390 px görünümle sınanır. Video işi kısa geçici videodan başlatılıp iptal edilir. Ekranlar `docs/gece-raporu/ekran/e2e-d3-*.png` altındadır.
 Üç ardışık D3 koşusu: **5/5, 5/5, 5/5 geçti**. Birleşik E2E: **31/31 geçti**. Varsayılan tam takım: **408 geçti, 2 atlandı, 31 E2E seçilmedi**.
+## Kuyruk yöntemi
+
+`test_al_secim_yontemleri.py`, Çelişenler ve Az sınıf kısa yöntemlerinin ilgili puanla sıraladığını doğrular.
+## SAHI koordinat ve demo karşılaştırması (2026-11-06)
+
+`test_v515_sahi_detay.py` parça→kare→küçük resim koordinatını ve tek etiketin iki kez doğru sayılmamasını sınar. `test_kare_cikarma_sayfasi.py` demo JSON'undaki model, doğru/yanlış/kaçırılan ve kaçırılan kutuları sınar. Gerçek 20 kare sonucu `docs/gece-raporu/11-sahi-dogruluk.md` içindedir.
+
+`test_a2_aktif_model.py` model seçicinin iki grubunu, uyarı metnini ve kısmi uyumdaki eksik proje sınıfını denetler.

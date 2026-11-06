@@ -99,6 +99,27 @@ def test_sahi_parca_boyutu_dogrulanir():
         D.sahi_karsilastir({}, np.zeros((10, 10, 3), np.uint8), 333)
 
 
+def test_sahi_demo_etiketle_karsilastirma_ve_model_adi(ortam, monkeypatch):
+    c, veri = ortam
+    import backend.depolama.siniflar as siniflar
+    monkeypatch.setattr(siniflar, "read_classes", lambda: ["insan", "tasit"])
+    monkeypatch.setattr(API.AKTIF, "agirlik", lambda: {"ad": "kendi.pt", "kaynak": "kutuphane",
+                                                      "sinif_adlari": ["insan", "tasit"],
+                                                      "sinif_uyumu": {"uyumlu": True, "eslesmeyen": []}})
+    k = {"cls": 0, "score": .9, "x1": 288, "y1": 162, "x2": 352, "y2": 198}
+    monkeypatch.setattr(D, "sahi_sonucu", lambda *_: {"W": 640, "H": 360, "parca": 640,
+                       "normal": [[.45, .45, .55, .55]], "sahi": [],
+                       "normal_detay": [k], "sahi_detay": [], "izgara": []})
+    ad = c.get("/api/kare_demo/veri").get_json()["ornekler"][0]["ad"]
+    r = c.get(f"/api/kare_demo/sahi?ad={ad}&parca=640")
+    assert r.status_code == 200
+    j = r.get_json()
+    assert j["model"] == "kendi.pt" and j["etiket_var"]
+    assert j["normal_olcu"] == {"dogru": 1, "yanlis": 0, "kacirilan": 1}
+    assert j["sahi_olcu"] == {"dogru": 0, "yanlis": 0, "kacirilan": 2}
+    assert len(j["sahi_kacirilan"]) == 2
+
+
 def test_pca_ve_ornek_secimi():
     assert D.ornek_adlari([str(i) for i in range(100)], 5) == ["0", "25", "50", "74", "99"]
     p = D.pca2(np.eye(4))
