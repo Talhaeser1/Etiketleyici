@@ -1,3 +1,11 @@
+## 2026-11-06 — Gece çalışması özeti (dal gece-2026-11-06)
+
+- Video yanlış (hazır COCO) modelle çalışıyordu: Pipeline modeli artık kütüphaneye girer, sınıf uyumsuzluğu açıkça uyarılır; tek çıkarım fonksiyonu.
+- Seçili model her işte; Yenile ve diğer düğmeler görünür geri bildirim verir.
+- Yeni sayfalar: Kare Çıkarma (demolar, kaynaklar), AL Laboratuvarı (/al-lab); etiketlemede "Bu kareyi neden önerdim?" ve ısı haritası.
+- Yeni seçim yöntemleri (tipik, kapsama, ppal) ve 100 → 100 deneyi; kısa deneyde hiçbir yöntem rastgeleyi açıkça geçmedi.
+- 31 Playwright testi (`python -m pytest testler/e2e -m e2e -q`). Ayrıntı: docs/gece-raporu/00-SABAH-OKU.md.
+
 ## 2026-11-06 — C: kısa 100 → 100 deney sonucu AL Laboratuvarı'nda
 - Gerçek kısa deneyin sonucu `frontend/sayfalar/al-lab-sonuc.json` olarak eklendi. Sayfa sonucu sunucu oturumundan bağımsız açar.
 - 3 tekrar × 5 kol, 15 epoch, toplam 12200,26 sn. Hiçbir kol rastgele seçimi açıkça geçmedi; sonuç ‘ayırt edilemedi’.
