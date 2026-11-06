@@ -153,7 +153,7 @@ body:not([data-sekme="etiketleme"]) header :is(#fname, #progress, .modes, #saveS
 .telemetri .tm { flex: 1 1 220px; min-width: 0; padding: 14px 18px; background: var(--panel); }
 .telemetri .tm span { display: block; font-size: 13px; color: var(--muted); }
 .telemetri .tm b { display: block; font: 600 17px/1.35 var(--baslik); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.telemetri .tm b.yol { direction: rtl; text-align: left; unicode-bidi: plaintext; }
+.telemetri .tm b.yol { direction: ltr; text-align: left; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
 
 /* ---------------------------------------------------------------- bölümler */
 #sayfaGovde.tam .panel.acik section {

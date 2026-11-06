@@ -369,3 +369,9 @@ Akıllı seç sırası Node ile benzer karenin yeniden seçilmediği örnekte s�
 
 - `testler/test_arayuz_genel_metin.py`: frontend HTML, JS ve CSS içinde drone örneği bulunmamasını denetler.
 
+## 2026-11-07 — L2/L3 arayüz doğrulaması
+
+- Playwright Chromium, 1280 ve 900 px: Etiketleme üst çubuğunda `scrollWidth = viewport`; kuyruk grubu kendi içinde kayıyor. Ekranlar: `docs/gece-raporu/ekran/l-etiketleme-{1280,900}.png`.
+- Aynı genişliklerde uzun, boşluksuz video klasör yolu kart içinde kırılıyor (`scrollWidth = clientWidth`), tam yol `title` içinde. Ekranlar: `docs/gece-raporu/ekran/l-video-{1280,900}.png`.
+- Tam takım: `python -m pytest testler -q --basetemp "C:/Users/TALHAE~1/AppData/Local/Temp/pt_L"` → **419 geçti, 2 atlandı, 32 e2e seçilmedi**.
+

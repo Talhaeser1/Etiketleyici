@@ -443,3 +443,7 @@ Kare Çıkarma ve SAHI metinleri, parçalı tahminin ancak uygun eğitim ölçe�
 
 - Dosya adı, ilerleme ve model özeti dar alanda üç noktayla kısalır; tam metin başlık ipucunda görünür. Kuyruk yöntemleri panel içinde yatay kaydırılır.
 
+## 2026-11-07 — L3: Video veri yolu görünümü
+
+- Video telemetrisindeki uzun klasör yolları kart içinde satıra kırılır; tam yol başlık ipucunda bulunur.
+

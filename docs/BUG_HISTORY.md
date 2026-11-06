@@ -391,3 +391,8 @@ Demo benzer kareyi görsel olarak soluklaştırırken seçim sırası bu yakınl
 - **Neden:** Üst çubukta sabit genişlikli kontroller ve kuyruk yöntemlerinin içeriği dar kapsayıcıyı aşıyordu.
 - **Düzeltme:** Metin alanlarının daralması ve kuyruk grubunun kendi içinde kayması sağlandı; 1280 ve 900 px Playwright ekranlarında sayfa taşması yok.
 
+## 2026-11-07 — L3: Video klasör yolunda taşma
+
+- **Neden:** Tek satırlık yol gösterimi uzun klasör adında okunabilirliği azaltıyordu.
+- **Düzeltme:** Yol kart genişliğinde kırılır; tam değer `title` özniteliğinde korunur. 1280 ve 900 px Playwright denemesinde yatay taşma yok.
+
