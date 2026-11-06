@@ -9,6 +9,18 @@
   kullan (SAHI), Bu klasörleri kullan, Yolu aç (Enter dahil), YOLO Dataset Oluştur, Kayıtları bul, Karşılaştır, Test tahminlerini
   hazırla (kılavuz), Aç (video araçları). Element id'leri ve URL'ler aynı.
 
+## 2026-11-06 — B: Kare Çıkarma sayfası
+- Üst menüde yeni **Kare Çıkarma** sekmesi (`?tab=kare`, yalnız yönetici). Kare seçimi bölümü (`#kareSecimPanel`)
+  id'leri ve davranışı aynı kalarak Video sekmesinden buraya taşındı; Video sekmesinde yalnız
+  "Kare Çıkarma sayfasına git" bağlantısı kaldı. Video seçimi ortak (`VM.video`): iki sayfada aynı video seçili.
+- Yeni seçim yöntemi **Eşit pencere** (`yontem: "esit"`): video bütçe kadar eşit pencereye bölünür, her pencereden
+  yakınlık kurallarını geçen en keskin kare alınır.
+- Yöntem kartlarında "Ne zaman seçmeliyim?", kaynak atıfları ve demo düğmesi; sayfa altında Kaynaklar.
+- Demo tezgâhı: yedi canlı demo (keskinlik, dHash, eşit pencere, çeşitli seç, akıllı seç, çelişenler, SAHI);
+  salt okunur `/api/kare_demo/...` uçları.
+- Düzeltme: Ultralytics 8.4'te SPPF kancası çalışan ağa (`predictor.model.model`) bağlanır (BUG_HISTORY).
+- Düzeltme: model rozetleri SAHI dışındaki panellerde boş kalıyordu (BUG_HISTORY).
+
 ## 2026-11-06 — A1
 - Başarılı pipeline modeli kütüphaneye otomatik eklenir; meta: tam_kare, imgsz, genislik.
 - Model satırları sinif_uyumu içerir; ad uyuşmazlığı sınıf numarasına düşmez.

@@ -1,4 +1,4 @@
-/* Video seçimi: ayrı durum/poll döngüsü; eski video etiketleme handler'larına dokunmaz. */
+/* Kare Çıkarma sayfasındaki kare seçimi (video VM.video'dan gelir): ayrı durum/poll döngüsü; eski video etiketleme handler'larına dokunmaz. */
 (() => {
   const panel = document.getElementById('kareSecimPanel');
   if (!panel) return;
@@ -120,7 +120,7 @@
   panel.addEventListener('change', guncelle);
   document.addEventListener('video-secildi', bilgi);
   document.addEventListener('aktif-model-degisti', bilgi);
-  document.addEventListener('sekme-degisti', e => { if (e.detail === 'video') bilgi(); });
+  document.addEventListener('sekme-degisti', e => { if (e.detail === 'kare') bilgi(); });
   // Başka GPU işi bittikten sonra düğmeler sayfayı yenilemeden açılır.
   setInterval(() => { if (panel.closest('.panel')?.classList.contains('acik') && !durum.id) bilgi(); else guncelle(); }, 4000);
   bilgi();

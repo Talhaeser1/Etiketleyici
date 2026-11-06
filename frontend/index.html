@@ -385,6 +385,7 @@
 <nav class="ana-sekmeler" id="anaSekmeler" role="tablist" aria-label="Ana sekmeler">
   <button class="sekme" data-sekme="etiketleme" role="tab">Etiketleme</button>
   <button class="sekme" data-sekme="video" role="tab">Video</button>
+  <button class="sekme yalniz-yonetici" data-sekme="kare" role="tab">Kare Çıkarma</button>
   <button class="sekme" data-sekme="model" role="tab">Model</button>
   <button class="sekme" data-sekme="sahi" role="tab">SAHI</button>
   <button class="sekme" data-sekme="egitim" role="tab">Eğitim</button>
@@ -497,50 +498,9 @@
         </div>
       </div>
     </section>
-    <section class="blok tek-sutun yalniz-yonetici" data-ray="Kare seçimi" id="kareSecimPanel">
-      <div class="blok-bas"><h2>Videodan kare çıkar</h2><p>Seçilen kareleri etiketlemek için projeye ekle. Model varsa ön etiketler “Model önerdi” olarak gelir.</p></div>
-      <div class="blok-icerik">
-        <h3>Model yokken — ilk kareler</h3>
-        <div class="ks-yontemler">
-          <div class="ks-yontem"><span class="ks-dugme" tabindex="0"><button class="btn" data-ks-yontem="cesitli" disabled>Çeşitli seç</button></span><p><em>Kareleri görünüşlerine göre gruplar, her gruptan en keskin olanı alır. Videonun her sahnesinden örnek gelir.</em></p><p class="ks-oneri">Önerilen: 100 kare · DINOv2 · her gruptan en keskin</p><p class="ks-eksik" aria-live="polite"></p></div>
-          <div class="ks-yontem"><span class="ks-dugme" tabindex="0"><button class="btn" data-ks-yontem="bulanik" disabled>Bulanık ele</button></span><p><em>Drone hızlı dönerken oluşan bulanık kareleri atar.</em></p><p class="ks-oneri">Önerilen: en bulanık %10</p><p class="ks-eksik" aria-live="polite"></p></div>
-          <div class="ks-yontem"><span class="ks-dugme" tabindex="0"><button class="btn" data-ks-yontem="tekrar" disabled>Tekrar at</button></span><p><em>Drone havada dururken çekilen neredeyse aynı kareleri atar.</em></p><p class="ks-oneri">Önerilen: en az 15 kare ara</p><p class="ks-eksik" aria-live="polite"></p></div>
-        </div>
-        <h3>Model varken — sonraki kareler</h3>
-        <div class="ks-yontemler">
-          <div class="ks-yontem ks-onerilen"><span class="ks-rozet">★ Önerilen</span><span class="ks-dugme" tabindex="0"><button class="btn ana" data-ks-yontem="akilli" disabled>Akıllı seç</button></span><p><em>Modelin en kararsız olduğu kareleri bulur, aralarından birbirine en az benzeyenleri seçer. Aynı zor sahneden 50 kare gelmez.</em></p><p class="ks-oneri">Önerilen: 100 kare · aday 2× · her eğitim turundan sonra</p><p class="ks-eksik" aria-live="polite"></p></div>
-          <div class="ks-yontem"><span class="ks-dugme" tabindex="0"><button class="btn" data-ks-yontem="celisen" disabled>Çelişenler</button></span><p><em>Model bir karede nesne bulup komşu karede bulamıyorsa o kareyi getirir. Modelin hata yaptığı yerleri yakalar.</em></p><p class="ks-oneri">Önerilen: ±2 kare komşu · IoU 0,5</p><p class="ks-eksik" aria-live="polite"></p></div>
-          <div class="ks-yontem"><span class="ks-dugme" tabindex="0"><button class="btn" data-ks-yontem="az_sinif" disabled>Az sınıf</button></span><p><em>Az görülen sınıfı (şu an taşıt) içeren kareleri öne çıkarır.</em></p><p class="ks-oneri">Önerilen: orta ağırlık · taşıt sayısı insanın yarısına ulaşınca kapat</p><p class="ks-eksik" aria-live="polite"></p></div>
-        </div>
-        <fieldset id="ksAyarlar"><legend>Ortak ayarlar</legend>
-          <div class="ks-ayarlar">
-            <div class="alan"><label for="ksButce">Kaç kare</label><input id="ksButce" data-ks="butce" type="number" min="1" max="10000" value="100"><p>Bu turda çıkarılacak kare sayısı.</p><p class="ks-oneri">Önerilen: 100</p></div>
-            <div class="alan"><label for="ksPay">Yakınlık payı</label><input id="ksPay" data-ks="pay" type="number" min="0" max="100000" value="15"><p>Seçilen karenin ±k yakınındakiler aynı turda seçilmez.</p><p class="ks-oneri">Önerilen: ±15 kare</p></div>
-            <div class="alan"><label for="ksSahi">SAHI</label><select id="ksSahi" data-ks="sahi"><option value="otomatik">Otomatik (modele göre)</option><option value="acik">Açık</option><option value="kapali">Kapalı</option></select><p>Kareyi parçalara bölüp küçük nesneleri daha iyi görür.</p><p class="ks-oneri">Önerilen: Otomatik (modele göre)</p></div>
-            <div class="alan"><label for="ksTarama">Tarama</label><select id="ksTarama" data-ks="tarama"><option value="hizli">Hızlı</option><option value="tam">Tam</option></select><p>Bütün videoyu hızlı tarar (SAHI kapalı); SAHI'yi yalnızca seçilen karelere etiket koyarken açar.</p><p class="ks-oneri">Önerilen: Hızlı</p></div>
-            <div class="alan"><label for="ksGenislik">Ön küçültme</label><input id="ksGenislik" data-ks="on_genislik" type="number" min="224" max="8000" value="1280"><p>Kare modele verilmeden önce bu genişliğe küçültülür (cv2.INTER_AREA).</p><p class="ks-oneri">Önerilen: 1280</p></div>
-          </div>
-          <details class="gelismis"><summary>Yöntem ayarları</summary><div class="ks-ayarlar">
-            <div class="alan"><label for="ksVektor">Görüntü vektörü</label><select id="ksVektor" data-ks="vektor_model"><option value="dinov2">DINOv2 ViT-S/14</option><option value="clip">CLIP ViT-B/32</option></select><p>224 px sahne görünüşünü karşılaştırır.</p><p class="ks-oneri">Önerilen: DINOv2</p></div>
-            <div class="alan"><label for="ksKume">Kümeleme</label><select id="ksKume" data-ks="kumeleme"><option value="kmeans">k-means</option><option value="kmerkez">k-merkez (core-set)</option></select><p>k-merkez, seçilenlere en uzak sahneyi ekler.</p><p class="ks-oneri">Önerilen: k-means</p></div>
-            <div class="alan"><label for="ksTemsilci">Küme temsilcisi</label><select id="ksTemsilci" data-ks="temsilci"><option value="keskin">En keskin</option><option value="merkez">Merkeze en yakın</option></select><p>Yalnız k-means için uygulanır.</p><p class="ks-oneri">Önerilen: en keskin</p></div>
-            <div class="alan"><label for="ksBulanik">Atılacak en bulanık yüzde</label><input id="ksBulanik" data-ks="bulanik_yuzde" type="number" min="0" max="100" step="1" value="10"><p>Laplacian puanı en düşük kareleri eler.</p><p class="ks-oneri">Önerilen: %10</p></div>
-            <div class="alan"><label for="ksAralik">Tekrar at: en az kare aralığı</label><input id="ksAralik" data-ks="min_aralik" type="number" min="1" max="100000" value="15"><p>Benzerlikten bağımsız en az zaman aralığıdır.</p><p class="ks-oneri">Önerilen: 15</p></div>
-            <div class="alan"><label for="ksHash">dHash Hamming eşiği</label><input id="ksHash" data-ks="hamming_esik" type="number" min="0" max="64" value="6"><p>Bu sayıdan az bit farkı olan kareler tekrar sayılır.</p><p class="ks-oneri">Önerilen: 6</p></div>
-            <div class="alan"><label for="ksAday">Akıllı seç: aday çarpanı</label><input id="ksAday" data-ks="aday_carpani" type="number" min="1" max="20" value="2"><p>Çeşitlilik seçimi öncesindeki aday havuzudur.</p><p class="ks-oneri">Önerilen: 2×</p></div>
-            <div class="alan"><label for="ksKomsu">Çelişenler: komşu uzaklığı</label><input id="ksKomsu" data-ks="komsu" type="number" min="1" max="1000" value="2"><p>Önceki ve sonraki k kareyle karşılaştırır.</p><p class="ks-oneri">Önerilen: ±2</p></div>
-            <div class="alan"><label for="ksIou">Çelişenler: IoU eşiği</label><input id="ksIou" data-ks="iou_esik" type="number" min="0.05" max="1" step="0.05" value="0.5"><p>Aynı sınıftaki kutuların eşleşme sınırıdır.</p><p class="ks-oneri">Önerilen: 0,5</p></div>
-            <div class="alan"><label for="ksAlfa">Az sınıf: ağırlık (α)</label><input id="ksAlfa" data-ks="alfa" type="number" min="0" max="2" step="0.1" value="0.5"><p>0 kapalı; arttıkça az sınıfın etkisi artar.</p><p class="ks-oneri">Önerilen: 0,5 (orta)</p></div>
-            <div class="alan"><label for="ksSeed">Seed</label><input id="ksSeed" data-ks="seed" type="number" min="0" max="2147483647" value="42"><p>Aynı ortamda seçimin tekrar üretilebilmesini sağlar.</p><p class="ks-oneri">Önerilen: 42</p></div>
-            <div class="alan"><label for="ksBatch">Vektör batch</label><input id="ksBatch" data-ks="batch" type="number" min="1" max="64" value="16"><p>Bellek yetmezse otomatik küçülür.</p><p class="ks-oneri">Önerilen: 16</p></div>
-          </div></details>
-        </fieldset>
-        <p id="ksModelBilgi" class="kucuk"></p><p id="ksSahiUyari" class="not-uyari" hidden></p>
-        <p class="kucuk">Test karelerine yakınlık ve mevcut kareler korunur. Bu kurallar yüzünden bütçeden daha az kare çıkabilir.</p>
-        <div id="ksDurum" class="bos-durum" role="status" aria-live="polite">Önce video ve veri kaynağı seç.</div>
-        <progress id="ksIlerleme" max="100" value="0" aria-label="Kare seçimi ilerlemesi" hidden></progress>
-        <div class="btns"><button class="btn" id="ksIptal" type="button" hidden>İptal</button></div>
-      </div>
+    <section class="blok tek-sutun yalniz-yonetici" data-ray="Kare seçimi" id="vmKareTasindi">
+      <div class="blok-bas"><h2>Videodan kare seçimi</h2><p>Kare seçimi artık Kare Çıkarma sayfasında. Burada seçtiğin video orada da seçili gelir.</p></div>
+      <div class="blok-icerik"><div class="btns"><a class="btn" id="vmKareGit" href="?tab=kare" data-sekme-git="kare" data-geri-bildirim>Kare Çıkarma sayfasına git</a></div></div>
     </section>
     <section class="blok" data-ray="Sonuç">
       <div class="blok-bas"><span class="adim-no">4</span><h2>Sonuç</h2><p>İşlemin ilerlemesi, çıktı klasörü ve oluşan video.</p></div>
@@ -586,6 +546,57 @@
         <div id="videoAracIcerik"></div>
       </div>
     </section>
+  </div>
+  <div class="panel" id="panel-kare">
+    <div id="kcUst"></div>
+    <section class="blok tek-sutun yalniz-yonetici" data-ray="Kare seçimi" id="kareSecimPanel">
+      <div class="blok-bas"><h2>Videodan kare çıkar</h2><p>Seçilen kareleri etiketlemek için projeye ekle. Model varsa ön etiketler “Model önerdi” olarak gelir.</p></div>
+      <div class="blok-icerik">
+        <h3>Model yokken — ilk kareler</h3>
+        <div class="ks-yontemler">
+          <div class="ks-yontem"><span class="ks-dugme" tabindex="0"><button class="btn" data-ks-yontem="cesitli" disabled>Çeşitli seç</button></span><p><em>Kareleri görünüşlerine göre gruplar, her gruptan en keskin olanı alır. Videonun her sahnesinden örnek gelir.</em></p><p class="ks-oneri">Önerilen: 100 kare · DINOv2 · her gruptan en keskin</p><p class="ks-eksik" aria-live="polite"></p></div>
+          <div class="ks-yontem"><span class="ks-dugme" tabindex="0"><button class="btn" data-ks-yontem="bulanik" disabled>Bulanık ele</button></span><p><em>Drone hızlı dönerken oluşan bulanık kareleri atar.</em></p><p class="ks-oneri">Önerilen: en bulanık %10</p><p class="ks-eksik" aria-live="polite"></p></div>
+          <div class="ks-yontem"><span class="ks-dugme" tabindex="0"><button class="btn" data-ks-yontem="tekrar" disabled>Tekrar at</button></span><p><em>Drone havada dururken çekilen neredeyse aynı kareleri atar.</em></p><p class="ks-oneri">Önerilen: en az 15 kare ara</p><p class="ks-eksik" aria-live="polite"></p></div>
+          <div class="ks-yontem"><span class="ks-dugme" tabindex="0"><button class="btn" data-ks-yontem="esit" disabled>Eşit pencere</button></span><p><em>Videoyu kaç kare istiyorsan o kadar eşit parçaya böler, her parçadan en keskin kareyi alır. Videonun her bölümünden kare gelir.</em></p><p class="ks-oneri">Önerilen: 100 kare · yakınlık payı 15</p><p class="ks-eksik" aria-live="polite"></p></div>
+        </div>
+        <h3>Model varken — sonraki kareler</h3>
+        <div class="ks-yontemler">
+          <div class="ks-yontem ks-onerilen"><span class="ks-rozet">★ Önerilen</span><span class="ks-dugme" tabindex="0"><button class="btn ana" data-ks-yontem="akilli" disabled>Akıllı seç</button></span><p><em>Modelin en kararsız olduğu kareleri bulur, aralarından birbirine en az benzeyenleri seçer. Aynı zor sahneden 50 kare gelmez.</em></p><p class="ks-oneri">Önerilen: 100 kare · aday 2× · her eğitim turundan sonra</p><p class="ks-eksik" aria-live="polite"></p></div>
+          <div class="ks-yontem"><span class="ks-dugme" tabindex="0"><button class="btn" data-ks-yontem="celisen" disabled>Çelişenler</button></span><p><em>Model bir karede nesne bulup komşu karede bulamıyorsa o kareyi getirir. Modelin hata yaptığı yerleri yakalar.</em></p><p class="ks-oneri">Önerilen: ±2 kare komşu · IoU 0,5</p><p class="ks-eksik" aria-live="polite"></p></div>
+          <div class="ks-yontem"><span class="ks-dugme" tabindex="0"><button class="btn" data-ks-yontem="az_sinif" disabled>Az sınıf</button></span><p><em>Az görülen sınıfı (şu an taşıt) içeren kareleri öne çıkarır.</em></p><p class="ks-oneri">Önerilen: orta ağırlık · taşıt sayısı insanın yarısına ulaşınca kapat</p><p class="ks-eksik" aria-live="polite"></p></div>
+        </div>
+        <div id="kcTezgah"></div>
+        <fieldset id="ksAyarlar"><legend>Ortak ayarlar</legend>
+          <div class="ks-ayarlar">
+            <div class="alan"><label for="ksButce">Kaç kare</label><input id="ksButce" data-ks="butce" type="number" min="1" max="10000" value="100"><p>Bu turda çıkarılacak kare sayısı.</p><p class="ks-oneri">Önerilen: 100</p></div>
+            <div class="alan"><label for="ksPay">Yakınlık payı</label><input id="ksPay" data-ks="pay" type="number" min="0" max="100000" value="15"><p>Seçilen karenin ±k yakınındakiler aynı turda seçilmez.</p><p class="ks-oneri">Önerilen: ±15 kare</p></div>
+            <div class="alan"><label for="ksSahi">SAHI</label><select id="ksSahi" data-ks="sahi"><option value="otomatik">Otomatik (modele göre)</option><option value="acik">Açık</option><option value="kapali">Kapalı</option></select><p>Kareyi parçalara bölüp küçük nesneleri daha iyi görür.</p><p class="ks-oneri">Önerilen: Otomatik (modele göre)</p></div>
+            <div class="alan"><label for="ksTarama">Tarama</label><select id="ksTarama" data-ks="tarama"><option value="hizli">Hızlı</option><option value="tam">Tam</option></select><p>Bütün videoyu hızlı tarar (SAHI kapalı); SAHI'yi yalnızca seçilen karelere etiket koyarken açar.</p><p class="ks-oneri">Önerilen: Hızlı</p></div>
+            <div class="alan"><label for="ksGenislik">Ön küçültme</label><input id="ksGenislik" data-ks="on_genislik" type="number" min="224" max="8000" value="1280"><p>Kare modele verilmeden önce bu genişliğe küçültülür (cv2.INTER_AREA).</p><p class="ks-oneri">Önerilen: 1280</p></div>
+          </div>
+          <details class="gelismis"><summary>Yöntem ayarları</summary><div class="ks-ayarlar">
+            <div class="alan"><label for="ksVektor">Görüntü vektörü</label><select id="ksVektor" data-ks="vektor_model"><option value="dinov2">DINOv2 ViT-S/14</option><option value="clip">CLIP ViT-B/32</option></select><p>224 px sahne görünüşünü karşılaştırır.</p><p class="ks-oneri">Önerilen: DINOv2</p></div>
+            <div class="alan"><label for="ksKume">Kümeleme</label><select id="ksKume" data-ks="kumeleme"><option value="kmeans">k-means</option><option value="kmerkez">k-merkez (core-set)</option></select><p>k-merkez, seçilenlere en uzak sahneyi ekler.</p><p class="ks-oneri">Önerilen: k-means</p></div>
+            <div class="alan"><label for="ksTemsilci">Küme temsilcisi</label><select id="ksTemsilci" data-ks="temsilci"><option value="keskin">En keskin</option><option value="merkez">Merkeze en yakın</option></select><p>Yalnız k-means için uygulanır.</p><p class="ks-oneri">Önerilen: en keskin</p></div>
+            <div class="alan"><label for="ksBulanik">Atılacak en bulanık yüzde</label><input id="ksBulanik" data-ks="bulanik_yuzde" type="number" min="0" max="100" step="1" value="10"><p>Laplacian puanı en düşük kareleri eler.</p><p class="ks-oneri">Önerilen: %10</p></div>
+            <div class="alan"><label for="ksAralik">Tekrar at: en az kare aralığı</label><input id="ksAralik" data-ks="min_aralik" type="number" min="1" max="100000" value="15"><p>Benzerlikten bağımsız en az zaman aralığıdır.</p><p class="ks-oneri">Önerilen: 15</p></div>
+            <div class="alan"><label for="ksHash">dHash Hamming eşiği</label><input id="ksHash" data-ks="hamming_esik" type="number" min="0" max="64" value="6"><p>Bu sayıdan az bit farkı olan kareler tekrar sayılır.</p><p class="ks-oneri">Önerilen: 6</p></div>
+            <div class="alan"><label for="ksAday">Akıllı seç: aday çarpanı</label><input id="ksAday" data-ks="aday_carpani" type="number" min="1" max="20" value="2"><p>Çeşitlilik seçimi öncesindeki aday havuzudur.</p><p class="ks-oneri">Önerilen: 2×</p></div>
+            <div class="alan"><label for="ksKomsu">Çelişenler: komşu uzaklığı</label><input id="ksKomsu" data-ks="komsu" type="number" min="1" max="1000" value="2"><p>Önceki ve sonraki k kareyle karşılaştırır.</p><p class="ks-oneri">Önerilen: ±2</p></div>
+            <div class="alan"><label for="ksIou">Çelişenler: IoU eşiği</label><input id="ksIou" data-ks="iou_esik" type="number" min="0.05" max="1" step="0.05" value="0.5"><p>Aynı sınıftaki kutuların eşleşme sınırıdır.</p><p class="ks-oneri">Önerilen: 0,5</p></div>
+            <div class="alan"><label for="ksAlfa">Az sınıf: ağırlık (α)</label><input id="ksAlfa" data-ks="alfa" type="number" min="0" max="2" step="0.1" value="0.5"><p>0 kapalı; arttıkça az sınıfın etkisi artar.</p><p class="ks-oneri">Önerilen: 0,5 (orta)</p></div>
+            <div class="alan"><label for="ksSeed">Seed</label><input id="ksSeed" data-ks="seed" type="number" min="0" max="2147483647" value="42"><p>Aynı ortamda seçimin tekrar üretilebilmesini sağlar.</p><p class="ks-oneri">Önerilen: 42</p></div>
+            <div class="alan"><label for="ksBatch">Vektör batch</label><input id="ksBatch" data-ks="batch" type="number" min="1" max="64" value="16"><p>Bellek yetmezse otomatik küçülür.</p><p class="ks-oneri">Önerilen: 16</p></div>
+          </div></details>
+        </fieldset>
+        <p id="ksModelBilgi" class="kucuk"></p><p id="ksSahiUyari" class="not-uyari" hidden></p>
+        <p class="kucuk">Test karelerine yakınlık ve mevcut kareler korunur. Bu kurallar yüzünden bütçeden daha az kare çıkabilir.</p>
+        <div id="ksDurum" class="bos-durum" role="status" aria-live="polite">Önce video ve veri kaynağı seç.</div>
+        <progress id="ksIlerleme" max="100" value="0" aria-label="Kare seçimi ilerlemesi" hidden></progress>
+        <div class="btns"><button class="btn" id="ksIptal" type="button" hidden>İptal</button></div>
+      </div>
+    </section>
+    <div id="kcKaynaklar"></div>
   </div>
   <div class="panel" id="panel-model">
     <div class="sayfa-bas"><div><h1>Model</h1><p>Verinin durumu, son eğitilen modelin başarısı ve kullanabileceğin modeller. Bu sayfa etiketlerine dokunmaz.</p></div><button class="klavuz-btn" data-klavuz="model" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>Bu sayfa nasıl kullanılır?</button></div>
@@ -2285,7 +2296,7 @@ document.querySelectorAll('.kategoriler button').forEach(b => { b.onclick = () =
 $('#bOnay').onclick = e => { e.currentTarget.blur(); if (!S.op) git(+1); };
 
 /* ---------------- ana sekme geçişleri (v5.2) ---------------- */
-const SEKME_ADLARI = ['etiketleme', 'video', 'model', 'sahi', 'videoarac', 'egitim', 'rapor', 'kilavuz', 'ayarlar'];
+const SEKME_ADLARI = ['etiketleme', 'video', 'kare', 'model', 'sahi', 'videoarac', 'egitim', 'rapor', 'kilavuz', 'ayarlar'];
 function sayfaSec(ad) {
   if (ad === 'videoarac') { ad = 'video'; requestAnimationFrame(() => $('#vmAraclar')?.scrollIntoView({ behavior: 'smooth' })); }
   if (!SEKME_ADLARI.includes(ad)) ad = 'etiketleme';
@@ -2297,7 +2308,8 @@ function sayfaSec(ad) {
   // Etiketleme gizliyken (display:none) tuval ölçüsü 0 kalır, liste kaydırma konumu da sıfırlanır: geri dönünce yeniden ölç/çiz
   if (ad === 'etiketleme' && S.images.length) requestAnimationFrame(() => { renderList(true); resize(); fit(); renderBoxes(); });
   if (ad === 'model' && typeof modelPanelYukle === 'function') modelPanelYukle();
-  if (ad === 'video' && typeof videoMerkezYukle === 'function') videoMerkezYukle();
+  // Kare Çıkarma da Video Merkezi'nin veri kaynağı ve video seçimini (VM) kullanır.
+  if ((ad === 'video' || ad === 'kare') && typeof videoMerkezYukle === 'function') videoMerkezYukle();
   document.dispatchEvent(new CustomEvent('sekme-degisti', { detail: ad }));
 }
 window.SAYFA_SEC = sayfaSec;
@@ -4362,5 +4374,7 @@ init().catch(e => toast('Başlatılamadı: ' + e.message, 6000));
 <script src="/static/experience-v58.js" defer></script>
 <link rel="stylesheet" href="/static/kare-secim.css">
 <script src="/static/kare-secim.js" defer></script>
+<link rel="stylesheet" href="/static/sayfalar/kare-cikarma.css">
+<script src="/static/sayfalar/kare-cikarma.js" defer></script>
 </body>
 </html>

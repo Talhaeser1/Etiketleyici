@@ -74,6 +74,14 @@ class GoruntuVektoru:
             self.torch.cuda.empty_cache()
 
 
+def _calisan_ag(model):
+    """predict()'in gerçekten çalıştırdığı ağ. Ultralytics 8.4 ilk predict'te ağı kaynaştırıp (fuse)
+    predictor.model (AutoBackend) içine alır; model.model'e takılan kanca bu yüzden hiç tetiklenmez."""
+    arka = getattr(getattr(model, "predictor", None), "model", None)
+    ic = getattr(arka, "model", None)
+    return ic if hasattr(ic, "named_modules") else model.model
+
+
 class YoloVektorHook:
     """Aktif YOLO'da SPPF çıktısını GAP ile toplar; başka model oluşturmaz.
 
@@ -84,15 +92,8 @@ class YoloVektorHook:
         self.model, self.handle, self.son = model, None, None
         self.katman = None
 
-    def _calisan_ag(self):
-        """Tahminin gerçekten geçtiği ağ. Ultralytics 8.4'te ilk predict, modeli AutoBackend içinde ayrı bir
-        (füzyonlu) nesneye taşır; kanca `model.model`e bağlanırsa hiç tetiklenmez ("vektör alınamadı")."""
-        arka = getattr(getattr(self.model, "predictor", None), "model", None)
-        ic = getattr(arka, "model", None)
-        return ic if hasattr(ic, "named_modules") else self.model.model
-
     def __enter__(self):
-        aday = [(ad, m) for ad, m in self._calisan_ag().named_modules() if m.__class__.__name__ == "SPPF"]
+        aday = [(ad, m) for ad, m in _calisan_ag(self.model).named_modules() if m.__class__.__name__ == "SPPF"]
         if not aday:
             raise ValueError("Aktif modelde desteklenen SPPF katmanı bulunamadı; Akıllı seç kullanılamıyor.")
         self.katman, modul = aday[-1]

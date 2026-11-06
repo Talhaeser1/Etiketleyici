@@ -6,7 +6,7 @@ from pathlib import Path
 
 from backend.utils import ortak as O
 
-YONTEMLER = ("cesitli", "bulanik", "tekrar", "akilli", "celisen", "az_sinif", "tipik", "kapsama", "ppal")
+YONTEMLER = ("cesitli", "bulanik", "tekrar", "esit", "akilli", "celisen", "az_sinif", "tipik", "kapsama", "ppal")
 MODELLI = ("akilli", "celisen", "az_sinif", "tipik", "kapsama", "ppal")
 VARSAYILAN = {"butce": 100, "pay": 15, "sahi": "otomatik", "tarama": "hizli", "on_genislik": 1280,
               "vektor_model": "dinov2", "kumeleme": "kmeans", "temsilci": "keskin", "seed": 42,

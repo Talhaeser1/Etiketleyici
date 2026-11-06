@@ -188,12 +188,22 @@ def test_api_gercek_ayri_isciyle_projeye_ekler(ortam, monkeypatch):
         proc.wait(timeout=10)
 
 
-def test_panel_yalniz_video_sekmesinde_ve_turkce_metinler():
+def test_panel_kare_cikarma_sekmesinde_ve_turkce_metinler():
+    # Gece B: bölüm Video sekmesinden Kare Çıkarma sekmesine (panel-kare) taşındı; id'ler ve metinler aynı.
     root = Path(__file__).resolve().parents[1]
     html = (root / "frontend/index.html").read_text(encoding="utf-8")
-    video = html.split('id="panel-video"')[1].split('id="panel-model"')[0]
-    assert video.count('id="kareSecimPanel"') == 1
+    kare = html.split('id="panel-kare"')[1].split('id="panel-model"')[0]
+    video = html.split('id="panel-video"')[1].split('id="panel-kare"')[0]
+    assert kare.count('id="kareSecimPanel"') == 1 and 'id="kareSecimPanel"' not in video
     assert html.count('id="kareSecimPanel"') == 1
-    for y in ("cesitli", "bulanik", "tekrar", "akilli", "celisen", "az_sinif"):
-        assert video.count(f'data-ks-yontem="{y}"') == 1
-    assert "★ Önerilen" in video and "Önerilen: en bulanık %10" in video
+    for y in ("cesitli", "bulanik", "tekrar", "esit", "akilli", "celisen", "az_sinif"):
+        assert kare.count(f'data-ks-yontem="{y}"') == 1
+    assert "★ Önerilen" in kare and "Önerilen: en bulanık %10" in kare
+
+
+def test_esit_yontemi_baslatilir(ortam):
+    c, tmp = ortam
+    r = baslat(c, yontem="esit")
+    assert r.status_code == 202, r.json
+    job = json.loads((tmp / "calisma/video_etiket/isler" / r.json["id"] / "is.json").read_text(encoding="utf-8"))
+    assert job["yontem"] == "esit"

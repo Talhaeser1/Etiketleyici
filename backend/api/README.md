@@ -7,6 +7,13 @@ GET `/api/video/kare_secim/<jid>/durum`, POST `/api/video/kare_secim/<jid>/iptal
 Başlatma KILIT + SAHI_KILIT altında mevcut VE yuvasını kullanır; SAHI analizi seçimle karşılıklı dışlanır.
 Eski video etiketleme ve dışa aktarma uçları korunur. Yöntemler ve kaynaklar: [video README](../servisler/video/README.md).
 
+## Kare Çıkarma demoları
+
+`kare_demo.py` (yalnız GET, yönetici, SALT OKUNUR): `/api/kare_demo/veri`, `/kucuk/<ad>` (≤320 px JPEG),
+`/keskinlik/<ad>`, `/dhash?a=&b=`, `/pencere`, `/vektor`, `/celiski?gizli=kare-kutu,...`, `/sahi?ad=&parca=`.
+Veri seti yoksa 404 + `bos: true`; SAHI aktif model ister (400), GPU işi sürerken 409. Hesap
+`servisler/video/kare_demo.py`'de.
+
 ## Bu klasör ne için?
 HTTP katmanı: Flask blueprint'leri. Her dosya bir konunun route'larını tutar, isteği ayrıştırır, servisi çağırır ve
 yanıtı kurar. Refactor Adım 6'da `app.py`'deki 106 route ve WebIsler'in 6 ucu buraya taşındı. **url_prefix yok**:

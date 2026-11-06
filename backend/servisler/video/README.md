@@ -6,6 +6,11 @@
 `kare_secim_is.py` doğrulama, eğitim metadata'sı ve mevcut kare numaralarını içerir. Ayrı süreç
 `backend.isciler.kare_secim` tarar; Flask ve sunucu durumu işçiye import edilmez.
 
+- **Eşit pencere** (`esit`): `kare_secim.esit_pencere_sirasi` kareleri bütçe kadar eşit zaman penceresine böler
+  (`kare_ayikla.pencerelere_bol`) ve her pencereden yakınlık/test kurallarını geçen en keskin kareyi alır.
+- **Demolar:** `kare_demo.py` Kare Çıkarma sayfasının salt okunur hesaplarıdır; yukarıdaki fonksiyonları yeniden
+  kullanır, diske yazmaz, sonuçları bellekte önbellekler. `YoloVektorHook` kancayı çalışan ağa
+  (`predictor.model.model`, yoksa `model.model`) bağlar (Ultralytics 8.4).
 - **Çeşitli seç:** L2 normlu 224 px DINOv2/CLIP vektörleri → FAISS varsa FAISS, yoksa sklearn MiniBatchKMeans;
   her dolu kümeden en keskin/merkeze yakın kare. Alternatif k-merkez (core-set). Kaynaklar:
   [DINOv2 (Oquab vd. 2023)](https://arxiv.org/abs/2304.07193), [CLIP (Radford vd. 2021)](https://arxiv.org/abs/2103.00020),

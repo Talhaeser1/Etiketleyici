@@ -291,6 +291,27 @@ def yakinlik_uygula(sirali_kareler, butce, *, pay=15, test_kareleri=(), test_pay
     return secilen
 
 
+def esit_pencere_sirasi(kareler, keskinlikler, butce, *, pay=15, test_kareleri=(), test_pay=60, mevcut_kareler=()):
+    """Eşit pencere: kareler bütçe kadar eşit zaman penceresine bölünür (kare_ayikla.pencerelere_bol) ve her
+    pencereden yakınlık kurallarını geçen en keskin kare alınır. Böylece bir pencerenin en keskin karesi komşu
+    pencereninkine çok yakınsa yerine aynı pencerenin sıradaki karesi gelir. Sıranın sonuna kalan kareler
+    keskinlik sırasıyla eklenir (aday kalmayan pencereler yüzünden bütçe dolmazsa kullanılır)."""
+    from backend.servisler.video.kare_ayikla import pencerelere_bol
+
+    no, k = _girdiler(kareler, keskinlikler)
+    if not len(no) or butce <= 0:
+        return []
+    duzen = np.argsort(no, kind="stable")
+    no, k = no[duzen], k[duzen]
+    kural = dict(pay=pay, test_kareleri=test_kareleri, test_pay=test_pay, mevcut_kareler=mevcut_kareler)
+    secilen = []
+    for grup in pencerelere_bol([{"zaman": float(n)} for n in no], min(int(butce), len(no))):
+        aday = [int(no[i]) for i in sorted(grup, key=lambda i: (-k[i], no[i]))]
+        secilen = yakinlik_uygula(secilen + aday, len(secilen) + 1, **kural)
+    tut = set(secilen)
+    return secilen + [int(no[i]) for i in np.lexsort((no, -k)) if int(no[i]) not in tut]
+
+
 def sahi_karari(egitim_bilgisi, secim="otomatik"):
     if secim not in ("otomatik", "acik", "kapali"):
         raise ValueError("SAHI otomatik, acik veya kapali olmalı.")

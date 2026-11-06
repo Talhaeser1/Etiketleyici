@@ -14,3 +14,7 @@ Gece çalışmalarının ölçüm raporları. 01-baslangic.md başlangıç kayd�
 ## C4
 
 `07-secim-yontemleri-ve-deney.md`: G0/G1/G4 uygulaması ve gerçek 100 → 100 duman deneyi.
+
+## 05 — Kare Çıkarma sayfası
+`05-kare-cikarma-sayfasi.md`: B görev raporu; yeni sayfa, eşit pencere yöntemi, demo tezgâhı, kaynakça, testler,
+kararlar. Ekran görüntüleri `ekran/` altında (masaüstü 1440 px ve 390 px).

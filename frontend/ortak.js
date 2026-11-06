@@ -1,8 +1,9 @@
-// Ortak üst sekme çubuğu (v5.2): 9 ana sekme. Her sayfada aynı görünür.
+// Ortak üst sekme çubuğu (v5.2): ana sekmeler (Kare Çıkarma gece B ile eklendi). Her sayfada aynı görünür.
 // Ana sayfa (index.html) sekmeleri sayfa yenilemeden değiştirir; diğer sayfalar ilgili adrese gider.
 (function () {
   const SEKMELER = [
-    ['etiketleme', 'Etiketleme'], ['video', 'Video'], ['model', 'Model'], ['sahi', 'SAHI'],
+    ['etiketleme', 'Etiketleme'], ['video', 'Video'], ['kare', 'Kare Çıkarma'], ['model', 'Model'],
+    ['sahi', 'SAHI'],
     ['egitim', 'Eğitim'], ['rapor', 'Raporlar'],
     ['kilavuz', 'Kılavuz'], ['ayarlar', 'Ayarlar'],
   ];
