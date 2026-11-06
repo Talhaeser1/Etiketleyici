@@ -387,7 +387,7 @@
     return etiket;
   }
 
-  /* --- Akıllı seç: kararsızlık × uzaklık² (uygulamanın formülü, üsler kaydırıcıda) */
+  /* --- Akıllı seç: küçük resimlerle adım adım seçim --- */
   async function akilliDemo(s, v, gecerli) {
     const d = await vektorAl(s);
     if (!gecerli()) return;
@@ -395,26 +395,50 @@
       return bos(s, 'Akıllı seç, modelin kararsızlığına bakar; bunun için aktif bir model gerekir. '
         + (d.hata || 'Model sekmesinden bir model seç.'));
     }
-    const p = d.noktalar;
-    s.innerHTML = `<p class="kc-giris"><b>Kararsızlık</b>, modelin “emin değilim” dediği durumdur: bir tespitin güveni %50'ye ne kadar
-        yakınsa kararsızlık o kadar yüksektir. <b>Akıllı seç</b> önce en kararsız kareyi alır; sonra her adımda
-        <i>kararsızlık × seçilenlere uzaklık²</i> değeri yüksek olan kareyi seçer. Böylece aynı zor sahneden 50 kare gelmez.</p>
-      <div class="kc-sahne"><svg class="kc-bulut" id="kcAkBulut" viewBox="0 0 640 400" role="img" aria-label="Seçim sırası"></svg></div>
-      <div class="kc-iki-kaydirici">${kaydirici('kcAkU', 'Kararsızlığın etkisi', 0, 2, 0.25, 1)}${kaydirici('kcAkD', 'Çeşitliliğin etkisi', 0, 2, 0.25, 1)}</div>
-      <ol class="kc-sira" id="kcAkSira"></ol>
-      <p class="kucuk">İki etki de 1 iken uygulamanın formülüdür. Uygulama bu değere orantılı rastgele seçer (sabit tohum 42);
-        demo farkı net görmen için her adımda en yüksek değeri alır. Uzaklık ekrandaki 2B noktalardan ölçülür. ${gommeNotu(d)}</p>`;
+    const p = d.noktalar.slice(0, 12);
+    if (p.length < 2) return bos(s, 'Adım adım seçim için en az iki kare gerekir.');
+    const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let adim = 0, zamanlayici = null, sira = [];
+    s.innerHTML = `<p class="kc-giris">Modelin emin olamadığı kareler seçilir; çok benzeyen kareler tekrar seçilmez.</p>
+      <p class="kucuk">Kullanılan model: <b>${esc(d.model || 'bilinmiyor')}</b> · İlk ${p.length} örnek kare gösteriliyor.</p>
+      <div class="kc-sahne"><div class="kc-ak-kareler" id="kcAkKareler"></div></div>
+      <div class="btns kc-ak-denetim"><button class="btn" type="button" id="kcAkOynat">Oynat</button>
+        <button class="btn" type="button" id="kcAkDuraklat">Duraklat</button>
+        <button class="btn" type="button" id="kcAkAdim">Bir adım ilerle</button></div>
+      <p class="kc-ak-aciklama" id="kcAkAciklama" aria-live="polite"></p>
+      <div class="kc-iki-kaydirici">${kaydirici('kcAkU', 'Kararsızlık ne kadar önemli', 0, 2, 0.25, 1)}${kaydirici('kcAkD', 'Farklılık ne kadar önemli', 0, 2, 0.25, 1)}</div>
+      <details><summary>Ayrıntı</summary><p>Demo, modelin kararsızlığını ve seçilen karelerden farklılığı birlikte değerlendirir. Seçimi anlaşılır göstermek için her adımda en yüksek puanı alır. ${gommeNotu(d)}</p></details>`;
+    const dur = () => { if (zamanlayici) clearInterval(zamanlayici); zamanlayici = null; };
     const ciz = () => {
       const a = +$('kcAkU').value, b = +$('kcAkD').value;
       $('kcAkUDeger').textContent = sayi(a, 2);
       $('kcAkDDeger').textContent = sayi(b, 2);
-      const sira = akilliSira(p, a, b, 6);
-      $('kcAkBulut').innerHTML = bulutCiz(p, null, sira, true);
-      $('kcAkSira').innerHTML = sira.map(i => `<li><img src="${kucuk(p[i].ad)}" alt="" width="96">
-        <span><b>${esc(kisa(p[i].ad))}</b> kararsızlık ${sayi(p[i].u, 2)}</span></li>`).join('');
+      sira = akilliSira(p, a, b, 3);
+      const secilen = sira.slice(0, Math.ceil(adim / 2));
+      const yakin = new Set();
+      if (adim > 0 && adim % 2 === 0) {
+        const son = p[secilen.at(-1)];
+        p.forEach((q, i) => { if (!secilen.includes(i) && Math.hypot(q.x - son.x, q.y - son.y) < .22) yakin.add(i); });
+      }
+      $('kcAkKareler').innerHTML = p.map((q, i) => {
+        const no = secilen.indexOf(i) + 1;
+        const durum = no ? 'secili' : yakin.has(i) ? 'atlandi' : '';
+        return `<figure class="${durum}"><img src="${kucuk(q.ad)}" alt="Kare ${i + 1}" width="160">
+          <figcaption>${no ? `<b class="kc-ak-no">${no}. seçilen</b>` : yakin.has(i) ? '<b>Benzer, atlanır</b>' : `Kare ${i + 1}`}</figcaption>
+          <span>Modelin kararsızlığı</span><progress max="1" value="${q.u}">${sayi(q.u, 2)}</progress>
+          <small>${q.karsilastirma ? `Etikete göre: ${q.karsilastirma.dogru} doğru · ${q.karsilastirma.yanlis} yanlış · ${q.karsilastirma.kacirilan} kaçırılan` : 'Etiket yok: karşılaştırılamadı'}</small></figure>`;
+      }).join('');
+      const son = secilen.at(-1);
+      $('kcAkAciklama').textContent = adim === 0 ? 'Karelerin üstündeki çubuk uzadıkça model daha kararsızdır.'
+        : adim % 2 === 1 ? `${secilen.length}. kare seçildi: ${secilen.length === 1 ? 'modelin en kararsız kaldığı kare' : 'hem kararsız hem önceki seçilenlerden farklı bir kare'}.`
+          : `Seçilen kareye çok benzeyenler soluklaştı; ${yakin.size} kare tekrar seçilmeyecek.`;
     };
-    $('kcAkU').addEventListener('input', ciz);
-    $('kcAkD').addEventListener('input', ciz);
+    const ilerle = () => { if (adim >= sira.length * 2) { dur(); return; } adim++; ciz(); };
+    $('kcAkOynat').addEventListener('click', () => { if (azHareket || zamanlayici) return; ilerle(); zamanlayici = setInterval(() => { if (!gecerli()) return dur(); ilerle(); }, 1100); });
+    $('kcAkDuraklat').addEventListener('click', dur);
+    $('kcAkAdim').addEventListener('click', () => { dur(); ilerle(); });
+    for (const id of ['kcAkU', 'kcAkD']) $(id).addEventListener('input', () => { dur(); adim = 0; ciz(); });
+    if (azHareket) $('kcAkOynat').hidden = true;
     ciz();
   }
   function akilliSira(p, a, b, adet) {

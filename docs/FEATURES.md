@@ -247,3 +247,6 @@ Kare Çıkarma SAHI demosu model adını, etiketlerle IoU ≥ 0,5 karşılaştı
 ## Model kaynağı ve sınıf uyumu
 
 Model seçici eğitilmiş ve hazır COCO modellerini ayrı gösterir. Sınıf uyumsuzluğunda ilgili ekranlarda neden ve kendi modeli seçme yolu görünür; kısmi uyum ayrıca belirtilir.
+## 2026-11-07 — Akıllı seç demo anlatımı
+- Modelin kararsızlık çubukları ve etiketlere göre doğru/yanlış/kaçırılan sayıları küçük resimlerde görünür. Oynat, duraklat ve tek adım denetimleri seçimi gösterir.
+

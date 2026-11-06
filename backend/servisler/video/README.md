@@ -78,3 +78,4 @@ komutunu gösteriyor. `*_is.py` → `cekirdek` (durum, `COKME_KODLARI`), `depola
 `kare_secim_is.py` tipik/kapsama/ppal yöntemlerini ve yolo vektörünü doğrular. Mevcut kare vektörleri ön-örtmeye girer.
 Modeli olmayan istek reddedilir; eski DINOv2/CLIP bağımlılık denetimleri sürer, numpy k-means ek paket istemez.
 Kare Çıkarma SAHI demosu tahminlerin özgün piksel kutularını ve normal/SAHI ayrıntılarını salt okunur API'ye iletir; arayüz özgün boyuttan küçük resme ölçekler.
+Akıllı seç demosu, etkin modelin tahminlerini varsa mevcut etiketlerle karşılaştırıp doğru/yanlış/kaçırılan sayılarını döndürür.

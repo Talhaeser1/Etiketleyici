@@ -141,10 +141,15 @@ def _model(meta):
 @functools.lru_cache(maxsize=2)
 def _yolo_olcumleri(anahtar, model_anahtar):
     from backend.servisler.model.sahi_engine import normal_tahmin
+    from backend.servisler.model import sahi_degerlendirme as SD
+    from backend.depolama.etiketler import label_path
+    from backend.depolama.siniflar import read_classes
+    from backend.utils.cikarim import sinif_eslemesi
     from backend.servisler.video.kare_vektor import YoloVektorHook
     kok, dosyalar = anahtar
     meta = dict(model_anahtar)
     model = _model(meta)
+    esleme = sinif_eslemesi(meta.get("sinif_adlari"), read_classes())
     imgs = [(ad, O.goruntu_oku(Path(kok) / ad)) for ad, _, _ in dosyalar]
     imgs = [(ad, img) for ad, img in imgs if img is not None]
     sonuc = {}
@@ -155,8 +160,16 @@ def _yolo_olcumleri(anahtar, model_anahtar):
             for ad, img in imgs:
                 kanca.sifirla()
                 kutular = normal_tahmin(model, img, conf=.05, meta=meta)
+                etiket_yolu = label_path(Path(kok) / ad)
+                karsilastirma = None
+                if etiket_yolu.is_file():
+                    gercek = SD.etiket_oku(etiket_yolu, img.shape[1], img.shape[0])
+                    tahmin = [{**k, "cls": esleme.get(k["cls"], -1)} for k in kutular if k["score"] >= .25]
+                    td, gd = SD.kutu_durumlari(tahmin, gercek)
+                    karsilastirma = {"dogru": td.count("dogru"), "yanlis": td.count("yanlis"),
+                                    "kacirilan": gd.count("kacirilan")}
                 sonuc[ad] = {"v": kanca.al(), "u": O.kararsizlik([k["score"] for k in kutular]),
-                             "kutu": sum(k["score"] >= .25 for k in kutular)}
+                             "kutu": sum(k["score"] >= .25 for k in kutular), "karsilastirma": karsilastirma}
     return sonuc
 
 
@@ -178,7 +191,8 @@ def vektorler(anahtar, olcu, model_meta):
     noktalar = [{"ad": ad, "x": round(float(p[i, 0]), 4), "y": round(float(p[i, 1]), 4),
                  "k": round(olcu[ad]["k"], 1),
                  "u": round(yolo[ad]["u"], 4) if yolo else None,
-                 "kutu": int(yolo[ad]["kutu"]) if yolo else None} for i, ad in enumerate(adlar)]
+                 "kutu": int(yolo[ad]["kutu"]) if yolo else None,
+                 "karsilastirma": yolo[ad]["karsilastirma"] if yolo else None} for i, ad in enumerate(adlar)]
     return {"tur": "yolo" if yolo else "renk", "hata": hata, "noktalar": noktalar,
             "boyut": len(x[0]) if x else 0}
 
@@ -212,8 +226,10 @@ def serit_karesi(kutu_sayilari, en_cok=12):
 
 def model_anahtari(meta):
     """Aktif model sözlüğünün önbellek anahtarı olabilen (değişmez) kısmı."""
-    return tuple(sorted((k, v) for k, v in (meta or {}).items()
-                        if isinstance(v, (str, int, float, bool, type(None)))))
+    return tuple(sorted((k, tuple(v) if k == "sinif_adlari" and isinstance(v, list) else v)
+                        for k, v in (meta or {}).items()
+                        if isinstance(v, (str, int, float, bool, type(None)))
+                        or (k == "sinif_adlari" and isinstance(v, list))))
 
 
 @functools.lru_cache(maxsize=32)

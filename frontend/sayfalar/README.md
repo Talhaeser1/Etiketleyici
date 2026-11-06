@@ -75,4 +75,5 @@ Ana uygulamadan (`index.html`) ayrı duran ve kendi dosyalarını taşıyan sayf
 SAHI demosu etiketlerle IoU ≥ 0,5 eşleşmesini iki yöntem için ayrı gösterir; kutu sayısını başarı ölçüsü saymaz.
 # Kare Çıkarma demo güncellemesi (2026-11-07)
 Parmak izi demosunda 64 bitin tamamı eşikle karşılaştırılabilir; karar ve farklı bitler görünürdür.
+Akıllı seç demosu oynat/duraklat/adım denetimleriyle küçük resimlerde seçimi gösterir.
 
