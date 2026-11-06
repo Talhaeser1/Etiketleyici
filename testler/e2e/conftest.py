@@ -87,6 +87,12 @@ def e2e_server_d2(e2e_data_d2):
 
 
 @pytest.fixture(scope="session")
+def e2e_server_d3(e2e_data_d3):
+    with _server(e2e_data_d3, 5103, "d3-server.log") as url:
+        yield url
+
+
+@pytest.fixture(scope="session")
 def e2e_context():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
