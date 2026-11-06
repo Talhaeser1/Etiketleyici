@@ -1,5 +1,7 @@
 """Gece B: Kare Çıkarma sayfası. Salt okunur demo uçları, eşit pencere sırası, sekme/panel yapısı (statik)."""
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -187,6 +189,16 @@ def test_sahi_aciklamasi_model_egitimine_bagli_ve_olculu():
     assert "doğru / yanlış / kaçırılan sayılarına bak" in js
     assert "4K bir karede bir insan 30 piksel" not in js
     assert "Tam kareyle eğitilmiş model" in html
+
+
+def test_akilli_sec_benzer_kareyi_sonra_secmez():
+    if not shutil.which("node"):
+        pytest.skip("Node.js yok")
+    js = (KOK / "frontend/sayfalar/kare-cikarma.js").read_text(encoding="utf-8")
+    fonksiyon = js[js.index("  function akilliSira("):js.index("  /* --- Çelişenler */")]
+    komut = fonksiyon + "\nconsole.log(JSON.stringify(akilliSira([{x:0,y:0,u:.9},{x:.01,y:0,u:.85},{x:1,y:0,u:.7}],1,1,3)))"
+    sonuc = subprocess.run(["node", "-e", komut], capture_output=True, text=True, check=True)
+    assert sonuc.stdout.strip() == "[0,2]"
     for baglanti in ("bagla(alt.querySelector('.kc-demo-ac')", "gecBagla($('kcVideoGit')",
                      "gecBagla(sahne.querySelector('a[data-geri-bildirim]')", "bagla($('kcSeritSifirla')"):
         assert baglanti in js, baglanti

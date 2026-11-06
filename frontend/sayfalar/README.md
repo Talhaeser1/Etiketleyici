@@ -15,6 +15,7 @@ Ana uygulamadan (`index.html`) ayrı duran ve kendi dosyalarını taşıyan sayf
   "Ne zaman seçmeliyim?" + demo düğmesi + kaynak atfı, demo tezgâhı (`#kcTezgah`, yedi demo), Kaynaklar
   (`#kcKaynaklar`). Sekme ilk açıldığında kurulur. Demolar yalnız `GET /api/kare_demo/...` çağırır.
   SAHI açıklaması modelin eğitim ölçeğine bağlı sonucu ve doğru / yanlış / kaçırılan karşılaştırmasını vurgular.
+  Akıllı seç demosu benzer diye atlanan kareleri sonraki seçim adımlarında da dışlar.
 - `kare-cikarma.css`: aynı sayfanın stilleri; yalnız `tasarim.css` token'ları (yeni renk yok).
 
 ### "Bu kareyi neden önerdim?" paneli (G2) — Etiketleme

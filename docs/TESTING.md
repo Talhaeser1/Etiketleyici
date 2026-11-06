@@ -361,3 +361,7 @@ Son tam koşu: `python -m pytest testler -q` → **327 geçti, 1 atlandı**, 176
 
 `test_kare_cikarma_sayfasi.py`, SAHI açıklamasının eğitim koşulunu ve demo ölçülerini belirtmesini, ölçülmemiş piksel iddiasını içermemesini doğrular.
 
+# 2026-11-07 — H/I denetimi
+
+Akıllı seç sırası Node ile benzer karenin yeniden seçilmediği örnekte sınanır. dHash kaydırıcısı ve Çelişenler başlangıcı canlı Playwright tarayıcısında ayrıca kontrol edildi; ayrıntı `docs/gece-raporu/15-h-i-denetim.md`.
+

@@ -416,10 +416,9 @@
       sira = akilliSira(p, a, b, 3);
       const secilen = sira.slice(0, Math.ceil(adim / 2));
       const yakin = new Set();
-      if (adim > 0 && adim % 2 === 0) {
-        const son = p[secilen.at(-1)];
-        p.forEach((q, i) => { if (!secilen.includes(i) && Math.hypot(q.x - son.x, q.y - son.y) < .22) yakin.add(i); });
-      }
+       if (adim > 0 && adim % 2 === 0) {
+         p.forEach((q, i) => { if (!secilen.includes(i) && secilen.some(j => Math.hypot(q.x - p[j].x, q.y - p[j].y) < .22)) yakin.add(i); });
+       }
       $('kcAkKareler').innerHTML = p.map((q, i) => {
         const no = secilen.indexOf(i) + 1;
         const durum = no ? 'secili' : yakin.has(i) ? 'atlandi' : '';
@@ -448,7 +447,7 @@
     while (sira.length < Math.min(adet, p.length)) {
       let en = -1, enDeger = 0;
       p.forEach((q, i) => {
-        if (uz[i] <= 1e-12) return;
+         if (sira.includes(i) || sira.some(j => Math.hypot(q.x - p[j].x, q.y - p[j].y) < .22)) return;
         const deger = q.u ** a * uz[i] ** b;
         if (deger > enDeger) { en = i; enDeger = deger; }
       });

@@ -377,3 +377,7 @@ Stiller `tasarim.css` içine taşındı. G2/G3 testleri yönetici yetkisini, 409
 - Varsayılan iki kare arasındaki fark 20 bitten büyük olabiliyordu; kaydırıcı en fazla 20'ye çıktığı için karar hep “Farklı” kalıyordu.
 - Eşik 0–64 bit aralığına açıldı. İki 8×8 parmak izi, farklı bitler ve büyük karar metni gösteriliyor.
 
+# 2026-11-07 — Akıllı seç demosunda atlanan kare yeniden seçilebiliyordu
+
+Demo benzer kareyi görsel olarak soluklaştırırken seçim sırası bu yakınlık kuralını uygulamıyordu. Sıra artık önceki seçimlere çok benzeyen kareleri dışlar; soluklaştırma da bütün seçilenleri dikkate alır.
+
