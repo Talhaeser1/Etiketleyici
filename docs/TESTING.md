@@ -349,4 +349,6 @@ Son tam koşu: `python -m pytest testler -q` → **327 geçti, 1 atlandı**, 176
 `test_a2_aktif_model.py` model seçicinin iki grubunu, uyarı metnini ve kısmi uyumdaki eksik proje sınıfını denetler.
 ## 2026-11-07 — Kare Çıkarma demo düzeltmeleri
 - Parmak izi eşiğinin kararı değiştirmesi tarayıcıda Playwright ile doğrulanır; ilgili Python demo testleri ve tam takım çalıştırılır.
+- Çelişki API'sinin örnek canlandırma işareti ve ortadaki eksik kutunun puanı ilgili testte kontrol edilir.
+- `testler/e2e/test_e2e_akislar.py::test_parmak_izi_esigi_karari_degistirir`, 0 ve 64 bit eşiklerinde kararın değiştiğini gerçek tarayıcıda sınar.
 

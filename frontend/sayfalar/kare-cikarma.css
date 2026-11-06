@@ -150,6 +150,9 @@
 #panel-kare .kc-serit figcaption { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
 #panel-kare .kc-serit figure.celiski figcaption b { color: var(--isaret); }
 #panel-kare .kc-serit figure.celiski .kc-resim { outline: 2px solid var(--isaret); outline-offset: 2px; }
+#panel-kare .kc-serit figure.celiski .kc-resim { animation: kc-celiski-belir .7s ease-out; }
+#panel-kare .kc-celiski-sonuc { padding: 12px 16px; border-left: 4px solid var(--neg); background: var(--panel-2); font-weight: 600; }
+@keyframes kc-celiski-belir { from { opacity: .35; } to { opacity: 1; } }
 #panel-kare .kc-kutu { fill: transparent; stroke: var(--isaret); stroke-width: 2; cursor: pointer; vector-effect: non-scaling-stroke; }
 #panel-kare .kc-kutu.gizli { stroke: var(--sahne-cizgi); stroke-dasharray: 3 3; opacity: .7; }
 #panel-kare .kc-kutu.tahmin { cursor: default; stroke-width: 1.5; }
@@ -168,5 +171,6 @@
 @media (prefers-reduced-motion: reduce) {
   #kcKesResim { transition: none; }
   #panel-kare .kc-ak-kareler figure { transition: none; }
+  #panel-kare .kc-serit figure.celiski .kc-resim { animation: none; }
   #panel-kare * { scroll-behavior: auto; }
 }

@@ -141,12 +141,23 @@ def celiski():
     anahtar, olcu = _gerekli()
     sira = list(olcu.values())
     kutular = [_kutular(anahtar, o["ad"], o["W"], o["H"]) for o in sira]
-    i = D.serit_karesi([len(k) for k in kutular])
+    def gorunur_kutu(b, o):
+        w, h = (b[3] - b[1]) / o["W"], (b[4] - b[2]) / o["H"]
+        return w > 0 and h > 0 and .25 <= w / h <= 4 and b[1] > 0 and b[2] > 0
+
+    uygun = [(max((max(0, b[3] - b[1]) * max(0, b[4] - b[2]) / (o["W"] * o["H"])
+                   for b in k if gorunur_kutu(b, o)), default=0), n)
+             for n, (o, k) in enumerate(zip(sira, kutular)) if 0 < len(k) <= 12]
+    i = max(uygun)[1] if uygun else D.serit_karesi([len(k) for k in kutular])
+    if i is None or (uygun and max(uygun)[0] == 0):
+        i = D.serit_karesi([len(k) for k in kutular])
     if i is None:
         return jsonify(error="Örnek karelerde etiketli kutu yok; çelişki demosu etiket ister.", bos=True), 404
-    o, k = sira[i], kutular[i]
+    o = sira[i]
+    k = sorted(kutular[i], key=lambda b: (gorunur_kutu(b, o), (b[3] - b[1]) * (b[4] - b[2])), reverse=True)
     gizli = _gizli()
-    return jsonify(ad=o["ad"], uzunluk=D.SERIT, gizli=gizli, puanlar=D.celiski_seridi(k, gizli),
+    return jsonify(ad=o["ad"], uzunluk=D.SERIT, gizli=gizli, ornek_canlandirma=True,
+                   puanlar=D.celiski_seridi(k, gizli),
                    kutular=[[c, x1 / o["W"], y1 / o["H"], x2 / o["W"], y2 / o["H"]] for c, x1, y1, x2, y2 in k])
 
 

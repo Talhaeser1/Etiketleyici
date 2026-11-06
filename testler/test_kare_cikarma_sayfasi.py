@@ -65,6 +65,7 @@ def test_demo_uclari_salt_okunur_ve_tutarli(ortam):
     cs = c.get("/api/kare_demo/celiski").get_json()
     assert cs["puanlar"] == [0, 0, 0, 0, 0]
     cs = c.get("/api/kare_demo/celiski?gizli=2-0").get_json()
+    assert cs["ornek_canlandirma"] is True
     assert cs["puanlar"][2] > 0 and cs["puanlar"][1] > 0 and cs["puanlar"][3] > 0
     assert cs["puanlar"][0] == 0 and cs["puanlar"][4] == 0
     # SAHI aktif model ister

@@ -421,4 +421,5 @@ Kare Çıkarma demosunda kutu sayısı yerine etiket eşleşmesi gösterilir. No
 Model seçicide eğitilmiş ve hazır modeller ayrıldı. Hazır veya sınıf uyumu eksik modeller için sade uyarı ve Model sekmesine geçiş eklendi.
 ## 2026-11-07 — Kare Çıkarma demoları
 - Akıllı seç demosu nokta grafiği yerine adım adım küçük resimlerle anlatılır; hareket azaltma tercihi olanlarda adım düğmesi kullanılır.
+- Çelişenler demosu büyük nesneye yakınlaşır ve ortadaki eksik kutuyu açıkça işaretler.
 

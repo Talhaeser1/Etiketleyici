@@ -76,4 +76,5 @@ SAHI demosu etiketlerle IoU ≥ 0,5 eşleşmesini iki yöntem için ayrı göste
 # Kare Çıkarma demo güncellemesi (2026-11-07)
 Parmak izi demosunda 64 bitin tamamı eşikle karşılaştırılabilir; karar ve farklı bitler görünürdür.
 Akıllı seç demosu oynat/duraklat/adım denetimleriyle küçük resimlerde seçimi gösterir.
+Çelişenler demosu açılışta ortadaki eksik kutuyu ve etiketle karşılaştırmayı gösterir.
 

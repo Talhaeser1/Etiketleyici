@@ -462,28 +462,30 @@
   /* --- Çelişenler */
   async function celiskiDemo(s, v, gecerli) {
     let gizli = ['2-0'];
-    s.innerHTML = `<p class="kc-giris">Model bir nesneyi bir karede bulup hemen yanındaki karede bulamıyorsa iki kareden biri hatalıdır.
-        <b>Çelişenler</b> her kareyi komşularıyla karşılaştırır: aynı sınıftaki kutular üst üste yeterince biniyorsa
-        (<b>IoU</b>, iki kutunun ortak alanının toplam alanlarına oranı, 0,5 ve üstü) eşleşir. Eşleşmeyen kutu oranı çelişki puanıdır.</p>
-      <p class="kucuk">Şerit tek bir gerçek karenin etiketlerinden kuruldu (görünüm bir bölgeye yakınlaştırıldı); nesneler 5 ardışık karede yerinde kabul edildi.
-        Bir kutuya tıkla ya da Tab ile gelip Enter'a bas: model o karede nesneyi kaçırmış olur.</p>
+    s.innerHTML = `<p class="kc-giris">Aynı nesne yan karelerde bulunurken ortada kaybolursa, ortadaki kareyi kontrol etmeliyiz.</p>
+      <p class="kucuk"><b>Örnek canlandırma · kullanılan model: yok.</b> Tek gerçek karenin mevcut etiketleri beş kez gösteriliyor; ortadaki model kutusu bilerek kaldırılıyor. Gerçek model sonucu değildir.</p>
       <div class="kc-sahne kc-serit" id="kcSerit"></div>
-      <div class="btns"><button class="btn" type="button" id="kcSeritSifirla" data-geri-bildirim>Bütün kutuları geri getir</button></div>`;
-    bagla($('kcSeritSifirla'), async () => { gizli = []; await yukle(); },
-      { yukleniyor: 'Geri getiriliyor…', basarili: 'Geri getirildi', mesaj: false });
+      <p class="kc-celiski-sonuc" id="kcCeliskiSonuc" aria-live="polite"></p>
+      <div class="btns"><button class="btn" type="button" id="kcSeritSifirla" data-geri-bildirim>Kutuyu göster / yeniden gizle</button></div>`;
+    bagla($('kcSeritSifirla'), async () => { gizli = gizli.length ? [] : ['2-0']; await yukle(); },
+      { yukleniyor: 'Gösteriliyor…', basarili: 'Güncellendi', mesaj: false });
     const yukle = async () => {
       const d = await al('/api/kare_demo/celiski?gizli=' + encodeURIComponent(gizli.join(',')));
       if (!gecerli()) return;
       const g = new Set(d.gizli.map(([i, j]) => i + '-' + j));
       const o = v.ornekler.find(x => x.ad === d.ad) || { W: 16, H: 9 };
       const W = 320, H = Math.round(320 * o.H / o.W);
-      const bakis = yakinlastir(d.kutular, W, H);
+      const hedef = d.kutular[0];
+      const bakis = yakinlastir(d.kutular, W, H, Math.min(.8, Math.max(.32, (hedef[3] - hedef[1]) * 1.8, (hedef[4] - hedef[2]) * 1.5)));
       $('kcSerit').innerHTML = d.puanlar.map((puan, i) => `<figure class="${puan > 0 ? 'celiski' : ''}">
-          ${resimSvg(d.ad, W, H, d.kutular.map((k, j) => !bakis.gorunur(k) ? '' : `<rect class="kc-kutu${g.has(i + '-' + j) ? ' gizli' : ''}" data-k="${i}-${j}" tabindex="0" role="button"
-            aria-pressed="${g.has(i + '-' + j)}" aria-label="Kare ${i + 1}, kutu ${j + 1}: ${g.has(i + '-' + j) ? 'geri getir' : 'gizle'}"
+          ${resimSvg(d.ad, W, H, d.kutular.map((k, j) => !bakis.gorunur(k) || g.has(i + '-' + j) ? '' : `<rect class="kc-kutu" data-k="${i}-${j}" tabindex="0" role="button"
+            aria-pressed="false" aria-label="Kare ${i + 1}, kutu ${j + 1}: gizle"
             x="${k[1] * W}" y="${k[2] * H}" width="${(k[3] - k[1]) * W}" height="${(k[4] - k[2]) * H}"/>`).join(''), `Kare ${i + 1}`, bakis.bakis)}
-          <figcaption><span>${['t−2', 't−1', 't', 't+1', 't+2'][i] || 'kare ' + (i + 1)}</span>
-            <b>${puan > 0 ? 'Çelişki ' + sayi(puan, 2) : 'Tutarlı'}</b></figcaption></figure>`).join('');
+          <figcaption><span>${i + 1}. kare</span>
+            <b>${i === 2 && g.has('2-0') ? 'ÇELİŞKİ: nesne kaçırıldı' : puan > 0 ? 'Komşusuyla farklı' : 'Tutarlı'}</b></figcaption></figure>`).join('');
+      $('kcCeliskiSonuc').textContent = g.has('2-0')
+        ? 'Etikette nesne var. Model bu nesneyi önceki ve sonraki karede buldu ama burada bulamadı → bu kare etiketlenmeye değer.'
+        : 'Kutu geri geldi: ortadaki karede eksik nesne kalmadı.';
     };
     const degistir = k => {
       gizli = gizli.includes(k) ? gizli.filter(x => x !== k) : [...gizli, k];

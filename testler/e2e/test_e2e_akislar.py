@@ -169,6 +169,24 @@ def test_aktif_model_rozetleri_ve_istek_govdeleri(e2e_server_d2, e2e_context):
 
 
 @pytest.mark.e2e
+def test_parmak_izi_esigi_karari_degistirir(e2e_server_d2, e2e_context):
+    page = e2e_context.new_page()
+    try:
+        page.goto(e2e_server_d2 + '/?tab=kare')
+        page.locator('#dlgDuzen').evaluate('(e) => { if (e.open) e.close(); }')
+        page.locator('#kcSekme-dhash').click()
+        page.wait_for_function("document.querySelector('#kcHashKarar')?.textContent?.includes('bit farklı')")
+        page.locator('#kcHashEsik').fill('0')
+        page.locator('#kcHashEsik').dispatch_event('input')
+        assert 'FARKLI kare' in page.locator('#kcHashKarar').inner_text()
+        page.locator('#kcHashEsik').fill('64')
+        page.locator('#kcHashEsik').dispatch_event('input')
+        assert 'AYNI kare sayılır' in page.locator('#kcHashKarar').inner_text()
+    finally:
+        page.close()
+
+
+@pytest.mark.e2e
 @pytest.mark.parametrize("method", METHODS)
 def test_kare_cikarma_yontemi(e2e_server_d2, e2e_context, short_video, method):
     request = e2e_context.request
