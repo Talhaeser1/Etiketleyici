@@ -26,3 +26,19 @@ Salt okunur test kopyasındaki 150 JPEG'den ad sırasıyla eşit aralıklı 20 k
 ## 4. Kararlar ve emin olmadıklarım
 
 Bu veri ve modelde SAHI belirgin biçimde kötüleşti; daha çok kutu başarı göstergesi değil. Küçük parçada sahne bağlamı kayboluyor, büyük nesneler bölünebiliyor. Sonuçlar bu 20 kare, tek model ve belirtilen eşiklerle sınırlı. Her yanlış kutunun görsel nedenini ayrı ayrı belirlemedim; koordinat testi yalnız sistematik yer değiştirmeyi dışlar.
+
+## 5. Ek ölçüm: SAHI neden bu modelde kötü? (yönetici doğrulaması)
+
+SAHI 480/640'ta 0 doğru çıkması bir koordinat hatasını düşündürdü. Bunu ayırmak için parçalamadan, yalnız modelin
+girdi boyutunu büyüterek (nesneleri SAHI'deki gibi büyük göstererek) aynı modeli 5 karede denedim:
+
+| Model girdisi | Nesne kaç kat büyük görünür | Doğru | Yanlış | Kaçırılan |
+| --- | ---: | ---: | ---: | ---: |
+| 640 (eğitimdeki boyut) | 1× | 31 | 11 | 4 |
+| 1280 | 2× | 17 | 83 | 18 |
+| 1920 | 3× | 8 | 92 | 27 |
+| 3840 | 6× | 0 | 50 | 35 |
+
+Sonuç: kutular kaymıyor. Model 4K karenin tamamı 640'a küçültülerek eğitildiği için nesneleri yalnız o küçük boyutta
+tanıyor; SAHI parçalarında nesneler 4–8 kat büyük göründüğü için model onları tanımıyor ve yanlış yerlere kutu koyuyor.
+SAHI ancak model de parçalarla (ya da büyük girdi boyutuyla) eğitildiyse işe yarar. Bu model için SAHI kullanılmamalı.
