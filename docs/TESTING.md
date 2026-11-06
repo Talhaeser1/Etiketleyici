@@ -1,3 +1,13 @@
+## A3 — Düğme geri bildirimi (2026-11-06)
+`testler/test_a3_dugme_geri_bildirim.py` (19 test): ortak-dugme.js dört sayfada defer'siz ve satır içi betikten önce yüklü;
+yazısında "yenile" geçen her `<button>` (ve `data-m-yenile`) `dugmeIsle` ile bağlı; Model/Eğitim/Video/SAHI/aktif öğrenme/
+veri seti düğmeleri sarılı ve eski düz `.onclick =` bağlaması kalmadı; tasarim.css sınıfları, reduced-motion kuralı ve yeni
+hex renk olmaması; Model Yenile'nin `AktifModel.yukle({ zorla: true })` + `ydModellerYukle(true)` çağırması. Son test
+ortak-dugme.js'i Node ile sahte düğmede çalıştırır (Node yoksa atlanır): işliyor/başarı/"Zaten güncel"/hata durumları,
+ikinci tıklamanın yok sayılması, `dugmeIsle.durum`. `test_a2_aktif_model.py` sözleşmesi `yukle({ zorla: true })` olarak
+güncellendi. Tam takım: **346 geçti, 1 atlandı**. Playwright (abdul_test_veri, port 5077): Model "Yenile" → işliyor →
+"Güncellendi · saat" → eski yazı; ikinci basış yeni istek açmadı; ekran görüntüleri `docs/gece-raporu/ekran/a3-*.png`.
+
 ## A1 — Tek çıkarım regresyonları (2026-11-06)
 `python -m pytest testler/test_tek_cikarim.py -q`: yerel yolov8n.pt/yolo11n.pt ve Ultralytics bus.jpg ile dört adaptörün kutuları karşılaştırılır (tam, küçültmeli, parçalı); model/örnek yoksa atlanır, indirme yapılmaz. Ad eşlemesi, varsayılan karar, video 400 yanıtı ve taklit eğitimden gerçek kütüphane kaydı da sınanır. Taşınan yardımcılar yama fixture'ıyla değiştirilir.
 `python scripts/cikarim_karsilastir.py`: yalnız TEMP/abdul_test_veri içindeki ilk beş kareyi ve TEMP/abdul_test_model/yolov8n_kullanici_best.pt dosyasını okur; etiket yazmaz. Sayıların yanında kutu/sınıf/güven eşitliği de doğrulanır. Sonuç: `gece-raporu/02-model-tahmin-hatasi.md`.

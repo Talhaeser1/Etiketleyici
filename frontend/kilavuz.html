@@ -96,6 +96,7 @@
 <script src="/static/tema.js"></script>
 <link rel="stylesheet" href="/static/temalar.css">
 <script src="/static/ortak.js" defer></script>
+<script src="/static/ortak-dugme.js"></script>
 </head>
 <body>
 <nav id="menu" data-aktif="/kilavuz"></nav>
@@ -301,13 +302,12 @@ function hazirDegil(t) {
       Son modelle test karelerini bir kez tahmin edersem (40 karede yaklaşık 1–2 dakika) bu sayfa senin sayılarınla dolar.
       Sonraki turlarda bu adım kendiliğinden yapılır.<br><button class="btn ana" id="bHazirla" style="margin-top:8px">Test tahminlerini hazırla</button>`
       + (a.hata ? `<div class="uyari hata">Son deneme başarısız oldu: ${esc(a.hata)}</div>` : '');
-    $('#bHazirla').onclick = async () => {
-      $('#bHazirla').disabled = true;
+    dugmeIsle($('#bHazirla'), async () => {
       try { const r = await fetch('/api/analiz_hazirla', { method: 'POST' }); const j = await r.json(); if (!r.ok) throw new Error(j.error); } catch (e) {
-        el.insertAdjacentHTML('beforeend', `<div class="uyari hata">${esc(e.message)}</div>`); $('#bHazirla').disabled = false; return;
+        el.insertAdjacentHTML('beforeend', `<div class="uyari hata">${esc(e.message)}</div>`); throw e;
       }
       setTimeout(yukle, 1500);
-    };
+    }, { yukleniyor: 'Başlatılıyor…', basarili: 'Başlatıldı', mesaj: false });
   }
   $('#kisaca').innerHTML = '<p class="kucuk">Örnek (tur 4 sonuçlarından, yaklaşık): taşıt sınıfında 138 nesnenin 120’si bulunmuş ama yaklaşık 380 yanlış alarm var.'
     + ' Precision = 120 ÷ (120 + 380) = 0,24, recall = 120 ÷ 138 = 0,87, F1 = 2 × 0,24 × 0,87 ÷ 1,11 ≈ 0,38. Asıl sorun kaçırmak değil, yanlış alarm.</p>';

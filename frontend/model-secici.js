@@ -4,7 +4,7 @@
  *   - `aktif-model-degisti` olayı document üzerinde tetiklenir (gölge DOM'daki bölümler de duyar),
  *   - BroadcastChannel ile açık diğer sekmeler/pencereler haber alır (bağımsız /video-etiketle sayfası dâhil).
  * Kullanım:  AktifModel.bagla(selectElemani)   -> listeyi doldurur, seçimi uygular, değişince kaydeder.
- *            AktifModel.yukle() / .sec(anahtar) / .veri() / .etiket(model)
+ *            AktifModel.yukle() / .yukle({ zorla: true }) / .sec(anahtar) / .veri() / .etiket(model)
  * Anahtar biçimi: "<kaynak>:<kimlik>", ör. "tur:7", "kutuphane:9f3…", "hazir:yolo11n.pt".
  */
 (() => {
@@ -43,9 +43,12 @@
     if (duyur && yayin) yayin.postMessage('degisti');
   }
 
-  /** Aktif modeli ve seçenekleri sunucudan okur. Aynı anda birden çok çağrı tek isteğe iner. */
-  function yukle() {
-    if (bekleyen) return bekleyen;
+  /** Aktif modeli ve seçenekleri sunucudan okur. Aynı anda birden çok çağrı tek isteğe iner.
+   *  zorla: yolda bir okuma olsa da yeni istek açılır (Yenile düğmesi, model ekleme, başka sekmeden haber).
+   *  Eskiden Yenile'ye sayfa açılışındaki ya da yoklamadaki okuma sürerken basılınca o eski isteğin sözü
+   *  döndürülüyordu: yeni eklenen .pt listede çıkmıyor, düğme "çalışmıyor" görünüyordu. */
+  function yukle({ zorla = false } = {}) {
+    if (bekleyen && !zorla) return bekleyen;
     const benim = ++sira;
     bekleyen = istek('/api/model/aktif')
       .then(j => { if (benim === sira) { bekleyen = null; uygula(j, false); } return D; })
@@ -125,7 +128,8 @@
 
   function rozetleriYaz() {
     document.querySelectorAll('.model-rozet').forEach(el => {
-      const sahi = el.parentElement.id === 'panel-sahi' && document.getElementById('sahiModel');
+      // null (false değil): `false?.dataset.aktif` TypeError atıyordu ve SAHI dışındaki rozetler hiç yazılmıyordu
+      const sahi = el.parentElement.id === 'panel-sahi' ? document.getElementById('sahiModel') : null;
       if (sahi?.dataset.aktif === '1' && D.aktif) sahi.value = D.aktif.yol;
       el.textContent = sahi && sahi.dataset.aktif !== '1' ? 'SAHI modeli: ' + (sahi.value || 'seçilmedi') : 'Aktif model: ' + etiket(D.aktif);
       el.title = D.uyari || D.aktif?.sinif_uyumu?.uyari || '';
@@ -143,7 +147,7 @@
   });
   const sessiz = e => { if (!e.yetki) console.error('Aktif model okunamadı:', e); };
 
-  if (yayin) yayin.onmessage = () => { bekleyen = null; yukle().catch(() => {}); };
+  if (yayin) yayin.onmessage = () => { yukle({ zorla: true }).catch(() => {}); };
   window.AktifModel = { OLAY, veri: () => D, yukle, sec, bagla, doldur, etiket, yuzde };
   document.addEventListener('DOMContentLoaded', () => yukle().catch(sessiz));
 })();

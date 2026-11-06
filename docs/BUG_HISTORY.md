@@ -1,3 +1,19 @@
+## 2026-11-06 — A3: Model sekmesinde "Yenile" çalışmıyor görünüyordu
+- **Belirti:** Kendi .pt dosyasını seçip "Yenile"ye basan kullanıcı hiçbir değişiklik görmedi; model listede çıkmadı.
+- **Neden:** (1) `#istYenile` ve `#miaVeri` yalnızca `modelPanelYukle`'ye bağlıydı: etiket sayılarını ve analizi aynı veriyle
+  yeniden çiziyor, model listesine (`AktifModel`, seçiciler, Hazır YOLO modelleri) hiç dokunmuyordu. (2) Dosya seçmek modeli
+  eklemez; ekleme "Modeli kütüphaneye ekle" ile olur, Yenile seçilen dosyayı sessizce yok sayıyordu. (3) Düğme basıldığını
+  hiç göstermiyordu; yanıt aynı sayılarla gelince ekran değişmiyordu. (4) `AktifModel.yukle()` yolda bir okuma varsa onun
+  sözünü döndürüyordu; model eklendikten hemen sonra çağrılınca eklemeden önce başlamış okumanın eski listesi gelebiliyordu.
+  (5) Eğitim geçmişi "Yenile" 6 sn'lik yoklama sürerken basılınca `store.busy` yüzünden sessizce hiçbir şey yapmıyordu.
+- **Düzeltme:** Yenile üçünü birlikte tazeler (`modelSayfasiYenile`), seçili ama eklenmemiş .pt için uyarı verir;
+  `AktifModel.yukle({ zorla: true })`; eğitim geçmişi zorla yüklemesi süren yüklemeyi bekleyip yeniden yükler; bütün bu
+  düğmeler `dugmeIsle` ile geri bildirim verir.
+- **Ek bulgu:** `model-secici.js` `rozetleriYaz`: `sahi` SAHI dışındaki rozetlerde `false` oluyordu ve `false?.dataset.aktif`
+  TypeError atıyordu; ilk rozette döngü durduğu için `.model-rozet`ler boş kalıyordu (tarayıcı konsolunda her model
+  okumasında hata). `sahi` artık `null`. Playwright ile sayfa hatası kalmadığı doğrulandı.
+- **Test:** `testler/test_a3_dugme_geri_bildirim.py`.
+
 ## 2026-11-06 — A1: Videoda yanlış model ve sınıf eşlemesi
 Pipeline eğitiminin best.pt çıktısı model kütüphanesine eklenmediği için kullanıcı hazır COCO yolov8n.pt dosyasını kendi modeli sanabiliyordu. Başarılı pipeline artık anlaşılır adla otomatik kaydedilir. Sınıflar yalnız adla eşlenir; hiç eşleşme yoksa video başlatma 400 döner. İndeksle yanlış sınıf atama kaldırıldı. Ortak çıkarım ve beş gerçek kare karşılaştırması: `gece-raporu/02-model-tahmin-hatasi.md`.
 

@@ -9,6 +9,7 @@
 <script src="/static/tema.js"></script>
 <link rel="stylesheet" href="/static/temalar.css">
 <script src="/static/ortak.js" defer></script>
+<script src="/static/ortak-dugme.js"></script>
 <style>
   .sekme { display: flex; gap: 0; margin-bottom: 4px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .sekme button { flex: 1; height: 40px; border: 0; border-radius: 0; background: transparent; font: 600 15px/1 var(--baslik); color: var(--muted); }
@@ -129,7 +130,7 @@ function tahmin() {
   else { $('#sTahmin').textContent = Math.ceil(s * b.fps / n).toLocaleString('tr'); $('#sTahminAd').textContent = 'kare yazılacak'; }
 }
 for (const id of ['bas', 'bit', 'aralik']) $('#' + id).oninput = tahmin;
-$('#ac').onclick = async () => {
+dugmeIsle($('#ac'), async () => {
   hata('');
   try {
     const b = await api('/api/arac/video_bilgi', { yol: $('#video').value });
@@ -140,8 +141,8 @@ $('#ac').onclick = async () => {
     if (!$('#ciktiKare').value) $('#ciktiKare').value = `${k}${ay}${b.onek}_kareler`;
     if (!$('#onek').placeholder || $('#onek').placeholder === 'video adından') $('#onek').placeholder = b.onek;
     tahmin();
-  } catch (e) { V.bilgi = null; $('#meta').textContent = 'Henüz video açılmadı.'; hata(e.message); }
-};
+  } catch (e) { V.bilgi = null; $('#meta').textContent = 'Henüz video açılmadı.'; hata(e.message); throw e; }
+}, { yukleniyor: 'Açılıyor…', basarili: 'Açıldı', mesaj: false });
 $('#baslat').onclick = async () => {
   hata('');
   if (!$('#video').value.trim()) { hata('Önce videonun yolunu yaz.'); return; }

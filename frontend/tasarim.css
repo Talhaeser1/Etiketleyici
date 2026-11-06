@@ -361,3 +361,18 @@ body.arac h2 { font-family: var(--baslik); }
 .dugme-notlari dd { margin: 2px 0 0; }
 
 .model-rozet { display: inline-block; padding: 4px 10px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: var(--r-orta); background: var(--panel-2); color: var(--muted); font: 500 12px/1.4 var(--govde); }
+
+/* ---------------------------------------------------------------- düğme geri bildirimi (ortak-dugme.js, gece A3)
+   Basılınca renk + dönen simge + "Yenileniyor…"; bitince yeşil "Güncellendi · 14:32" ya da kırmızı "Olmadı".
+   !important: tema ve #sayfaGovde.tam .btn kuralları düğme zeminini daha özgül seçicilerle boyuyor; durum rengi
+   bunların üstüne çıkmalı. Yeni renk yok: --accent / --pos / --neg tokenları. */
+.dugme-isliyor, .dugme-basarili, .dugme-hata { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.dugme-isliyor { background: var(--accent-soft) !important; border-color: var(--accent) !important; color: var(--text) !important; cursor: progress !important; }
+.dugme-basarili { background: color-mix(in srgb, var(--pos) 14%, var(--panel)) !important; border-color: var(--pos) !important; color: var(--text) !important; }
+.dugme-hata { background: color-mix(in srgb, var(--neg) 14%, var(--panel)) !important; border-color: var(--neg) !important; color: var(--neg) !important; }
+.dugme-isliyor:focus-visible, .dugme-basarili:focus-visible, .dugme-hata:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dugme-simge { flex: none; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: dugme-don .8s linear infinite; }
+@keyframes dugme-don { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .dugme-simge { animation: none; border-right-color: currentColor; opacity: .55; }
+}

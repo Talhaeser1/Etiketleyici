@@ -71,3 +71,12 @@ Hiçbir Python modülünü import etmez. Sayfalar sunucunun `/api/...` uçların
 SAHI elle dosya seçildiyse gerçek dosya yolunu, aktif moddaysa aktif model adını gösterir. Stil `tasarim.css` tokenlarını kullanır.
 Etiketleme yönetici ekranındaki `oneriModelUyari`, `/api/durum.oneri_model` ile görünür. Yenile düğmesi `/api/mevcut_model_oneri` işini başlatır, iş boyunca devre dışıdır.
 `disEkle` artık `/api/modeller/ekle` ile gerçek kütüphane kaydı açar ve listeyi yeniler; ekleme kendiliğinden eğitim/tahmin başlatmaz. Sınıf uyumsuzluğu toast ve seçicideki uyarıyla belirtilir.
+
+## A3 — Ortak düğme geri bildirimi
+`ortak-dugme.js` (`window.dugmeIsle`): `dugmeIsle(dugme, async () => {...}, { yukleniyor, basarili, degismedi, hata, mesaj })`
+düğmenin `onclick`'ini bağlar; iş sürerken `aria-busy`/`aria-disabled` (odak düğmede kalır), bitince başarı/"Zaten güncel"
+(`{degismedi:true}` ya da `false` dönerse)/hata durumu, 3,5 sn sonra eski yazı. `dugmeIsle.durum(dugme, {metin, kapali})`:
+başka kod düğmenin yazısını/kilidini değiştirecekse bunu kullan (geri bildirim ekrandayken üstüne yazmaz).
+`dugmeIsle.calistir(...)`: işi koddan başlatır. `mesaj: false`: hata zaten sayfada bir kutuda yazıyorsa toast açılmaz.
+Dikkat: sarılan düğmeye sonradan düz `.onclick =` yazma, geri bildirimi ezer (test denetler). Dört sayfada defer'siz yüklenir.
+`AktifModel.yukle({ zorla: true })`: yoldaki eski okumayı beklemeden yeni liste ister (Yenile, model ekleme, başka sekme haberi).

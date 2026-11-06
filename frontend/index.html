@@ -355,6 +355,7 @@
 <link rel="stylesheet" href="/static/tasarim.css">
 <script src="/static/tema.js"></script>
 <script src="/static/model-secici.js"></script>
+<script src="/static/ortak-dugme.js"></script>
 <link rel="stylesheet" href="/static/glass-v58.css">
 <link rel="stylesheet" href="/static/egitim-sonuclari.css">
 <link rel="stylesheet" href="/static/temalar.css">
@@ -2742,26 +2743,23 @@ async function bolumUygula(v) {
   } catch (e) { toast(e.message, 5000); return false; }
 }
 
-$('#disEkle').onclick = async () => {
+dugmeIsle($('#disEkle'), async () => {
   const f = $('#disDosya').files[0], yol = $('#disYol').value.trim();
-  if (!f && !yol) { toast('Bir .pt dosyası seç ya da yolunu yaz.'); return; }
+  if (!f && !yol) throw new Error('Bir .pt dosyası seç ya da yolunu yaz.');
   const tam = $('#disMod').value, imgsz = $('#disImgsz').value, genislik = $('#disGenislik').value;
-  $('#disEkle').disabled = true;
-  try {
-    let r;
-    if (f) {
-      const fd = new FormData(); fd.append('dosya', f); fd.append('tam_kare', tam); fd.append('imgsz', imgsz); fd.append('genislik', genislik);
-      const y = await fetch('/api/modeller/ekle', { method: 'POST', body: fd });
-      r = await y.json().catch(() => ({}));
-      if (!y.ok) throw new Error(r.error || `Sunucu hatası (${y.status})`);
-    } else r = await api('/api/modeller/ekle', { yol, tam_kare: tam, imgsz: +imgsz, genislik: +genislik });
-    await window.AktifModel.yukle();
-    const eklenen = window.AktifModel.veri().modeller.find(m => m.kaynak === 'kutuphane' && m.kimlik === r.model.kimlik);
-    toast(eklenen?.sinif_uyumu?.uyari || 'Model kütüphaneye eklendi. Listeden seçebilirsin.', 8000);
-    $('#disDosya').value = ''; $('#disYol').value = ''; durumAl();
-  } catch (e) { toast(e.message, 6000); }
-  $('#disEkle').disabled = false;
-};
+  let r;
+  if (f) {
+    const fd = new FormData(); fd.append('dosya', f); fd.append('tam_kare', tam); fd.append('imgsz', imgsz); fd.append('genislik', genislik);
+    const y = await fetch('/api/modeller/ekle', { method: 'POST', body: fd });
+    r = await y.json().catch(() => ({}));
+    if (!y.ok) throw new Error(r.error || `Sunucu hatası (${y.status})`);
+  } else r = await api('/api/modeller/ekle', { yol, tam_kare: tam, imgsz: +imgsz, genislik: +genislik });
+  // zorla: yolda kalmış eski bir okuma yeni eklenen modeli içermez; onu beklemek yerine yeni istek atılır
+  await window.AktifModel.yukle({ zorla: true });
+  const eklenen = window.AktifModel.veri().modeller.find(m => m.kaynak === 'kutuphane' && m.kimlik === r.model.kimlik);
+  toast(eklenen?.sinif_uyumu?.uyari || 'Model kütüphaneye eklendi. Listeden seçebilirsin.', 8000);
+  $('#disDosya').value = ''; $('#disYol').value = ''; durumAl();
+}, { yukleniyor: 'Ekleniyor…', basarili: 'Eklendi' });
 
 // Üst çubuk rozeti (Paket 1): eğitim sürerken tur ilerlemesi, yoksa tek aktif model.
 function modelRozetYaz(sayac) {
@@ -2785,14 +2783,11 @@ function oneriModelUyariYaz(d) {
   const bilgi = d?.oneri_model;
   $('#oneriModelUyari').hidden = !bilgi?.eski;
   $('#oneriModelMetin').textContent = bilgi?.eski ? `Öneriler eski modelden (${bilgi.model?.ad || 'bilinmiyor'}). Yeni modelle yenile` : '';
-  $('#oneriModelYenile').disabled = !!d?.is;
-  $('#oneriModelYenile').textContent = d?.is ? 'Öneriler hazırlanıyor…' : 'Yeni modelle yenile';
+  // dugmeIsle.durum: geri bildirim ("Başlatıldı · 14:32") ekrandayken yazının üstüne yazmaz, bitince uygular.
+  dugmeIsle.durum($('#oneriModelYenile'), { kapali: !!d?.is, metin: d?.is ? 'Öneriler hazırlanıyor…' : 'Yeni modelle yenile' });
 }
-$('#oneriModelYenile').onclick = async () => {
-  const b = $('#oneriModelYenile'); b.disabled = true; b.textContent = 'Başlatılıyor…';
-  try { await api('/api/mevcut_model_oneri', {}); await durumAl(); }
-  catch (e) { toast(e.message, 6000); oneriModelUyariYaz(S.durum); }
-};
+dugmeIsle($('#oneriModelYenile'), async () => { await api('/api/mevcut_model_oneri', {}); await durumAl(); },
+  { yukleniyor: 'Başlatılıyor…', basarili: 'Başlatıldı' });
 document.addEventListener('aktif-model-degisti', () => { if (S.durum) durumAl(); });
 function renderModel(d) {
   oneriModelUyariYaz(d);
@@ -2803,7 +2798,7 @@ function renderModel(d) {
   const son = tamam[tamam.length - 1];
   // Eğitim turu bitince sunucu (açık seçim varsa) aktif modeli o tura geçirir: rozet ve seçici yeniden okunur.
   const sonTur = d.turlar.length ? `${d.turlar[d.turlar.length - 1].tur}:${d.turlar[d.turlar.length - 1].durum}` : '';
-  if (S.sonTurImza !== undefined && S.sonTurImza !== sonTur) window.AktifModel?.yukle().catch(() => {});
+  if (S.sonTurImza !== undefined && S.sonTurImza !== sonTur) window.AktifModel?.yukle({ zorla: true }).catch(() => {});
   S.sonTurImza = sonTur;
   const ozet = $('#modelOzet');
   ozet.classList.toggle('calisiyor', !!is);
@@ -2838,7 +2833,7 @@ function renderModel(d) {
   const baslangic = d.egitim_baslangici;
   const aktifKayit = (d.turlar || []).find(t => t.tur === is?.tur);
   $('#bEgit').textContent = baslangic?.egitilmis ? 'Yeni tur eğit' : 'İlk eğitimi başlat';
-  $('#bMevcutOneri').disabled = !!is || !baslangic?.agirlik;
+  dugmeIsle.durum($('#bMevcutOneri'), { kapali: !!is || !baslangic?.agirlik });
   mdModelBagla();
   // Tek model kuralı: iki düğme de aynı ağırlığı kullanır. Adı aktif model kaydından gelir; uzun dosya yolu
   // kısaltılır (eskiden ekranı dolduran tam yol ipucuna taşındı).
@@ -2927,16 +2922,12 @@ function renderModel(d) {
   if (cihaz && /CPU/i.test(cihaz)) u.push(['kirmizi', 'Ekran kartı kullanılamıyor, eğitim işlemcide çalışıyor (çok yavaş). PyTorch’un CUDA sürümünü kur.']);
   $('#mdUyari').innerHTML = u.map(([c, t]) => `<div class="uyari ${c}">${t}</div>`).join('');
   $('#mdUyari').querySelectorAll('[data-test-sec]').forEach(b => { b.onclick = () => testSor(false); });
-  $('#mdUyari').querySelectorAll('[data-m-yenile]').forEach(b => {
-    b.onclick = async () => {
-      try {
-        const r = await api('/api/model_etiketle', { yenile: true });
-        toast(`${r.sayi} M karesi güncel eşikle (${fmt(a.conf_on_etiket)}) yenilendi.`, 4000);
-        await bilgiYukle(); await kuyrukYukle(false); listeKur(); durumAl();
-        if (S.idx >= 0 && S.images[S.idx].model && !S.dirty) load(S.idx);
-      } catch (e) { toast(e.message, 5000); }
-    };
-  });
+  $('#mdUyari').querySelectorAll('[data-m-yenile]').forEach(b => dugmeIsle(b, async () => {
+    const r = await api('/api/model_etiketle', { yenile: true });
+    toast(`${r.sayi} M karesi güncel eşikle (${fmt(a.conf_on_etiket)}) yenilendi.`, 4000);
+    await bilgiYukle(); await kuyrukYukle(false); listeKur(); durumAl();
+    if (S.idx >= 0 && S.images[S.idx].model && !S.dirty) load(S.idx);
+  }));
   const em = d.emek;
   $('#mdEmek').innerHTML = em
     ? `Son ${em.son.kare} kare: ortalama <b>${fmt(em.son.sure, 1)} sn</b>/kare · +${fmt(em.son.eklenen, 1)} kutu eklendi · −${fmt(em.son.silinen, 1)} silindi · ${fmt(em.son.duzeltilen, 1)} düzeltildi`
@@ -3110,11 +3101,8 @@ async function egitBaslat() {
   try { const r = await api('/api/egit', {}); toast(r.mesaj); durumAl(); } catch (e) { toast(e.message, 5000); }
 }
 $('#bEgit').onclick = () => { if (S.durum && !S.durum.test_onay) testSor(true); else egitBaslat(); };
-$('#bMevcutOneri').onclick = async () => {
-  const b = $('#bMevcutOneri'); b.disabled = true;
-  try { const r = await api('/api/mevcut_model_oneri', {}); toast(r.mesaj); await durumAl(); }
-  catch (e) { toast(e.message, 6000); b.disabled = !!S.durum?.is || !S.durum?.egitim_baslangici?.agirlik; }
-};
+dugmeIsle($('#bMevcutOneri'), async () => { const r = await api('/api/mevcut_model_oneri', {}); toast(r.mesaj); await durumAl(); },
+  { yukleniyor: 'Başlatılıyor…', basarili: 'Başlatıldı' });
 
 /* ---------------- test seti sorusu ---------------- */
 const YERLESIM = { son: 'zaman sırasına göre son', bas: 'zaman sırasına göre ilk', bloklu: '4 farklı yerinden art arda bloklar halinde' };
@@ -3607,15 +3595,17 @@ $('#sahiGelismis').addEventListener('change', sahiAyarKaydet);
 $('#sahiOnerilen').onclick = () => { sahiAyarYaz({ ...sahiAyarOku(), tamKare: true, birlestirme: 'nmm', metrik: 'ios', sinifBazli: true, esik: 0.5 }); sahiAyarKaydet(); toast('Önerilen birleştirme: tam kare + NMM + IOS + sınıf bazlı.'); };
 $('#sahiVarsayilan').onclick = () => { const a = sahiAyarOku(); sahiAyarYaz({ ...a, tamKare: false, birlestirme: 'nms', metrik: 'iou', sinifBazli: false, esik: 0.5, imgsz: 640 }); sahiAyarKaydet(); toast('Birleştirme önceki davranışa döndü.'); };
 $('#sahiModel').addEventListener('input', () => { $('#sahiModel').dataset.aktif = '0'; });
-$('#sahiAktifModel').onclick = async () => {
-  try {
-    if (!window.AktifModel.veri().yuklendi) await window.AktifModel.yukle();
-    const m = window.AktifModel.veri().aktif;
-    if (!m || !m.yol) { toast('Aktif model yok. Model sayfasından bir model seç.', 4000); return; }
-    $('#sahiModel').dataset.aktif = '1';
-    $('#sahiModel').value = m.yol; $('#sahiSecimBilgi').textContent = 'Aktif model: ' + (m.ad || m.yol);
-  } catch (e) { toast('Aktif model okunamadı: ' + e.message, 4000); }
-};
+// Her basışta aktif model sunucudan yeniden okunur: başka sekmede yeni seçilen model de gelir.
+dugmeIsle($('#sahiAktifModel'), async () => {
+  let m;
+  try { await window.AktifModel.yukle({ zorla: true }); m = window.AktifModel.veri().aktif; }
+  catch (e) { throw new Error('Aktif model okunamadı: ' + e.message); }
+  if (!m || !m.yol) throw new Error('Aktif model yok. Model sayfasından bir model seç.');
+  const ayni = $('#sahiModel').dataset.aktif === '1' && $('#sahiModel').value === m.yol;
+  $('#sahiModel').dataset.aktif = '1';
+  $('#sahiModel').value = m.yol; $('#sahiSecimBilgi').textContent = 'Aktif model: ' + (m.ad || m.yol);
+  return ayni ? { degismedi: true } : true;
+}, { yukleniyor: 'Okunuyor…', basarili: 'Yazıldı', degismedi: 'Zaten bu model' });
 $('#sahiEtiketSec').onclick = async () => {
   try { const r = await api('/api/sahi/girdi_sec', { tur: 'klasor' }); if (!r.iptal) { $('#sahiEtiketKlasoru').value = r.yol; sahiAyarKaydet(); } }
   catch (e) { toast('Klasör seçilemedi: ' + e.message); }
@@ -3868,14 +3858,26 @@ function analizGoster(d) {
       <div class="analiz-kart"><h3>Sıradaki adım</h3>${notlar.length ? '<ol class="oneriler">' + notlar.map(x => `<li>${modelEsc(x)}</li>`).join('') + '</ol>' : '<p>Şu an öncelikli bir öneri yok. Veri ve son eğitim dengeli görünüyor.</p>'}</div>
     </div>`;
 }
-async function modelPanelYukle() {
+/** firlat: Yenile düğmesi hatayı kutulara yazdıktan sonra kendisi de kırmızı olsun diye hatayı geri atar. */
+async function modelPanelYukle(firlat = false) {
   const ist = $('#istSonuc'), mia = $('#miaSonuc');
-  if (!ist || !mia) return;
-  try { const d = await modelVerisiAl(); etiketIstatistikGoster(d); analizGoster(d); document.dispatchEvent(new Event('icerik-guncellendi')); }
-  catch (e) { modelHata(ist, e); modelHata(mia, e); }
+  if (!ist || !mia) return null;
+  try { const d = await modelVerisiAl(); etiketIstatistikGoster(d); analizGoster(d); document.dispatchEvent(new Event('icerik-guncellendi')); return d; }
+  catch (e) { modelHata(ist, e); modelHata(mia, e); if (firlat) throw e; return null; }
 }
-$('#istYenile').onclick = modelPanelYukle;
-$('#miaVeri').onclick = modelPanelYukle;
+/* Model sayfası "Yenile": eskiden yalnızca modelPanelYukle'ye bağlıydı, yani etiket sayılarını aynı veriyle yeniden
+   çiziyor, model listesine (AktifModel, seçiciler, Hazır YOLO modelleri) hiç dokunmuyordu ve basıldığı görünmüyordu.
+   Şimdi üçünü birlikte tazeler; hiçbir şey değişmediyse "Zaten güncel" der. */
+async function modelSayfasiYenile(dugme) {
+  const secilenPt = $('#disDosya').files.length || $('#disYol').value.trim();
+  const [d, am] = await Promise.all([modelPanelYukle(true), window.AktifModel.yukle({ zorla: true }), ydModellerYukle(true)]);
+  if (secilenPt) toast('Seçtiğin .pt dosyası henüz eklenmedi. Eklemek için “Modeli kütüphaneye ekle”ye bas.', 7000);
+  const imza = JSON.stringify([am.modeller.map(m => m.anahtar + (m.map50 ?? '')), am.aktif?.anahtar, d?.durum?.sayac, d?.oncelik?.sinif_sayim, d?.durum?.turlar?.length]);
+  const degismedi = dugme.dataset.imza === imza;
+  dugme.dataset.imza = imza;
+  return { degismedi };
+}
+for (const id of ['#istYenile', '#miaVeri']) dugmeIsle($(id), () => modelSayfasiYenile($(id)));
 
 /* Video Merkezi: mevcut video, takip ve video aracı uçlarını tek ekranda kullanır. */
 const VM = { veri: null, video: null, etiket: null, arac: null, zaman: null };
@@ -3936,7 +3938,7 @@ function vmSecimDurumu(uygulandi) {
 }
 async function vmVeriUygula() {
   const images = $('#vmImages').value.trim(), labels = $('#vmLabels').value.trim();
-  if (!images) { vmHata('Önce görüntü klasörünü seçin.'); return; }
+  if (!images) { vmHata('Önce görüntü klasörünü seçin.'); throw new Error('Önce görüntü klasörünü seçin.'); }
   try {
     const govde = !labels || labels === images ? { mod: 'ayni', yol: images } : { mod: 'ayri', images, labels };
     const r = await api('/api/veri_seti/sec', govde);
@@ -3947,7 +3949,7 @@ async function vmVeriUygula() {
     window.VERI_SETI = { ...VM.veri, mod: r.mod }; veriYoluGuncelle(window.VERI_SETI);
     await bilgiYukle(); vmSecimDurumu(true);
     vmHata('');
-  } catch (e) { vmHata('Veri kaynağı uygulanamadı: ' + e.message); }
+  } catch (e) { vmHata('Veri kaynağı uygulanamadı: ' + e.message); throw e; }
 }
 function vmVideoYukle() {
   const dosya = $('#vmVideoDosya').files[0];
@@ -3976,10 +3978,10 @@ function vmVideoYukle() {
 }
 async function vmVideoYolAc() {
   const yol = $('#vmVideoYol').value.trim();
-  if (!yol) { vmHata('Video dosya yolunu yaz.'); return; }
+  if (!yol) { vmHata('Video dosya yolunu yaz.'); throw new Error('Video dosya yolunu yaz.'); }
   vmHata(''); $('#vmBilgi').textContent = 'Video bilgisi okunuyor…';
   try { const r = await api('/api/video/yol', { yol: yol.replace(/^"+|"+$/g, '') }); vmVideoGoster(r.meta); }
-  catch (e) { vmHata('Video açılamadı: ' + e.message); $('#vmBilgi').textContent = 'Video açılamadı. Yolu kontrol edip tekrar dene.'; }
+  catch (e) { vmHata('Video açılamadı: ' + e.message); $('#vmBilgi').textContent = 'Video açılamadı. Yolu kontrol edip tekrar dene.'; throw e; }
 }
 function vmEtiketSonuc(d) {
   const s = d.sonuc, p = d.ilerleme || {};
@@ -4052,7 +4054,8 @@ async function vmEtiketCikar() {
 $('#vmImagesSec').onclick = () => vmKlasorSec('vmImages', 'Görüntü klasörü');
 $('#vmLabelsSec').onclick = () => vmKlasorSec('vmLabels', 'Label klasörü');
 $('#vmLabelsTemizle').onclick = () => { $('#vmLabels').value = ''; vmSecimDurumu(false); };
-$('#vmVeriUygula').onclick = vmVeriUygula;
+// Hata zaten #vmHata kutusunda yazıyor: düğme yalnızca kırmızı olur, ayrıca toast açılmaz.
+dugmeIsle($('#vmVeriUygula'), vmVeriUygula, { yukleniyor: 'Uygulanıyor…', basarili: 'Uygulandı', mesaj: false });
 $('#vmVideoYukle').onclick = vmVideoYukle;
 /* Video sürükle-bırak: dosya bırakılınca ya da seçilince yükleme kendiliğinden başlar */
 (function vmDropInit() {
@@ -4069,8 +4072,9 @@ $('#vmVideoYukle').onclick = vmVideoYukle;
   });
   inp.addEventListener('change', () => { if (inp.files.length) vmVideoYukle(); });
 })();
-$('#vmVideoYol').addEventListener('keydown', e => { if (e.key === 'Enter') vmVideoYolAc(); });
-$('#vmVideoYolAc').onclick = vmVideoYolAc;
+// Enter da düğmeyle aynı yoldan gider: aynı geri bildirim, iş sürerken ikinci istek açılmaz.
+$('#vmVideoYol').addEventListener('keydown', e => { if (e.key === 'Enter') $('#vmVideoYolAc').click(); });
+dugmeIsle($('#vmVideoYolAc'), vmVideoYolAc, { yukleniyor: 'Açılıyor…', basarili: 'Açıldı', mesaj: false });
 $('#vmGoster').onclick = vmEtiketBaslat;
 $('#vmIptal').onclick = vmEtiketIptal;
 vmModelAdi();
@@ -4263,12 +4267,12 @@ function cizCizgi(id, turlar, keys, labels) {
   ctx.font='11px sans-serif';
   keys.forEach((k,i)=>{ ctx.fillStyle=renkler[i]; ctx.fillText(labels[i], pad+i*90, 14); });
 }
-$('#esYenile').onclick = esYukle;
+// #esYenile düğmesi egitim-sonuclari.js'te dugmeIsle ile bağlanır (eskiden burada da bağlanıyor, o dosya üstüne yazıyordu).
 document.addEventListener('DOMContentLoaded', () => setTimeout(esYukle, 500));
 
 /* YOLO dataset oluştur */
-$('#ydOlustur').onclick = async () => {
-  if (!vkGerekli()) return;
+dugmeIsle($('#ydOlustur'), async () => {
+  if (!vkGerekli()) throw new Error('Önce veri klasörünü seç.');
   const cfg = {
     images: $('#ydImages').value.trim(),
     labels: $('#ydLabels').value.trim() || $('#ydImages').value.trim(),
@@ -4278,10 +4282,9 @@ $('#ydOlustur').onclick = async () => {
     mod: $('#ydMod').value,
     resize: +$('#ydResize').value || 0,
   };
-  if (!cfg.images) { toast('Görüntü klasörü zorunlu'); return; }
+  if (!cfg.images) { $('#ydDurum').textContent = 'Görüntü klasörü zorunlu.'; throw new Error('Görüntü klasörü zorunlu.'); }
   $('#ydDurum').textContent = 'Oluşturuluyor...';
   try {
-    $('#ydOlustur').disabled = true;
     await api('/api/yolo_dataset_olustur', cfg);
     let r;
     do { await new Promise(resolve => setTimeout(resolve, 700)); r = await api('/api/yolo_dataset_olustur/durum'); } while(r.calisiyor);
@@ -4292,11 +4295,12 @@ $('#ydOlustur').onclick = async () => {
     $('#ydEtiketsiz').textContent = et.length ? ('Etiketsiz (eğitime girmedi): ' + et.join(', ')) : 'Tüm görüntüler etiketli.';
   } catch (e) {
     $('#ydDurum').textContent = 'Hata: ' + e.message;
-  } finally { $('#ydOlustur').disabled = false; }
-};
+    throw e;
+  }
+}, { yukleniyor: 'Oluşturuluyor…', basarili: 'Oluşturuldu', mesaj: false });
 
 /* Model kartları */
-async function ydModellerYukle() {
+async function ydModellerYukle(firlat = false) {
   try {
     const [r, am] = await Promise.all([api('/api/desteklenen_modeller'), api('/api/model/aktif').catch(() => ({}))]);
     // Tek aktif model kuralı: rozet ayarlar.model'e (aktif öğrenmenin başlangıç mimarisi) değil, gerçekten seçili
@@ -4315,7 +4319,7 @@ async function ydModellerYukle() {
         <button class="btn ${m.var ? '' : 'ana'}" data-m="${esc(m.id)}" data-islem="${m.var ? 'kullan' : 'indir'}" ${etkin ? 'disabled' : ''}>${m.var ? (etkin ? 'Kullanılıyor' : 'Kullan') : 'İndir'}</button>
       </div>`;
     }).join('');
-  } catch (e) { $('#ydModeller').textContent = 'Model listesi alınamadı: ' + e.message; }
+  } catch (e) { $('#ydModeller').textContent = 'Model listesi alınamadı: ' + e.message; if (firlat) throw e; }
 }
 document.addEventListener('DOMContentLoaded', () => {
   ydModellerYukle();

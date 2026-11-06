@@ -62,3 +62,4 @@ test_tek_cikarim.py: gerçek küçük YOLO + bus.jpg ile dört çıkarım adapt�
 ## A2 — Aktif model her yerde
 `test_a2_aktif_model.py`: 19 regresyon; JSON/multipart meta, üç model kaynağıyla eğitim/öneri, SHA eşleşmesi ve kalıcı kayıt, video/kare seçimi iş dosyaları, SAHI aktif seçimi, arayüz sözleşmesi, iş sırasında yeni seçimin korunması. İşçi süreçleri taklit edilir; veriler `tmp_path` içindedir.
 Windows genel geçici klasörüne erişilemiyorsa `PYTEST_DEBUG_TEMPROOT` yazılabilir bir test klasörüne yönlendirilebilir. `test_pipeline.py` gerçek veri kullanan elle çalıştırma betiğidir; pytest dışında tutulmaya devam eder.
+`test_a3_dugme_geri_bildirim.py`: 19 statik/davranış testi; "Yenile" yazılı her düğmenin ve geri bildirimsiz iş düğmelerinin `dugmeIsle` ile bağlı olduğu, ortak-dugme.js'in her sayfada yüklü olduğu, tasarim.css durum sınıfları; ortak-dugme.js Node ile sahte düğmede çalıştırılır (Node yoksa o test atlanır).

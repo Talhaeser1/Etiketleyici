@@ -9,3 +9,4 @@ runs/
 .verification_video/
 .opencode/
 .test-*/
+.claude/worktrees/

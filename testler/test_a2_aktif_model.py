@@ -150,7 +150,7 @@ def test_uyari_ve_ortak_rozet_sozlesmesi():
     for id_ in ('panel-etiketleme', 'panel-video', 'kareSecimPanel', 'panel-sahi', 'panel-model', 'panel-egitim'):
         assert id_ in js
     assert '⚠ sınıfların uymuyor' in js and 'model-rozet' in js
-    assert "fetch('/api/modeller/ekle'" in html and 'await window.AktifModel.yukle()' in html
+    assert "fetch('/api/modeller/ekle'" in html and 'await window.AktifModel.yukle({ zorla: true })' in html
 
 
 def test_is_surerken_yeni_secim_korunur(ortam, yama):

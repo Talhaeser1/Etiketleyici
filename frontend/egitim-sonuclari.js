@@ -11,7 +11,7 @@
   const source = e => e.olcum_kaynagi === 'test' ? 'Test seti' : e.olcum_kaynagi === 'dogrulama' ? 'Son epoch doğrulaması' : 'Ölçüm kaydı yok';
   const states = {tamam:'Tamamlandı', hata:'Hata', iptal:'İptal', calisiyor:'Sürüyor', bilinmiyor:'Durum kaydı eksik'};
   const metricNames = [['map50','mAP50'], ['map95','mAP50–95'], ['precision','Precision'], ['recall','Recall']];
-  const store = {list:[], stamp:'', selected:null, manual:false, busy:false, token:0,
+  const store = {list:[], stamp:'', selected:null, manual:false, bekleyen:null, token:0,
                  hepsi:(()=>{try{return localStorage.getItem('egitimDosyasizGoster')==='1';}catch(e){return false;}})()};
   const card = (label, value, sub='') => `<div class="olcu"><span>${esc(label)}</span><b>${esc(value)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
   const title = e => e.ad || `${e.model || 'Model adı kaydedilmemiş'} · ${e.tur_tipi}`;
@@ -91,10 +91,22 @@
     } catch(e) {if(token===store.token){box.innerHTML=`<p class="uyari">Sonuç açılamadı: ${esc(e.message)}</p>`;}}
   }
 
+  /* Yükleme sürerken gelen yoklama (6 sn) atlanır; zorla (force) gelen istek ise o yüklemenin bitmesini bekleyip
+     yeniden yükler. Eskiden ikisi de sessizce atlanıyordu: yoklama sırasında "Yenile"ye basınca hiçbir şey olmuyordu.
+     Dönüş: {degismedi:true} kayıtlar aynıysa, {hata} okunamadıysa (düğme geri bildirimi için; hata ayrıca #runError'da). */
   async function yukle(force=false) {
-    if(store.busy || document.body.classList.contains('etiketci-modu'))return;
+    if(document.body.classList.contains('etiketci-modu'))return;
     if(q('#runAd input'))return;   // ad düzenlenirken yoklama detayı yeniden çizip yazılanı silmesin
-    store.busy=true;
+    if(store.bekleyen){
+      if(!force)return store.bekleyen;
+      await store.bekleyen;
+      return yukle(true);
+    }
+    store.bekleyen=yukleIc(force);
+    try{return await store.bekleyen;}finally{store.bekleyen=null;}
+  }
+
+  async function yukleIc(force) {
     try {
       const d=await api('/api/egitimler'+(force?'?yenile=1':''));
       // Yalnızca diskte best.pt'si olan kayıtlar listelenir: kullanıcı burada kendi eğittiği ya da
@@ -110,7 +122,8 @@
       q('#runError').hidden=true;
       q('#runShowMissingSatir').hidden=!gizlenen&&!store.hepsi;
       q('#runShowMissingNot').textContent=`Dosyasız kayıtları da göster (${gizlenen})`;
-      if(!force&&stamp===store.stamp)return;
+      const degismedi=stamp===store.stamp;
+      if(!force&&degismedi)return {degismedi};
       store.stamp=stamp;store.list=list;
       const tamamlanan=list.filter(e=>e.durum==='tamam');
       const last=tamamlanan.at(-1) || list.at(-1), old=store.selected;
@@ -130,8 +143,8 @@
       for(const name of ['dbTur1','dbTur2'])q('#'+name).innerHTML=list.map(e=>`<option value="${esc(e.id)}">${esc(title(e))} · ${esc(e.id)}</option>`).join('');
       if(list.length>1)q('#dbTur2').selectedIndex=list.length-1;
       await detail(store.selected, gizlenen?'Diskte best.pt dosyası olan eğitim kaydı yok. Eski ölçümleri görmek için "Dosyasız kayıtları da göster" kutusunu işaretle.':'');
-    } catch(e){q('#runError').hidden=false;q('#runError').textContent='Eğitim geçmişi okunamadı: '+e.message;}
-    finally{store.busy=false;}
+      return {degismedi};
+    } catch(e){q('#runError').hidden=false;q('#runError').textContent='Eğitim geçmişi okunamadı: '+e.message;return {hata:'Eğitim geçmişi okunamadı: '+e.message};}
   }
 
   function ozetGoster(d) {
@@ -144,19 +157,23 @@
   q('#runShowMissing').checked=store.hepsi;
   q('#runShowMissing').onchange=e=>{store.hepsi=e.target.checked;try{localStorage.setItem('egitimDosyasizGoster',store.hepsi?'1':'0');}catch(err){}store.manual=false;yukle(true);};
   q('#runSelect').onchange=()=>{store.manual=true;store.selected=q('#runSelect').value;detail(store.selected);};
-  q('#esYenile').onclick=()=>yukle(true);
-  q('#historyImport').onclick=async()=>{
-    const b=q('#historyImport'), status=q('#historyImportStatus');b.disabled=true;status.textContent='Kayıtlar aranıyor…';
+  // Yenile: eğitim kayıtlarıyla birlikte model listesini de (AktifModel) tazeler; yeni eğitilen model seçicilerde görünür.
+  dugmeIsle(q('#esYenile'),async()=>{
+    const [r]=await Promise.all([yukle(true),window.AktifModel?window.AktifModel.yukle({zorla:true}):null]);
+    if(r&&r.hata)throw new Error(r.hata);
+    return r;
+  });
+  dugmeIsle(q('#historyImport'),async()=>{
+    const status=q('#historyImportStatus');status.textContent='Kayıtlar aranıyor…';
     try{const r=await api('/api/egitimler/kaynak',{yol:q('#historyPath').value});status.textContent=r.bulunan+' eğitim kaynağı bağlandı.';store.manual=false;await yukle(true);await durumAl();}
-    catch(e){status.textContent=e.message;}finally{b.disabled=false;}
-  };
-  q('#dbKarsilastir').onclick=async()=>{
+    catch(e){status.textContent=e.message;throw e;}
+  },{yukleniyor:'Aranıyor…',basarili:'Bulundu',mesaj:false});
+  dugmeIsle(q('#dbKarsilastir'),async()=>{
     const a=q('#dbTur1').value,b=q('#dbTur2').value;
-    if(!a||!b||a===b){toast('İki farklı eğitim seç.');return;}
-    try{const r=await api(`/api/egitim/karsilastir?tur1=${encodeURIComponent(a)}&tur2=${encodeURIComponent(b)}`);if(r.hata)throw Error(r.hata);
-      q('#dbKarsilastirSonuc').innerHTML=(r.uyari?`<p class="not-uyari">${esc(r.uyari)}</p>`:'<p>Aynı ölçüm grubundaki eğitimler.</p>')+`<table><tr><th>Metrik</th><th>Birinci eğitim</th><th>İkinci eğitim</th></tr>${metricNames.map(([k,l])=>`<tr><td>${l}</td><td>${yuzde(r.metrics1[k])}</td><td>${yuzde(r.metrics2[k])}</td></tr>`).join('')}</table>`;
-    }catch(e){toast(e.message);}
-  };
+    if(!a||!b||a===b)throw new Error('İki farklı eğitim seç.');
+    const r=await api(`/api/egitim/karsilastir?tur1=${encodeURIComponent(a)}&tur2=${encodeURIComponent(b)}`);if(r.hata)throw Error(r.hata);
+    q('#dbKarsilastirSonuc').innerHTML=(r.uyari?`<p class="not-uyari">${esc(r.uyari)}</p>`:'<p>Aynı ölçüm grubundaki eğitimler.</p>')+`<table><tr><th>Metrik</th><th>Birinci eğitim</th><th>İkinci eğitim</th></tr>${metricNames.map(([k,l])=>`<tr><td>${l}</td><td>${yuzde(r.metrics1[k])}</td><td>${yuzde(r.metrics2[k])}</td></tr>`).join('')}</table>`;
+  },{yukleniyor:'Karşılaştırılıyor…',basarili:'Karşılaştırıldı'});
   // Yeniden adlandırma: ad yalnızca bir etikettir, dosya adı best.pt kalır. Başlık yerinde düzenlenir (eskiden
   // tarayıcının prompt() penceresi açılıyordu): Enter ya da odaktan çıkmak kaydeder, Esc vazgeçer. Giriş kutusu
   // başlıkla aynı yazı tipi ve yükseklikte olduğu için alttaki satırlar kaymaz.
@@ -200,7 +217,7 @@
     try{
       const r=await api('/api/egitim/'+encodeURIComponent(id)+'/agirlik/sil',{});
       toast('best.pt silindi: '+r.silinen);
-      if(window.AktifModel)window.AktifModel.yukle().catch(()=>{});   // model listelerinden de düşsün
+      if(window.AktifModel)window.AktifModel.yukle({zorla:true}).catch(()=>{});   // model listelerinden de düşsün
       store.manual=true;store.selected=id;
       await yukle(true);
     }catch(err){b.disabled=false;toast(err.message);}

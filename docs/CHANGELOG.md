@@ -1,3 +1,14 @@
+## 2026-11-06 — A3: Düğmeler basıldığını gösterir
+- Yeni `frontend/ortak-dugme.js` (`dugmeIsle`): basınca renk + dönen simge + "Yenileniyor…", bitince "Güncellendi · 14:32",
+  değişiklik yoksa "Zaten güncel", hata olursa kırmızı "Olmadı" + mesaj. İş sürerken ikinci basış yok sayılır.
+- Model sekmesi "Yenile" / "Analizi yenile" artık model listesini de (seçiciler + Hazır YOLO modelleri) tazeler; .pt dosyası
+  seçilip eklenmediyse "Modeli kütüphaneye ekle"ye basman söylenir.
+- Eğitim geçmişi "Yenile" model listesini de tazeler; yoklama sürerken basılsa da çalışır.
+- `AktifModel.yukle({ zorla: true })`: yolda kalmış eski okumayı beklemez, yeni istek açar.
+- Aynı geri bildirim: Yeni modelle yenile, M etiketlerini yenile, Modeli kütüphaneye ekle, Eğitmeden etiket öner, Aktif modeli
+  kullan (SAHI), Bu klasörleri kullan, Yolu aç (Enter dahil), YOLO Dataset Oluştur, Kayıtları bul, Karşılaştır, Test tahminlerini
+  hazırla (kılavuz), Aç (video araçları). Element id'leri ve URL'ler aynı.
+
 ## 2026-11-06 — A1
 - Başarılı pipeline modeli kütüphaneye otomatik eklenir; meta: tam_kare, imgsz, genislik.
 - Model satırları sinif_uyumu içerir; ad uyuşmazlığı sınıf numarasına düşmez.

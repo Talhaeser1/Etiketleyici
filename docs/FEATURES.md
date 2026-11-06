@@ -1,3 +1,10 @@
+## A3 — Düğme geri bildirimi (2026-11-06)
+İş yapan düğmeler basılınca hemen renk değiştirir, dönen simge ve "Yenileniyor…" (ya da "Ekleniyor…", "Açılıyor…") yazar;
+iş bitince "Güncellendi · saat", değişiklik yoksa "Zaten güncel", hata olursa kırmızı ve anlaşılır Türkçe mesaj gösterir,
+birkaç saniye sonra eski yazısına döner. Ortak yardımcı `frontend/ortak-dugme.js` (`dugmeIsle`), stiller `tasarim.css`
+(`.dugme-isliyor`, `.dugme-basarili`, `.dugme-hata`; azaltılmış harekette simge dönmez). Model sekmesindeki "Yenile"
+model listesini de tazeler: yeni eklenen ya da yeni eğitilen model seçicilerde görünür.
+
 ## A1 — Eğitimden çıkarıma tek model bilgisi (2026-11-06)
 Pipeline modelleri “model · tarih · Pipeline” adıyla kütüphanede görünür. Model seçeneklerinde eşleşen/eşleşmeyen sınıflar, okunabilirlik ve Türkçe uyarı bulunur. Sınıf adları dosya yolu, boyutu ve değiştirilme zamanına göre önbelleğe alınır. Tam kare/parçalı karar ve özgün piksel kutuları bütün normal çıkarım yollarında ortaktır.
 
