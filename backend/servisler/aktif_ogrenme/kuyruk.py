@@ -90,9 +90,11 @@ def kuyruk_kur(ayar):
         return
     kareler = (O.json_oku(Path(t["dizin"]) / "ozet.json", {}) or {}).get("kareler", {})
     adlar = [a for a in O.dogal_sirala(kareler) if rol(a) == "havuz"]
-    if ayar["secim"] == "aktif":
+    if ayar["secim"] in ("aktif", "celisen", "az_sinif"):
         agirlik, baglam = oncelik_agirlik(), oncelik_baglam()
-        skor = {a: round(P.hesapla(kareler[a], baglam, agirlik)["oncelik"], 4) for a in adlar}
+        bilesen = {"celisen": "ogretmen_ogrenci", "az_sinif": "sinif_dengesi"}.get(ayar["secim"])
+        skor = {a: round((P.hesapla(kareler[a], baglam, agirlik)["deger"].get(bilesen) or 0)
+                         if bilesen else P.hesapla(kareler[a], baglam, agirlik)["oncelik"], 4) for a in adlar}
         sira = sorted(adlar, key=lambda a: -skor[a])
     else:
         skor = {}

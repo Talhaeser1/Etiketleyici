@@ -34,7 +34,7 @@ AYAR_TANIM = {
     "cihaz": ("str", ""),
     "conf_on_etiket": ("float", 0.25, 0.01, 0.99),
     "conf_aday": ("float", 0.05, 0.001, 0.99),
-    "secim": ("secim", "aktif", ["aktif", "rastgele", "tipik", "kapsama", "ppal"]),
+    "secim": ("secim", "aktif", ["aktif", "celisen", "az_sinif", "rastgele", "tipik", "kapsama", "ppal"]),
     "agirlik_u": ("float", 0.7, 0.0, 1.0),
     "agirlik_t": ("float", 0.3, 0.0, 1.0),
     "titreme": ("bool", True),

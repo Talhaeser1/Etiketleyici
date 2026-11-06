@@ -398,6 +398,15 @@
 <div id="sayfaGovde">
 <nav id="sol" aria-label="Görüntüler">
   <div class="solust">
+    <div id="kuyrukYontemleri" class="kuyruk-yontemleri yalniz-yonetici" role="group" aria-label="Veri seti kuyruğu seçim yöntemi">
+      <button type="button" class="btn" data-kuyruk-secim="aktif" title="Modelin öncelik puanına göre sırala." aria-label="Akıllı seç: modelin öncelik puanına göre sırala.">Akıllı seç</button>
+      <button type="button" class="btn" data-kuyruk-secim="celisen" title="Modellerin çeliştiği kareleri öne al." aria-label="Çelişenler: modellerin çeliştiği kareleri öne al.">Çelişenler</button>
+      <button type="button" class="btn" data-kuyruk-secim="az_sinif" title="Az etiketlenen sınıfları öne al." aria-label="Az sınıf: az etiketlenen sınıfları öne al.">Az sınıf</button>
+      <button type="button" class="btn" data-kuyruk-secim="tipik" title="Az temsil edilen sahnelerin tipik karelerini seç." aria-label="Tipik: az temsil edilen sahnelerin tipik karelerini seç.">Tipik</button>
+      <button type="button" class="btn" data-kuyruk-secim="kapsama" title="Etiketli karelerin kapsamadığı sahneleri seç." aria-label="Kapsama: etiketli karelerin kapsamadığı sahneleri seç.">Kapsama</button>
+      <button type="button" class="btn" data-kuyruk-secim="ppal" title="Kararsız kare havuzundan örnek seç." aria-label="PPAL: kararsız kare havuzundan örnek seç.">PPAL</button>
+      <button type="button" class="btn" data-kuyruk-secim="rastgele" title="Kareleri rastgele sırala." aria-label="Rastgele: kareleri rastgele sırala.">Rastgele</button>
+    </div>
     <div class="kategoriler" role="tablist" aria-label="Görüntü listesi">
       <button role="tab" data-liste="oneri" title="Modelin kutu önerdiği kareler: en kararsız olan en üstte"><span class="dot oneri"></span>MODEL ÖNERDİ<b id="say-oneri">0</b></button>
       <button role="tab" data-liste="etiketsiz" title="Henüz etiketi ve model önerisi olmayan kareler"><span class="dot"></span>ETİKETSİZ<b id="say-etiketsiz">0</b></button>
@@ -1940,7 +1949,7 @@ function gorunumBilgi() {
   const kalan = S.order.filter(i => kategori(S.images[i], oneri) === S.liste).length;
   if (S.liste === 'onay') el.textContent = `Senin etiketlediğin ya da onayladığın ${kalan} kare. Açıp düzeltebilirsin.`;
   else if (S.liste === 'oneri') {
-    if (S.kuyruk && !S.kuyruk.tohum) el.textContent = `${kalan} kare kontrol bekliyor · ${S.durum?.ayarlar?.secim === 'rastgele' ? 'rastgele sıra' : 'modelin en kararsız olduğu kare en üstte'}. Kutuları düzelt, D ile onayla.`;
+    if (S.kuyruk && !S.kuyruk.tohum) el.textContent = `${kalan} kare kontrol bekliyor · ${S.durum?.ayarlar?.secim === 'rastgele' ? 'rastgele sıra' : 'seçili yönteme göre sıra'}. Kutuları düzelt, D ile onayla.`;
     else el.textContent = kalan ? `${kalan} model etiketi kontrol bekliyor. Aç, düzelt, D ile onayla.`
       : `Henüz model önerisi yok.${s ? ` İlk model ${s.sonraki_kalan} kare sonra eğitilir;` : ''} şimdilik ETİKETSİZ listesinden ilerle.`;
   } else if (S.order.some(i => S.images[i].rol === 'test' && !S.images[i].labeled)) {
@@ -2566,6 +2575,9 @@ async function durumAl() {
     return d;
   }
   S.durum = d;
+  document.querySelectorAll('[data-kuyruk-secim]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.kuyrukSecim === d.ayarlar?.secim));
+  });
   renderModel(d);
   await klasorDegistiMi(d.sayac);
   if (d.tahmin_tur !== S.tahminTur) {
@@ -2802,6 +2814,10 @@ function oneriModelUyariYaz(d) {
 }
 dugmeIsle($('#oneriModelYenile'), async () => { await api('/api/mevcut_model_oneri', {}); await durumAl(); },
   { yukleniyor: 'Başlatılıyor…', basarili: 'Başlatıldı' });
+document.querySelectorAll('[data-kuyruk-secim]').forEach(b => dugmeIsle(b, async () => {
+  await api('/api/ayarlar', { secim: b.dataset.kuyrukSecim });
+  await durumAl(); await kuyrukYukle(false); listeKur();
+}, { yukleniyor: 'Sıralanıyor…', basarili: 'Seçildi' }));
 document.addEventListener('aktif-model-degisti', () => { if (S.durum) durumAl(); });
 function renderModel(d) {
   oneriModelUyariYaz(d);
@@ -3193,7 +3209,7 @@ const AYAR_FORM = [
     { k: 'kalibrasyon', t: 'sel', l: 'Güven kalibrasyonu', o: [['otomatik', 'Sıcaklık, yetmezse Platt (önerilen)'], ['sicaklik', 'Yalnızca sıcaklık ölçekleme'], ['platt', 'Platt ölçekleme'], ['izotonik', 'İzotonik regresyon'], ['kapali', 'Kapalı (ham güven)']],
       h: 'Modelin güvenini gerçek doğruluğa uyduran düzeltme.',
       d: 'YOLO\u2019nun güveni gerçek bir olasılık değildir; genellikle aşırı güvenlidir (0,9 dediği kutuların %90\u2019ı doğru çıkmaz). Her eğitimden sonra doğrulama karelerinde sınıf başına bir düzeltme öğrenilir ve bütün kararlar (eşik, kararsızlık, kalite puanı) düzeltilmiş güvenle verilir. Önerilen seçenek önce sıcaklık ölçeklemeyi (tek parametre, en güvenli) dener; model her güven seviyesinde sistematik iyimserse sıcaklık bunu düzeltemez, o zaman o sınıf için Platt kullanılır (karar yalnızca doğrulama karelerine bakılarak verilir). İzotonik: en esnek, çok veri ister. Etkisini Kılavuz sayfasındaki \"Güven kalibrasyonu\" bölümünde görürsün. Sonraki eğitimde uygulanır.' },
-    { k: 'secim', t: 'sel', l: 'Öneri sırası', o: [['aktif', 'Aktif öğrenme (en kararsız önce)'], ['rastgele', 'Rastgele (karşılaştırma deneyi)']], h: 'Kareler hangi sırayla önerilsin.',
+    { k: 'secim', t: 'sel', l: 'Öneri sırası', o: [['aktif', 'Akıllı seç'], ['celisen', 'Çelişenler'], ['az_sinif', 'Az sınıf'], ['tipik', 'Tipik'], ['kapsama', 'Kapsama'], ['ppal', 'PPAL'], ['rastgele', 'Rastgele']], h: 'Kareler hangi sırayla önerilsin.',
       d: 'Aktif öğrenme: model en emin olmadığı kareleri önce gösterir; aynı emekle daha hızlı iyileşir. Rastgele: kareler karışık sırayla gelir; aktif öğrenmenin işe yarayıp yaramadığını ölçen karşılaştırma deneyi için kullanılır.' },
   ]],
   ['Gelişmiş ayarlar (genelde dokunmana gerek yok)', [

@@ -9,6 +9,21 @@ from backend.servisler.aktif_ogrenme import oncelik as P
 from backend.servisler.aktif_ogrenme.toplu_secim import sec
 
 
+@pytest.mark.parametrize("yontem,alan", [("celisen", "ogretmen_ogrenci"), ("az_sinif", "sinif_dengesi")])
+def test_kisa_kuyruk_yontemi_ilgili_puani_siralar(tmp_path, yama, monkeypatch, yontem, alan):
+    from backend.cekirdek import durum as st
+    from backend.servisler.aktif_ogrenme import kuyruk as Q
+    from backend.utils import ortak as O
+    O.json_yaz(tmp_path / "ozet.json", {"kareler": {"a.jpg": {"puan": .2}, "b.jpg": {"puan": .8}}})
+    monkeypatch.setattr(st, "DURUM", {"tahmin": {"tur": 1, "dizin": str(tmp_path)}, "denetim": []})
+    yama("rol", lambda _: "havuz")
+    yama("oncelik_baglam", lambda: {})
+    yama("oncelik_agirlik", lambda: {})
+    yama("hesapla", lambda kare, *_: {"oncelik": 0, "deger": {alan: kare["puan"]}}, kaynak="backend.servisler.aktif_ogrenme.oncelik")
+    Q.kuyruk_kur({"secim": yontem, "tur_buyuklugu": 2})
+    assert st.DURUM["kuyruk"] == ["b.jpg", "a.jpg"]
+
+
 def test_tipik_yogun_noktalar():
     x = np.array([[v, 0] for v in [-1, -.2, -.1, 0, .1, .2, 1, 9, 9.8, 9.9, 10, 10.1, 10.2, 11]])
     assert set(S.kume_sec(range(14), x, np.ones(14), 2, temsilci="tipik")) == {3, 10}
