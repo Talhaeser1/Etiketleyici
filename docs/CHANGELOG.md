@@ -398,3 +398,6 @@ görebilir. Kalıcı Cloudflare alan adı için `--public-url` eklendi.
 ## 2026-11-06 — D1: Sekmelerde ortak uyarı görünürlüğü
 - Toast bildirimleri bütün sekmelerde görünür; boş etiketçi adı için açık uyarı gösterilir.
 
+## 2026-11-06 — D1: Ham çıktı düğmesinin hazır olma durumu
+- Kılavuzda ham analiz hazır değilse "Ham çıktı" düğmesi devre dışı görünür.
+

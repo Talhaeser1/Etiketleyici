@@ -1,6 +1,7 @@
 # frontend
 
 Ortak `#toast` öğesi `#stage` dışında tutulur; böylece Etiketleme dışındaki sekmelerde de uyarılar görünür.
+`kilavuz.html` ham analiz hazır değilken "Ham çıktı" düğmesini devre dışı bırakır.
 
 ## Kare Çıkarma sayfası (`?tab=kare`)
 

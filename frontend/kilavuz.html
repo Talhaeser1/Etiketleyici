@@ -107,7 +107,7 @@
   <span class="kucuk" id="esikNot"></span>
   <span class="seg" role="group" aria-label="Hangi öneriler">
     <button id="sTemiz" class="on" title="Grup ve kopya kutu filtresinden geçmiş öneriler: senin ekranda gördüğün kutular">Temizlenmiş öneriler</button>
-    <button id="sHam" title="Modelin ham çıktısı: öğrenme eğrisi bununla ölçülür">Ham çıktı</button>
+    <button id="sHam" disabled title="Ham çıktı henüz hazır değil">Ham çıktı</button>
   </span>
   <a href="#kavramlar" class="kucuk">Kavramlar</a>
   <a href="#komutlar" class="kucuk">Komutlar</a>
@@ -276,6 +276,8 @@ async function yukle() {
   V.temiz = t;
   if (!t.hazir) { hazirDegil(t); return; }
   try { V.ham = await al('/api/analiz?temiz=0'); } catch (e) { V.ham = null; }
+  $('#sHam').disabled = !V.ham?.hazir;
+  $('#sHam').title = V.ham?.hazir ? 'Modelin ham çıktısı: öğrenme eğrisi bununla ölçülür' : 'Ham çıktı henüz hazır değil';
   $('#hazirDegil').classList.add('gizli');
   const ts = esikler();
   let en = 0;

@@ -367,3 +367,9 @@ Stiller `tasarim.css` içine taşındı. G2/G3 testleri yönetici yetkisini, 409
 - **Düzeltme:** Toast sayfa düzeyine taşındı; boş ad için görünür uyarı eklendi.
 - **Test:** D1 tarayıcı testi, Ayarlar sekmesinde boş ad tıklamasından sonra görünür geri bildirim arar.
 
+## 2026-11-06 — D1: Kılavuzdaki ham çıktı düğmesi sessiz kalıyordu
+- **Belirti:** Ham analiz hazır değilken "Ham çıktı" tıklaması hiçbir tepki vermiyordu.
+- **Neden:** Tıklama işleyicisi `V.ham?.hazir` yanlışsa sessizce dönüyordu; düğme etkin görünüyordu.
+- **Düzeltme:** Ham çıktı hazır olana kadar düğme devre dışı ve açıklayıcı başlıkta; hazırsa etkinleşir.
+- **Test:** D1 tarayıcı testi, boş analizde düğmenin devre dışı olduğunu doğrular.
+
