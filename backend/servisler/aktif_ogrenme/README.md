@@ -51,3 +51,12 @@ Kullananları: `api/`, `servisler/egitim/tur.py`, `veri/veri_seti.py`, `etiketle
 ## İleride yapılabilecekler
 - `davranis.py` ve `oncelik.py` (ağırlık dosyası) kendi okuma/yazmalarını yapar; ileride `depolama/`'ya ayrılabilir.
 - Kullanılmayan `aktif_ogrenme.py` ve `hard_example.py` 2026-11-06 ölü kod temizliğinde silindi.
+
+
+## C4 ekleri
+
+`toplu_secim.py`: saf ortak seçici; tipik/kapsama/ppal ile deneyin aktif/rastgele kolları.
+`deney.py`: ön ayarlar, test ayırma, iş dosyası, eşli sonuç özeti, grafik ve sunucu süreç sahibi.
+`oncelik.py`: ortak ikili entropi, DCUS toplamı ve ağırlığı sıfır zorluk_entropi bileşeni.
+`kuyruk.py`: eski seçim dallarını korur; yeni seçimde etiketli/test/tampon dışlanır, vektör eksikse neden_yok yazar.
+Deney servisinin modül düzeyi importları Flask/durum yüklememeli; ayrı işçi de kullanır.

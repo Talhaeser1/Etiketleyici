@@ -1,0 +1,67 @@
+"""Yeni seçiciler ve eski kuyruk dallarının sabit örnekleri; GPU yok."""
+import random
+
+import numpy as np
+import pytest
+
+from backend.servisler.video import kare_secim as S
+from backend.servisler.aktif_ogrenme import oncelik as P
+from backend.servisler.aktif_ogrenme.toplu_secim import sec
+
+
+def test_tipik_yogun_noktalar():
+    x = np.array([[v, 0] for v in [-1, -.2, -.1, 0, .1, .2, 1, 9, 9.8, 9.9, 10, 10.1, 10.2, 11]])
+    assert set(S.kume_sec(range(14), x, np.ones(14), 2, temsilci="tipik")) == {3, 10}
+
+
+def test_numpy_motor_tekrari(yama):
+    yama("kume_motoru", lambda: "numpy")
+    x = np.random.default_rng(4).normal(size=(40, 3))
+    a = S.kume_sec(range(40), x, np.ones(40), 4)
+    assert a == S.kume_sec(range(40), x, np.ones(40), 4)
+    assert len(a) == 4
+
+
+def test_kapsama_etiketli_bolgeyi_atlar():
+    x = np.array([[0, 0], [.1, 0], [5, 0], [5.1, 0]])
+    neden = {}
+    assert S.kapsama_sec(range(4), x, 1, delta=.2, etiketli=[[0, 0]], neden=neden) == [2]
+    assert neden[2]["deger"]["yeni"] == 2
+
+
+def test_delta_ortalama_komsu():
+    x = np.random.default_rng(7).normal(size=(100, 3))
+    d = S.delta_sec(x)
+    derece = ((_uzak := S._uzaklik(x, x)) <= d*d).sum()/len(x)-1
+    assert 16 <= derece <= 24
+
+
+def test_ppal_en_yuksek_u_havuzu():
+    ad = [str(i) for i in range(100)]
+    s, neden = sec("ppal", ad, U={n: int(n) for n in ad}, butce=5, seed=2)
+    assert len(s) == 5 and all(int(n) >= 80 for n in s)
+    assert len(neden) == 5
+    assert s == sec("ppal", ad, U={n: int(n) for n in ad}, butce=5, seed=2)[0]
+
+
+def test_dcus_el_hesabi_ve_sifir_agirlik():
+    assert P.dcus_puani([.5, .5], [0, 1], {0: 1, 1: 1}) == 2
+    assert P.zorluk_katsayisi(1) == pytest.approx(1.2)
+    assert P.BILESENLER["zorluk_entropi"]["varsayilan"] == 0
+    assert P.hesapla({"u": .5}, {}, P.varsayilan_agirliklar())["oncelik"] == P.hesapla({"u": .5, "U": 100}, {}, P.varsayilan_agirliklar())["oncelik"]
+
+
+@pytest.mark.parametrize("yontem", ["aktif", "rastgele"])
+def test_eski_kuyruk_anlik_goruntu(tmp_path, yama, monkeypatch, yontem):
+    from backend.cekirdek import durum as st
+    from backend.servisler.aktif_ogrenme import kuyruk as Q
+    from backend.utils import ortak as O
+    ham = {"f1.jpg": {"u": .1}, "f2.jpg": {"u": .9}, "f3.jpg": {"u": .5}, "f4.jpg": {"u": .9}}
+    O.json_yaz(tmp_path / "ozet.json", {"kareler": ham})
+    monkeypatch.setattr(st, "DURUM", {"tahmin": {"tur": 7, "dizin": str(tmp_path)}, "denetim": []})
+    yama("rol", lambda a: "havuz")
+    yama("oncelik_baglam", lambda: {})
+    yama("oncelik_agirlik", lambda: {"belirsizlik": 1})
+    Q.kuyruk_kur({"secim": yontem, "tur_buyuklugu": 2})
+    assert st.DURUM["kuyruk"] == (["f2.jpg", "f4.jpg", "f3.jpg", "f1.jpg"] if yontem == "aktif" else ["f4.jpg", "f2.jpg", "f1.jpg", "f3.jpg"])
+    assert st.DURUM["kuyruk_skor"] == ({a: h["u"] for a, h in ham.items()} if yontem == "aktif" else {})

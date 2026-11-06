@@ -44,3 +44,9 @@ burada). Kullananlar: `api/`, `run.py` ve hemen bütün `servisler/` modülleri.
 ## İleride yapılabilecekler
 - Mevcut modüllerin (`davranis.py`, `egitim_gecmisi.py`, `model_kutuphane.py`, işçiler) kendi okuma/yazmaları
   bilerek buraya ayrılmadı.
+
+
+## C4 deney kopyası
+
+`deney.py` kaynak tarama, classes.txt okuma, içerik özetiyle gerçek dosya kopyası ve seçilmiş etiketleri açma içerir.
+Kaynak dosyalara yazılmaz. Kopya images/kahin, kol labels ve eğitim parça klasörleri birbirinden ayrıdır.

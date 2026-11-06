@@ -15,6 +15,8 @@ def gpu_mesgul():
     """Ekran kartını kullanan bir iş var mı? (utils.gpu.gpu_mesgul'u bu sunucunun işleriyle çağırır.)
     Bağlama burada çünkü WEB_ISLER burada kurulur. Route'lar, izleyici (veri_seti_yukle(..., mesgul=gpu_mesgul)) ve
     WebIsler kullanır. Döner: işin adı ya da None."""
+    if any(s.calisiyor() for s in st.DENEY.values()):
+        return "Aktif öğrenme deneyi"
     web = globals().get("WEB_ISLER")
     return G.gpu_mesgul(web.active if web else None, st.IS, st.ANALIZ, st.VIDEO, st.VE)
 

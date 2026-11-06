@@ -64,3 +64,9 @@ Hiçbir Python modülünü import etmez. Sayfalar sunucunun `/api/...` uçların
 
 ## İleride yapılabilecekler
 - `themes/` klasörü ve `rapor.html` kullanılmıyor gibi görünüyor; silinip silinmeyeceğine kullanıcı karar vermeli.
+
+
+## C4 video seçenekleri
+
+`kare-secim.js` video paneline tipik/kapsama/ppal düğmelerini ve aktif YOLO vektör seçeneğini ekler.
+Mevcut kimlikler ve index.html korunur. Numpy kümeleme için paket kurulum uyarısı verilmez.

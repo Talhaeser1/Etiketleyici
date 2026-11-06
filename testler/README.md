@@ -57,3 +57,11 @@ etiketci as E` gibi, eski kısaltmalarla) import eder; ortak durumu `backend.cek
 ## A1 — 2026-11-06
 
 test_tek_cikarim.py: gerçek küçük YOLO + bus.jpg ile dört çıkarım adaptörü, meta kararları, ad eşlemesi, HTTP 400 ve yama ile hafifletilmiş pipeline kütüphane kaydı. SAHI sahte modeli ortak iou/max_det argümanlarını kabul eder; kare seçimi testi çıkarıma özgün kare verildiğini denetler.
+
+
+## C4 testleri
+
+`test_al_secim_yontemleri.py`: sentetik tipiklik/ön-örtme/δ/DCUS ve eski aktif/rastgele kuyruk anlık görüntüleri.
+`test_al_deney.py`: yama ile sahte eğitim, kopya değişmezliği, ortak tohum, sonuç/iptal/test tamponu ve yönetici yetkisi.
+`test_egitim_kancalari.py`: sahte YOLO train parametreleri ve sahte hook ile npz şeması.
+`test_kare_secim_is.py`: yeni yöntemlerin sentetik video akışı. Hiçbiri gerçek GPU eğitimi başlatmaz.

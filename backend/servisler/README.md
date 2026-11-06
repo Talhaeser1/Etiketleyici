@@ -42,3 +42,9 @@ döngü yok (Adım 4'te denetlendi); yeni bir döngü çıkarsa fonksiyon içi i
 ## İleride yapılabilecekler
 - `etiketleme.py`, `video/video_is.py`, `aktif_ogrenme/emek.py` Flask'a (`jsonify`, `abort`, `g`) dokunur; route'lar
   taşınınca HTTP kısmı `api/`'ye alınabilir (davranış değişmesin diye bu refactor'da bırakıldı).
+
+
+## C4 ayarları
+
+`ayarlar.py`: secim tipik/kapsama/ppal seçenekleri, kapsama_derece=20, ppal_havuz=4, etki_tahmini=False.
+Deney ve ortak seçiciler aktif_ogrenme altındadır; sunucusuz kullanılabilen modüller durum yüklemez.

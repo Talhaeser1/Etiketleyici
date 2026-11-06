@@ -65,3 +65,10 @@ komutunu gösteriyor. `*_is.py` → `cekirdek` (durum, `COKME_KODLARI`), `depola
 - Kare adı biçimi `video_etiket` işçisi ve `api/` ile ortaktır; değiştirilirse ikisi de etkilenir.
 - `*_kontrol` fonksiyonları sunucu kilidi (`st.KILIT`) tutulurken izleyiciden ya da route'tan çağrılır; işçi
   süreçleri bu dosyaları değil `isciler/`'i çalıştırır. Önizleme işleri etiket yazmaz (CLAUDE.md kuralı).
+
+
+## C4 ekleri
+
+`kare_secim.py` saf numpy Lloyd/k-means++, tipik temsilci ve bloklu ProbCover/δ içerir.
+`kare_secim_is.py` tipik/kapsama/ppal yöntemlerini ve yolo vektörünü doğrular. Mevcut kare vektörleri ön-örtmeye girer.
+Modeli olmayan istek reddedilir; eski DINOv2/CLIP bağımlılık denetimleri sürer, numpy k-means ek paket istemez.

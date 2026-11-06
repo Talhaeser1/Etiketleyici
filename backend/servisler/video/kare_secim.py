@@ -11,6 +11,113 @@ import numpy as np
 from backend.servisler.aktif_ogrenme.oncelik import eslestir
 
 
+def _uzaklik(x, y):
+    return np.maximum((x*x).sum(1)[:, None] + (y*y).sum(1)[None, :] - 2*x@y.T, 0)
+
+
+def _numpy_kmeans(x, k, seed):
+    """K-means++ başlangıcı, en fazla 30 Lloyd adımı; N×K bellek."""
+    rng = np.random.default_rng(seed)
+    merkez = [x[rng.integers(len(x))]]
+    uzak = np.full(len(x), np.inf)
+    for _ in range(1, k):
+        uzak = np.minimum(uzak, ((x - merkez[-1])**2).sum(1))
+        if uzak.sum() <= 1e-12:
+            break
+        merkez.append(x[rng.choice(len(x), p=uzak / uzak.sum())])
+    merkez = np.asarray(merkez).copy()
+    onceki = None
+    for _ in range(30):
+        labels = _uzaklik(x, merkez).argmin(1)
+        if onceki is not None and np.array_equal(labels, onceki):
+            break
+        onceki = labels.copy()
+        for c in range(len(merkez)):
+            if np.any(labels == c):
+                merkez[c] = x[labels == c].mean(0)
+    return labels, merkez
+
+
+def _tipik_sec(no, x, butce, etiketli, seed, neden):
+    if not len(no) or butce <= 0:
+        return []
+    x = np.asarray(x, dtype=np.float32)
+    e = np.asarray(etiketli, dtype=np.float32) if etiketli is not None else x[:0]
+    tum = np.concatenate((x, e)) if len(e) else x
+    labels, _ = _numpy_kmeans(tum, min(len(e) + int(butce), 500, len(np.unique(tum, axis=0))), seed)
+    gruplar = []
+    for c in np.unique(labels):
+        uyeler = np.flatnonzero(labels == c)
+        aday = uyeler[uyeler < len(x)]
+        if not len(aday):
+            continue
+        d = np.sqrt(_uzaklik(tum[aday], tum[uyeler]))
+        # Kendi uzaklığı çıkarılır; yoğunluk kümenin gerçek komşularından ölçülür.
+        d.sort(axis=1)
+        olcu = d[:, 1:min(21, len(uyeler))].mean(1) if len(uyeler) > 1 else np.zeros(len(aday))
+        sira = aday[np.lexsort((no[aday], olcu))].tolist()
+        gruplar.append([int((uyeler >= len(x)).sum()), len(uyeler), sira, int(c)])
+    secilen = []
+    while gruplar and len(secilen) < min(butce, len(no)):
+        gruplar.sort(key=lambda g: (g[1] < 5, g[0], -g[1], g[3]))
+        g = gruplar[0]
+        i = g[2].pop(0)
+        secilen.append(int(no[i]))
+        if neden is not None:
+            neden[int(no[i])] = {"tur": "tipik", "metin": f"{g[1]} karelik sahne grubunun en tipik kalan karesi.",
+                                "deger": {"kume_boyu": g[1], "etiketli": g[0]}}
+        g[0] += 1
+        if not g[2]:
+            gruplar.remove(g)
+    return secilen
+
+
+def delta_sec(vektorler, hedef_derece=20):
+    """Bloklu ikili arama: öz kenar hariç ortalama yaklaşık 20 komşu."""
+    x = np.asarray(vektorler, dtype=np.float32)
+    if len(x) < 2:
+        return 0.0
+    hedef = min(hedef_derece, len(x)-1)
+    alt, ust = 0.0, float(2*np.linalg.norm(x, axis=1).max())
+    for _ in range(24):
+        orta = (alt+ust)/2
+        derece = sum(np.count_nonzero(_uzaklik(x[i:i+512], x) <= orta**2)
+                     for i in range(0, len(x), 512))/len(x)-1
+        if derece < hedef:
+            alt = orta
+        else:
+            ust = orta
+    return ust
+
+
+def kapsama_sec(kareler, vektorler, butce, *, delta=None, hedef_derece=20, etiketli=(), neden=None):
+    no, x = _girdiler(kareler, vektorler)
+    if not len(no) or butce <= 0:
+        return []
+    x = np.asarray(x, dtype=np.float32)
+    delta = delta_sec(x, hedef_derece) if delta is None else float(delta)
+    if delta < 0 or not np.isfinite(delta):
+        raise ValueError("Delta sonlu ve negatif olmayan bir sayı olmalı.")
+    komsu = []
+    for i in range(0, len(x), 512):
+        komsu.extend(np.flatnonzero(row <= delta**2) for row in _uzaklik(x[i:i+512], x))
+    ortulu = np.zeros(len(x), dtype=bool)
+    e = np.asarray(etiketli, dtype=np.float32)
+    for i in range(0, len(e), 512):
+        ortulu |= (_uzaklik(e[i:i+512], x) <= delta**2).any(0)
+    secilen, kalan = [], set(range(len(x)))
+    while kalan and len(secilen) < min(butce, len(no)):
+        i = min(kalan, key=lambda j: (-np.count_nonzero(~ortulu[komsu[j]]), int(no[j])))
+        n = int(np.count_nonzero(~ortulu[komsu[i]]))
+        ortulu[komsu[i]] = True
+        kalan.remove(i)
+        secilen.append(int(no[i]))
+        if neden is not None:
+            neden[int(no[i])] = {"tur": "kapsama", "metin": f"Henüz örtülmeyen {n} benzer kareyi örtüyor (δ={delta:.4f}).",
+                                "deger": {"delta": delta, "yeni": n, "ortme_orani": float(ortulu.mean())}}
+    return secilen
+
+
 def _girdiler(kareler, degerler):
     no = np.asarray(kareler, dtype=np.int64)
     x = np.asarray(degerler)
@@ -48,12 +155,14 @@ def kume_motoru():
         return "faiss"
     if importlib.util.find_spec("sklearn") is not None:
         return "sklearn"
-    raise ImportError("Kurulu değil: pip install scikit-learn (veya faiss-cpu)")
+    return "numpy"
 
 
-def kume_sec(kareler, vektorler, keskinlikler, butce, *, temsilci="keskin", seed=42, motor="otomatik"):
+def kume_sec(kareler, vektorler, keskinlikler, butce, *, temsilci="keskin", seed=42, motor="otomatik", etiketli_vektorler=None, neden=None):
     no, x = _girdiler(kareler, vektorler)
     _, sharp = _girdiler(kareler, keskinlikler)
+    if temsilci == "tipik":
+        return _tipik_sec(no, x, butce, etiketli_vektorler, seed, neden)
     if temsilci not in ("keskin", "merkez"):
         raise ValueError("Temsilci keskin veya merkez olmalı.")
     if not len(no) or butce <= 0:
@@ -61,7 +170,9 @@ def kume_sec(kareler, vektorler, keskinlikler, butce, *, temsilci="keskin", seed
     x = np.ascontiguousarray(x, dtype=np.float32)
     k = min(int(butce), len(np.unique(x, axis=0)))
     motor = kume_motoru() if motor == "otomatik" else motor
-    if motor == "faiss":
+    if motor == "numpy":
+        labels, merkezler = _numpy_kmeans(x, k, seed)
+    elif motor == "faiss":
         import faiss
         km = faiss.Kmeans(x.shape[1], k, niter=30, nredo=1, seed=int(seed), gpu=False)
         km.train(x)

@@ -321,3 +321,11 @@ görebilir. Kalıcı Cloudflare alan adı için `--public-url` eklendi.
 - Sınıf sayımının zorla yenilemesi aynı dosyada değişen kutuları yeniden okur.
 - Yeni bağımlılıklar isteğe bağlı; eski video etiketleme/dışa aktarma ve eğitim korunur.
 
+
+
+## C4 — Seçim yöntemleri ve 100 → 100 deneyi (2026-11-06)
+
+- TypiClust, ProbCover ve PPAL-DCUS veri seti kuyruğuna ve video kare seçimine eklendi. Eski aktif/rastgele dalları korunur.
+- Eğitim işçisi job seed, isteğe bağlı save_period/lr kaydı, SPPF-GAP vektörleri ve U toplamı üretir.
+- Kopya üzerinde, ortak başlangıç ve sabit test setiyle deney; yönetici uçları, CLI, iptal ve sonuç kayıtları eklendi.
+- Ayrıntı ve gerçek ölçümler: [gece raporu](gece-raporu/07-secim-yontemleri-ve-deney.md).

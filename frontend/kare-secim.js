@@ -5,8 +5,24 @@
   const $ = id => document.getElementById(id);
   const durum = { bilgi: null, id: null, timer: null, basliyor: false, sira: 0 };
   const alanlar = [...panel.querySelectorAll('[data-ks]')];
+  // Video paneline ek seçenekler; etiketleme ekranının HTML'i değişmez.
+  $('ksVektor').add(new Option('Aktif YOLO (SPPF-GAP)', 'yolo'));
+  $('ksKume').add(new Option('TypiClust (tipik sahne)', 'tipik'));
+  $('ksKume').add(new Option('ProbCover (kapsama)', 'kapsama'));
+  for (const [ad, baslik, aciklama] of [
+    ['tipik', 'Tipik seç', 'Az etiketli sahne gruplarından yoğun örnekler seçer.'],
+    ['kapsama', 'Kapsama seç', 'Etiketli karelerin örtmediği benzer sahneleri kapsar.'],
+    ['ppal', 'PPAL seç', 'Entropi toplamı yüksek 4× bütçelik havuzdan rastgele seçer.']]) {
+    const kart = panel.querySelector('.ks-yontem').cloneNode(true);
+    const btn = kart.querySelector('[data-ks-yontem]');
+    btn.dataset.ksYontem = ad;
+    btn.textContent = baslik;
+    kart.querySelector('em').textContent = aciklama;
+    kart.querySelector('.ks-oneri').textContent = 'Aktif model gerekir; tipiklik nesneyi değil sahneyi ölçer.';
+    panel.querySelectorAll('.ks-yontemler')[1].append(kart);
+  }
   const dugmeler = [...panel.querySelectorAll('[data-ks-yontem]')];
-  const modelli = ['akilli', 'celisen', 'az_sinif'];
+  const modelli = ['akilli', 'celisen', 'az_sinif', 'tipik', 'kapsama', 'ppal'];
   async function istek(url, veri) {
     const r = await fetch(url, veri === undefined ? {} : { method: 'POST', headers: {'Content-Type':'application/json'}, body:JSON.stringify(veri) });
     const j = await r.json();
@@ -29,8 +45,8 @@
         const modul = a.vektor_model === 'dinov2' ? 'transformers' : 'open_clip';
         const paket = modul === 'open_clip' ? 'open_clip_torch' : modul;
         const paketler = [];
-        if (!p[modul]) paketler.push(paket);
-        if (a.kumeleme === 'kmeans' && !p.faiss && !p.sklearn) paketler.push('scikit-learn');
+        if (a.vektor_model !== 'yolo' && !p[modul]) paketler.push(paket);
+        if (a.vektor_model === 'yolo' && !b.model) neden = 'Önce bir model eğit ya da ekle';
         if (paketler.length) eksik = neden = 'Kurulu değil: pip install ' + paketler.join(' ');
       }
       if (!neden && (!b || !VM.video)) neden = 'Önce bir video seç.';

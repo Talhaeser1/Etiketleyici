@@ -11,6 +11,7 @@ CFG = {"images": None, "labels": None, "classes": None, "etiketci": None,
        "calisma": BASE / "calisma", "configured": False, "theme": "default"}
 KILIT = threading.RLock()
 DURUM = {}
+DENEY = {}  # çalışma kökü -> DeneyIsleri; GPU kilidi arka plan izleyicisinde de görünür
 ROL = {"test": set(), "tampon": set()}
 IS = {"proc": None, "tur": None, "log": None, "baslangic": 0.0, "iptal_zamani": None}
 ANALIZ = {"proc": None, "tur": None, "log": None, "baslangic": 0.0, "hata": None}   # Kılavuz için test tahmini işi

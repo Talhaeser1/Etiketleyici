@@ -183,7 +183,7 @@ def tur_baslat(manuel, dis=None):
     job = {
         "tur": tur, "cikti": str(tdir), "durum_dosyasi": str(calisma("is_durumu.json")),
         "iptal_dosyasi": str(calisma("iptal.bayrak")), "images": str(st.CFG["images"]), "labels": str(st.CFG["labels"]),
-        "siniflar": siniflar, "ayarlar": ayar,
+        "siniflar": siniflar, "ayarlar": ayar, "seed": 42,
         "parca_kok": str(calisma("parcalar", f"{ayar['parca']}_{ayar['ortusme']:.2f}")),
         "egitim": egitim, "dogrulama": dogrulama, "test": test, "tahmin": tahmin,
         "tum_sira": adlar, "etiketli_havuz": etiketli, "baslangic_agirlik": agirlik, "epochs": epochs,

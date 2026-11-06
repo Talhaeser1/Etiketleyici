@@ -19,3 +19,12 @@
 - Menü konumu "Solda": bağımsız sayfalara (.ust-menu) da uygulama.
 - Kullanılmayan static/themes/*.css ve sunucunun data-theme enjeksiyonunu (eski --theme) kaldırma kararı.
 - Ölü kod temizliği, kalanlar (KNOWN_ISSUES "Ölü kod taraması 2026-11-06"): çağrılmayan uçlar (adres değişmemeli kuralı nedeniyle karar gerekli), frontend ölü JS/CSS, IoU kopyalarının `utils/bbox`ta birleştirilmesi.
+
+
+## C4 — Seçilmeden bırakılanlar (2026-11-06)
+
+- PPAL kutu düzeyi CCMS, DINOv2 karşılaştırması ve daha fazla tekrar: temel deney sonucundan sonra.
+- Core-Set etiketli başlangıç merkezleri; BADGE ayrı kolu (eğitim maliyeti); Temporal Coherence hareket telafisi.
+- CALD ek çıkarım maliyeti; Learning Loss/MI-AOD/Choi/Box-Level mimari müdahalesi nedeniyle bu işte seçilmedi.
+- Haussmann/Elezi büyük bütçe ve sözde etiket odaklı; Chen ilk 100 kareyi seçiyor; Pourahmadi merkez seçimi zaten var.
+- HiCAL açık tam metni bulunmadan uygulanmayacak. Influence Functions yerine ayrı G6 TracIn; G2/G3/G5 diğer görevlerin kapsamı.

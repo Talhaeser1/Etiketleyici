@@ -98,6 +98,30 @@ def kuyruk_kur(ayar):
         skor = {}
         sira = adlar[:]
         random.Random(t["tur"]).shuffle(sira)
+    st.DURUM["kuyruk_secim"] = {"yontem": ayar["secim"], "ayar": {}, "neden": {}}
+    if ayar["secim"] in ("tipik", "kapsama", "ppal"):
+        import numpy as np
+        from backend.servisler.aktif_ogrenme.toplu_secim import sec
+        etiketli = etiketli_kume() - model_etiket_kokleri()
+        adlar = [a for a in adlar if Path(a).stem not in etiketli]
+        agirlik, baglam = oncelik_agirlik(), oncelik_baglam()
+        skor = {a: round(P.hesapla(kareler[a], baglam, agirlik)["oncelik"], 4) for a in adlar}
+        sira = sorted(adlar, key=lambda a: -skor[a])
+        try:
+            xs, ev = None, None
+            if ayar["secim"] != "ppal":
+                with np.load(Path(t["dizin"]) / "vektorler.npz", allow_pickle=False) as z:
+                    v = dict(zip(z["adlar"].tolist(), z["vektorler"]))
+                xs = np.asarray([v[a] for a in adlar])
+                ev = np.asarray([x for a, x in v.items() if Path(a).stem in etiketli and rol(a) == "havuz"])
+            elif any("U" not in kareler[a] for a in adlar):
+                raise ValueError("Bu turun entropi toplamları yok; yeniden tahmin gerekli.")
+            ilk, neden = sec(ayar["secim"], adlar, xs, ev, {a: kareler[a].get("U", 0) for a in adlar},
+                             int(ayar["tur_buyuklugu"]), t["tur"], ayar)
+            sira = ilk + [a for a in sira if a not in set(ilk)]
+            st.DURUM["kuyruk_secim"].update(ayar={k: ayar.get(k) for k in ("kapsama_derece", "ppal_havuz")}, neden=neden)
+        except (OSError, KeyError, ValueError) as e:
+            st.DURUM["kuyruk_secim"].update(yontem="aktif", neden_yok=str(e))
     den = [a for a in st.DURUM.get("denetim", []) if a in kareler]
     dset = set(den)
     sira = [a for a in sira if a not in dset]

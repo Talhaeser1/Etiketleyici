@@ -143,3 +143,15 @@ opsiyonel DINOv2/CLIP, disk vektör cache'i, mevcut YOLO SPPF temsili, ilerleme/
 Projeye ekleme mevcut kaydedici/aktarıcıyla yapılır; modelsiz kareler etiketsiz, modelli kareler M durumundadır.
 Algoritmalar ve kaynaklar: [video servis README](../backend/servisler/video/README.md).
 
+
+
+## C4 — Yeni seçimler ve deney (2026-11-06)
+
+`secim`: aktif/rastgele yanında tipik, kapsama, ppal. TypiClust az temsil edilen kümelerin yoğun örneğini,
+ProbCover henüz örtülmeyen komşuları, PPAL yüksek U toplamlı 4× bütçe havuzundan tohumlu rastgele kareleri seçer.
+SPPF-GAP bir sahne özetidir; tipik nesne garantisi vermez. Vektörsüz eski turlar aktif sıraya gerekçeli döner.
+Video panelinde aktif YOLO vektörü ve üç yeni yöntem seçilebilir; sklearn/faiss kurulumu gerekmez.
+
+Deney ön ayarları: duman = 1 tekrar/2 kol/3 epoch; kisa = 3 tekrar/5 kol/15 epoch; tam = 3 tekrar/5 kol/25 epoch.
+Varsayılan 100 tohum + 100 seçim, yolov8n.pt, 640 px parçalı eğitim. Test: test1_ adlı ayrı video; yoksa son %15 ve 10 kare tampon.
+Tekrarın tüm kolları aynı 100 rastgele tohumla ve aynı başlangıç ağırlığıyla çalışır. JSON/CSV, grafik ve eşli fark raporu üretir.

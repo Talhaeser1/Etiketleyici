@@ -60,3 +60,9 @@ hesaplar (`servisler/`), dosya okuma/yazma (`depolama/`), yetki kuralı (`cekird
 ## A1 — 2026-11-06
 
 Video başlatma, iş dizini/süreç oluşturmadan sınıf adlarını denetler; uyumsuz modelde açıklayıcı 400 döner. Aktif model metası ortak çıkarım kararına aktarılır; ön genişlik sıfıra zorlanmaz. URL ve yetki listesi değişmedi.
+
+
+## C4 deney uçları
+
+`deney.py`: /api/deney/baslat, /durum, /<jid>/sonuc, /<jid>/iptal. Yalnız yönetici; url_prefix yok.
+`egitim_pipeline.gpu_mesgul` st.DENEY süreçlerini de kontrol eder; devam eden eğitimde deney başlatma 409 döner.

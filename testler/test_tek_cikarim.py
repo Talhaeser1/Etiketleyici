@@ -105,3 +105,24 @@ def test_pt_sinif_adlari_torch_yuklemeden_okur(tmp_path):
     sahte = tmp_path / "sahte.pt"
     sahte.write_bytes(b"pt degil")
     assert pt_sinif_adlari(sahte) is None   # zip değil: alt süreç açılmadan None
+
+
+def test_vektor_kancasi_gercek_modelde_tetiklenir():
+    # Ultralytics 8.4: ilk predict ağı AutoBackend içinde ayrı nesneye taşır; kanca eski `model.model`e bağlanınca
+    # hiç tetiklenmiyordu ("YOLO omurga vektörü alınamadı"; Akıllı seç ve 100→100 deneyi gerçek modelde düşüyordu).
+    ultra = pytest.importorskip("ultralytics")
+    from backend.servisler.video.kare_vektor import YoloVektorHook
+    from backend.utils.cikarim import tahmin_et
+    root = Path(__file__).resolve().parents[1]
+    agirlik = next((root / n for n in ("yolov8n.pt", "yolo11n.pt") if (root / n).is_file()), None)
+    if agirlik is None:
+        pytest.skip("küçük YOLO ağırlığı yok")
+    model = ultra.YOLO(str(agirlik))
+    img = np.zeros((320, 480, 3), dtype=np.uint8)
+    karar = cikarim_ayari({"tam_kare": True, "imgsz": 320})
+    tahmin_et(model, img, karar, device="cpu")
+    with YoloVektorHook(model) as h:
+        h.sifirla()
+        tahmin_et(model, img, karar, device="cpu")
+        v = h.al()
+    assert v.ndim == 1 and abs(float(np.linalg.norm(v)) - 1) < 1e-4

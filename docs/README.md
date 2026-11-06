@@ -36,3 +36,8 @@ Hiçbir şeyi import etmez, hiçbir kod tarafından kullanılmaz. `theme-compari
 ## A1 — 2026-11-06
 
 A1 model tahmin düzeltmesi ve ölçüm tablosu gece-raporu/02-model-tahmin-hatasi.md içinde; ilgili mimari, özellik, hata ve test kayıtları güncellendi.
+
+
+## C4 — 2026-11-06
+
+[Seçim yöntemleri ve gerçek deney raporu](gece-raporu/07-secim-yontemleri-ve-deney.md): yapılanlar, dosyalar, test ve duman ölçümleri.

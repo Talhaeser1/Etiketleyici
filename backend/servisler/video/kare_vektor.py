@@ -84,8 +84,15 @@ class YoloVektorHook:
         self.model, self.handle, self.son = model, None, None
         self.katman = None
 
+    def _calisan_ag(self):
+        """Tahminin gerçekten geçtiği ağ. Ultralytics 8.4'te ilk predict, modeli AutoBackend içinde ayrı bir
+        (füzyonlu) nesneye taşır; kanca `model.model`e bağlanırsa hiç tetiklenmez ("vektör alınamadı")."""
+        arka = getattr(getattr(self.model, "predictor", None), "model", None)
+        ic = getattr(arka, "model", None)
+        return ic if hasattr(ic, "named_modules") else self.model.model
+
     def __enter__(self):
-        aday = [(ad, m) for ad, m in self.model.model.named_modules() if m.__class__.__name__ == "SPPF"]
+        aday = [(ad, m) for ad, m in self._calisan_ag().named_modules() if m.__class__.__name__ == "SPPF"]
         if not aday:
             raise ValueError("Aktif modelde desteklenen SPPF katmanı bulunamadı; Akıllı seç kullanılamıyor.")
         self.katman, modul = aday[-1]

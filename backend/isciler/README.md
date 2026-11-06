@@ -48,3 +48,13 @@ proje modülü import etmez. `api/` ve `run.py` sabit/fonksiyon kullanır: `TP` 
 ## A1 — 2026-11-06
 
 Etiket önerisi ve video utils/cikarim.py kullanır; kare seçiminin kare_tahmin adaptörü aynı normal çıkarımı çağırır. Sınıf indeksiyle geri dönüş yoktur. ByteTrack ortak imgsz/ön küçültmeyi kullanır, kimlik/takip davranışı ayrı kalır. Kare seçimi kutuları yalnız görüntü kaydında çıktı çözünürlüğüne ölçekler. Flask veya sunucu durumu import edilmez.
+
+
+## C4 ekleri
+
+`al_deney.py --is is.json`: kaynak kopyası, tekrar başına ortak başlangıç, her kola ayrı açılmış etiketler,
+eğitim alt süreci, JSON/CSV/grafik, iptal ve süre sınırı. Gerçek veri klasörüne hiçbir çıktı yazılmaz.
+`egitim.py`: job seed (varsayılan 42), isteğe bağlı save_period, checkpoint_lr.json, zorluk.json,
+tahmin/ozet.json U ve tahmin/vektorler.npz. `vektor_kaydet=False` deney kolunda gereksiz taramayı kapatır.
+Vektör tam kare SPPF-GAP 640 geçişidir; tespit çıkarımı yine ortak cikarim yordamındadır.
+`kare_secim.py`: tipik/kapsama için tüm karelerden YOLO vektörü, ppal için kutu entropi toplamı; hook finally ile kaldırılır.

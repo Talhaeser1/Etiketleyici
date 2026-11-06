@@ -44,3 +44,9 @@ Adım 4'te taşınan servis modülleri ve 6 test. `config.py`'yi kullananlar: `r
   ve `VERI_KLASORU_DOSYASI` proje kökünü göstermeye devam eder.
 - İşçiler (ayrı süreçler) `durum.py`'yi görmez ve import etmemeli: sunucunun belleği orada değil. `config.py`'yi
   kullanabilirler (durum taşımaz).
+
+
+## C4 süreç durumu
+
+`durum.DENEY` çalışma kökü başına deney süreç sahibini tutar. HTTP ve otomatik eğitim izleyicisi aynı meşguliyet bilgisini görür.
+İşçiler bu modülü yüklemez; iptal ve ilerleme yalnız iş klasörü dosyalarıyla aktarılır.
