@@ -86,3 +86,11 @@ Dikkat: sarılan düğmeye sonradan düz `.onclick =` yazma, geri bildirimi ezer
 
 `kare-secim.js` video paneline tipik/kapsama/ppal düğmelerini ve aktif YOLO vektör seçeneğini ekler.
 Mevcut kimlikler ve index.html korunur. Numpy kümeleme için paket kurulum uyarısı verilmez.
+
+## G5 — Aktif Öğrenme Laboratuvarı
+`sayfalar/al-lab.html`, `al-lab.js`, `al-lab.css` → `/al-lab` (ayrıntı: `sayfalar/README.md`). Menü bağlantısı iki yerde:
+`ortak.js` `SEKMELER`'de üçüncü öğesi yol olan `['al-lab', 'AL Laboratuvarı', '/al-lab']` (bu öğe `SAYFA_SEC` çağırmaz, gerçek
+bağlantıdır) ve `index.html #anaSekmeler`'de `<a class="sekme yalniz-yonetici" data-sekme="al-lab" href="/al-lab">`.
+Tuzak: index.html `#anaSekmeler .sekme` öğelerinin hepsine `onclick = sayfaSec(...)` bağlar; `tasarim.js` `a.sekme[href]`
+öğelerinden bu işleyiciyi kaldırır, yoksa bağlantı önce Etiketleme'ye geçip geçmişi bozar. Sol menü simgesi `temalar.css`
+(`[data-sekme="al-lab"]`).

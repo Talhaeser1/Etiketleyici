@@ -1,3 +1,15 @@
+## G5 — Aktif Öğrenme Laboratuvarı (2026-11-06)
+`testler/test_g5_al_lab.py` (11 test): `/al-lab` 200 ve JS/CSS servis ediliyor; etiketçi ucu listesinde değil; HTML'de `style=`
+ve `<style>` yok, JS `element.style.x =` yazmıyor; `ortak.js` ve `index.html #anaSekmeler` bağlantısı, `tasarim.js` a[href] kuralı;
+sayfadaki her dış bağlantı `docs/literatur/00-liste.md`'de var ve her `#k-…` çapasının hedefi var; kartlardaki
+`data-dosya`/`data-fonk` çiftleri gerçek dosyada `def` olarak var, `secim:` değerleri ve `kapsama_derece`/`ppal_havuz` ayarlar.py'de;
+`al-lab-sonuc.json` yokken 404. Node ile (`al-lab.js` `require`): boş/bozuk JSON → null; gerçek `deney.ozetle()` çıktısıyla dolu
+JSON → kol sırası, tekrar sayısı, yorumların tabloda aynen, SVG'de 9 nokta; hiçbir yöntem geçemediyse "hiçbir yöntem rastgele
+seçimi açıkça geçemedi", bitmemiş/az tekrarlı deney uyarısı; demo yöntemleri aynı tohumla aynı, bütçe kadar, etiketli içermiyor.
+Playwright (abdul_test_veri, port 5175): masaüstü 1440 ve 390 px'de `scrollWidth` = pencere genişliği, sayfa hatası yok
+(yalnız beklenen `al-lab-sonuc.json` 404'ü konsolda); ana sayfa Eğitim sekmesinden "AL Laboratuvarı"na gidip geri dönünce
+adres `?tab=egitim`. Ekran görüntüleri `docs/gece-raporu/ekran/g5-*.png`. Tam takım (kökte yolov8n.pt ile): **377 geçti, 1 atlandı**.
+
 ## A3 — Düğme geri bildirimi (2026-11-06)
 `testler/test_a3_dugme_geri_bildirim.py` (19 test): ortak-dugme.js dört sayfada defer'siz ve satır içi betikten önce yüklü;
 yazısında "yenile" geçen her `<button>` (ve `data-m-yenile`) `dugmeIsle` ile bağlı; Model/Eğitim/Video/SAHI/aktif öğrenme/

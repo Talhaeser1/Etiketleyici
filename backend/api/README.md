@@ -80,3 +80,7 @@ URL ve etiketçi izin listesi değişmedi; yenileme işi yönetici yetkisi ister
 
 `deney.py`: /api/deney/baslat, /durum, /<jid>/sonuc, /<jid>/iptal. Yalnız yönetici; url_prefix yok.
 `egitim_pipeline.gpu_mesgul` st.DENEY süreçlerini de kontrol eder; devam eden eğitimde deney başlatma 409 döner.
+
+## G5 — AL Laboratuvarı sayfası
+`sayfalar.py` → `GET /al-lab` (`al_lab_sayfasi`): `frontend/sayfalar/al-lab.html`'i `send_from_directory` ile döndürür.
+Yalnız yönetici (ETIKETCI_UCLARI'nda yok). Sayfa yalnız okur: `deney.durum` ve `deney.sonuc` uçlarını çağırır, hiçbir şey yazmaz.

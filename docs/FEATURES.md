@@ -1,3 +1,16 @@
+## G5 — Aktif Öğrenme Laboratuvarı (2026-11-06)
+`/al-lab` (menü: "AL Laboratuvarı"). Meslek yüksekokulu düzeyinde, sade Türkçe eğitim sayfası:
+- **5 dakikada aktif öğrenme:** belirsizlik, çeşitlilik/tipiklik, soğuk başlangıç, neden ölçüyoruz; döngü şeması ve sözlük.
+- **Yöntem tezgâhı:** 400 noktalık tohumlu örnek veri (20 etiketli) tek büyük tuvalde; sekmelerle Rastgele, Belirsizlik (güven
+  kaydırıcısı, kararsızlık ve entropi eğrisi), Core-Set ("Bir sonraki kareyi seç", etiketlileri başlangıç say anahtarı, en büyük
+  boşluk), TypiClust (k kaydırıcısı, gruplar, etiketli grupların atlanması, nokta boyu = tipiklik), ProbCover (δ kaydırıcısı,
+  örtme % ve saflık %), PPAL-DCUS (havuz oranı kaydırıcısı, aday havuzu). Ortak bütçe kaydırıcısı ve "Tohumu değiştir".
+  Her kartta uygulamadaki dosya/fonksiyon, ayar adı (`secim: tipik` …) ve kaynak çapası. Klavye: sekmelerde ok/Home/End,
+  bütün kaydırıcılar `aria-label`'lı; tuvalin `aria-label`'ı ve görünmez canlı bölge seçimi özetler.
+- **100 → 100 deneyi:** kol başına tekrar noktaları, ortalama ± std ve rastgele ortalaması çizgisi (SVG, dış kütüphane yok);
+  tablo `ozetle()`'nin eşli farkını ve yorumunu aynen gösterir; dürüstlük cümlesi. Sonuç yoksa boş durum + çalıştırma komutu.
+- **Kaynaklar:** Core-Set, TypiClust, ProbCover, PPAL, Pourahmadi vd., Chen vd., Temporal Coherence (yalnız 00-liste.md bağlantıları).
+
 ## A3 — Düğme geri bildirimi (2026-11-06)
 İş yapan düğmeler basılınca hemen renk değiştirir, dönen simge ve "Yenileniyor…" (ya da "Ekleniyor…", "Açılıyor…") yazar;
 iş bitince "Güncellendi · saat", değişiklik yoksa "Zaten güncel", hata olursa kırmızı ve anlaşılır Türkçe mesaj gösterir,

@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aktif Öğrenme Laboratuvarı · Etiketleyici</title>
+<link rel="stylesheet" href="/static/ortak.css">
+<link rel="stylesheet" href="/static/tasarim.css">
+<script src="/static/tema.js"></script>
+<link rel="stylesheet" href="/static/temalar.css">
+<link rel="stylesheet" href="/static/sayfalar/al-lab.css">
+<script src="/static/ortak.js" defer></script>
+<script src="/static/ortak-dugme.js"></script>
+<script src="/static/sayfalar/al-lab.js" defer></script>
+</head>
+<body class="al-lab">
+<nav id="menu"></nav>
+
+<main class="lab">
+  <div class="lab-bas">
+    <h1>Aktif Öğrenme Laboratuvarı</h1>
+    <p class="lab-giris">100 kare etiketledin. Sıradaki 100 kareyi hangi kurala göre seçmeli? Bu sayfada her kuralı aynı
+      örnek veride çalıştırıp farkı gözünle görürsün. Sonunda, senin verinle yapılan gerçek deneyin sonucu var.</p>
+    <nav class="lab-icindekiler" aria-label="Bu sayfada">
+      <a href="#giris">5 dakikada aktif öğrenme</a>
+      <a href="#tezgah">Yöntem tezgâhı</a>
+      <a href="#deney">100 → 100 deneyi</a>
+      <a href="#kaynaklar">Kaynaklar</a>
+    </nav>
+  </div>
+
+  <section id="giris" class="lab-bolum giris" aria-labelledby="girisBaslik">
+    <div class="giris-metin">
+      <h2 id="girisBaslik">5 dakikada aktif öğrenme</h2>
+      <p><b>Aktif öğrenme</b>, modelin etiketsiz kareler arasından “bunu etiketlersen en çok öğrenirim” dediklerini
+        seçmesidir. Elinde binlerce kare var ama hepsini etiketleyecek vaktin yok; soru, sınırlı emeğini nereye harcayacağın.</p>
+      <p><b>Belirsizlik</b> fikri: model bir karede kararsızsa (güveni %50 civarında), o kareyi öğretmek onu en çok
+        düzeltir. Sorun şu: kararsız kareler çoğu zaman birbirine benzer. Aynı sahneden 100 kare seçersen 100 değil, bir kare öğretmiş olursun.</p>
+      <p><b>Çeşitlilik</b> ve <b>tipiklik</b> fikri: videonun her köşesinden, özellikle henüz etiketi olmayan
+        sahnelerden kare seç. Tipik kare, kendisine benzeyen çok kare olan kalabalık bölgenin ortasındaki sıradan karedir;
+        onu öğrenen model, benzerlerinin hepsini de öğrenir.</p>
+      <p><b>Soğuk başlangıç</b>, modelin henüz çok az etiketle eğitildiği dönemdir. Bu dönemde modelin “kararsızım”
+        demesine güvenmek risklidir; araştırmalar az bütçede tipik ve çeşitli karelerin, bütçe büyüyünce belirsiz karelerin
+        daha iyi çalıştığını gösteriyor (<a href="#k-typiclust">Hacohen vd.</a>, <a href="#k-soguk">Chen vd.</a>). 100 + 100 kare bu iki bölgenin sınırında olabilir.</p>
+      <p>Bu yüzden tahmin etmiyoruz, <b>ölçüyoruz</b>: aynı 100 kareden başlayıp her yöntemle 100 kare daha seçiyor,
+        her seferinde modeli eğitip aynı test karelerinde puanlıyoruz. Fark rastgele dalgalanmadan küçükse
+        sonuç “ayırt edilemedi” olur; bu da dürüst bir sonuçtur.</p>
+    </div>
+    <figure class="giris-sema">
+      <svg viewBox="0 0 320 300" role="img" aria-labelledby="semaBaslik semaAciklama">
+        <title id="semaBaslik">Aktif öğrenme döngüsü</title>
+        <desc id="semaAciklama">100 etiketli kareyle model eğitilir, model etiketsiz havuza bakar, bir seçim kuralı 100 kare
+          önerir, sen etiketlersin ve model 200 kareyle yeniden eğitilir.</desc>
+        <defs>
+          <marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10z" class="sema-ok"/>
+          </marker>
+        </defs>
+        <rect class="sema-kutu" x="10" y="16" width="130" height="58" rx="12"/>
+        <text class="sema-yazi" x="75" y="42" text-anchor="middle">100 etiketli</text>
+        <text class="sema-alt" x="75" y="60" text-anchor="middle">kare</text>
+        <rect class="sema-kutu" x="180" y="16" width="130" height="58" rx="12"/>
+        <text class="sema-yazi" x="245" y="42" text-anchor="middle">Model</text>
+        <text class="sema-alt" x="245" y="60" text-anchor="middle">eğitilir</text>
+        <rect class="sema-kutu" x="180" y="122" width="130" height="58" rx="12"/>
+        <text class="sema-yazi" x="245" y="148" text-anchor="middle">Etiketsiz havuz</text>
+        <text class="sema-alt" x="245" y="166" text-anchor="middle">model her kareye bakar</text>
+        <rect class="sema-kutu vurgu" x="180" y="228" width="130" height="58" rx="12"/>
+        <text class="sema-yazi" x="245" y="254" text-anchor="middle">Seçim kuralı</text>
+        <text class="sema-alt" x="245" y="272" text-anchor="middle">sıradaki 100 kare</text>
+        <rect class="sema-kutu" x="10" y="228" width="130" height="58" rx="12"/>
+        <text class="sema-yazi" x="75" y="254" text-anchor="middle">Sen etiketlersin</text>
+        <text class="sema-alt" x="75" y="272" text-anchor="middle">200 etiketli kare</text>
+        <path class="sema-cizgi" d="M140 45H176" marker-end="url(#ok)"/>
+        <path class="sema-cizgi" d="M245 74V118" marker-end="url(#ok)"/>
+        <path class="sema-cizgi" d="M245 180V224" marker-end="url(#ok)"/>
+        <path class="sema-cizgi" d="M180 257H144" marker-end="url(#ok)"/>
+        <path class="sema-cizgi kesik" d="M75 228V78" marker-end="url(#ok)"/>
+        <text class="sema-alt" x="84" y="156">yeniden eğit</text>
+      </svg>
+      <figcaption>Bu sayfadaki yöntemlerin hepsi yalnız “seçim kuralı” kutusunu değiştirir.</figcaption>
+    </figure>
+    <dl class="sozluk">
+      <div><dt>Görüntü vektörü</dt><dd>Bir kareyi kısa bir sayı listesine çeviren özet. Benzer kareler birbirine yakın düşer; aşağıdaki noktaların her biri bir karenin vektörüdür.</dd></div>
+      <div><dt>Bütçe</dt><dd>Etiketlemeye ayırdığın kare sayısı; burada sıradaki 100 kare.</dd></div>
+      <div><dt>Tohum (seed)</dt><dd>Rastgele sayıları başlatan sayı. Aynı tohum aynı sonucu verir, böylece deney tekrarlanabilir.</dd></div>
+      <div><dt>mAP50-95</dt><dd>Modelin kutuları ne kadar doğru bulduğunu 0 ile 1 arasında özetleyen başarı puanı; büyük olan iyidir.</dd></div>
+    </dl>
+  </section>
+
+  <section id="tezgah" class="lab-bolum tezgah" aria-labelledby="tezgahBaslik">
+    <div class="tezgah-bas">
+      <h2 id="tezgahBaslik">Yöntem tezgâhı</h2>
+      <p>Örnek veri: 400 nokta, her biri bir kare. Koyu kareler <b>etiketli</b> 20 kare, gri noktalar <b>etiketsiz havuz</b>.
+        Bir yöntem seç; kehribar renkli noktalar o yöntemin seçeceği kareler. Veriler gerçek değil, tohumlu sentetik veridir;
+        oranlar 100 → 100 durumunu küçültülmüş olarak taklit eder.</p>
+    </div>
+
+    <div class="yontem-sekmeler" role="tablist" aria-label="Seçim yöntemi">
+      <button type="button" role="tab" id="sekme-rastgele" aria-controls="kart-rastgele" data-yontem="rastgele">Rastgele</button>
+      <button type="button" role="tab" id="sekme-belirsizlik" aria-controls="kart-belirsizlik" data-yontem="belirsizlik">Belirsizlik</button>
+      <button type="button" role="tab" id="sekme-coreset" aria-controls="kart-coreset" data-yontem="coreset">Core-Set</button>
+      <button type="button" role="tab" id="sekme-typiclust" aria-controls="kart-typiclust" data-yontem="typiclust">TypiClust</button>
+      <button type="button" role="tab" id="sekme-probcover" aria-controls="kart-probcover" data-yontem="probcover">ProbCover</button>
+      <button type="button" role="tab" id="sekme-ppal" aria-controls="kart-ppal" data-yontem="ppal">PPAL-DCUS</button>
+    </div>
+
+    <div class="tezgah-govde">
+      <div class="tuval-alan">
+        <canvas id="bulut" role="img" aria-label="Örnek veri nokta bulutu"></canvas>
+        <ul class="lejant" aria-label="Renklerin anlamı">
+          <li><i class="lj etiketli"></i>Etiketli kare</li>
+          <li><i class="lj havuz"></i>Etiketsiz havuz</li>
+          <li><i class="lj secilen"></i>Seçilen kare</li>
+          <li id="lejantEk" hidden><i class="lj ek"></i><span id="lejantEkMetin"></span></li>
+        </ul>
+        <div class="genel-ayar">
+          <label class="kaydirici">
+            <span>Bütçe: <output id="butceDeger" for="butce">20</output> kare</span>
+            <input type="range" id="butce" min="5" max="40" step="1" value="20" aria-label="Bütçe, seçilecek kare sayısı">
+          </label>
+          <div class="tohum-satir">
+            <span>Tohum: <b id="tohumDeger">42</b></span>
+            <button type="button" class="lab-btn" id="tohumDegistir">Tohumu değiştir</button>
+          </div>
+        </div>
+        <p class="sr-only" id="bulutOzet" aria-live="polite"></p>
+      </div>
+
+      <div class="kartlar">
+        <article class="yontem-kart" id="kart-rastgele" role="tabpanel" aria-labelledby="sekme-rastgele" hidden>
+          <h3>Rastgele: taban çizgisi</h3>
+          <p>Havuzdan tohumlu kurayla kare çeker. Akıllı görünmez ama dürüst bir rakiptir: bir yöntem rastgeleyi
+            geçemiyorsa, harcadığı hesap boşa gitmiştir. Her deneyde ilk kol budur.</p>
+          <p class="kucuk">Bütçe küçükken rastgele seçim bazen bütün bir sahne grubunu hiç örnekleyemez; tohumu değiştirip bak.</p>
+          <dl class="uygulama">
+            <div><dt>Uygulamada</dt><dd><code data-dosya="backend/servisler/aktif_ogrenme/toplu_secim.py" data-fonk="sec">backend/servisler/aktif_ogrenme/toplu_secim.py → sec("rastgele")</code></dd></div>
+            <div><dt>Ayar</dt><dd><code>secim: rastgele</code> (Ayarlar › Seçim yöntemi)</dd></div>
+            <div><dt>Kaynak</dt><dd><a href="#k-pourahmadi">Pourahmadi vd. 2021</a>, <a href="#k-typiclust">Hacohen vd. 2022</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="yontem-kart" id="kart-belirsizlik" role="tabpanel" aria-labelledby="sekme-belirsizlik" hidden>
+          <h3>Belirsizlik: modelin kararsız kaldığı kareler</h3>
+          <p>Model her kutuya bir <b>güven</b> verir: 0 ile 1 arasında “bu gerçekten bir nesne” olasılığı. Güven 0,5'e
+            yaklaştıkça model yazı-tura atıyor demektir; kararsızlık puanı en yüksek olur.</p>
+          <div class="guven-demo">
+            <label class="kaydirici">
+              <span>Bir kutunun güveni: <output id="guvenDeger" for="guven">0,80</output></span>
+              <input type="range" id="guven" min="0" max="100" step="1" value="80" aria-label="Kutunun güveni, yüzde">
+            </label>
+            <div class="guven-cubuk" aria-hidden="true"><i id="guvenCubuk"></i><span class="orta-cizgi"></span></div>
+            <svg id="entropiEgri" class="entropi-egri" viewBox="0 0 240 90" role="img" aria-label="Güvene göre kararsızlık eğrisi: 0,5'te en yüksek"></svg>
+            <div class="olculer mini">
+              <div class="olcu"><b id="puanU">0,40</b><span>Kararsızlık 1 − |2p − 1|</span></div>
+              <div class="olcu"><b id="puanH">0,72</b><span>Entropi H(p)</span></div>
+            </div>
+          </div>
+          <p>Bulutta modelin etiketli karelerden uzak sahnelerde daha kararsız olduğunu varsaydık. En kararsız kareler
+            çoğu zaman <b>aynı bölgeye yığılır</b>: belirsizliğin bilinen zayıflığı budur.</p>
+          <dl class="uygulama">
+            <div><dt>Uygulamada</dt><dd><code data-dosya="backend/servisler/aktif_ogrenme/oncelik.py" data-fonk="_belirsizlik">backend/servisler/aktif_ogrenme/oncelik.py → _belirsizlik, _entropi</code></dd></div>
+            <div><dt>Ayar</dt><dd><code>secim: aktif</code> (öncelik puanında “Model kararsız” ağırlığı 0,24)</dd></div>
+            <div><dt>Kaynak</dt><dd>Klasik fikir; listemizde ayrı makalesi yok. Az bütçedeki riski: <a href="#k-typiclust">Hacohen vd. 2022</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="yontem-kart" id="kart-coreset" role="tabpanel" aria-labelledby="sekme-coreset" hidden>
+          <h3>Core-Set: en uzaktaki kare</h3>
+          <p>Her adımda, seçilmiş ve etiketli karelerin <b>hepsinden en uzak</b> kareyi seçer. Böylece hiçbir bölge
+            boş kalmaz. Çizgi, yeni karenin en yakın etiketli komşusuna uzaklığını; daire, şu anki “en kötü boşluğu” gösterir.</p>
+          <div class="dugmeler">
+            <button type="button" class="lab-btn ana" id="csIleri">Bir sonraki kareyi seç</button>
+            <button type="button" class="lab-btn" id="csHepsi">Bütçeyi doldur</button>
+            <button type="button" class="lab-btn" id="csSifirla">Baştan başla</button>
+          </div>
+          <label class="anahtar"><input type="checkbox" id="csEtiketli" checked> Etiketli kareleri başlangıç say</label>
+          <div class="olculer mini">
+            <div class="olcu"><b id="csAdim">0</b><span>Seçilen</span></div>
+            <div class="olcu"><b id="csUzak">–</b><span>En büyük boşluk</span></div>
+          </div>
+          <p class="kucuk">Dikkat: Core-Set ilk adımlarda uçtaki tek tük noktaları (aykırı kareleri) seçer. Az bütçede bu
+            bütçe israfıdır. Uygulamadaki <code>k_merkez_sec</code> bugün etiketli kareleri başlangıç saymaz; anahtarı
+            kapatınca onun davranışını görürsün.</p>
+          <dl class="uygulama">
+            <div><dt>Uygulamada</dt><dd><code data-dosya="backend/servisler/video/kare_secim.py" data-fonk="k_merkez_sec">backend/servisler/video/kare_secim.py → k_merkez_sec</code></dd></div>
+            <div><dt>Ayar</dt><dd>Video › Kare seç › Çeşitli seç, <code>kumeleme: kmerkez</code></dd></div>
+            <div><dt>Kaynak</dt><dd><a href="#k-coreset">Sener ve Savarese 2018</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="yontem-kart" id="kart-typiclust" role="tabpanel" aria-labelledby="sekme-typiclust" hidden>
+          <h3>TypiClust: her grubun en tipik karesi</h3>
+          <p>Kareleri <b>k-means</b> ile k gruba ayırır (k-means, birbirine yakın noktaları aynı gruba toplayan basit bir
+            yöntemdir). İçinde etiketli kare olan gruplar atlanır. Kalan her grubun en kalabalık yerindeki kare seçilir.
+            Nokta ne kadar büyükse o kadar tipiktir.</p>
+          <label class="kaydirici">
+            <span>Grup sayısı k: <output id="kDeger" for="kSayisi">40</output></span>
+            <input type="range" id="kSayisi" min="4" max="80" step="1" value="40" aria-label="TypiClust grup sayısı k">
+          </label>
+          <div class="olculer mini">
+            <div class="olcu"><b id="tcAtlanan">–</b><span>Etiketli olduğu için atlanan grup</span></div>
+            <div class="olcu"><b id="tcBos">–</b><span>Etiketsiz grup</span></div>
+          </div>
+          <p class="kucuk">Uygulama k'yı etiketli + bütçe olarak seçer (en fazla 500); kaydırıcıyı her değiştirdiğinde
+            sıfırdan kümelenir. 5'ten küçük gruplar en sona bırakılır. Bizde vektör tüm karenin ortalaması olduğu için
+            “tipik sahne” seçilir, “tipik nesne” değil.</p>
+          <dl class="uygulama">
+            <div><dt>Uygulamada</dt><dd><code data-dosya="backend/servisler/video/kare_secim.py" data-fonk="kume_sec">backend/servisler/video/kare_secim.py → kume_sec(temsilci="tipik")</code></dd></div>
+            <div><dt>Ayar</dt><dd><code>secim: tipik</code></dd></div>
+            <div><dt>Kaynak</dt><dd><a href="#k-typiclust">Hacohen, Dekel, Weinshall 2022</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="yontem-kart" id="kart-probcover" role="tabpanel" aria-labelledby="sekme-probcover" hidden>
+          <h3>ProbCover: şemsiyeyle örtme</h3>
+          <p>Her karenin çevresine δ (delta) yarıçaplı bir şemsiye açılır; şemsiyenin altındaki benzer kareler “örtülmüş”
+            sayılır. Etiketli kareler baştan örtülmüştür. Her adımda <b>en çok örtülmemiş kareyi</b> örten kare seçilir.</p>
+          <label class="kaydirici">
+            <span>Yarıçap δ: <output id="deltaDeger" for="delta">0,07</output></span>
+            <input type="range" id="delta" min="2" max="20" step="1" value="7" aria-label="ProbCover yarıçapı delta, yüzde">
+          </label>
+          <div class="olculer mini">
+            <div class="olcu"><b id="pcOrtme">–</b><span>Örtülen kareler</span></div>
+            <div class="olcu"><b id="pcSaflik">–</b><span>Saf şemsiye</span></div>
+          </div>
+          <p class="kucuk">Saf şemsiye: altındaki bütün kareler aynı sahne grubundan. δ büyüdükçe örtme artar, saflık düşer.
+            Uygulama δ'yı her karenin ortalama 20 komşusu olacak şekilde kendisi bulur (<code>kapsama_derece</code>).</p>
+          <dl class="uygulama">
+            <div><dt>Uygulamada</dt><dd><code data-dosya="backend/servisler/video/kare_secim.py" data-fonk="kapsama_sec">backend/servisler/video/kare_secim.py → kapsama_sec, delta_sec</code></dd></div>
+            <div><dt>Ayar</dt><dd><code>secim: kapsama</code>, <code>kapsama_derece: 20</code></dd></div>
+            <div><dt>Kaynak</dt><dd><a href="#k-probcover">Yehuda vd. 2022</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="yontem-kart" id="kart-ppal" role="tabpanel" aria-labelledby="sekme-ppal" hidden>
+          <h3>PPAL-DCUS: kararsızlık toplamı ve havuz</h3>
+          <p>Önce her karenin kutularındaki kararsızlık (entropi) <b>toplanır</b>: U. Çok kararsız kutusu olan kalabalık
+            kareler öne çıkar. En yüksek U'lu “havuz oranı × bütçe” kare bir havuza alınır, bütçe bu havuzdan tohumlu
+            kurayla seçilir. Böylece belirsizlik korunur ama tek bölgeye yığılma azalır.</p>
+          <label class="kaydirici">
+            <span>Havuz oranı: <output id="havuzDeger" for="havuzOrani">4</output> × bütçe</span>
+            <input type="range" id="havuzOrani" min="1" max="8" step="1" value="4" aria-label="PPAL havuz oranı">
+          </label>
+          <div class="olculer mini">
+            <div class="olcu"><b id="ppHavuz">–</b><span>Havuzdaki kare</span></div>
+            <div class="olcu"><b id="ppU">–</b><span>Seçilenlerin ortalama U'su</span></div>
+          </div>
+          <p class="kucuk">Havuz oranı 1 olunca yöntem saf belirsizlik toplamına döner. Makalenin ikinci aşaması (sınıfa
+            bağlı benzerlik) uygulamada henüz yok; havuz içinden rastgele seçiyoruz.</p>
+          <dl class="uygulama">
+            <dt>Uygulamada</dt><dd><code data-dosya="backend/servisler/aktif_ogrenme/oncelik.py" data-fonk="dcus_puani">backend/servisler/aktif_ogrenme/oncelik.py → dcus_puani</code>,
+              <code data-dosya="backend/servisler/aktif_ogrenme/toplu_secim.py" data-fonk="sec">toplu_secim.py → sec("ppal")</code></dd>
+            <div><dt>Ayar</dt><dd><code>secim: ppal</code>, <code>ppal_havuz: 4</code></dd></div>
+            <div><dt>Kaynak</dt><dd><a href="#k-ppal">Yang, Huang, Crowley 2024</a></dd></div>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="deney" class="lab-bolum deney" aria-labelledby="deneyBaslik">
+    <div class="deney-bas">
+      <div>
+      <h2 id="deneyBaslik">100 → 100 deneyi</h2>
+      <p>Her yöntem aynı 100 etiketli kareden başlar, 100 kare daha seçer; model 200 kareyle eğitilir ve aynı test
+        karelerinde mAP50-95 ile puanlanır. Bu en az üç kez farklı tohumla tekrarlanır. Noktalar tekrarlar, kalın çizgi
+        ortalama, ince çizgi ± standart sapma (tekrarların ne kadar dağıldığı).</p>
+      </div>
+      <button type="button" class="lab-btn" id="deneyYenile">Sonucu yenile</button>
+    </div>
+    <p class="kucuk" id="deneyKaynak"></p>
+    <div id="deneyGrafik" class="deney-grafik"></div>
+    <p class="deney-yorum" id="deneyYorum" hidden></p>
+    <div class="tablo-kap" id="deneyTabloKap" hidden>
+      <table id="deneyTablo">
+        <thead><tr><th scope="col">Yöntem</th><th scope="col">Tekrar</th><th scope="col">mAP50-95 ort. ± std</th><th scope="col">Rastgeleye göre eşli fark</th><th scope="col">Yorum</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="bos-durum" id="deneyBos" hidden>
+      <p><b>Henüz deney sonucu yok.</b> Deney uzun sürer (kısa sürüm 3–3,5 saat, tahmin), bu yüzden sunucudan bağımsız çalıştırılır:</p>
+      <pre class="komut"><code>python scripts/al_deney_calistir.py --veri &lt;etiketli veri klasörü&gt; --cikti &lt;yeni boş klasör&gt; --on-ayar kisa</code></pre>
+      <p>Bitince çıktı klasöründeki <code>sonuc.json</code> dosyasını <code>frontend/sayfalar/al-lab-sonuc.json</code> adıyla
+        kopyala; bu sayfa onu kendiliğinden gösterir. Sunucu üzerinden başlatılan deneyler de (yönetici) burada görünür.</p>
+    </div>
+  </section>
+
+  <section id="kaynaklar" class="lab-bolum kaynaklar" aria-labelledby="kaynakBaslik">
+    <h2 id="kaynakBaslik">Kaynaklar</h2>
+    <p class="kucuk">Bağlantıların hepsi açılıp başlık, yazar ve yıl kontrol edildi (docs/literatur/00-liste.md).</p>
+    <ol class="kaynak-liste">
+      <li id="k-coreset">Sener, O., Savarese, S. Active Learning for Convolutional Neural Networks: A Core-Set Approach. ICLR 2018. <a href="https://arxiv.org/abs/1708.00489" rel="noopener">arxiv.org/abs/1708.00489</a></li>
+      <li id="k-typiclust">Hacohen, G., Dekel, A., Weinshall, D. Active Learning on a Budget: Opposite Strategies Suit High and Low Budgets. ICML 2022. <a href="https://arxiv.org/abs/2202.02794" rel="noopener">arxiv.org/abs/2202.02794</a></li>
+      <li id="k-probcover">Yehuda, O., Dekel, A., Hacohen, G., Weinshall, D. Active Learning Through a Covering Lens. NeurIPS 2022. <a href="https://arxiv.org/abs/2205.11320" rel="noopener">arxiv.org/abs/2205.11320</a></li>
+      <li id="k-ppal">Yang, C., Huang, L., Crowley, E. J. Plug and Play Active Learning for Object Detection. CVPR 2024. <a href="https://arxiv.org/abs/2211.11612" rel="noopener">arxiv.org/abs/2211.11612</a></li>
+      <li id="k-pourahmadi">Pourahmadi, K., Nooralinejad, P., Pirsiavash, H. A Simple Baseline for Low-Budget Active Learning. arXiv 2021. <a href="https://arxiv.org/abs/2110.12033" rel="noopener">arxiv.org/abs/2110.12033</a></li>
+      <li id="k-soguk">Chen, L., Bai, Y., Huang, S., Lu, Y., Wen, B., Yuille, A. L., Zhou, Z. Making Your First Choice: To Address Cold Start Problem in Vision Active Learning. arXiv 2022. <a href="https://arxiv.org/abs/2210.02442" rel="noopener">arxiv.org/abs/2210.02442</a></li>
+      <li id="k-temporal">Zolfaghari Bengar, J. vd. Temporal Coherence for Active Learning in Videos. ICCV Workshops 2019. <a href="https://arxiv.org/abs/1908.11757" rel="noopener">arxiv.org/abs/1908.11757</a>
+        (uygulamadaki “Komşu karelerle tutarsız” bileşeni, <code data-dosya="backend/servisler/aktif_ogrenme/oncelik.py" data-fonk="_titreme">oncelik.py → _titreme</code>)</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>

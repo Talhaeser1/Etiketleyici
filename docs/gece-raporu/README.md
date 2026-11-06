@@ -18,3 +18,6 @@ Gece çalışmalarının ölçüm raporları. 01-baslangic.md başlangıç kayd�
 ## 05 — Kare Çıkarma sayfası
 `05-kare-cikarma-sayfasi.md`: B görev raporu; yeni sayfa, eşit pencere yöntemi, demo tezgâhı, kaynakça, testler,
 kararlar. Ekran görüntüleri `ekran/` altında (masaüstü 1440 px ve 390 px).
+
+## 09 — AL Laboratuvarı
+`09-al-laboratuvari.md`: G5 görev raporu; `/al-lab` sayfası, kararlar, ekran görüntüleri (`ekran/g5-*.png`).

@@ -144,3 +144,9 @@ Eski eğitimde results.csv/grafik_verisi.json saklanmadıysa epoch eğrisi üret
 - ProbCover δ ayarı ortalama 20 komşu hedefleyen uyarlamadır; makaledeki saflık ayarı değildir. Aynı vektörlerde hedef derece tam tutmayabilir.
 - Video pHash/zaman payı güvenlik filtreleri nedeniyle bütçe dolmayabilir. Veri seti kuyruğunda pHash bulunmaz.
 - Sunucusuz CLI, başka sunucu süreçlerinin GPU kilidini göremez; aynı GPU'da eşzamanlı deney başlatılmamalıdır.
+
+## G5 — AL Laboratuvarı deney sonucu (2026-11-06)
+- `/api/deney/durum` yalnız bu sunucu oturumunda başlatılan son deneyi bilir (`DeneyIsleri.jid` bellekte). Sunucu yeniden
+  başlarsa ya da deney `scripts/al_deney_calistir.py` ile sunucusuz çalıştırıldıysa sayfa onu bulamaz ve boş durum gösterir.
+  Geçici yol: `sonuc.json`'ı `frontend/sayfalar/al-lab-sonuc.json` olarak kopyala. Kalıcı çözüm için TODO'ya bakın.
+- `al-lab-sonuc.json` yokken tarayıcı konsolunda bir 404 satırı görünür (fetch'in doğal kaydı); sayfa bunu hata saymaz.

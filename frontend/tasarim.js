@@ -36,6 +36,9 @@
     if (!cubuk || document.getElementById('modDugme')) return;
     // Sol menü etiketlemede yalnızca simge gösterir (temalar.css); sekme adı ipucu olarak kalsın
     cubuk.querySelectorAll('.sekme').forEach(b => { if (!b.title) b.title = b.textContent.trim(); });
+    // Ayrı sayfaya giden sekme (ör. AL Laboratuvarı, a[href]) gerçek bağlantıdır: index.html'in sekme işleyicisi
+    // bunu bilinmeyen sekme sayıp Etiketleme'ye geçiriyor ve adresi ?tab=etiketleme yapıyordu; işleyiciyi kaldır.
+    cubuk.querySelectorAll('a.sekme[href]').forEach(a => { a.onclick = null; });
     const d = document.createElement('button');
     d.id = 'modDugme'; d.type = 'button'; d.className = 'mod-dugme';
     d.addEventListener('click', () => modUygula(koyuMu() ? 'acik' : 'koyu'));
