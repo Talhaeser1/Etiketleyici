@@ -1,0 +1,158 @@
+{
+  "buttons": [
+    {
+      "index": 0,
+      "id": "esYenile",
+      "text": "Yenile",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 1,
+      "id": "historyImport",
+      "text": "",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "durum değişti"
+    },
+    {
+      "index": 2,
+      "id": "dbKarsilastir",
+      "text": "",
+      "visible": true,
+      "disabled": false,
+      "destructive": true,
+      "result": "durum değişti"
+    },
+    {
+      "index": 3,
+      "id": "cozUygula",
+      "text": "Öneriyi eğitim girdisine uygula",
+      "visible": true,
+      "disabled": false,
+      "destructive": true,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 4,
+      "id": "epBaslat",
+      "text": "Veriyi hazırla ve eğitimi başlat",
+      "visible": true,
+      "disabled": false,
+      "destructive": true,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 5,
+      "id": "epIptal",
+      "text": "İptal",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 6,
+      "id": "bEgit",
+      "text": "İlk eğitimi başlat",
+      "visible": true,
+      "disabled": false,
+      "destructive": true,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 7,
+      "id": "bMevcutOneri",
+      "text": "Eğitmeden etiket öner",
+      "visible": true,
+      "disabled": false,
+      "destructive": true,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 8,
+      "id": "bIptal",
+      "text": "Çalışan turu iptal et",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 9,
+      "id": "bAyar",
+      "text": "Eğitim ayarları",
+      "visible": true,
+      "disabled": false,
+      "destructive": true,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 10,
+      "id": "",
+      "text": "Test setini seç",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 11,
+      "id": "",
+      "text": "80 / 10 / 10",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 12,
+      "id": "",
+      "text": "70 / 15 / 15",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 13,
+      "id": "",
+      "text": "Özel",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 14,
+      "id": "",
+      "text": "Uygula",
+      "visible": true,
+      "disabled": false,
+      "destructive": true,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 15,
+      "id": "",
+      "text": "değiştir",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    }
+  ],
+  "errors": [],
+  "expected": [
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Konsol: Düğme işi başarısız: Eğitmeden etiket öner Error: E2E testinde işlem engellendi\n    at api (http://127.0.0.1:5101/:1290:26)\n    at async dugmeIsle.yukleniyor (http://127.0.0.1:5101/:3118:55)\n    at async calistir (http://127.0.0.1:5101/static/ortak-dugme.js:67:19)"
+  ],
+  "protected": [
+    "POST http://127.0.0.1:5101/api/egitim_pipeline",
+    "POST http://127.0.0.1:5101/api/mevcut_model_oneri"
+  ]
+}

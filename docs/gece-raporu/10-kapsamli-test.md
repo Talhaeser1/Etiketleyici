@@ -1,0 +1,33 @@
+# D1 — Düğmeler
+
+## 1. Ne yapıldı
+
+5101 portunda yalnız geçici veri kopyasıyla 9 ana sekme ve 3 bağımsız sayfa gezildi. Görünür, etkin düğmeler tıklandı; gizli ve devre dışı düğmeler envantere alındı. Tarayıcıdan çıkan mutasyon istekleri engellendi. Veri taşıma iletişim kutusunda iptal ve engellenmiş onay yolları ayrıca denendi.
+
+| Sayfa | Düğme sayısı | Envanter (kimlik veya görünen ad) |
+| --- | ---: | --- |
+| Etiketleme | 14 | `oneriModelYenile`, `bKlasor`, `sinifYonet`, sınıf seçimleri ve kapatma düğmeleri, `nedenAc`, `isiHesapla` |
+| Video | 15 | `vmImagesSec`, `vmLabelsSec`, `vmLabelsTemizle`, `vmVeriUygula`, `vmVideoYukle`, `vmVideoYolAc`, `vmGoster`, `vmIptal`, `vmEtiketCikar`, `ydOlustur`, `ac`, `tBol`, `tKare`, `baslat`, `iptal` |
+| Kare Çıkarma | 24 | Çeşitli seç, Kareleri grupla, Bulanık ele, Bulanıklığı artır, Tekrar at, İki kareyi karşılaştır, Eşit pencere, Videoyu pencerelere böl, Akıllı seç, Ağırlıkları değiştir, Çelişenler, Bir kutuyu gizle, Az sınıf, Tipik seç, Kapsama seç, PPAL seç, `kcSekme-keskinlik`, `kcSekme-dhash`, `kcSekme-esit`, `kcSekme-cesitli`, `kcSekme-akilli`, `kcSekme-celiski`, `kcSekme-sahi`, `ksIptal` |
+| Model | 11 | Yardım, `istYenile`, `miaVeri`, Kullanılıyor, dört İndir, Kullan, `disGpuOner`, `disEkle` |
+| SAHI | 12 | Yardım, `sahiModelSec`, `sahiAktifModel`, `sahiDosyaSec`, `sahiKlasorSec`, `sahiOnerilen`, `sahiVarsayilan`, `sahiEtiketSec`, `sahiCalistir`, `sahiIptal`, `sahiOnceki`, `sahiSonraki` |
+| Eğitim | 16 | `esYenile`, `historyImport`, `dbKarsilastir`, `cozUygula`, `epBaslat`, `epIptal`, `bEgit`, `bMevcutOneri`, `bIptal`, `bAyar`, Test setini seç, 80/10/10, 70/15/15, Özel, Uygula, değiştir |
+| Raporlar | 1 | Yardım |
+| Kılavuz sekmesi | 1 | Yardım |
+| Ayarlar | 11 | Yardım, `duzenAc`, `avkKokSec`, `avkImagesSec`, `avkLabelsSec`, `avkTekSec`, `avkUygula`, `resimYukleBtn`, `ayarAyarlarAc2`, `dsSaglikBtn`, `ekipEkle` |
+| `/kilavuz` | 15 | `sTemiz`, `sHam`, 13 Kopyala |
+| `/video-araclari` | 5 | `ac`, `tBol`, `tKare`, `baslat`, `iptal` |
+| `/al-lab` | 11 | `sekme-rastgele`, `sekme-belirsizlik`, `sekme-coreset`, `sekme-typiclust`, `sekme-probcover`, `sekme-ppal`, `tohumDegistir`, `csIleri`, `csHepsi`, `csSifirla`, `deneyYenile` |
+
+## 2. Hangi dosyalar değişti
+
+`frontend/index.html`: ortak toast tüm sekmelerde görünür, boş etiketçi adı uyarılır. `frontend/kilavuz.html`: hazır olmayan ham analiz düğmesi devre dışı. `testler/e2e/`, `pytest.ini`: tarayıcı testi ve işaretleyici. `docs/TESTING.md`, `docs/BUG_HISTORY.md`, `docs/CHANGELOG.md`, `frontend/README.md`, `testler/README.md`: açıklamalar. Ekranlar `docs/gece-raporu/ekran/e2e-*.png`; düğme ve hata dökümleri aynı dizindeki `.json` dosyalarında.
+
+## 3. Nasıl denendi ve sonuç
+
+`python run.py --help` ile `--images`, `--calisma`, `--device`, `--port` seçenekleri doğrulandı. Test fixture'ı `--device cpu` kullanır. D1 testi baştan üç kez koşuldu: **13/13, 13/13, 13/13 geçti**. Son envanterde 136 düğme, sıfır beklenmedik konsol/ağ/GET HTTP hatası ve sıfır geri bildirimsiz etkin düğme vardı. `python -m pytest testler -q --tb=short`: **408 geçti, 2 atlandı, 13 e2e varsayılan olarak seçilmedi**.
+Tarayıcı bağlamı oturum boyunca paylaşıldı; tekrar koşularında oluşan geçici Windows soket tükenmesi böyle giderildi. Son üç turda yalnız pytest önbellek yolu için `PytestCacheWarning` görüldü; test başarısını etkilemedi.
+
+## 4. Verdiğim kararlar ve emin olmadığım yerler
+
+Boş girişle alınan doğrulama konsol kayıtları ve tarayıcıdaki güvenlik engelinin ürettiği 400 yanıtları beklenen sonuç olarak ayrı kaydedilir; beklenmedik konsol, ağ ve GET 4xx/5xx hataları testi düşürür. İlk açılışta gizli veya devre dışı olan düğmeler envanterde görünür, tıklanmaz. Native dosya seçicileri ve gerçek eğitim/silme işlemleri çalıştırılmadı. Bu koşullarda gerçek eğitim sonrası veya dosya seçimi sonrası açılan dinamik düğme yolları doğrulanmış sayılmaz.

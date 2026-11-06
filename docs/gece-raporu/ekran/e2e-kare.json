@@ -1,0 +1,223 @@
+{
+  "buttons": [
+    {
+      "index": 0,
+      "id": "",
+      "text": "Çeşitli seç",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 1,
+      "id": "",
+      "text": "Kareleri grupla",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 2,
+      "id": "",
+      "text": "Bulanık ele",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 3,
+      "id": "",
+      "text": "Bulanıklığı artır",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 4,
+      "id": "",
+      "text": "Tekrar at",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 5,
+      "id": "",
+      "text": "İki kareyi karşılaştır",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 6,
+      "id": "",
+      "text": "Eşit pencere",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 7,
+      "id": "",
+      "text": "Videoyu pencerelere böl",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 8,
+      "id": "",
+      "text": "Akıllı seç",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 9,
+      "id": "",
+      "text": "Ağırlıkları değiştir",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 10,
+      "id": "",
+      "text": "Çelişenler",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 11,
+      "id": "",
+      "text": "Bir kutuyu gizle",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 12,
+      "id": "",
+      "text": "Az sınıf",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 13,
+      "id": "",
+      "text": "Tipik seç",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 14,
+      "id": "",
+      "text": "Kapsama seç",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 15,
+      "id": "",
+      "text": "PPAL seç",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 16,
+      "id": "kcSekme-keskinlik",
+      "text": "Keskinlik",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 17,
+      "id": "kcSekme-dhash",
+      "text": "Parmak izi (dHash)",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 18,
+      "id": "kcSekme-esit",
+      "text": "Eşit pencere",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 19,
+      "id": "kcSekme-cesitli",
+      "text": "Çeşitli seç",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 20,
+      "id": "kcSekme-akilli",
+      "text": "Akıllı seç",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 21,
+      "id": "kcSekme-celiski",
+      "text": "Çelişenler",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 22,
+      "id": "kcSekme-sahi",
+      "text": "SAHI",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 23,
+      "id": "ksIptal",
+      "text": "İptal",
+      "visible": false,
+      "disabled": false,
+      "destructive": false,
+      "result": "gizli"
+    }
+  ],
+  "errors": [],
+  "expected": [],
+  "protected": []
+}

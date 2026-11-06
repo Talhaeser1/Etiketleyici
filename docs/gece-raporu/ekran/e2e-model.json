@@ -1,0 +1,119 @@
+{
+  "buttons": [
+    {
+      "index": 0,
+      "id": "",
+      "text": "Bu sayfa nasıl kullanılır?",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 1,
+      "id": "istYenile",
+      "text": "Yenile",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 2,
+      "id": "miaVeri",
+      "text": "Analizi yenile",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 3,
+      "id": "",
+      "text": "Kullanılıyor",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 4,
+      "id": "",
+      "text": "İndir",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 5,
+      "id": "",
+      "text": "İndir",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 6,
+      "id": "",
+      "text": "Kullan",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 7,
+      "id": "",
+      "text": "İndir",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 8,
+      "id": "",
+      "text": "İndir",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 9,
+      "id": "disGpuOner",
+      "text": "GPU önerisi al",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 10,
+      "id": "disEkle",
+      "text": "Modeli kütüphaneye ekle",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    }
+  ],
+  "errors": [],
+  "expected": [
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Konsol: Düğme işi başarısız: Modeli kütüphaneye ekle Error: Bir .pt dosyası seç ya da yolunu yaz.\n    at dugmeIsle.yukleniyor (http://127.0.0.1:5101/:2762:25)\n    at calistir (http://127.0.0.1:5101/static/ortak-dugme.js:67:25)\n    at dugme.onclick (http://127.0.0.1:5101/static/ortak-dugme.js:100:27)"
+  ],
+  "protected": [
+    "POST http://127.0.0.1:5101/api/model_indir",
+    "POST http://127.0.0.1:5101/api/model_indir",
+    "POST http://127.0.0.1:5101/api/model/aktif",
+    "POST http://127.0.0.1:5101/api/model_indir",
+    "POST http://127.0.0.1:5101/api/model_indir"
+  ]
+}

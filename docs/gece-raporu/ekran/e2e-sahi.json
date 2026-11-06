@@ -1,0 +1,125 @@
+{
+  "buttons": [
+    {
+      "index": 0,
+      "id": "",
+      "text": "Bu sayfa nasıl kullanılır?",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 1,
+      "id": "sahiModelSec",
+      "text": "Model .pt seç",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 2,
+      "id": "sahiAktifModel",
+      "text": "Aktif modeli kullan",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 3,
+      "id": "sahiDosyaSec",
+      "text": "Görüntü seç",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 4,
+      "id": "sahiKlasorSec",
+      "text": "Klasör seç",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 5,
+      "id": "sahiOnerilen",
+      "text": "",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "durum değişti"
+    },
+    {
+      "index": 6,
+      "id": "sahiVarsayilan",
+      "text": "",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "durum değişti"
+    },
+    {
+      "index": 7,
+      "id": "sahiEtiketSec",
+      "text": "",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "durum değişti"
+    },
+    {
+      "index": 8,
+      "id": "sahiCalistir",
+      "text": "SAHI Analizini Başlat",
+      "visible": true,
+      "disabled": false,
+      "destructive": true,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 9,
+      "id": "sahiIptal",
+      "text": "Durdur",
+      "visible": false,
+      "disabled": false,
+      "destructive": false,
+      "result": "gizli"
+    },
+    {
+      "index": 10,
+      "id": "sahiOnceki",
+      "text": "‹ Önceki",
+      "visible": false,
+      "disabled": false,
+      "destructive": false,
+      "result": "gizli"
+    },
+    {
+      "index": 11,
+      "id": "sahiSonraki",
+      "text": "Sonraki ›",
+      "visible": false,
+      "disabled": false,
+      "destructive": false,
+      "result": "gizli"
+    }
+  ],
+  "errors": [],
+  "expected": [
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "protected": [
+    "POST http://127.0.0.1:5101/api/sahi/girdi_sec",
+    "POST http://127.0.0.1:5101/api/sahi/girdi_sec",
+    "POST http://127.0.0.1:5101/api/sahi/girdi_sec",
+    "POST http://127.0.0.1:5101/api/sahi_tahmin"
+  ]
+}

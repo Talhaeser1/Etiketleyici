@@ -1,0 +1,16 @@
+{
+  "buttons": [
+    {
+      "index": 0,
+      "id": "",
+      "text": "Bu sayfa nasıl kullanılır?",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    }
+  ],
+  "errors": [],
+  "expected": [],
+  "protected": []
+}

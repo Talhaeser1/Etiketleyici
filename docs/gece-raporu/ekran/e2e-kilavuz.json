@@ -1,0 +1,142 @@
+{
+  "buttons": [
+    {
+      "index": 0,
+      "id": "sTemiz",
+      "text": "Temizlenmiş öneriler",
+      "visible": true,
+      "disabled": false,
+      "destructive": true,
+      "result": "zaten seçili"
+    },
+    {
+      "index": 1,
+      "id": "sHam",
+      "text": "Ham çıktı",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    },
+    {
+      "index": 2,
+      "id": "",
+      "text": "Kopyala",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 3,
+      "id": "",
+      "text": "Kopyala",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 4,
+      "id": "",
+      "text": "Kopyala",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 5,
+      "id": "",
+      "text": "Kopyala",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 6,
+      "id": "",
+      "text": "Kopyala",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 7,
+      "id": "",
+      "text": "Kopyala",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 8,
+      "id": "",
+      "text": "Kopyala",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 9,
+      "id": "",
+      "text": "Kopyala",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 10,
+      "id": "",
+      "text": "Kopyala",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 11,
+      "id": "",
+      "text": "Kopyala",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 12,
+      "id": "",
+      "text": "Kopyala",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 13,
+      "id": "",
+      "text": "Kopyala",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 14,
+      "id": "",
+      "text": "Kopyala",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    }
+  ],
+  "errors": [],
+  "expected": [],
+  "protected": []
+}

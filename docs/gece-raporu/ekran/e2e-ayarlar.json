@@ -1,0 +1,113 @@
+{
+  "buttons": [
+    {
+      "index": 0,
+      "id": "",
+      "text": "Bu sayfa nasıl kullanılır?",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 1,
+      "id": "duzenAc",
+      "text": "Bu klasörü yeni düzene taşı",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 2,
+      "id": "avkKokSec",
+      "text": "Klasör seç",
+      "visible": false,
+      "disabled": false,
+      "destructive": false,
+      "result": "gizli"
+    },
+    {
+      "index": 3,
+      "id": "avkImagesSec",
+      "text": "Görüntü klasörü seç",
+      "visible": false,
+      "disabled": false,
+      "destructive": false,
+      "result": "gizli"
+    },
+    {
+      "index": 4,
+      "id": "avkLabelsSec",
+      "text": "Etiket klasörü seç",
+      "visible": false,
+      "disabled": false,
+      "destructive": false,
+      "result": "gizli"
+    },
+    {
+      "index": 5,
+      "id": "avkTekSec",
+      "text": "Klasör seç",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 6,
+      "id": "avkUygula",
+      "text": "Bu klasörleri kullan",
+      "visible": true,
+      "disabled": false,
+      "destructive": true,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 7,
+      "id": "resimYukleBtn",
+      "text": "Resimleri Yükle",
+      "visible": true,
+      "disabled": false,
+      "destructive": true,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 8,
+      "id": "ayarAyarlarAc2",
+      "text": "Ayarları Aç",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 9,
+      "id": "dsSaglikBtn",
+      "text": "Analiz Et",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 10,
+      "id": "ekipEkle",
+      "text": "Link oluştur",
+      "visible": true,
+      "disabled": false,
+      "destructive": true,
+      "result": "geri bildirim",
+      "toast": "Önce etiketçinin adını yaz."
+    }
+  ],
+  "errors": [],
+  "expected": [
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "protected": [
+    "POST http://127.0.0.1:5101/api/klasor_sec",
+    "POST http://127.0.0.1:5101/api/veri_seti/sec"
+  ]
+}

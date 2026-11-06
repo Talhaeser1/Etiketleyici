@@ -1,0 +1,70 @@
+{
+  "buttons": [
+    {
+      "index": 0,
+      "id": "oneriModelYenile",
+      "text": "Yeni modelle yenile",
+      "visible": false,
+      "disabled": false,
+      "destructive": false,
+      "result": "gizli"
+    },
+    {
+      "index": 1,
+      "id": "bKlasor",
+      "text": "Bilgisayarımda klasör seç",
+      "visible": false,
+      "disabled": false,
+      "destructive": false,
+      "result": "gizli"
+    },
+    {
+      "index": 2,
+      "id": "sinifYonet",
+      "text": "Yönet",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 3,
+      "id": "",
+      "text": "insan 1",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "zaten seçili"
+    },
+    {
+      "index": 4,
+      "id": "",
+      "text": "tasit 2",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "zaten seçili"
+    },
+    {
+      "index": 5,
+      "id": "nedenAc",
+      "text": "Bu kareyi neden önerdim?",
+      "visible": false,
+      "disabled": false,
+      "destructive": false,
+      "result": "gizli"
+    },
+    {
+      "index": 6,
+      "id": "isiHesapla",
+      "text": "Isı haritasını hesapla",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    }
+  ],
+  "errors": [],
+  "expected": [],
+  "protected": []
+}

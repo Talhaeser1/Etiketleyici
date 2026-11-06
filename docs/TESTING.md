@@ -326,3 +326,7 @@ Son tam koşu: `python -m pytest testler -q` → **327 geçti, 1 atlandı**, 176
 `testler/test_kare_cikarma_sayfasi.py::test_geri_bildirimli_ogeler_dugmeIsle_ile_bagli`: dört `data-geri-bildirim`
 öğesinin de `dugmeIsle` sarmalayıcısına (`bagla` / `gecBagla`) verildiğini, eski panel dinleyicisinin kalmadığını ve
 çift bağlanmanın `data-geri-bagli` ile engellendiğini statik denetler. Sayfa davranışı gerçek tarayıcıda da denendi.
+## D1 — Düğme tarayıcı testleri (2026-11-06)
+
+`python -m pytest testler/e2e -m e2e -q` komutu Chromium ile 5101 portunda, `abdul_test_veri` kopyası olan `abdul_e2e/d1` üzerinde çalışır. `--e2e-port` ve `--e2e-data` seçenekleri vardır. Fixture sunucuyu alt süreçte başlatır ve kapatır; mutasyon istekleri tarayıcıda engellenir. Görünür ve etkin düğmeler tıklanır; geri bildirim, konsol, ağ ve HTTP hataları kaydedilir. Sayfa listesi ve ekranlar `docs/gece-raporu/10-kapsamli-test.md` altındadır. Varsayılan `python -m pytest testler -q` koşusunda `e2e` işaretli testler çalışmaz.
+Üç ardışık D1 koşusu: **13/13, 13/13, 13/13 geçti**. Tam takım: **408 geçti, 2 atlandı, 13 e2e seçilmedi**.

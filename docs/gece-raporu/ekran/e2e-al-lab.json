@@ -1,0 +1,106 @@
+{
+  "buttons": [
+    {
+      "index": 0,
+      "id": "sekme-rastgele",
+      "text": "Rastgele",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "zaten seçili"
+    },
+    {
+      "index": 1,
+      "id": "sekme-belirsizlik",
+      "text": "Belirsizlik",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 2,
+      "id": "sekme-coreset",
+      "text": "Core-Set",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 3,
+      "id": "sekme-typiclust",
+      "text": "TypiClust",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 4,
+      "id": "sekme-probcover",
+      "text": "ProbCover",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 5,
+      "id": "sekme-ppal",
+      "text": "PPAL-DCUS",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 6,
+      "id": "tohumDegistir",
+      "text": "Tohumu değiştir",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 7,
+      "id": "csIleri",
+      "text": "Bir sonraki kareyi seç",
+      "visible": false,
+      "disabled": false,
+      "destructive": true,
+      "result": "gizli"
+    },
+    {
+      "index": 8,
+      "id": "csHepsi",
+      "text": "Bütçeyi doldur",
+      "visible": false,
+      "disabled": false,
+      "destructive": false,
+      "result": "gizli"
+    },
+    {
+      "index": 9,
+      "id": "csSifirla",
+      "text": "Baştan başla",
+      "visible": false,
+      "disabled": false,
+      "destructive": false,
+      "result": "gizli"
+    },
+    {
+      "index": 10,
+      "id": "deneyYenile",
+      "text": "Sonucu yenile",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    }
+  ],
+  "errors": [],
+  "expected": [],
+  "protected": []
+}

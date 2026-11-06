@@ -1,0 +1,57 @@
+{
+  "buttons": [
+    {
+      "index": 0,
+      "id": "ac",
+      "text": "Aç",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 1,
+      "id": "tBol",
+      "text": "Videoyu böl",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "zaten seçili"
+    },
+    {
+      "index": 2,
+      "id": "tKare",
+      "text": "Karelere ayır",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 3,
+      "id": "baslat",
+      "text": "Videoyu böl",
+      "visible": true,
+      "disabled": false,
+      "destructive": false,
+      "result": "geri bildirim"
+    },
+    {
+      "index": 4,
+      "id": "iptal",
+      "text": "İptal",
+      "visible": true,
+      "disabled": true,
+      "destructive": false,
+      "result": "devre dışı"
+    }
+  ],
+  "errors": [],
+  "expected": [
+    "Konsol: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Konsol: Düğme işi başarısız: Aç Error: E2E testinde işlem engellendi\n    at api (http://127.0.0.1:5101/video-araclari:102:20)\n    at async dugmeIsle.yukleniyor (http://127.0.0.1:5101/video-araclari:136:15)\n    at async calistir (http://127.0.0.1:5101/static/ortak-dugme.js:67:19)"
+  ],
+  "protected": [
+    "POST http://127.0.0.1:5101/api/arac/video_bilgi"
+  ]
+}
