@@ -73,3 +73,6 @@ Ana uygulamadan (`index.html`) ayrı duran ve kendi dosyalarını taşıyan sayf
 - `/api/deney/durum` yalnız bu sunucu oturumunda başlatılan son deneyi bilir; sunucu yeniden başlarsa eski deney
   görünmez (bkz. docs/KNOWN_ISSUES.md). Kalıcı gösterim için `al-lab-sonuc.json` kullan.
 SAHI demosu etiketlerle IoU ≥ 0,5 eşleşmesini iki yöntem için ayrı gösterir; kutu sayısını başarı ölçüsü saymaz.
+# Kare Çıkarma demo güncellemesi (2026-11-07)
+Parmak izi demosunda 64 bitin tamamı eşikle karşılaştırılabilir; karar ve farklı bitler görünürdür.
+

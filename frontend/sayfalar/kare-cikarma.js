@@ -256,15 +256,13 @@
   async function dhashDemo(s, v, gecerli) {
     const ornek = v.ornekler;
     const a = ornek[Math.min(2, ornek.length - 1)].ad;
-    s.innerHTML = `<p class="kc-giris"><b>dHash</b> (fark özeti), bir kareyi 64 bitlik bir parmak izine çevirir: kare 9×8 gri kutuya küçülür,
-        her kutu sağındaki komşusundan parlaksa 1, değilse 0 yazılır. İki parmak izinde farklı olan bit sayısı küçükse kareler neredeyse aynıdır.
-        <b>Tekrar at</b> bu kareleri tek sayar.</p>
+    s.innerHTML = `<p class="kc-giris">Her kare için 64 küçük işaret çıkarılır; işaretler az değiştiyse kareler benzer sayılır.</p>
       <div class="alan kc-sec"><label for="kcHashB">Karşılaştırılacak kare</label><select id="kcHashB">
         ${ornek.map((o, i) => `<option value="${esc(o.ad)}">${i === 2 ? 'Aynı kare' : esc(kisa(o.ad))}</option>`).join('')}</select></div>
       <div class="kc-sahne kc-ikili" id="kcHashSahne"></div>
-      ${kaydirici('kcHashEsik', 'Benzerlik eşiği (bit)', 0, 20, 1, 6)}
-      <div class="olculer kc-olculer">${olcu('kcHashFark', 'Farklı bit (64 bitten)')}<div class="olcu kc-karar" id="kcHashKarar"><b>–</b><span></span></div></div>
-      <p class="kucuk">Uygulamada eşik 6: altıdan az bit farkı olan kare öncekinin tekrarı sayılır.</p>`;
+      ${kaydirici('kcHashEsik', 'Benzerlik eşiği (bit)', 0, 64, 1, 6)}
+      <p class="kc-hash-sonuc" id="kcHashKarar" aria-live="polite"><b>–</b></p>
+      <p class="kucuk">Uygulamanın normal eşiği 6 bittir: fark 6'dan azsa kareler aynı sayılır.</p>`;
     const sec = $('kcHashB');
     sec.value = ornek[Math.min(3, ornek.length - 1)].ad;
     let son = null;
@@ -272,12 +270,10 @@
       if (!son) return;
       const esik = +$('kcHashEsik').value;
       $('kcHashEsikDeger').textContent = esik;
-      $('kcHashFark').textContent = son.fark;
       const ayni = son.fark < esik;
       const k = $('kcHashKarar');
       k.classList.toggle('ayni', ayni);
-      k.querySelector('b').textContent = ayni ? 'Aynı' : 'Farklı';
-      k.querySelector('span').textContent = ayni ? 'İkinci kare tekrar sayılır ve atılır' : 'İki kare de seçilebilir';
+      k.querySelector('b').textContent = `${son.fark} bit farklı → ${ayni ? 'AYNI kare sayılır' : 'FARKLI kare'}`;
     };
     const yukle = async () => {
       const d = await al(`/api/kare_demo/dhash?a=${encodeURIComponent(a)}&b=${encodeURIComponent(sec.value)}`);
@@ -285,7 +281,7 @@
       son = d;
       $('kcHashSahne').innerHTML = [d.a, d.b].map((x, i) => `<figure>
           <img src="${kucuk(x.ad)}" alt="${i ? 'İkinci' : 'Birinci'} kare" width="320">
-          <div class="kc-hash-satir">${griIzgara(x.gri)}${bitIzgara(x.bitler, i ? d.a.bitler : null)}</div>
+          <div class="kc-hash-satir"><span>8×8 parmak izi</span>${bitIzgara(x.bitler, i ? d.a.bitler : d.b.bitler)}</div>
           <figcaption>${i ? 'İkinci' : 'Birinci'} kare · ${esc(kisa(x.ad))}</figcaption></figure>`).join('');
       karar();
     };

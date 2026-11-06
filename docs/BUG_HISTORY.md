@@ -373,3 +373,7 @@ Stiller `tasarim.css` içine taşındı. G2/G3 testleri yönetici yetkisini, 409
 - **Düzeltme:** Ham çıktı hazır olana kadar düğme devre dışı ve açıklayıcı başlıkta; hazırsa etkinleşir.
 - **Test:** D1 tarayıcı testi, boş analizde düğmenin devre dışı olduğunu doğrular.
 
+## 2026-11-07 — Kare Çıkarma: parmak izi eşiği karar değiştirmiyordu
+- Varsayılan iki kare arasındaki fark 20 bitten büyük olabiliyordu; kaydırıcı en fazla 20'ye çıktığı için karar hep “Farklı” kalıyordu.
+- Eşik 0–64 bit aralığına açıldı. İki 8×8 parmak izi, farklı bitler ve büyük karar metni gösteriliyor.
+

@@ -347,3 +347,6 @@ Son tam koşu: `python -m pytest testler -q` → **327 geçti, 1 atlandı**, 176
 `test_v515_sahi_detay.py` parça→kare→küçük resim koordinatını ve tek etiketin iki kez doğru sayılmamasını sınar. `test_kare_cikarma_sayfasi.py` demo JSON'undaki model, doğru/yanlış/kaçırılan ve kaçırılan kutuları sınar. Gerçek 20 kare sonucu `docs/gece-raporu/11-sahi-dogruluk.md` içindedir.
 
 `test_a2_aktif_model.py` model seçicinin iki grubunu, uyarı metnini ve kısmi uyumdaki eksik proje sınıfını denetler.
+## 2026-11-07 — Kare Çıkarma demo düzeltmeleri
+- Parmak izi eşiğinin kararı değiştirmesi tarayıcıda Playwright ile doğrulanır; ilgili Python demo testleri ve tam takım çalıştırılır.
+
