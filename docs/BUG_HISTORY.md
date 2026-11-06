@@ -386,3 +386,8 @@ Demo benzer kareyi görsel olarak soluklaştırırken seçim sırası bu yakınl
 - **Neden:** Kart metni drone görüntüsünü örnek veriyor, genel anlatım kuralını bozuyordu.
 - **Düzeltme:** Örnek genelleştirildi; frontend metinlerinde `drone` bulunmaması testle korunuyor.
 
+## 2026-11-07 — L2: Etiketleme üst çubuğunda yatay taşma
+
+- **Neden:** Üst çubukta sabit genişlikli kontroller ve kuyruk yöntemlerinin içeriği dar kapsayıcıyı aşıyordu.
+- **Düzeltme:** Metin alanlarının daralması ve kuyruk grubunun kendi içinde kayması sağlandı; 1280 ve 900 px Playwright ekranlarında sayfa taşması yok.
+

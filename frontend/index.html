@@ -1530,6 +1530,7 @@ async function load(i, onay = false) {
   S.images[i].labeled = lab.labeled; S.images[i].model = !!lab.model;
   setDirty(false);
   $('#fname').textContent = `${name}  (${gw}×${gh})`;
+  $('#fname').title = $('#fname').textContent;
   fit(); renderList(true); renderBoxes(); bannerGuncelle(); nedenGuncelle(); aciklaIste();
   // Sıradaki iki görüntüyü önceden indir: sen bu kareyle uğraşırken sonrakiler gelir, geçişte beklemezsin
   // (özellikle tünelden bağlanan ziyaretçide). Referans tutulur, yoksa tarayıcı indirmeyi yarıda bırakabilir.
@@ -1912,6 +1913,7 @@ function renderList(scroll) {
   for (const k in say) $('#say-' + k).textContent = say[k];
   // Kategori sayıları sol menüde; başlıkta yalnızca genel ilerleme
   $('#progress').textContent = `${S.images.length} fotoğraf · %${Math.round(100 * say.onay / Math.max(1, S.images.length))} onaylandı`;
+  $('#progress').title = $('#progress').textContent;
   const den = new Set(S.kuyruk?.denetim || []), gos = S.kuyruk?.gosterim || {};
   const frag = document.createDocumentFragment();
   let curEl = null;
@@ -2802,6 +2804,7 @@ Model sekmesini aç`;
   } else if (sayac) {
     ozet.textContent = `Model yok · ilk eğitime ${sayac.sonraki_kalan} kare`;
   } else ozet.textContent = 'Model yok';
+  if (!(d && d.aktif) && !(d && d.uyari)) ozet.title = `${ozet.textContent}\nModel sekmesini aç`;
 }
 document.addEventListener('aktif-model-degisti', () => modelRozetYaz(S.durum && S.durum.sayac));
 
@@ -2832,7 +2835,10 @@ function renderModel(d) {
   S.sonTurImza = sonTur;
   const ozet = $('#modelOzet');
   ozet.classList.toggle('calisiyor', !!is);
-  if (is) ozet.textContent = `Tur ${is.tur}: ${ASAMA[is.asama] || is.asama}` + (is.ilerleme != null ? ` %${Math.round(is.ilerleme * 100)}` : '');
+  if (is) {
+    ozet.textContent = `Tur ${is.tur}: ${ASAMA[is.asama] || is.asama}` + (is.ilerleme != null ? ` %${Math.round(is.ilerleme * 100)}` : '');
+    ozet.title = `${ozet.textContent}\nModel sekmesini aç`;
+  }
   else modelRozetYaz(s);
 
   // durum metni

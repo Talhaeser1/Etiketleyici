@@ -439,3 +439,7 @@ Kare Çıkarma ve SAHI metinleri, parçalı tahminin ancak uygun eğitim ölçe�
 
 - SAHI kullanım kartındaki drone örneği, her görüntü veri setine uygun uzak insan veya araç örneğiyle değiştirildi.
 
+## 2026-11-07 — L2: Etiketleme üst çubuğu dar ekran düzeltmesi
+
+- Dosya adı, ilerleme ve model özeti dar alanda üç noktayla kısalır; tam metin başlık ipucunda görünür. Kuyruk yöntemleri panel içinde yatay kaydırılır.
+
