@@ -361,3 +361,9 @@ Benzerlik yüzdesi olasılık gibi okunabiliyordu; kosinüs benzerliği artık i
 Öncelik katkılarının yanında eksik ham değer ve kaynak görünür hale getirildi. API komşu sayısı altıyla sınırlıdır.
 Tahmin turu yokken de vektörün bir sonraki tahmin turunda oluşacağını söyleyen ortak boş durum kullanılır.
 Stiller `tasarim.css` içine taşındı. G2/G3 testleri yönetici yetkisini, 409 yanıtlarını ve etiketlerin değişmediğini doğrular.
+## 2026-11-06 — D1: Ayarlar sekmesinde uyarılar görünmüyordu
+- **Belirti:** Boş adla "Link oluştur" tıklaması sessiz kalıyordu; başka sekmelerdeki toast mesajları da görünmüyordu.
+- **Neden:** Ortak `#toast`, yalnız Etiketleme sekmesinde görünen `#stage` içindeydi. Boş ad denetimi de yalnız girişe odaklanıyordu.
+- **Düzeltme:** Toast sayfa düzeyine taşındı; boş ad için görünür uyarı eklendi.
+- **Test:** D1 tarayıcı testi, Ayarlar sekmesinde boş ad tıklamasından sonra görünür geri bildirim arar.
+

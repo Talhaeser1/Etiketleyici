@@ -1,5 +1,7 @@
 # frontend
 
+Ortak `#toast` öğesi `#stage` dışında tutulur; böylece Etiketleme dışındaki sekmelerde de uyarılar görünür.
+
 ## Kare Çıkarma sayfası (`?tab=kare`)
 
 `#panel-kare` kabı: `#kcUst` (başlık + video seçimi), taşınan `#kareSecimPanel`, onun içinde `#kcTezgah`

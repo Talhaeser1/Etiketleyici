@@ -395,3 +395,6 @@ görebilir. Kalıcı Cloudflare alan adı için `--public-url` eklendi.
 - Eğitim işçisi job seed, isteğe bağlı save_period/lr kaydı, SPPF-GAP vektörleri ve U toplamı üretir.
 - Kopya üzerinde, ortak başlangıç ve sabit test setiyle deney; yönetici uçları, CLI, iptal ve sonuç kayıtları eklendi.
 - Ayrıntı ve gerçek ölçümler: [gece raporu](gece-raporu/07-secim-yontemleri-ve-deney.md).
+## 2026-11-06 — D1: Sekmelerde ortak uyarı görünürlüğü
+- Toast bildirimleri bütün sekmelerde görünür; boş etiketçi adı için açık uyarı gösterilir.
+

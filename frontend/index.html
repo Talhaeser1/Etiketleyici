@@ -89,7 +89,7 @@
   #banner, #toast, #empty { z-index: 2; }
   #stage.panning #cv { cursor: grabbing; }
   #toast {
-    position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+    position: fixed; left: 50%; bottom: 18px; z-index: 100; transform: translateX(-50%);
     background: var(--panel); color: var(--text); border: 1px solid var(--line);
     padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s;
     pointer-events: none; max-width: 80%;
@@ -423,8 +423,8 @@
   <canvas id="cvUst" aria-hidden="true"></canvas>
   <div id="banner" hidden></div>
   <div id="empty" hidden>Klasörde görüntü bulunamadı. Veri klasörü seçilmediyse etiketleme sayfasında seçin.</div>
-  <div id="toast" role="status" aria-live="polite"></div>
 </main>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <aside>
   <div id="pageDatasetNotice" hidden>
@@ -2688,7 +2688,7 @@ function ekipCiz(e) {
 }
 $('#ekipEkle').onclick = async () => {
   const ad = $('#ekipAd').value.trim();
-  if (!ad) { $('#ekipAd').focus(); return; }
+  if (!ad) { $('#ekipAd').focus(); toast('Önce etiketçinin adını yaz.', 4000); return; }
   try {
     const r = await api('/api/etiketci_ekle', { ad, yetki: $('#ekipYetki').value });
     $('#ekipAd').value = '';
