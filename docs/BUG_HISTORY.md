@@ -355,3 +355,9 @@ Belirti: hazır model seçilmesine rağmen yeni tur eski bir eğitim çıktısı
 Belirti: etiket ekranında yeni model seçilmişken önceki modelin kutuları sessizce görünüyordu. Düzeltme: tahmin modelinin SHA-256 kaydı, durum alanı ve mevcut işe bağlı yenileme uyarısı.
 Belirti: kendi modelini ekleme metni kütüphane diyordu fakat düğme `/api/dis_model` ölçüm turunu açıyordu. Düzeltme: `/api/modeller/ekle`, multipart desteği, tam_kare metası ve liste yenileme.
 Ek düzeltmeler: SAHI aktif model yolunun bayat kalması ve sürmekte olan turun daha yeni kullanıcı seçimini ezmesi engellendi.
+
+## G2/G3 inceleme düzeltmeleri (2026-11-06)
+Benzerlik yüzdesi olasılık gibi okunabiliyordu; kosinüs benzerliği artık iki ondalık sayı olarak gösterilir.
+Öncelik katkılarının yanında eksik ham değer ve kaynak görünür hale getirildi. API komşu sayısı altıyla sınırlıdır.
+Tahmin turu yokken de vektörün bir sonraki tahmin turunda oluşacağını söyleyen ortak boş durum kullanılır.
+Stiller `tasarim.css` içine taşındı. G2/G3 testleri yönetici yetkisini, 409 yanıtlarını ve etiketlerin değişmediğini doğrular.

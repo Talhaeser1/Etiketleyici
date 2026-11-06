@@ -6,6 +6,7 @@ from pathlib import Path
 
 from flask import Blueprint, Response, abort, current_app, g, jsonify, request, send_file
 
+from backend.api.egitim_pipeline import gpu_mesgul
 from backend.cekirdek import durum as st
 from backend.servisler.aktif_ogrenme.model_etiket import tahmin_model_durumu
 from backend.cekirdek.config import AGIRLIK_KLASORU, BASE, GIZLI_ALT_ORAN, RESIM_UZANTILAR
@@ -25,7 +26,7 @@ from backend.servisler.egitim.tur import egitim_baslangici, egitim_kayitlari, ve
 from backend.servisler.ekip import etiketci as E
 from backend.servisler.ekip.panel import etiketci_paneli
 from backend.servisler.etiketleme import etiketci_kare_kontrol, guven_ekle, onizleme
-from backend.servisler.kalite.aciklama import aciklama_hesapla, kirpinti_jpeg
+from backend.servisler.kalite.aciklama import IsiMesgul, aciklama_hesapla, isi_haritasi_hesapla, kirpinti_jpeg
 from backend.servisler.veri.ice_aktar import etiket_taramasi
 from backend.utils import ortak as O
 
@@ -294,6 +295,35 @@ def acikla(name):
     sonuc = aciklama_hesapla(name, kutu, cls, request.args.get("norm") == "1")
     return jsonify(**sonuc,
                    not_="Bu açıklama modelin iç hesabı değil, kararını destekleyen ya da çelişen gözlenebilir kanıtlardır.")
+
+
+@bp.get("/api/acikla_isi/<path:name>")
+def acikla_isi(name):
+    """Seçili kutu için D-RISE benzeri ısı haritası (yalnız yönetici; ETIKETCI_UCLARI'nda yok). Kutu ya `kutu=<sıra>`
+    (karenin kayıtlı kutuları) ya da /api/acikla gibi x1..y2 + cls (+ norm=1) ile verilir; koordinat varsa o kullanılır.
+    n = maske sayısı (varsayılan 500, 10-2000). Ekran kartını kullanan bir iş sürerken 409. Hiçbir dosya yazmaz."""
+    try:
+        n = min(2000, max(10, int(request.args.get("n", 500))))
+        seed = int(request.args.get("seed", 0))
+        kutu_no = int(request.args["kutu"]) if request.args.get("kutu") not in (None, "") else None
+        kutu = ([float(request.args[k]) for k in ("x1", "y1", "x2", "y2")]
+                if all(k in request.args for k in ("x1", "y1", "x2", "y2")) else None)
+        cls = int(request.args.get("cls", 0))
+    except ValueError:
+        return jsonify(error="Kutu ya da maske sayısı sayı olmalı."), 400
+    if kutu is None and kutu_no is None:
+        return jsonify(error="Kutu belirtilmedi (kutu=<sıra> ya da x1, y1, x2, y2)."), 400
+    mesgul = gpu_mesgul() or ("SAHI analizi" if st.SAHI_IS["calisiyor"] else None)
+    if mesgul:
+        return jsonify(error=f"{mesgul} sürüyor; ekran kartı onda. İş bitince deneyin."), 409
+    try:
+        sonuc = isi_haritasi_hesapla(name, kutu=kutu, cls=cls, norm=request.args.get("norm") == "1",
+                                     n_maske=n, seed=seed, kutu_no=kutu_no)
+    except IsiMesgul as e:
+        return jsonify(error=str(e)), 409
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
+    return jsonify(**sonuc)
 
 
 @bp.get("/api/kirpinti/<path:name>")

@@ -14,6 +14,9 @@ yardımcılar (`bbox.py`, `gpu.py`, `pencere.py`) buraya taşındı.
 - `gpu.py` — `gpu_mesgul(pipeline_aktif, egitim, analiz, video, video_etiket)`: ekran kartını kullanan işin adı ya
   da None; `_gpu_sayi(parts, index)`: nvidia-smi çıktısından sayı.
 - `pencere.py` — `_klasor_penceresi(baslik)`, `_dosya_penceresi(baslik, turler)`: tkinter seçicisini ayrı süreçte açar.
+- `drise.py` — D-RISE benzeri ısı haritası için saf numpy parçaları: `maske_uret`, `maske_partileri`, `maskeler`,
+  `ortule`, `iou`, `benzerlik`, `topla`, `izgaraya_indir`, `hesapla`. `ORTME_DEGERI=114`,
+  `YONTEM="D-RISE benzeri, kara kutu örtme"`.
 - `__init__.py` — paket işareti.
 
 ## Buraya ne girer, ne girmez?
@@ -23,9 +26,13 @@ alınır (`gpu_mesgul` gibi). Girmez: iş mantığı
 
 ## Bağımlılıklar
 Hiçbir proje modülünü import etmez (ortak.py: json, math, os, re, time, zlib, pathlib, numpy; pencere.py: os,
-subprocess, sys). `bbox`, `gpu`, `pencere`'yi `api/` ve `servisler/kalite/aciklama.py` kullanır.
+subprocess, sys; drise.py: yalnız numpy). Bu kural `drise.py` için de geçerlidir: modeli kendisi kurmaz, dışarıdan
+`tahminci` fonksiyonu alır (servis katmanı `servisler/kalite/aciklama.py` bunu `cikarim.py` ile kurar).
+`bbox`, `gpu`, `pencere`'yi `api/` ve `servisler/kalite/aciklama.py` kullanır.
 `ortak.py`'yi kullananlar (`from backend.utils import ortak as O`): `api/`, servisler, `davranis.py`, `kalibrasyon.py`,
 `oncelik.py`, `veri_hazirla.py`, `egitim_pipeline.py`, işçiler `egitim.py` ve `video_etiket.py`, iki test.
+`cikarim.py` ortak çıkarımı verir: `toplu_tahmin(model, resimler, karar, batch=16, ...)` ve `_modeli_hazirla`
+(`tahmin_et` ile aynı hazırlık; varsayılan davranış değişmedi).
 
 ## Dikkat
 - `yerel_model(model, klasor)`: weights/ yolunu çağıran verir (`backend.cekirdek.config.AGIRLIK_KLASORU`); utils,
@@ -43,3 +50,13 @@ subprocess, sys). `bbox`, `gpu`, `pencere`'yi `api/` ve `servisler/kalite/acikla
 ## A1 — 2026-11-06
 
 cikarim.py: saf model kararı, ad tabanlı sınıf eşleme, ön küçültme, tam/parçalı tahmin ve özgün piksel koordinatları. Mevcut parcalar/parca_birlestir uygulaması buraya taşındı; ortak.py geriye uyumlu adları dışa aktarır. Yeni modül proje importu yapmaz; Ultralytics fonksiyon içinde yüklenir.
+
+## G3 — D-RISE benzeri ısı haritası
+
+`drise.py`: saf numpy; proje içi import yok. Maskeler `maske_partileri` ile parti parti üretilir; `hesapla` hedef
+kutunun benzerliğini (`iou × hedef sınıftaki kutunun güveni`) ağırlık olarak kullanır ve `Σ ağırlık·maske`
+haritasını biriktirir (`ORTME_DEGERI=114`, gri örtme). Model çağrısı dışarıdan `tahminci` fonksiyonuyla verilir.
+Ortak çıkarım `cikarim.toplu_tahmin`/`_modeli_hazirla` ile yapılır; `tahmin_et` varsayılan davranışı değişmedi.
+Servis: `servisler/kalite/aciklama.py` → `isi_haritasi_hesapla`, `IsiMesgul`, `_isi_modeli` (lru_cache, mtime),
+`_ISI_KILIT` (aynı anda tek hesap). Uç: `GET /api/acikla_isi/<path:name>` (yalnız yönetici, `ETIKETCI_UCLARI`'nda
+yok; dosya yazmaz). Test: `testler/test_g3_drise.py`.

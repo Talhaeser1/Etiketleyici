@@ -30,6 +30,13 @@ kökteki `duman_testi.py` ve `test_pipeline.py` de buraya taşındı.
 - `test_v57_arka_plan.py` — SAHI ve model indirmenin arka planda çalışması.
 - `test_v58_web_egitim.py` — web dataset/eğitim uçları ve özgün çözünürlükte dışa aktarma.
 - `test_v510_egitim_gecmisi.py`, `test_v511_model_devam.py` — eğitim geçmişi ve aktif öğrenmede modelden devam.
+- `test_g2_neden_panel.py` — G2 "Bu kareyi neden önerdim?" paneli (7 test): bileşen katkılarının toplamı 1, komşuların
+  yalnız kullanıcı etiketli karelerden ve en fazla 6 olması, kuyruk gerekçesi, vektör/kare yokken dürüst boş durum,
+  "bakarak karar" yasağı + başlığın birebir olması, yetki (403, `ETIKETCI_UCLARI`'nda olmama) ve index yüklemesi.
+- `test_g3_drise.py` — G3 D-RISE benzeri ısı haritası (13 test): maske şekli/aralığı/ortalaması/seed, IoU×güven ve
+  sınıf, örtme, sahte dedektörle tepe kutunun içinde + tekrarlanabilirlik, düşük taban, `utils` import kuralı, uç
+  şeması + etiket değişmezliği, düşük taban yanıtı, GPU meşgul/eşzamanlı hesap 409, kutu yok 400 + yetki, arayüz
+  bağlama ve yolov8n.pt ile `n=50` CPU dumanı (model yoksa atlanır).
 
 ## Buraya ne girer, ne girmez?
 Girer: `test_*.py` adlı pytest testleri ve doğrulama betikleri. Girmez: uygulama kodu ve bakım betikleri

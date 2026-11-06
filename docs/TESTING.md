@@ -1,3 +1,19 @@
+## G2+G3 — Neden paneli ve ısı haritası (2026-11-06)
+`python -m pytest testler -q` → **408 geçti, 2 atlandı** (bu görevden sonraki tam takım).
+G2/G3 için 20 test: `testler/test_g2_neden_panel.py` (7) ve `testler/test_g3_drise.py` (13).
+
+- G2 (`frontend/sayfalar/neden-panel.js`): `#nedenAc` → `GET /api/oneri_neden/<kare>`; bileşen katkıları `<progress>`
+  çubuklarıyla, en çok benzeyen 6 etiketli kare küçük resim + iki ondalıklı kosinüs benzerliğiyle (yüzde değil); kare tıklanınca ana ekranın `load()`'u.
+  Bileşen toplamı 1, komşular yalnız kullanıcı etiketli ve en fazla 6, vektör/kare yokken dürüst boş durum, başlık birebir
+  "Modelin gözünde en çok benzeyen etiketli kareler", "bakarak karar" yasağı, etiketçi 403 ve `ETIKETCI_UCLARI`'nda olmama.
+- G3 (`frontend/sayfalar/isi-haritasi.js`): `#isiHesapla` → `GET /api/acikla_isi/<kare>?kutu=..&x1..y2&cls&norm=1&n=500`;
+  32×32 ızgara `#cvUst` üzerine yarı saydam bindirilir; "Hesap süresi: X sn · N maske" ve nedensellik uyarısı yazılır.
+  Maske/seed, IoU×güven, düşük taban, 400/409/403, etiket değişmezliği ve yolov8n.pt ile `n=50` CPU dumanı sınanır.
+- Playwright ekran görüntüleri: `docs/gece-raporu/ekran/g2-*.png` ve `docs/gece-raporu/ekran/g3-*.png`.
+
+
+Güncel doğrulama: tam takım **408 geçti, 2 atlandı, 214,42 sn**; hedefli G2/G3 testleri **20 geçti, 43,55 sn**. `python -m pytest testler -q`, dış süreç sınırı 600 sn; geçici dizin erişimi için `--basetemp` ve `cache_dir` izinli `abdul_deney_cikti` altında kullanıldı. Gerçek sonuç JSON'u bulunduğundan AL Laboratuvarı'nın sonuç dosyası yokluğu testi bilerek atlanır. Playwright gerçek CPU ölçümü: 500 maske **206,297 sn** (istek 207,417 sn), HTTP 200, 32×32 harita; N=200 gerekmedi. G2 ekranı vektör kaydı olmayan gerçek boş durumdur; dolu panel testi değildir.
+
 ## G5 — Aktif Öğrenme Laboratuvarı (2026-11-06)
 `testler/test_g5_al_lab.py` (11 test): `/al-lab` 200 ve JS/CSS servis ediliyor; etiketçi ucu listesinde değil; HTML'de `style=`
 ve `<style>` yok, JS `element.style.x =` yazmıyor; `ortak.js` ve `index.html #anaSekmeler` bağlantısı, `tasarim.js` a[href] kuralı;

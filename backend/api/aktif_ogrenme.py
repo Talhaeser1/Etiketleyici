@@ -19,6 +19,7 @@ from backend.depolama.siniflar import read_classes
 from backend.servisler.aktif_ogrenme import oncelik as P
 from backend.servisler.aktif_ogrenme.analiz import _analiz_hesapla, analiz_durumu
 from backend.servisler.aktif_ogrenme.kuyruk import kuyruk_kur, model_etiket_kokleri, oncelik_agirlik, sinif_sayim
+from backend.servisler.aktif_ogrenme.neden import neden_paneli
 from backend.servisler.aktif_ogrenme.model_etiket import (kare_seviyeleri, m_etiketlerini_yenile, model_etiketi_yaz,
                                                           model_etiketlenebilir)
 from backend.servisler.aktif_ogrenme.test_seti import basarili_turlar, test_seti_uygula
@@ -113,6 +114,18 @@ def oncelik_bilgi():
                        "agirlik": a.get(ad, 0.0), "varsayilan": t["varsayilan"]}
                       for ad in P.SIRA for t in [P.BILESENLER[ad]]]
         return jsonify(bilesenler=bilesenler, sinif_sayim=sinif_sayim(), siniflar=read_classes())
+
+
+@bp.get("/api/oneri_neden/<path:name>")
+def oneri_neden(name):
+    """'Bu kareyi neden önerdim?' paneli: ağır basan öncelik bileşenleri ve modelin öznitelik uzayında en çok benzeyen
+    6 etiketli kare (vektorler.npz, kosinüs). Yalnız yönetici (ETIKETCI_UCLARI'nda yok). Hiçbir dosya yazmaz."""
+    try:
+        k = min(6, max(1, int(request.args.get("k", 6))))
+    except ValueError:
+        return jsonify(error="k sayı olmalı."), 400
+    with st.KILIT:
+        return jsonify(neden_paneli(name, k))
 
 
 @bp.post("/api/oncelik")

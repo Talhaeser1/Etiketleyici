@@ -23,11 +23,11 @@ yanıtı kurar. Refactor Adım 6'da `app.py`'deki 106 route ve WebIsler'in 6 ucu
 | Dosya (blueprint) | Karşıladığı adresler (yöntem belirtilmeyen GET) |
 |---|---|
 | `sayfalar.py` | `/`, `/video`, `/video-etiketle`, `/takip-onizleme`, `/modeller`, `/video-araclari`, `/rapor`, `/kilavuz`, `/model`, `/sahi`, `/rehber`, `/modela`, `/health`, `/api/surum` |
-| `etiketleme.py` | `/api/info`, `/api/image/<ad>`, `/api/labels/<ad>` (GET+POST), `/api/kuyruk`, `/api/durum`, `/api/acikla/<ad>`, `/api/kirpinti/<ad>`, `/api/resim/yukle` (POST) |
+| `etiketleme.py` | `/api/info`, `/api/image/<ad>`, `/api/labels/<ad>` (GET+POST), `/api/kuyruk`, `/api/durum`, `/api/acikla/<ad>`, `/api/acikla_isi/<ad>`, `/api/kirpinti/<ad>`, `/api/resim/yukle` (POST) |
 | `davranis.py` | `/api/davranis.csv`, `/api/davranis_ozet`, `/api/emek.csv` |
 | `ekip.py` | `/api/etiketci_ekle`, `/api/etiketci_incele`, `/api/etiketci_erisim`, `/api/etiketci_birak` (POST); `/api/etiketci_incele/<ad>`, `/api/etiketci_ben`, `/api/etiketci_zip` |
 | `siniflar.py` | `/api/siniflar`; `/api/siniflar/ekle`, `/yeniden_adlandir`, `/sil`, `/renk` (POST) |
-| `aktif_ogrenme.py` | `/api/oncelik` (GET+POST), `/api/model_etiketle`, `/api/oto_kabul`, `/api/oto_kabul_geri`, `/api/test_seti`, `/api/oto_devam`, `/api/analiz_hazirla` (POST); `/api/analiz`, `/api/egri.csv` |
+| `aktif_ogrenme.py` | `/api/oncelik` (GET+POST), `/api/model_etiketle`, `/api/oto_kabul`, `/api/oto_kabul_geri`, `/api/test_seti`, `/api/oto_devam`, `/api/analiz_hazirla` (POST); `/api/analiz`, `/api/egri.csv`, `/api/oneri_neden/<ad>` |
 | `egitim.py` | `/api/egit`, `/api/iptal`, `/api/mevcut_model_oneri`, `/api/ayarlar`, `/api/egitimler/kaynak`, `/api/bolum` (POST); `/api/egitimler`, `/api/egitim/<id>`, `/api/egitim/<id>/gorsel/<dosya>`, `/api/egitim/<id>/epoch.csv`, `/api/egitim/<id>/agirlik/sil` (POST), `/api/egitim/<id>/ad` (POST), `/api/egitim/karsilastir`, `/api/sistem`, `/api/gpu_oneri` |
 | `egitim_pipeline.py` | `/api/yolo_dataset_olustur`, `/api/egitim_pipeline` (POST) ve ikisinin `/durum` (GET), `/iptal` (POST) — WebIsler |
 | `modeller.py` | `/api/modeller`, `/api/model/aktif`, `/api/desteklenen_modeller`, `/api/model_indir/durum`; `/api/model/aktif`, `/api/modeller/ekle`, `/api/modeller/sil`, `/api/dis_model`, `/api/model_indir` (POST) |
@@ -84,3 +84,15 @@ URL ve etiketçi izin listesi değişmedi; yenileme işi yönetici yetkisi ister
 ## G5 — AL Laboratuvarı sayfası
 `sayfalar.py` → `GET /al-lab` (`al_lab_sayfasi`): `frontend/sayfalar/al-lab.html`'i `send_from_directory` ile döndürür.
 Yalnız yönetici (ETIKETCI_UCLARI'nda yok). Sayfa yalnız okur: `deney.durum` ve `deney.sonuc` uçlarını çağırır, hiçbir şey yazmaz.
+
+## G2/G3 — Açıklama (XAI) uçları
+
+`aktif_ogrenme.py` → `GET /api/oneri_neden/<path:name>?k=6` (`oneri_neden`): "Bu kareyi neden önerdim?" paneli.
+`servisler/aktif_ogrenme/neden.py` tahmin dizinindeki `ozet.json` ve `vektorler.npz`'yi salt okur; hiçbir dosya yazmaz.
+Yalnız yönetici (`ETIKETCI_UCLARI`'nda yok).
+
+`etiketleme.py` → `GET /api/acikla_isi/<path:name>` (`acikla_isi`): D-RISE benzeri ısı haritası. Kutu ya `kutu=<sıra>`
+(karenin kayıtlı kutuları) ya da `x1,y1,x2,y2` + `cls` (+ `norm=1`) ile verilir; `n` maske sayısıdır (10-2000,
+varsayılan 500). Ekran kartını kullanan bir iş sürerken 409, aynı anda başka bir harita hesaplanıyorsa 409,
+model/kutu yoksa 400 döner. Yalnız yönetici (`ETIKETCI_UCLARI`'nda yok); dosya yazmaz. Hesap
+`servisler/kalite/aciklama.py:isi_haritasi_hesapla`.

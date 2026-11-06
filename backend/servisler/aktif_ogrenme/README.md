@@ -28,6 +28,9 @@ taşındı; Adım 4'te `app.py`'den `kuyruk.py`, `test_seti.py`, `model_etiket.p
   kontrol ETMEZ: çağıran bir kez kontrol eder (`model_etiketlenebilir()` ya da `tahmin_aktif_modele_ait()`).
 - `analiz.py` — Kılavuz analizi: `analiz_durumu`, `analiz_kontrol` (işçi bitince), `_analiz_hesapla` (önbellekli).
 - `emek.py` — `davranis_kaydet` (kayıt yazılamasa da etiket kaydı başarılı), `emek_kayitlari`, `emek_ozeti`.
+- `neden.py` — "Bu kareyi neden önerdim?" paneli (G2): `neden_paneli(ad, k=6)` ve `benzer_kareler`. Tahmin
+  dizinindeki `ozet.json` (`ham_olculer`) ile `vektorler.npz` (SPPF-GAP, kosinüs) okunur; `oncelik.hesapla`
+  katkıları toplam 1 olacak şekilde paylaştırılır; `kuyruk_secim.neden` varsa seçim yönteminin gerekçesi eklenir.
 - `__init__.py` — paket işareti.
 
 ## Buraya ne girer, ne girmez?
@@ -40,6 +43,8 @@ etiket dosyası okuma/yazma yolu (`depolama/`), HTTP (`api/`).
 `egitim_pipeline.py` (K, P) ve testler. Yeni beş dosya →
 `depolama/`, `servisler/ayarlar`, `cekirdek`; `model_etiket` → `kuyruk`, `test_seti` → `kuyruk` + `model_etiket`.
 Kullananları: `api/`, `servisler/egitim/tur.py`, `veri/veri_seti.py`, `etiketleme.py`, `kalite/aciklama.py`.
+`neden.py` → `cekirdek.durum`, `depolama.etiketler`, `oncelik` ve `kuyruk`; kullananı `api/aktif_ogrenme.py`
+(`oneri_neden` ucu).
 
 ## Dikkat
 - `oncelik` ve `kalibrasyon` ayrı süreçteki eğitim işçisinde de çalışır: `backend.cekirdek.durum`'u import etmemeli.
@@ -65,3 +70,12 @@ Kayıt yoksa eski `son_basarili.agirlik` okunur; kaynak doğrulanamıyorsa eski/
 `oncelik.py`: ortak ikili entropi, DCUS toplamı ve ağırlığı sıfır zorluk_entropi bileşeni.
 `kuyruk.py`: eski seçim dallarını korur; yeni seçimde etiketli/test/tampon dışlanır, vektör eksikse neden_yok yazar.
 Deney servisinin modül düzeyi importları Flask/durum yüklememeli; ayrı işçi de kullanır.
+
+## G2 — "Bu kareyi neden önerdim?" paneli
+
+`neden.py` salt okurdur: tahmin dizinindeki `ozet.json` (`ham_olculer`) ve `vektorler.npz` (SPPF-GAP, kosinüs)
+dosyalarını okur; hiçbir dosya yazmaz, etiketlere dokunmaz. `oncelik.hesapla` katkılarını toplam 1 olacak şekilde
+paylaştırır, veri olmayan bileşenleri ayrı listeler; `kuyruk_secim.neden` varsa seçim yönteminin gerekçesini ekler.
+Vektör kaydı yoksa "Bu tur için vektör kaydı yok; bir sonraki tahmin turunda oluşur." döner. Benzerlik listesi modelin
+karar gerekçesi değildir (metinler bunu söyler). Uç: `GET /api/oneri_neden/<path:name>?k=6`, yalnız yönetici
+(`ETIKETCI_UCLARI`'nda yok). Test: `testler/test_g2_neden_panel.py`.

@@ -44,3 +44,7 @@ A1 model tahmin düzeltmesi ve ölçüm tablosu gece-raporu/02-model-tahmin-hata
 ## C4 — 2026-11-06
 
 [Seçim yöntemleri ve gerçek deney raporu](gece-raporu/07-secim-yontemleri-ve-deney.md): yapılanlar, dosyalar, test ve duman ölçümleri.
+
+## G2/G3 — 2026-11-06
+
+[Panel ve ısı haritası raporu](gece-raporu/08-neden-paneli-ve-isi-haritasi.md): uygulama, testler, gerçek ekran ölçümü ve G6 sınırı.

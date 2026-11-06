@@ -1,3 +1,47 @@
+## G2 — "Bu kareyi neden önerdim?" paneli (2026-11-06)
+
+Etiketleme ekranında önerilen (kuyruktaki) kare için yöneticiye iki örnek temelli açıklama sunar:
+
+- **Ağır basan öncelik bileşenleri:** öncelik puanının bileşenlere dağılımı; katkı payları toplamı 1 olacak şekilde
+  büyükten küçüğe çubuklarla gösterilir. Bu turda ölçülmeyen bileşenler ayrı satırda yazılır. Kare tipik/kapsama/ppal
+  gibi bir toplu seçim yöntemiyle seçildiyse yöntemin kendi gerekçe metni de panelin başında görünür.
+- **Modelin gözünde en çok benzeyen etiketli kareler:** başlık birebir budur. Yalnızca kullanıcı etiketli (test
+  olmayan) kareler arasından, SPPF katmanı vektörlerinin kosinüs benzerliğiyle en fazla 6 kare; küçük resim ve
+  iki ondalıklı kosinüs benzerliğiyle (yüzde değil) listelenir, tıklanınca kare açılır. Liste modelin karar gerekçesi değildir; panel bunu
+  açıkça söyler (benzerlik ≠ nedensellik).
+- **Uç:** `GET /api/oneri_neden/<path:name>?k=6` (yalnız yönetici, `ETIKETCI_UCLARI`'nda yok). Yanıt:
+  `bilesenler[{ad,baslik,katki,deger,kaynak}]`, `olculmeyen[]`, `secim{yontem,metin}|null`, `baslik`,
+  `benzerler[{ad,benzerlik}]`, `vektor{katman,model_sha256,not}|null`, `bos`.
+- **Veri ve sınır:** yalnız `<tahmin>/ozet.json` ile `vektorler.npz` okunur; sunucuda model çalışmaz ve hiçbir dosya
+  yazılmaz. Vektör kaydı yoksa ya da kare kayıtta değilse panel boş durum metni gösterir.
+
+Kod: `backend/servisler/aktif_ogrenme/neden.py`, `backend/api/aktif_ogrenme.py`,
+`frontend/sayfalar/neden-panel.js` ve `frontend/tasarim.css`; `index.html` yalnız `#nedenAc` düğmesini ve script yüklemesini taşır.
+
+## G3 — D-RISE benzeri ısı haritası (2026-11-06)
+
+Seçili kutu için "model bu kutuda nereye duyarlı?" sorusunu yanıtlayan 32×32 ısı haritası:
+
+- **Model kareyi bugünkü gibi görür:** tam kare modelde imgsz'ye küçültülmüş bütün kare, parçalı modelde kutuyu en çok
+  içeren parça çalıştırılır. Maskeler yalnız kutunun çevresine uygulanır (uzun kenarın 3 katı, en az 64 model pikseli);
+  sahnenin geri kalanı olduğu gibi kalır.
+- **Ağırlık:** `IoU × hedef sınıf güveni`. YOLOv8/11'de ayrı nesnelik puanı olmadığı için makaledeki tam formül
+  kullanılamaz; bu yüzden ekranda "D-RISE benzeri" denir. N maske (10-2000, varsayılan 500) tohumlu üretilir ve toplu
+  çıkarımla çalıştırılır.
+- **Uç:** `GET /api/acikla_isi/<path:name>`; kutu `kutu=<sıra>` ya da `x1..y2 + cls` (`norm=1` ile 0-1) verilir.
+  Yanıt: `izgara` (32×32, 0-1), `sure_ms`, `n_maske`, `izgara_hucre`, `p`, `seed`, `mod`, `taban_benzerlik`, `yontem`,
+  `kirpinti`, `kutu`, `boyut`, `sinif`, `cihaz`, `not_`.
+- **Sınırlar:** yalnız yönetici; GPU meşgulse ya da başka bir harita hesaplanıyorsa 409. Taban benzerlik 0,1'in
+  altındaysa harita üretilmez ve nedeni yazılır ("Model bu kutuyu maskesiz karede de bulamıyor"). Dosya yazılmaz.
+- **Arayüz:** "Isı haritasını hesapla" düğmesi (`#isiHesapla`) seçili kutu için haritayı kırpıntı üzerine bindirir,
+  saydamlık kaydırıcısı ve süre/maske bilgisi gösterir. Şu an arayüzde yalnız N=500 vardır; 2000'lik "ayrıntılı"
+  seçenek eklenmedi.
+
+Kod: `backend/utils/drise.py` (proje içi import yok), `backend/servisler/kalite/aciklama.py`
+(`isi_haritasi_hesapla`, `IsiMesgul`, `_isi_modeli`, `_ISI_KILIT`), `backend/utils/cikarim.py`
+(`toplu_tahmin` + `_modeli_hazirla`, geriye uyumlu), `backend/api/etiketleme.py`,
+`frontend/sayfalar/isi-haritasi.js` ve `frontend/tasarim.css`.
+
 ## G5 — Aktif Öğrenme Laboratuvarı (2026-11-06)
 `/al-lab` (menü: "AL Laboratuvarı"). Meslek yüksekokulu düzeyinde, sade Türkçe eğitim sayfası:
 - **5 dakikada aktif öğrenme:** belirsizlik, çeşitlilik/tipiklik, soğuk başlangıç, neden ölçüyoruz; döngü şeması ve sözlük.

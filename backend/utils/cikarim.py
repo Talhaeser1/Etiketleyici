@@ -84,7 +84,7 @@ def on_isle(img, genislik):
     return img, (w / img.shape[1], h / img.shape[0])
 
 
-def tahmin_et(model, img, karar, siniflar_esle=None, **ayar):
+def _modeli_hazirla(model, ayar):
     if isinstance(model, (str, bytes)):
         from ultralytics import YOLO
         model = YOLO(model)
@@ -98,6 +98,41 @@ def tahmin_et(model, img, karar, siniflar_esle=None, **ayar):
         if str(cihaz).isdigit():
             cihaz = f"cuda:{cihaz}"
         model.to(cihaz)
+    return model
+
+
+def toplu_tahmin(model, resimler, karar, batch=16, **ayar):
+    """Hazır (ön işlenmiş) resim listesini toplu çalıştırır; resim başına (kutular (k,4), skorlar, siniflar) numpy.
+    Model sınıf numaraları döner (eşleme çağıranda). Ölçek/ön küçültme yapılmaz: çağıran resimleri zaten
+    modelin göreceği boyutta verir (D-RISE kırpıntıları gibi). Bellek yetmezse parti yarıya iner."""
+    model = _modeli_hazirla(model, ayar)
+    cikti, k = [], 0
+    while k < len(resimler):
+        try:
+            sonuc = model.predict(list(resimler[k:k + batch]), imgsz=karar["imgsz"], conf=karar["conf"],
+                                  iou=karar["iou"], max_det=ayar.get("max_det", 100), verbose=False,
+                                  **({"device": ayar["device"]} if ayar.get("device") is not None else {}))
+        except Exception as e:  # noqa: BLE001
+            if "out of memory" in str(e).lower() and batch > 1:
+                import torch
+
+                batch = max(1, batch // 2)
+                torch.cuda.empty_cache()
+                continue
+            raise
+        for r in sonuc:
+            if r.boxes is None or len(r.boxes) == 0:
+                cikti.append((np.zeros((0, 4)), np.zeros(0), np.zeros(0, dtype=np.int64)))
+            else:
+                cikti.append((r.boxes.xyxy.cpu().numpy().astype(np.float64),
+                              r.boxes.conf.cpu().numpy().astype(np.float64),
+                              r.boxes.cls.cpu().numpy().astype(np.int64)))
+        k += batch
+    return cikti
+
+
+def tahmin_et(model, img, karar, siniflar_esle=None, **ayar):
+    model = _modeli_hazirla(model, ayar)
     img, (sx, sy) = on_isle(img, karar["on_genislik"])
     if karar["tam_kare"]:
         sonuc = model.predict(img, imgsz=karar["imgsz"], conf=karar["conf"], iou=karar["iou"],

@@ -1,3 +1,7 @@
+## G3 — GPU işlerinin eşzamanlılığı (2026-11-06)
+
+Isı haritası isteği başlarken çalışan GPU işleri varsa 409 döner; aynı anda ikinci harita da kilitle reddedilir. Ancak harita başladıktan sonra başka bir eğitim/analiz işinin başlamasını engelleyen uygulama genelinde ortak GPU rezervasyonu yoktur. Ölçüm sırasında diğer işler başlatılmadı. Ortak kaynak rezervasyonu gelecekte ayrıca ele alınmalı.
+
 ## Kare Çıkarma demoları (B, 2026-11-06)
 - Çeşitli seç demosu DINOv2/CLIP yerine aktif YOLO'nun SPPF vektörünü (model yoksa renk histogramını) kullanır;
   k-means ve akıllı seç uzaklıkları ekrandaki 2B PCA noktalarında hesaplanır. Uygulamanın gerçek seçimi tam

@@ -26,4 +26,9 @@ puanları (`servisler/aktif_ogrenme/`), model başarısı analizleri (`servisler
   URL haritasında yok. Dosyalar o geliştirmeden kalmış olabilir (belirsiz).
 
 ## İleride yapılabilecekler
-- İki dosya da kullanılmıyor; tutulup tutulmayacağına kullanıcı karar vermeli.
+- TracIn etki tahmini ayrı ikinci fazdır.
+
+## G3 — Kutu duyarlılık haritası
+`aciklama.isi_haritasi_hesapla`, aktif modeli ve ortak toplu çıkarımı kullanır. Modelin gördüğü sahnede yalnız
+kutu çevresini maskeler; düşük taban benzerliğinde harita üretmez. `utils/drise.py` saf hesabı yapar.
+Aynı anda bir harita çalışır; `IsiMesgul` API katmanında 409 olur. Etiket veya görüntü yazılmaz.

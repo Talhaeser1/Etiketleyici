@@ -1,7 +1,9 @@
 """Açıklama (XAI) ekranının yardımcıları: kutu boyutu dizini ve bir karenin kutuları.
 Refactor Adım 4'te app.py'den taşındı. /api/acikla ve /api/kirpinti route'larının içindeki hesaplama
 Adım 6'da buraya çekilecek."""
+import threading
 import time
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -183,3 +185,139 @@ def kirpinti_jpeg(yol, x1, y1, x2, y2):
     kesit = cv2.resize(kesit, None, fx=olcek, fy=olcek, interpolation=cv2.INTER_AREA if olcek < 1 else cv2.INTER_LINEAR)
     ok, jpg = cv2.imencode(".jpg", kesit, [cv2.IMWRITE_JPEG_QUALITY, 85])
     return jpg.tobytes()
+
+
+# ------------------------------------------------------------------ D-RISE benzeri ısı haritası (G3)
+ISI_NOT = "Isı haritası modelin bu kutu için nereye duyarlı olduğunu gösterir; nedensellik kanıtı değildir."
+ISI_TABAN_ESIK = 0.1          # maskesiz kırpıntıda hedefin benzerliği bunun altındaysa harita üretilmez
+ISI_KIRPINTI_KAT = 3          # maskelenen bölge = kutunun uzun kenarının 3 katı (modelin gördüğü ölçekte)
+ISI_KIRPINTI_EN_AZ = 64       # model pikseli; çok küçük kutuda maske hücreleri nesneden küçük kalmasın
+_ISI_KILIT = threading.Lock()  # aynı anda tek ısı haritası: ekran kartı belleği paylaşılıyor
+
+
+class IsiMesgul(RuntimeError):
+    """Başka bir ısı haritası hesaplanıyor (uç 409 döner)."""
+
+
+@lru_cache(maxsize=1)
+def _isi_modeli(yol, _mtime):
+    """Aktif modelin YOLO nesnesi; dosya değişince (mtime) yeniden yüklenir. Her istekte yüklemek ~1 sn sürerdi."""
+    from ultralytics import YOLO
+
+    return YOLO(yol)
+
+
+def _isi_kutusu(name, kutu, kutu_no, cls, norm):
+    """Açıklanacak kutu (özgün piksel) ve sınıfı. İstemci koordinat gönderdiyse o (kaydedilmemiş düzenleme de
+    açıklanabilsin), yoksa kutu_no karenin kayıtlı etiketlerinden (etiket yoksa model önerilerinden) seçilir."""
+    W0, H0 = O.goruntu_boyutu(find_image(name))
+    if kutu is not None:
+        if norm:
+            kutu = [kutu[0] * W0, kutu[1] * H0, kutu[2] * W0, kutu[3] * H0]
+        return [float(v) for v in kutu], int(cls), (W0, H0)
+    kutular, _ = _kare_kutulari(name, float(ayarlar_oku()["conf_on_etiket"]))
+    if kutu_no is None or not 0 <= kutu_no < len(kutular):
+        raise ValueError(f"Bu karede {kutu_no} numaralı kutu yok ({len(kutular)} kutu var).")
+    k = kutular[kutu_no]
+    return [float(v) for v in k[:4]], int(k[4]), (W0, H0)
+
+
+def _isi_sahnesi(on, kutu, karar):
+    """Modelin bu kutu için gördüğü sahne: tam karede ön işlenmiş karenin imgsz'ye küçültülmüşü, parçalı modelde
+    kutuyu en çok içeren parça (özgün çözünürlük). Döner: (sahne, ölçek, (ox, oy) sahnenin karedeki başlangıcı)."""
+    import cv2
+
+    from backend.utils.cikarim import parcalar
+
+    H, W = on.shape[:2]
+    if karar["tam_kare"]:
+        olcek = min(1.0, karar["imgsz"] / max(H, W))   # Ultralytics de aynı boyuta indirir; önden yapılır, 500 kez değil
+        sahne = on if olcek == 1 else cv2.resize(on, (round(W * olcek), round(H * olcek)), interpolation=cv2.INTER_AREA)
+        return np.ascontiguousarray(sahne), olcek, (0, 0)
+    x1, y1, x2, y2 = kutu
+    en = max(parcalar(W, H, karar["imgsz"], .2),
+             key=lambda t: max(0, min(x2, t[0] + t[2]) - max(x1, t[0])) * max(0, min(y2, t[1] + t[3]) - max(y1, t[1])))
+    tx, ty, tw, th = en
+    return np.ascontiguousarray(on[ty:ty + th, tx:tx + tw]), 1.0, (tx, ty)
+
+
+def isi_haritasi_hesapla(name, kutu=None, cls=0, norm=False, n_maske=500, seed=0, kutu_no=None, izgara=8, p=0.5):
+    """/api/acikla_isi hesabı: seçili kutu için D-RISE benzeri ısı haritası (backend/utils/drise.py).
+
+    Model: aktif model (servisler/model/aktif.py), ortak çıkarım ayarıyla (utils/cikarim.py: ön küçültme, tam kare
+    ya da parçalı). Model kareyi bugün nasıl görüyorsa öyle çalıştırılır (tam karede imgsz'ye küçültülmüş bütün kare,
+    parçalıda kutuyu içeren parça); maskeler yalnız kutunun çevresindeki bölgeye (kutunun 3 katı, en az 64 model
+    pikseli) uygulanır, sahnenin geri kalanı olduğu gibi kalır. N maske toplu çıkarımla çalıştırılır. Dosya yazmaz.
+    Döner: izgara (32×32, 0-1) ya da None, kırpıntı ve kutu (özgün piksel), süre ve ayarlar.
+    ValueError: model/kutu yok; IsiMesgul: başka harita hesaplanıyor."""
+    from backend.servisler.model import aktif
+    from backend.utils import drise
+    from backend.utils.cikarim import cikarim_ayari, on_isle, sinif_eslemesi, toplu_tahmin
+
+    m = aktif.agirlik()
+    if not m or not Path(m["yol"]).is_file():
+        raise ValueError("Seçili model yok. Model sekmesinden bir model seç.")
+    siniflar = read_classes()
+    adlar = m.get("sinif_adlari")
+    kutu, cls, (W0, H0) = _isi_kutusu(name, kutu, kutu_no, cls, norm)
+    # Sınıf adları bilinmeyen modelde numaralar proje sınıflarıyla aynı sayılır
+    model_siniflari = ({mc for mc, pc in sinif_eslemesi(adlar, siniflar).items() if pc == cls}
+                       if adlar is not None else {cls})
+    ad_ = siniflar[cls] if 0 <= cls < len(siniflar) else f"sınıf {cls}"
+    if not model_siniflari:
+        raise ValueError(f"Seçili model ({m['ad']}) '{ad_}' sınıfını bilmiyor; harita hesaplanamaz.")
+    cihaz = str(ayarlar_oku().get("cihaz") or "").strip()
+    if not _ISI_KILIT.acquire(blocking=False):
+        raise IsiMesgul("Başka bir ısı haritası hesaplanıyor. Bitince tekrar dene.")
+    try:
+        img = O.goruntu_oku(find_image(name))
+        if img is None:
+            raise ValueError("Görüntü okunamadı.")
+        karar = cikarim_ayari(m, {"conf": 0.01})
+        on, (sx, sy) = on_isle(img, karar["on_genislik"])
+        k_on = [kutu[0] / sx, kutu[1] / sy, kutu[2] / sx, kutu[3] / sy]
+        sahne, olcek, (ox, oy) = _isi_sahnesi(on, k_on, karar)
+        sh, sw = sahne.shape[:2]
+        # sahne (model pikseli) koordinatlarında kutu ve çevresindeki maskelenecek bölge
+        x1, y1, x2, y2 = ((k_on[0] - ox) * olcek, (k_on[1] - oy) * olcek, (k_on[2] - ox) * olcek, (k_on[3] - oy) * olcek)
+        kenar = max(ISI_KIRPINTI_KAT * max(x2 - x1, y2 - y1), ISI_KIRPINTI_EN_AZ)
+        kw, kh = int(min(sw, round(kenar))), int(min(sh, round(kenar)))
+        kx = int(min(max(0, round((x1 + x2) / 2 - kw / 2)), sw - kw))
+        ky = int(min(max(0, round((y1 + y2) / 2 - kh / 2)), sh - kh))
+        kirp = np.ascontiguousarray(sahne[ky:ky + kh, kx:kx + kw])
+        hedef = [x1 - kx, y1 - ky, x2 - kx, y2 - ky]
+        model = _isi_modeli(str(m["yol"]), Path(m["yol"]).stat().st_mtime_ns)
+        k2 = dict(karar)   # aynı imgsz: letterbox modelin bugünkü tahminiyle aynı
+        ek = {"device": cihaz} if cihaz else {}
+
+        def tahminci(parcalar_):
+            """Maskeli bölgeyi sahneye geri yapıştırır, sahneyi çalıştırır; kutuları bölge koordinatına taşır."""
+            sahneler = []
+            for prc in parcalar_:
+                s_ = sahne.copy()
+                s_[ky:ky + kh, kx:kx + kw] = prc
+                sahneler.append(s_)
+            return [(b - [kx, ky, kx, ky], g, c) for b, g, c in toplu_tahmin(model, sahneler, k2, batch=16, **ek)]
+        t0 = time.perf_counter()
+        sonuc = drise.hesapla(tahminci, kirp, hedef, model_siniflari,
+                              n=n_maske, izgara=izgara, p=p, seed=seed, taban_esik=ISI_TABAN_ESIK)
+        sure_ms = round((time.perf_counter() - t0) * 1000)
+        cihaz_adi = str(getattr(getattr(model, "device", None), "type", "") or "") or cihaz
+    finally:
+        _ISI_KILIT.release()
+    taban = round(float(sonuc["taban"]), 4)
+    harita_var = taban >= ISI_TABAN_ESIK and sonuc["harita"] is not None
+    gx = lambda v: round((v / olcek + ox) * sx)   # noqa: E731  sahne -> özgün piksel
+    gy = lambda v: round((v / olcek + oy) * sy)   # noqa: E731
+    sahne_adi = "tam kare" if karar["tam_kare"] else "kutuyu içeren parça"
+    return {
+        "izgara": np.round(drise.izgaraya_indir(sonuc["harita"]), 3).tolist() if harita_var else None,
+        "mesaj": None if harita_var else "Model bu kutuyu maskesiz karede de bulamıyor; harita anlamlı değil.",
+        "kirpinti": [gx(kx), gy(ky), gx(kx + kw), gy(ky + kh)],
+        "kutu": [round(v, 1) for v in kutu], "boyut": [W0, H0], "sinif": ad_,
+        "sure_ms": sure_ms, "n_maske": int(n_maske) if harita_var else 0, "istenen_maske": int(n_maske),
+        "izgara_hucre": izgara, "p": p, "seed": seed, "ortme": drise.ORTME_DEGERI,
+        "mod": (f"model {sahne_adi} {sw}×{sh} piksel gördü; yalnız kutu çevresindeki {kw}×{kh} bölge maskelendi"),
+        "taban_benzerlik": taban, "yontem": drise.YONTEM, "model": m["ad"], "cihaz": cihaz_adi or None,
+        "not_": ISI_NOT,
+    }

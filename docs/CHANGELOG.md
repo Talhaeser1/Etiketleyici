@@ -1,3 +1,18 @@
+## 2026-11-06 — G2+G3: Bu kareyi neden önerdim? paneli ve D-RISE benzeri ısı haritası
+- Yeni **"Bu kareyi neden önerdim?"** paneli: önerilen kare için öncelik bileşenlerinin katkı payları (toplam 1,
+  büyükten küçüğe) ve modelin SPPF vektör uzayında en çok benzeyen 6 kullanıcı etiketli kare; benzerlik listesinin
+  karar gerekçesi olmadığı panelde yazılır.
+- Yeni uç `GET /api/oneri_neden/<path:name>?k=6` (yalnız yönetici, `ETIKETCI_UCLARI`'nda yok); `<tahmin>/ozet.json` +
+  `vektorler.npz` okunur, sunucuda model çalışmaz ve dosya yazılmaz.
+- Yeni **D-RISE benzeri ısı haritası**: seçili kutu için 32×32 ızgara; yalnız kutu çevresi (3 kat, en az 64 model
+  pikseli) maskelenir, ağırlık `IoU × hedef sınıf güveni` (YOLOv8/11'de ayrı nesnelik puanı yok).
+- Yeni uç `GET /api/acikla_isi/<path:name>` (`kutu=<sıra>` ya da `x1..y2` + `cls`, `norm=1`, `n=10..2000` varsayılan 500,
+  `seed`); GPU meşgulse ya da başka harita hesaplanıyorsa 409, taban benzerlik < 0,1 ise harita verilmez ve nedeni yazılır.
+- Yeni dosyalar: `backend/utils/drise.py` (proje içi import yok), `backend/servisler/aktif_ogrenme/neden.py`,
+  `frontend/sayfalar/{neden-panel,isi-haritasi}.js` ve `frontend/tasarim.css`; `backend/utils/cikarim.py` geriye uyumlu `toplu_tahmin` +
+  `_modeli_hazirla` kazandı; 20 yeni test (`testler/test_g2_neden_panel.py`, `testler/test_g3_drise.py`). Tam takım:
+  408 geçti, 2 atlandı.
+
 ## 2026-11-06 — B+A3: Kare Çıkarma düğmeleri ortak geri bildirimde
 - Kare Çıkarma sayfasındaki dört `data-geri-bildirim` öğesi (demo düğmeleri, "Video sekmesinde yeni video aç",
   "Veri klasörünü seç", "Bütün kutuları geri getir") `dugmeIsle` ile bağlandı; basınca görünür geri bildirim var.

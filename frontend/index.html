@@ -455,6 +455,7 @@
       <h2>Bu görüntüdeki kutular</h2>
       <div id="boxes"></div>
       <div id="esikBilgi" class="kucuk"></div>
+      <div class="btns yalniz-yonetici"><button class="btn" id="nedenAc" type="button" hidden>Bu kareyi neden önerdim?</button><button class="btn" id="isiHesapla" type="button" title="Seçili kutu için D-RISE benzeri ısı haritası (500 maske)">Isı haritasını hesapla</button></div>
     </section>
   </div>
   <div class="panel" id="panel-video">
@@ -4377,5 +4378,7 @@ init().catch(e => toast('Başlatılamadı: ' + e.message, 6000));
 <script src="/static/kare-secim.js" defer></script>
 <link rel="stylesheet" href="/static/sayfalar/kare-cikarma.css">
 <script src="/static/sayfalar/kare-cikarma.js" defer></script>
+<script src="/static/sayfalar/neden-panel.js" defer></script>
+<script src="/static/sayfalar/isi-haritasi.js" defer></script>
 </body>
 </html>

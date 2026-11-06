@@ -1,3 +1,21 @@
+## G2/G3 — Neden paneli ve ısı haritası (2026-11-06)
+
+- **G2 — "Bu kareyi neden önerdim?" paneli:** `api/aktif_ogrenme.py` (`GET /api/oneri_neden/<path:name>`, `k` 1-6,
+  varsayılan 6, yönetici) → `servisler/aktif_ogrenme/neden.py` → `servisler/aktif_ogrenme/{oncelik,kuyruk}.py`,
+  `depolama/etiketler.py`. `neden_paneli` yalnız `st.DURUM["tahmin"]` ve `st.DURUM["kuyruk_secim"]` okur;
+  `<tahmin>/ozet.json` ile `vektorler.npz` (`lru_cache`, mtime anahtarlı) üzerinden bileşen paylarını (toplam 1) ve
+  kosinüs benzerliğiyle en fazla 6 etiketli kareyi üretir. Sunucuda model çalışmaz, dosya yazılmaz. Ön yüz:
+  `frontend/sayfalar/neden-panel.js` ve `frontend/tasarim.css`; `index.html` yalnız `#nedenAc` düğmesini ve `<script defer>` satırını taşır.
+- **G3 — D-RISE benzeri ısı haritası:** `api/etiketleme.py` (`GET /api/acikla_isi/<path:name>`) →
+  `servisler/kalite/aciklama.py:isi_haritasi_hesapla` → `utils/drise.py` + `utils/cikarim.py`
+  (`toplu_tahmin`, `_modeli_hazirla`; geriye uyumlu) + `servisler/model/aktif.py`. `utils/drise.py` proje içi modül
+  import etmez; maske üretimi, örtme, IoU, benzerlik ve birikim saf numpy'dir, model `tahminci` fonksiyonuyla dışarıdan
+  verilir. Tek eşzamanlı harita `_ISI_KILIT` ve `IsiMesgul` ile sınırlanır (409); model `_isi_modeli` ile mtime
+  anahtarlı önbellekte tutulur. Diske yazılmaz. Ön yüz: `frontend/sayfalar/isi-haritasi.js` ve `frontend/tasarim.css`; `index.html`
+  `#isiHesapla` düğmesini ve script yüklemesini taşır.
+- Katman kuralı korunur: api → servisler → depolama → utils. İşçiler değişmedi. İki uç da yönetici ucudur,
+  `ETIKETCI_UCLARI`'nda yer almaz.
+
 ## B — Kare Çıkarma demo katmanı (2026-11-06)
 `backend/api/kare_demo.py` (blueprint `kare_demo`, url_prefix yok, yalnız GET, yönetici) →
 `backend/servisler/video/kare_demo.py`. Servis seçim işçisinin fonksiyonlarını yeniden kullanır

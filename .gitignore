@@ -10,3 +10,4 @@ runs/
 .opencode/
 .test-*/
 .claude/worktrees/
+.claude/settings.local.json

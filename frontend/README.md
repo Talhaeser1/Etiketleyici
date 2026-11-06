@@ -94,3 +94,8 @@ bağlantıdır) ve `index.html #anaSekmeler`'de `<a class="sekme yalniz-yonetici
 Tuzak: index.html `#anaSekmeler .sekme` öğelerinin hepsine `onclick = sayfaSec(...)` bağlar; `tasarim.js` `a.sekme[href]`
 öğelerinden bu işleyiciyi kaldırır, yoksa bağlantı önce Etiketleme'ye geçip geçmişi bozar. Sol menü simgesi `temalar.css`
 (`[data-sekme="al-lab"]`).
+
+## G2/G3 — Etiketleme açıklamaları
+`sayfalar/neden-panel.js` öncelik katkısı, ham değer, kaynak ve iki ondalıklı kosinüs benzerliği gösterir.
+`sayfalar/isi-haritasi.js` seçili kutu için 500 maskeli D-RISE benzeri kaplamayı açıp kapatır.
+Her iki panelin stilleri `tasarim.css` içindedir; yönetici uçları etiketçi erişimine kapalıdır.

@@ -39,3 +39,15 @@
 - `/api/deney/son` (ya da `durum`'da `id` yokken `deneyler/al_100_100` altındaki en yeni tamamlanmış klasör): sunucu yeniden
   başlasa da AL Laboratuvarı son deneyi bulsun. `backend/api/deney.py` G4'ün dosyası olduğu için G5'te dokunulmadı.
 - AL Laboratuvarı'na açıklama araçları kartı (benzerlik ≠ etki, D-RISE maske animasyonu) G2/G3 birleşince eklenebilir.
+
+## G2/G3 sonrası (2026-11-06)
+
+- G2 ("Bu kareyi neden önerdim?" paneli) ve G3 (D-RISE benzeri ısı haritası) tamamlandı; kod ve testler
+  `backend/servisler/aktif_ogrenme/neden.py`, `backend/utils/drise.py`, `backend/servisler/kalite/aciklama.py`,
+  `testler/test_g2_neden_panel.py`, `testler/test_g3_drise.py` içinde.
+- **G6 TracIn etki tahmini hâlâ açık:** 2. faz, isteğe bağlı; "benzer kare" ile "etkili kare" ayrımı panelde
+  gösterilecek (bkz. `docs/literatur/99-karar.md` bölüm 3.6 ve G6).
+- Isı haritası N=2000 "ayrıntılı" seçeneği arayüze eklenmedi; uç 10-2000 aralığını kabul ediyor, ekranda yalnız
+  N=500 var. Daha ayrıntılı harita istenirse önce süre/maske maliyeti ölçülmeli.
+- AL Laboratuvarı'na "açıklama araçları" kartı (benzerlik ≠ etki, D-RISE maske animasyonu) artık G2/G3 koduna
+  bağlanabilir; G6 gelmeden "etki" bölümü boş kalmalı.

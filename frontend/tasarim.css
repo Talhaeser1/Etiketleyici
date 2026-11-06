@@ -376,3 +376,44 @@ body.arac h2 { font-family: var(--baslik); }
 @media (prefers-reduced-motion: reduce) {
   .dugme-simge { animation: none; border-right-color: currentColor; opacity: .55; }
 }
+
+
+/* "Bu kareyi neden önerdim?" paneli (G2). Yalnız tasarim.css belirteçleri; satır içi stil yok. */
+.neden-panel { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-kucuk); background: var(--panel-2); }
+.neden-panel .np-bas { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.neden-panel h2 { margin: 0; }
+.neden-panel h3 { font-size: 12.5px; font-weight: 650; color: var(--muted); margin: 12px 0 6px; }
+.neden-panel .np-kapat { padding: 2px 8px; font-size: 12px; }
+.neden-panel .np-secim { margin: 8px 0 0; font-size: 12.5px; }
+.neden-panel .bos-durum { padding: 10px 12px; font-size: 12.5px; }
+.neden-panel .kucuk { margin: 6px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+
+/* Yatay çubuklar: bileşen adı | çubuk | katkı yüzdesi */
+.np-cubuklar { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.np-cubuklar li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 3.2em; align-items: center; gap: 6px; font-size: 12.5px; }
+.np-cubuklar .np-ad { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.np-cubuklar .np-deger { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.np-cubuklar progress { width: 100%; height: 8px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 4px; background: var(--line); overflow: hidden; }
+.np-cubuklar progress::-webkit-progress-bar { background: var(--line); border-radius: 4px; }
+.np-cubuklar progress::-webkit-progress-value { background: var(--accent); border-radius: 4px; }
+.np-cubuklar progress::-moz-progress-bar { background: var(--accent); border-radius: 4px; }
+
+/* Benzer kareler: 3 sütun küçük resim + benzerlik sayısı; tıklanınca kare açılır */
+.np-kareler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.np-kare { display: grid; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--r-kucuk); background: var(--panel); color: var(--text); cursor: pointer; font: inherit; font-size: 11.5px; text-align: center; }
+.np-kare:hover, .np-kare:focus-visible { border-color: var(--accent); outline: none; }
+.np-kare img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: var(--stage); display: block; }
+.np-kare span { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* D-RISE benzeri ısı haritası sonuç kutusu (G3). Yalnız tasarim.css belirteçleri; satır içi stil yok. */
+.isi-sonuc { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-kucuk); background: var(--panel-2); font-size: 12.5px; }
+.isi-sonuc .isi-bas { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.isi-sonuc .isi-kapat { padding: 2px 8px; font-size: 12px; }
+.isi-sonuc .isi-sure { margin: 6px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.isi-sonuc .isi-saydam { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: var(--muted); }
+.isi-sonuc .isi-saydam input { flex: 1; accent-color: var(--accent); }
+.isi-sonuc .isi-not { margin: 6px 0 0; padding: 6px 8px; border-radius: 6px; background: var(--isaret-soft); color: var(--text); }
+.isi-sonuc .isi-yontem { margin: 6px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+.isi-sonuc .bos-durum { margin-top: 6px; padding: 10px 12px; font-size: 12.5px; }
+
+.np-cubuklar .np-ham { grid-column: 1 / -1; color: var(--muted); font-size: 11.5px; }
