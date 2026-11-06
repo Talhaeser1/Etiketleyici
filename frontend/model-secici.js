@@ -125,7 +125,8 @@
 
   function rozetleriYaz() {
     document.querySelectorAll('.model-rozet').forEach(el => {
-      const sahi = el.parentElement.id === 'panel-sahi' && document.getElementById('sahiModel');
+      // false?.dataset hata verir (opsiyonel zincir yalnız null/undefined'da durur): SAHI dışında null olmalı.
+      const sahi = el.parentElement.id === 'panel-sahi' ? document.getElementById('sahiModel') : null;
       if (sahi?.dataset.aktif === '1' && D.aktif) sahi.value = D.aktif.yol;
       el.textContent = sahi && sahi.dataset.aktif !== '1' ? 'SAHI modeli: ' + (sahi.value || 'seçilmedi') : 'Aktif model: ' + etiket(D.aktif);
       el.title = D.uyari || D.aktif?.sinif_uyumu?.uyari || '';

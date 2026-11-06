@@ -238,6 +238,13 @@ def secim_isini_calistir(job, *, model_yukle=None, vektor_yukle=None, ilerleme=N
             ilk = esit_azalt(sira, min(butce, len(sira))) if sira else []
             sira = ilk + [n for n in sira if n not in set(ilk)]
             puanlar = {n: float(keskinlik[n]) for n in uygun}
+        elif yontem == "esit":
+            # Eşit pencere: süre bütçe kadar pencereye bölünür, her pencereden kuralları geçen en keskin kare.
+            sira = S.esit_pencere_sirasi(uygun, [keskinlik[n] for n in uygun], butce, pay=a["pay"],
+                                         test_kareleri=job.get("yasak", []), test_pay=job["test_pay"],
+                                         mevcut_kareler=job.get("mevcut", []))
+            puanlar = {n: float(keskinlik[n]) for n in uygun}
+            kayit["puan_turu"] = "laplacian_varyansi"
         elif yontem == "akilli":
             aday = sorted(uygun, key=lambda n: (-puanlar[n], n))[:a["aday_carpani"] * butce]
             hedef, xs, numaralar = set(aday), [], []

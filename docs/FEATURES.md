@@ -1,3 +1,13 @@
+## B — Kare Çıkarma sayfası (2026-11-06)
+Videodan hangi karelerin etiketleneceğini seçen sayfa (`?tab=kare`). Yedi yöntem kartı: Çeşitli seç, Bulanık ele,
+Tekrar at, Eşit pencere (yeni), ★ Akıllı seç, Çelişenler, Az sınıf. Her kartta ne işe yaradığı, ne zaman seçileceği,
+önerilen ayar ve sayfa altındaki Kaynaklar bölümüne bağlı atıf vardır. **Demo tezgâhı** veri setindeki gerçek
+karelerle çalışır ve hiçbir şey yazmaz: Laplace varyansının bulanıklıkla düşüşü, dHash parmak izi ve eşik kararı,
+eşit pencere zaman çizgisi, aktif modelin SPPF vektörleriyle (model yoksa renk histogramı, ekranda yazılır)
+2B nokta bulutu ve tarayıcıda k-means, akıllı seçin kararsızlık × uzaklık² sırası, gerçek etiketlerden çelişki
+şeridi, aynı karede normal tahmin ile SAHI karşılaştırması (parça boyutu kaydırıcısı). Veri seti yoksa
+"Önce bir veri seti aç" boş durumu görünür.
+
 ## A1 — Eğitimden çıkarıma tek model bilgisi (2026-11-06)
 Pipeline modelleri “model · tarih · Pipeline” adıyla kütüphanede görünür. Model seçeneklerinde eşleşen/eşleşmeyen sınıflar, okunabilirlik ve Türkçe uyarı bulunur. Sınıf adları dosya yolu, boyutu ve değiştirilme zamanına göre önbelleğe alınır. Tam kare/parçalı karar ve özgün piksel kutuları bütün normal çıkarım yollarında ortaktır.
 

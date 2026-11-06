@@ -1,13 +1,14 @@
 # frontend
 
-## Videodan kare çıkar paneli
+## Kare Çıkarma sayfası (`?tab=kare`)
 
-Video sekmesinde tek `#kareSecimPanel`; `kare-secim.js` ve `kare-secim.css` ile altı yöntem:
-Çeşitli seç, Bulanık ele, Tekrar at, ★ Akıllı seç, Çelişenler, Az sınıf. Türkçe açıklama/öneriler,
-model ve paket yokluğunda disabled + tooltip, 100/±15/Otomatik/Hızlı/1280 varsayılanları, yüzde/ETA/İptal.
-Mevcut video `VM.video` ve `video-secildi` olayıyla paylaşılır; model değişiminde bilgi yenilenir.
-Model sayfasına video işi eklenmez. Açıklama ve kaynaklar `kilavuz.html#video-kare-secimi` ile
-[video README](../backend/servisler/video/README.md) içinde.
+`#panel-kare` kabı: `#kcUst` (başlık + video seçimi), taşınan `#kareSecimPanel`, onun içinde `#kcTezgah`
+(demo tezgâhı) ve `#kcKaynaklar`. İş başlatma/izleme `kare-secim.js` + `kare-secim.css` (yedi yöntem:
+Çeşitli seç, Bulanık ele, Tekrar at, Eşit pencere, ★ Akıllı seç, Çelişenler, Az sınıf); kart ekleri, demolar ve
+kaynakça `sayfalar/kare-cikarma.js` + `sayfalar/kare-cikarma.css`. Video `VM.video` ve `video-secildi` olayıyla
+Video Merkezi'yle paylaşılır. Video sekmesinde yalnız `#vmKareGit` bağlantısı kaldı; `[data-sekme-git]` öğeleri
+sayfa yenilemeden sekme değiştirir. Demo düğmeleri `data-geri-bildirim` taşır (ortak düğme geri bildirimi
+birleştirmede bağlanacak). Kaynaklar yalnız doğrulanmış bağlantılardır (bkz. `sayfalar/README.md`).
 
 ## Bu klasör ne için?
 Tarayıcıda çalışan arayüzün tamamı: HTML sayfaları, CSS ve JavaScript. Eskiden `static/` adını taşıyordu.

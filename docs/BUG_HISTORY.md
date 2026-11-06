@@ -1,3 +1,18 @@
+## 2026-11-06 — B: Akıllı seçte SPPF vektörü alınamıyordu (Ultralytics 8.4)
+- **Belirti:** Gerçek modelle `YoloVektorHook.al()` "Bu kare için YOLO omurga vektörü alınamadı" hatası.
+- **Neden:** İlk `predict()` ağı kaynaştırıp `model.predictor.model` (AutoBackend) içine alır; çıkarım
+  `predictor.model.model` üzerinden yapılır. Kanca `model.model`'deki SPPF'e takıldığı için hiç tetiklenmiyordu.
+- **Düzeltme:** `kare_vektor._calisan_ag`: varsa `predictor.model.model`, yoksa `model.model`. Başka dalda yapılan
+  düzeltmenin aynısı (birleştirmede çakışırsa tek sürüm kalmalı).
+- **Test:** `test_kare_secim_is.py::test_yolo_hook_calisan_aga_baglanir`.
+
+## 2026-11-06 — B: Model rozetleri SAHI dışındaki panellerde boş kalıyordu
+- **Belirti:** Sayfa açılışında konsolda iki kez "Cannot read properties of undefined (reading 'aktif')"; Video,
+  Kare Çıkarma vb. bölümlerin başındaki `.model-rozet` boş.
+- **Neden:** `model-secici.js` `rozetleriYaz`: `sahi = id === 'panel-sahi' && …` SAHI dışında `false` verir;
+  `false?.dataset` opsiyonel zincirde durmaz (yalnız null/undefined durur) ve `.aktif` okunurken hata atılır.
+- **Düzeltme:** SAHI dışında `sahi = null`. Doğrulama: Playwright ile sayfa açılışında konsol hatası kalmadı.
+
 ## 2026-11-06 — A1: Videoda yanlış model ve sınıf eşlemesi
 Pipeline eğitiminin best.pt çıktısı model kütüphanesine eklenmediği için kullanıcı hazır COCO yolov8n.pt dosyasını kendi modeli sanabiliyordu. Başarılı pipeline artık anlaşılır adla otomatik kaydedilir. Sınıflar yalnız adla eşlenir; hiç eşleşme yoksa video başlatma 400 döner. İndeksle yanlış sınıf atama kaldırıldı. Ortak çıkarım ve beş gerçek kare karşılaştırması: `gece-raporu/02-model-tahmin-hatasi.md`.
 

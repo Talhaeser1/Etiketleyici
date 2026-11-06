@@ -103,6 +103,34 @@ def test_yolo_hook_ayni_model_ve_hata_sonrasi_kaldirilir():
     assert len(katman._forward_hooks) == 0
 
 
+def test_yolo_hook_calisan_aga_baglanir():
+    # Ultralytics 8.4: predict() kaynaştırılmış ağı predictor.model.model üzerinden çalıştırır; model.model'e
+    # takılan kanca hiç tetiklenmez. Kanca çalışan ağdaki SPPF'e bağlanmalı.
+    import torch
+    class SPPF(torch.nn.Module):
+        def forward(self, x):
+            return x
+    calisan, eski = SPPF(), SPPF()
+    model = SimpleNamespace(model=torch.nn.Sequential(eski),
+                            predictor=SimpleNamespace(model=SimpleNamespace(model=torch.nn.Sequential(calisan))))
+    with YoloVektorHook(model) as h:
+        model.predictor.model.model(torch.ones(1, 4, 2, 2))
+        assert np.allclose(h.al(), np.ones(4) / 2)
+        assert len(eski._forward_hooks) == 0
+    assert len(calisan._forward_hooks) == 0
+
+
+def test_esit_pencere_her_pencereden_bir_kare(job):
+    job["yontem"] = "esit"
+    sonuc = W.secim_isini_calistir(job)
+    assert sonuc["durum"] == "tamam", sonuc
+    assert len(sonuc["kaydedilen"]) == 3
+    # 12 kare, 3 pencere: her pencereden (0-3, 4-7, 8-11) tam bir kare
+    assert sorted(n // 4 for n in sonuc["secilen"]) == [0, 1, 2]
+    kayit = json.loads(Path(job["gunluk"]).read_text(encoding="utf-8"))
+    assert kayit["yontem"] == "esit" and kayit["puan_turu"] == "laplacian_varyansi"
+
+
 def test_vektor_ikinci_calistirmada_yeniden_hesaplanmaz(job):
     cagrilar = []
     class Sahte:

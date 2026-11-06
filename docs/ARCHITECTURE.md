@@ -1,3 +1,15 @@
+## B — Kare Çıkarma demo katmanı (2026-11-06)
+`backend/api/kare_demo.py` (blueprint `kare_demo`, url_prefix yok, yalnız GET, yönetici) →
+`backend/servisler/video/kare_demo.py`. Servis seçim işçisinin fonksiyonlarını yeniden kullanır
+(`kare_ayikla.olc/keskinlik/dhash/sec/pencerelere_bol`, `kare_secim.celiski_puanlari`,
+`sahi_engine.normal_tahmin/sahi_tahmin`, `YoloVektorHook`); demo kopyası yoktur. Örnekler `st.CFG["images"]`
+içinden eşit aralıkla en fazla 36 görüntüdür; ölçümler, YOLO vektörleri ve SAHI sonuçları `functools.lru_cache`
+ile bellekte tutulur (anahtar: klasör + ad/boyut/mtime, model alanları, parça boyutu). Model çıkarımı tek kilitle
+sıralanır; eğitim/GPU işi sürerken model çalıştırılmaz. Diske yazılmaz. Eşit pencere yöntemi işçide
+`kare_secim.esit_pencere_sirasi` ile çalışır (pencereler `kare_ayikla.pencerelere_bol`).
+Ön yüz: `frontend/sayfalar/kare-cikarma.{js,css}`; `index.html` yalnız sekme düğmesi, `#panel-kare` kabı
+(`#kcUst`, taşınan `#kareSecimPanel` + içindeki `#kcTezgah`, `#kcKaynaklar`) ve yükleme satırlarını taşır.
+
 ## A1 — Ortak çıkarım sınırı (2026-11-06)
 `backend/utils/cikarim.py` proje/Flask/durum modülü import etmez. YOLO ancak ağırlık yolu verildiğinde fonksiyon içinde yüklenir. `cikarim_ayari(meta, ayar)` tam_kare, imgsz, on_genislik, parca, conf, iou üretir; `tahmin_et` özgün piksel koordinatlarını döndürür. `sinif_eslemesi` yalnız ad eşler. İlk çıkarım öncesi cihaz taşıması ortak yapılır; CPU/GPU üzerinde farklı füzyon sırasından doğan sayısal farklar önlenir. Eski parçalama ve parça birleştirme kodu buraya taşınmış, ortak.py adları geriye uyumlu importla korunmuştur.
 Pipeline servis katmanında `model_kutuphane.ekle` çağırır. Web servisinin verdiği kütüphane kökü çalışma klasörüdür; bağımsız pipeline çağrısında çıktı/modeller kullanılır. Pipeline tam_kare=True, aktif öğrenme tur kaydı parçalı eğitimde False taşır. İşçilerde sunucu durumu veya Flask importu eklenmez. Kare seçiminde kayıt çözünürlüğü çıkarımdan sonra uygulanır. SAHI işi kütüphane/yan meta.json bilgisini normal kola aktarır.

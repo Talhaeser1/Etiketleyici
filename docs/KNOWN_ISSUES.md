@@ -1,3 +1,12 @@
+## Kare Çıkarma demoları (B, 2026-11-06)
+- Çeşitli seç demosu DINOv2/CLIP yerine aktif YOLO'nun SPPF vektörünü (model yoksa renk histogramını) kullanır;
+  k-means ve akıllı seç uzaklıkları ekrandaki 2B PCA noktalarında hesaplanır. Uygulamanın gerçek seçimi tam
+  vektörlerle çalışır; demo yalnız fikri gösterir (ekranda yazıyor).
+- Çelişki şeridi tek bir gerçek karenin etiketlerinden kurulur (nesneler yerinde kabul edilir); veri setinde
+  ardışık video kareleri bulunmayabilir.
+- Demo ölçümleri sunucu belleğinde önbelleklenir; ilk açılışta 36 kare okunur, model varsa SPPF vektörleri
+  (GPU'da ~15 sn) hesaplanır.
+
 ## Tek klasör düzeni (v5.15)
 
 - Yalnızca düz klasörler taşınır (resimler + etiketler aynı klasörde). `images/` + `labels/` düzeni ve ayrı etiket

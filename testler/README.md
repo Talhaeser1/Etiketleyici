@@ -8,6 +8,9 @@ Hızlı/Tam ve kayıt. `test_kare_secim_api.py`: Flask, iki yönlü GPU engeli, 
 gerçek ayrı işçiyle uçtan uca kayıt, izinler. Kullanıcı verisi ve GPU gerektirmez.
 `python -m pytest -q testler -p no:cacheprovider`; sklearn yoksa yalnız gerçek k-means testi atlanır.
 
+`test_kare_cikarma_sayfasi.py`: Kare Çıkarma demo uçları (salt okunur), eşit pencere sırası, sekme/panel ve
+kaynakça statik denetimi.
+
 ## Bu klasör ne için?
 Uygulamanın otomatik testleri ve elle çalıştırılan doğrulama betikleri. Testler geçici klasörlerde sentetik veri
 kullanır; gerçek GPU eğitimi gerektirmez (Ultralytics çoğunda sahte modüllerle değiştirilir). Refactor Adım 1'de
