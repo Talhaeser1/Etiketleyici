@@ -198,6 +198,12 @@ Only improve requested areas.
 
 
 
+UI texts and explanations must be general (any video/dataset), not drone-specific: do not use drone examples ("drone hızlı dönerken", "drone havada asılı kaldıysa" etc.). Explain each method in plain Turkish for MYO students.
+
+When a demo or screen shows model output, also show how it compares with the existing labels (correct / wrong / missed), never only a raw box count; and show which model produced it.
+
+
+
 \---
 
 
