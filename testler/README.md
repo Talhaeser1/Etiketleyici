@@ -33,7 +33,7 @@ kökteki `duman_testi.py` ve `test_pipeline.py` de buraya taşındı.
 - `test_g2_neden_panel.py` — G2 "Bu kareyi neden önerdim?" paneli (7 test): bileşen katkılarının toplamı 1, komşuların
   yalnız kullanıcı etiketli karelerden ve en fazla 6 olması, kuyruk gerekçesi, vektör/kare yokken dürüst boş durum,
   "bakarak karar" yasağı + başlığın birebir olması, yetki (403, `ETIKETCI_UCLARI`'nda olmama) ve index yüklemesi.
-- `test_g3_drise.py` — G3 D-RISE benzeri ısı haritası (13 test): maske şekli/aralığı/ortalaması/seed, IoU×güven ve
+- `test_g3_drise.py` — G3 D-RISE benzeri ısı haritası (14 test): 200 maske varsayılanı, yüksek değer seçimi, maske şekli/aralığı/ortalaması/seed, IoU×güven ve
   sınıf, örtme, sahte dedektörle tepe kutunun içinde + tekrarlanabilirlik, düşük taban, `utils` import kuralı, uç
   şeması + etiket değişmezliği, düşük taban yanıtı, GPU meşgul/eşzamanlı hesap 409, kutu yok 400 + yetki, arayüz
   bağlama ve yolov8n.pt ile `n=50` CPU dumanı (model yoksa atlanır).

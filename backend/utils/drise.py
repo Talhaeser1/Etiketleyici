@@ -113,7 +113,7 @@ def izgaraya_indir(harita, n=32):
     return (kucuk - alt) / (ust - alt) if ust > alt else np.zeros_like(kucuk)
 
 
-def hesapla(tahminci, img, hedef, sinif, n=500, izgara=8, p=0.5, seed=0, parti=16, ortme=ORTME_DEGERI, taban_esik=0.0):
+def hesapla(tahminci, img, hedef, sinif, n=200, izgara=8, p=0.5, seed=0, parti=16, ortme=ORTME_DEGERI, taban_esik=0.0):
     """D-RISE benzeri harita.
 
     tahminci : f(list[np.ndarray]) -> list[(kutular (k,4), skorlar (k,), siniflar (k,))], resim başına bir öğe

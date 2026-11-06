@@ -2,7 +2,7 @@
  *
  * Tetikleyici: index.html'deki #isiHesapla düğmesi (dugmeIsle). Sonuç kutusu (#isiSonuc) bu dosya tarafından
  * düğmenin altına eklenir: "Hesap süresi: X sn · N maske", dürüstlük notu, saydamlık kaydırıcısı, Kapat.
- * Veri: GET /api/acikla_isi/<kare>?kutu=<sıra>&x1..y2&cls&norm=1&n=500 -> { izgara 32×32 (0-1) | null, kirpinti, ... }
+ * Veri: GET /api/acikla_isi/<kare>?kutu=<sıra>&x1..y2&cls&norm=1&n=200 -> { izgara 32×32 (0-1) | null, kirpinti, ... }
  * Bindirme: üst tuvalde (#cvUst) kırpıntı alanına yarı saydam çizilir; ustCiz() sarılır (index.html her yakınlaştırma,
  * kaydırma ve fare hareketinde onu çağırır). Etiket/kutu verisine dokunmaz; kare değişince bindirme çizilmez.
  * Küresel adlar (index.html): S, W, H, toScr, ctxUst, cvUst, api, esc, ustCiz, draw.
@@ -11,7 +11,7 @@
   'use strict';
   const dugme = document.getElementById('isiHesapla');
   if (!dugme || typeof S === 'undefined') return;
-  const N_MASKE = 500;
+  const maskeSayisi = document.getElementById('isiMaskeSayisi');
   const NOT = 'Isı haritası modelin bu kutu için nereye duyarlı olduğunu gösterir; nedensellik kanıtı değildir.';
   let sonuc = null, katman = null, saydam = 0.55;
 
@@ -86,7 +86,7 @@
     if (!ad || !b) throw new Error('Önce bir kutu seç.');
     const iw = S.img.naturalWidth, ih = S.img.naturalHeight;
     const q = `kutu=${S.sel}&x1=${(b.x1 / iw).toFixed(6)}&y1=${(b.y1 / ih).toFixed(6)}&x2=${(b.x2 / iw).toFixed(6)}`
-      + `&y2=${(b.y2 / ih).toFixed(6)}&cls=${b.cls}&norm=1&n=${N_MASKE}`;
+      + `&y2=${(b.y2 / ih).toFixed(6)}&cls=${b.cls}&norm=1&n=${maskeSayisi.value}`;
     const r = await api('/api/acikla_isi/' + encodeURIComponent(ad) + '?' + q);
     if (kareAdi() !== ad) return { degismedi: true };
     sonuc = { ...r, ad };

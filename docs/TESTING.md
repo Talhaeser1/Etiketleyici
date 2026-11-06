@@ -352,3 +352,8 @@ Son tam koşu: `python -m pytest testler -q` → **327 geçti, 1 atlandı**, 176
 - Çelişki API'sinin örnek canlandırma işareti ve ortadaki eksik kutunun puanı ilgili testte kontrol edilir.
 - `testler/e2e/test_e2e_akislar.py::test_parmak_izi_esigi_karari_degistirir`, 0 ve 64 bit eşiklerinde kararın değiştiğini gerçek tarayıcıda sınar.
 
+## 2026-11-07 — Isı haritası varsayılanı
+
+- `testler/test_g3_drise.py`, hesaplayıcı ve servis varsayılanlarının 200 olduğunu, API'nin parametresiz istekte 200 ve açık `n=500` isteğinde 500 maske kullandığını, arayüz seçicisinin 200 ile başlayıp daha yüksek seçenekleri isteğe aktardığını sınar.
+- Hedefli koşu: 14 geçti. Tam takım: `python -m pytest testler -q` → 416 geçti, 2 atlandı, 32 kapsam dışı. Windows geçici dizin izni ve yol uzunluğu nedeniyle `PYTEST_ADDOPTS` ile kısa, izinli `abdul_test_veri` geçici dizini ve önbelleği kullanıldı.
+

@@ -423,3 +423,7 @@ Model seçicide eğitilmiş ve hazır modeller ayrıldı. Hazır veya sınıf uy
 - Akıllı seç demosu nokta grafiği yerine adım adım küçük resimlerle anlatılır; hareket azaltma tercihi olanlarda adım düğmesi kullanılır.
 - Çelişenler demosu büyük nesneye yakınlaşır ve ortadaki eksik kutuyu açıkça işaretler.
 
+## 2026-11-07 — Isı haritasında varsayılan maske sayısı
+
+- D-RISE benzeri ısı haritasının varsayılan maske sayısı 500'den 200'e indirildi. Etiketleme ekranından 500, 1000 veya 2000 maske seçilebilir; API'nin 10–2000 sınırı korunur.
+

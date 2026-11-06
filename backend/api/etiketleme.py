@@ -301,9 +301,9 @@ def acikla(name):
 def acikla_isi(name):
     """Seçili kutu için D-RISE benzeri ısı haritası (yalnız yönetici; ETIKETCI_UCLARI'nda yok). Kutu ya `kutu=<sıra>`
     (karenin kayıtlı kutuları) ya da /api/acikla gibi x1..y2 + cls (+ norm=1) ile verilir; koordinat varsa o kullanılır.
-    n = maske sayısı (varsayılan 500, 10-2000). Ekran kartını kullanan bir iş sürerken 409. Hiçbir dosya yazmaz."""
+    n = maske sayısı (varsayılan 200, 10-2000). Ekran kartını kullanan bir iş sürerken 409. Hiçbir dosya yazmaz."""
     try:
-        n = min(2000, max(10, int(request.args.get("n", 500))))
+        n = min(2000, max(10, int(request.args.get("n", 200))))
         seed = int(request.args.get("seed", 0))
         kutu_no = int(request.args["kutu"]) if request.args.get("kutu") not in (None, "") else None
         kutu = ([float(request.args[k]) for k in ("x1", "y1", "x2", "y2")]

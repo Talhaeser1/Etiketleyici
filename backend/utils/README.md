@@ -53,7 +53,7 @@ cikarim.py: saf model kararı, ad tabanlı sınıf eşleme, ön küçültme, tam
 
 ## G3 — D-RISE benzeri ısı haritası
 
-`drise.py`: saf numpy; proje içi import yok. Maskeler `maske_partileri` ile parti parti üretilir; `hesapla` hedef
+`drise.py`: saf numpy; proje içi import yok. Maskeler `maske_partileri` ile parti parti üretilir; `hesapla` varsayılan 200 maskeyle hedef
 kutunun benzerliğini (`iou × hedef sınıftaki kutunun güveni`) ağırlık olarak kullanır ve `Σ ağırlık·maske`
 haritasını biriktirir (`ORTME_DEGERI=114`, gri örtme). Model çağrısı dışarıdan `tahminci` fonksiyonuyla verilir.
 Ortak çıkarım `cikarim.toplu_tahmin`/`_modeli_hazirla` ile yapılır; `tahmin_et` varsayılan davranışı değişmedi.

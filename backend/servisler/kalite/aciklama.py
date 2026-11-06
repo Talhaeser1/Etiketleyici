@@ -241,7 +241,7 @@ def _isi_sahnesi(on, kutu, karar):
     return np.ascontiguousarray(on[ty:ty + th, tx:tx + tw]), 1.0, (tx, ty)
 
 
-def isi_haritasi_hesapla(name, kutu=None, cls=0, norm=False, n_maske=500, seed=0, kutu_no=None, izgara=8, p=0.5):
+def isi_haritasi_hesapla(name, kutu=None, cls=0, norm=False, n_maske=200, seed=0, kutu_no=None, izgara=8, p=0.5):
     """/api/acikla_isi hesabı: seçili kutu için D-RISE benzeri ısı haritası (backend/utils/drise.py).
 
     Model: aktif model (servisler/model/aktif.py), ortak çıkarım ayarıyla (utils/cikarim.py: ön küçültme, tam kare

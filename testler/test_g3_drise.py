@@ -4,6 +4,7 @@ Saf fonksiyonlar sentetik sahte dedektörle denenir (model yok); uç 409 / 400 /
 çıkarımla; son test proje kökündeki yolov8n.pt ile n = 50 hızlı duman (dosya yoksa atlanır; CPU'da çalışır).
 """
 import hashlib
+import inspect
 import re
 import sys
 import time
@@ -151,6 +152,16 @@ def test_uc_sema_ve_etiket_degismez(ortam):
     assert hashlib.sha256((lab / "kare.txt").read_bytes()).hexdigest() == once
 
 
+def test_varsayilan_maske_sayisi_ve_yuksek_secim(ortam):
+    client, _, _ = ortam
+    assert inspect.signature(drise.hesapla).parameters["n"].default == 200
+    assert inspect.signature(AC.isi_haritasi_hesapla).parameters["n_maske"].default == 200
+    for sorgu, beklenen in (("", 200), ("&n=500", 500)):
+        r = client.get(f"/api/acikla_isi/kare.png?kutu=0{sorgu}")
+        assert r.status_code == 200, r.json
+        assert r.json["n_maske"] == beklenen
+
+
 def test_uc_taban_dusukse_harita_yok(ortam, monkeypatch):
     client, _, _ = ortam
     monkeypatch.setattr(cikarim, "toplu_tahmin", lambda model, resimler, karar, **k:
@@ -192,6 +203,9 @@ def test_arayuz_dugmesi_ve_durust_not():
     assert 'id="isiHesapla"' in html and '<script src="/static/sayfalar/isi-haritasi.js" defer></script>' in html
     assert re.search(r"dugmeIsle\(dugme, hesapla", js) and "getElementById('isiHesapla')" in js
     assert "Hesap süresi: ${sn} sn · ${r.n_maske} maske" in js
+    assert re.search(r'<select id="isiMaskeSayisi">\s*<option value="200" selected>', html)
+    assert all(f'<option value="{n}">' in html for n in (500, 1000, 2000))
+    assert "getElementById('isiMaskeSayisi')" in js and "&n=${maskeSayisi.value}" in js
     assert "nedensellik kanıtı değildir" in js
     assert "style=" not in js and ".style." not in js
 

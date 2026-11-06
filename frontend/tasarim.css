@@ -407,6 +407,8 @@ body.arac h2 { font-family: var(--baslik); }
 
 /* D-RISE benzeri ısı haritası sonuç kutusu (G3). Yalnız tasarim.css belirteçleri; satır içi stil yok. */
 .isi-sonuc { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-kucuk); background: var(--panel-2); font-size: 12.5px; }
+.isi-maske-secim { display: inline-flex; align-items: center; gap: 8px; }
+#sayfaGovde.tam .isi-maske-secim select { width: auto; min-height: 44px; }
 .isi-sonuc .isi-bas { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .isi-sonuc .isi-kapat { padding: 2px 8px; font-size: 12px; }
 .isi-sonuc .isi-sure { margin: 6px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }

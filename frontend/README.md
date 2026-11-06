@@ -100,7 +100,7 @@ Tuzak: index.html `#anaSekmeler .sekme` öğelerinin hepsine `onclick = sayfaSec
 
 ## G2/G3 — Etiketleme açıklamaları
 `sayfalar/neden-panel.js` öncelik katkısı, ham değer, kaynak ve iki ondalıklı kosinüs benzerliği gösterir.
-`sayfalar/isi-haritasi.js` seçili kutu için 500 maskeli D-RISE benzeri kaplamayı açıp kapatır.
+`sayfalar/isi-haritasi.js` seçili kutu için varsayılan 200 maskeli D-RISE benzeri kaplamayı açıp kapatır; etiketleme ekranında 500, 1000 veya 2000 maske seçilebilir.
 Her iki panelin stilleri `tasarim.css` içindedir; yönetici uçları etiketçi erişimine kapalıdır.
 # Kare çıkarma metinleri
 

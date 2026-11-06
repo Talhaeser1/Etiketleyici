@@ -26,7 +26,7 @@ Ana uygulamadan (`index.html`) ayrı duran ve kendi dosyalarını taşıyan sayf
 
 ### D-RISE benzeri ısı haritası (G3) — Etiketleme
 - `isi-haritasi.js`: `#isiHesapla` düğmesini `dugmeIsle` ile bağlar. Seçili kutunun koordinatlarını
-  (`kutu`, `x1..y2`, `cls`, `norm=1`, `n=500`) `GET /api/acikla_isi/<kare>` ucuna gönderir; dönen 32×32 ızgarayı üst
+  (`kutu`, `x1..y2`, `cls`, `norm=1`, `n=200` varsayılan; seçicide 500/1000/2000) `GET /api/acikla_isi/<kare>` ucuna gönderir; dönen 32×32 ızgarayı üst
   tuvale (`#cvUst`) yarı saydam bindirir. Altında "Hesap süresi: X sn · N maske", saydamlık kaydırıcısı, Kapat ve
   "Isı haritası modelin bu kutu için nereye duyarlı olduğunu gösterir; nedensellik kanıtı değildir." notu yazılır.
   Etiket/kutu verisine dokunmaz; kare değişince bindirme çizilmez.
