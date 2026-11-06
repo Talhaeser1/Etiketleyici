@@ -43,7 +43,7 @@ Ana uygulamadan (`index.html`) ayrı duran ve kendi dosyalarını taşıyan sayf
   çizimi, klavyeyle gezilen sekmeler (ok tuşları, Home/End), kaydırıcılar, deney yükleme.
 - `al-lab.css` — sayfa stili; `tasarim.css` token'ları (`--bg`, `--panel`, `--accent`, `--isaret` …) ve `.olcu`,
   `.bos-durum`, `.tablo-kap` bileşenleri. Yeni renk yalnız tuval sahnesi için (`--lab-*`; sahne her temada koyu).
-- `al-lab-sonuc.json` — **depoda yok, isteğe bağlı.** Yönetici `scripts/al_deney_calistir.py` çıktısındaki `sonuc.json`'ı
+- `al-lab-sonuc.json` — **gerçek kısa deney sonucu depoda bulunur.** 100 → 100, 3 tekrar × 5 kol, 15 epoch; kaynak `abdul_deney_cikti/kisa/sonuc.json` ile birebir aynıdır. Hiçbir kol rastgeleyi açıkça geçmedi (ayırt edilemedi). Yönetici yeni `scripts/al_deney_calistir.py` çıktısındaki `sonuc.json`'ı
   buraya kopyalarsa sayfa sunucudan bağımsız olarak onu gösterir. Yoksa sayfa sessizce `GET /api/deney/durum` →
   `GET /api/deney/<id>/sonuc`'a düşer; o da yoksa `.bos-durum` ve çalıştırma komutu görünür.
 

@@ -230,7 +230,7 @@
     const p = [];
     if (oz.durum !== 'tamam') p.push(`Deney bitmedi (durum: ${oz.durum}); yalnız tamamlanan ölçümler gösteriliyor.`);
     if (!oz.tabanVar) p.push('Rastgele kol yok; yöntemler tabana göre karşılaştırılamıyor.');
-    else if (!oz.yuksek.length) p.push('Bu deneyde hiçbir yöntem rastgele seçimi açıkça geçemedi: farklar, tekrarlar arasındaki dalgalanmadan büyük değil.');
+    else if (!oz.yuksek.length) p.push('Bu deneyde hiçbir yöntem rastgele seçimi açıkça geçemedi: farklar, tekrarlar arasındaki dalgalanmadan büyük değil (ayırt edilemedi).');
     else p.push(`Rastgeleden açıkça yüksek çıkan: ${oz.yuksek.map(k => k.ad).join(', ')}. Bu, tek veri setinde ${oz.tekrar} tekrarlık bir ölçümdür; başka videoda sonuç değişebilir.`);
     if (oz.dusuk.length) p.push(`Rastgeleden açıkça düşük çıkan: ${oz.dusuk.map(k => k.ad).join(', ')}.`);
     if (oz.tekrar < 3) p.push('Tekrar sayısı 3\'ten az; sonuç karar vermek için yeterli değil.');

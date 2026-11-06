@@ -51,3 +51,6 @@
   N=500 var. Daha ayrıntılı harita istenirse önce süre/maske maliyeti ölçülmeli.
 - AL Laboratuvarı'na "açıklama araçları" kartı (benzerlik ≠ etki, D-RISE maske animasyonu) artık G2/G3 koduna
   bağlanabilir; G6 gelmeden "etki" bölümü boş kalmalı.
+
+## C kısa deney sonrası (2026-11-06)
+- Gerçek kısa 100 → 100 sonucu AL Laboratuvarı'na kondu. Daha uzun eğitim ve daha fazla tekrar, yöntemlerin üstünlüğü hakkında karar vermeden önce ayrıca ölçülmeli. G6 TracIn açık kalır.

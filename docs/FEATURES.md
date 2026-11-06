@@ -1,3 +1,6 @@
+## C — AL Laboratuvarı'nda gerçek kısa deney (2026-11-06)
+`frontend/sayfalar/al-lab-sonuc.json`, gerçek 100 → 100 deneyinin kalıcı sonucudur: 3 tekrar, rastgele/aktif/tipik/kapsama/PPAL kolları ve 15 epoch. Kaynak geçici `abdul_deney_cikti/kisa/sonuc.json` ile byte düzeyinde aynıdır. Hiçbir kol rastgele seçimi açıkça geçmemiştir; kısa deney genel üstünlük iddiası için yeterli değildir. Ekran ortalama ve standart sapmayı birlikte gösterir.
+
 ## G2 — "Bu kareyi neden önerdim?" paneli (2026-11-06)
 
 Etiketleme ekranında önerilen (kuyruktaki) kare için yöneticiye iki örnek temelli açıklama sunar:

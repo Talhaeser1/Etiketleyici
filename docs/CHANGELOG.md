@@ -1,3 +1,8 @@
+## 2026-11-06 — C: kısa 100 → 100 deney sonucu AL Laboratuvarı'nda
+- Gerçek kısa deneyin sonucu `frontend/sayfalar/al-lab-sonuc.json` olarak eklendi. Sayfa sonucu sunucu oturumundan bağımsız açar.
+- 3 tekrar × 5 kol, 15 epoch, toplam 12200,26 sn. Hiçbir kol rastgele seçimi açıkça geçmedi; sonuç ‘ayırt edilemedi’.
+- Ekran kayıtları: `docs/gece-raporu/ekran/deney-kisa.png` ve `g5-deney-gercek.png`.
+
 ## 2026-11-06 — G2+G3: Bu kareyi neden önerdim? paneli ve D-RISE benzeri ısı haritası
 - Yeni **"Bu kareyi neden önerdim?"** paneli: önerilen kare için öncelik bileşenlerinin katkı payları (toplam 1,
   büyükten küçüğe) ve modelin SPPF vektör uzayında en çok benzeyen 6 kullanıcı etiketli kare; benzerlik listesinin

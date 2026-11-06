@@ -1,3 +1,8 @@
+## C — Gerçek kısa deneyin gösterimi (2026-11-06)
+- `frontend/sayfalar/al-lab-sonuc.json`, `abdul_deney_cikti/kisa/sonuc.json` ile byte düzeyinde aynı. SHA-256: `89c94aa7ff5ecb53bdb5b26c122ddd9dcdc623d65c8b94a0c184444523022742`.
+- Kayıt `durum=tamam`, 3 tekrar × 5 kol, 15 epoch, `sure_sn=12200.26` taşır. Bütün kolların eşli fark yorumu ‘ayırt edilemedi’.
+- Gerçek sonuç varken sonuç dosyasının yokluğunu sınayan test bilerek atlanır. Gerçek ekranlar: `docs/gece-raporu/ekran/deney-kisa.png` ve `g5-deney-gercek.png`.
+
 ## G2+G3 — Neden paneli ve ısı haritası (2026-11-06)
 `python -m pytest testler -q` → **408 geçti, 2 atlandı** (bu görevden sonraki tam takım).
 G2/G3 için 20 test: `testler/test_g2_neden_panel.py` (7) ve `testler/test_g3_drise.py` (13).

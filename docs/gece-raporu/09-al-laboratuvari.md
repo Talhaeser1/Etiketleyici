@@ -67,3 +67,18 @@
 - **index.html'de tek satır** değişti; davranış düzeltmesi bilerek `tasarim.js`'e kondu (birleştirme kolay olsun diye).
 - 99-karar.md'deki "Açıklama araçları" kartı (benzerlik ≠ etki, D-RISE animasyonu) bu görev metninde istenmediği ve G2/G3
   henüz birleşmediği için eklenmedi; TODO'da.
+
+## Gerçek kısa deney sonucu eklendi (C, 2026-11-06)
+Önceki bölümde anlatılan örnek sonucun yerine gerçek deney kaydı eklendi. `frontend/sayfalar/al-lab-sonuc.json`, geçici `abdul_deney_cikti/kisa/sonuc.json` ile byte düzeyinde aynıdır. Kaynak gerçek veri yalnız okunmuştur.
+
+100 etiketli kareyle başlanıp 100 kare eklenmiştir. Üç tekrarın her birinde rastgele, mevcut öncelik, tipik, kapsama ve PPAL kolları 15 epoch çalışmıştır. Kaydın toplam süresi **12200,26 sn** (yaklaşık 3 saat 23 dakika). Bu, ısı haritasının süresi değildir.
+
+| Kol | mAP50–95 ortalaması | Standart sapma |
+| --- | ---: | ---: |
+| Rastgele | 0,5738 | 0,0127 |
+| Mevcut öncelik | 0,5773 | 0,0060 |
+| Tipik | 0,5592 | 0,0056 |
+| Kapsama | 0,5524 | 0,0232 |
+| PPAL | 0,5667 | 0,0116 |
+
+Hiçbir kol rastgele seçimi açıkça geçmedi; bütün kollar için sonuç ‘ayırt edilemedi’. 15 epoch ve üç tekrar, genel bir üstünlük sonucu çıkarmak için yeterli değildir. Ekran görüntüleri [`deney-kisa.png`](ekran/deney-kisa.png) ve [`g5-deney-gercek.png`](ekran/g5-deney-gercek.png). Sonuç dosyası SHA-256: `89c94aa7ff5ecb53bdb5b26c122ddd9dcdc623d65c8b94a0c184444523022742`.
