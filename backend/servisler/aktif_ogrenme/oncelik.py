@@ -20,6 +20,26 @@ Kullanıcıya sayı gösterilmez (Modül 6): puan yıldıza ve doğal dilde sebe
 """
 import json
 
+
+def ikili_entropi(skorlar):
+    import numpy as np
+    p = np.clip(np.asarray(skorlar, dtype=float), 1e-6, 1-1e-6)
+    return -(p*np.log2(p) + (1-p)*np.log2(1-p))
+
+
+def zorluk_katsayisi(d, alfa=.3, beta=.2):
+    import math
+    return 1 + alfa*beta*math.log1p(math.expm1(1/alfa)*max(0, min(1, float(d))))
+
+
+def dcus_puani(skorlar, siniflar, w=None, en_fazla_kutu=100):
+    import numpy as np
+    s, c = np.asarray(skorlar), np.asarray(siniflar)
+    idx = np.argsort(-s, kind="stable")[:en_fazla_kutu]
+    w = w or {}
+    return float(sum(h * w.get(str(int(c[i])), w.get(int(c[i]), 1.2))
+                     for i, h in zip(idx, ikili_entropi(s[idx]))))
+
 # ------------------------------------------------------------------ bileşen kaydı
 BILESENLER = {}   # ad -> tanım
 SIRA = []         # kayıt sırası (gösterim sırası)
@@ -53,6 +73,13 @@ def _d(k, alan):
     """Ham ölçü; kare kaydında yoksa None (eski sürümle eğitilmiş turlar için geriye dönük uyumluluk)."""
     v = k.get(alan)
     return None if v is None else float(v)
+
+
+@bilesen("zorluk_entropi", "Kararsız kutuların toplamı yüksek", 0.0, guven=True, faz=4)
+def _zorluk_entropi(k, b):
+    """PPAL toplamının gösterim ölçeği; varsayılan öncelik puanını değiştirmez."""
+    import math
+    return None if "U" not in k else -math.expm1(-float(k["U"])/10)
 
 
 # ------------------------------------------------------------------ Faz 2 bileşenleri
@@ -205,7 +232,7 @@ def _konum_belirsizligi(k, b):
 
 @bilesen("kutu_kararliligi", "Kutu kenarları oynuyor", 0.03, guven=True, faz=4,
          neden=lambda v, k, b: "Kutuların kenarları önceki modele göre kaymış; sınırlar tam oturmamış." if v >= 0.25 else None,
-         kaynak="Bounding box stability; Choi vd., ICCV 2021 (konum belirsizliği)")
+         kaynak="Bounding box stability; Choi vd., ICCV 2021'den esinlenme; burada önceki modele göre kutu kayması")
 def _kutu_kararliligi(k, b):
     """Bounding box stability: önceki modelle eşleşen kutuların IoU'sunun tümleyeni (1 - ortalama IoU).
     Model nesneyi buluyor ama kenarı her turda başka yere koyuyorsa kutu sınırı belirsizdir (mAP50-95'i düşürür)."""
@@ -438,7 +465,7 @@ def ham_olculer(kutular, skorlar, siniflar, W, H, conf, kucuk_esik=32.0, yogun_d
     if n == 0:
         return olcu
     p = np.clip(sg, 1e-6, 1 - 1e-6)
-    olcu["e"] = float(np.mean(-(p * np.log2(p) + (1 - p) * np.log2(1 - p))))
+    olcu["e"] = float(np.mean(ikili_entropi(p)))
     olcu["yogunluk"] = float(min(1.0, n / yogun_doyum))
     kenar = np.sqrt(np.clip(bg[:, 2] - bg[:, 0], 0, None) * np.clip(bg[:, 3] - bg[:, 1], 0, None))
     olcu["kucuk"] = float(np.mean(kenar < kucuk_esik))

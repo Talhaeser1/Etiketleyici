@@ -122,3 +122,16 @@ Eski eğitimde results.csv/grafik_verisi.json saklanmadıysa epoch eğrisi üret
 - Yakınlık/test koruması veya aynı vektörler nedeniyle istenenden az kare seçilebilir. İptal tamamlanmış kayıtları geri silmez; model indirme/kümeleme sırasında gecikebilir.
 - Eğitim bilgisi bilinmeyen modelde otomatik SAHI kapalı kalır ve uyarı gösterilir. Farklı donanım/paket sürümleri arasında bit düzeyinde tekrar üretim garanti edilmez.
 
+
+
+## C4 — Literatür kararının sınırları (2026-11-06)
+
+- Titreme seyrek insan etiketlerinde çoğu adayda 0 kalabilir; kamera hareketi telafisi yoktur.
+- Mevcut Core-Set etiketlileri başlangıç merkezi saymaz; yakınlık filtresi bütçeyi azaltabilir. Yeni ProbCover ön-örtme yapar.
+- Kutu kararlılığı Choi vd. yönteminin aynısı değildir; kaynak metni esinlenme olarak düzeltildi.
+- SPPF-GAP sahnenin ortalamasıdır; küçük nesneler kaybolabilir. Eğitim değişince vektör uzayı değişir.
+- Üç tekrar azdır; tek tekrarlı duman deneyi yöntem üstünlüğü kanıtlamaz. deterministic=False nedeniyle aynı seed tam bit eşitliği sağlamaz.
+- PPAL kalabalık kareleri kayırabilir: conf_aday=.05, en fazla 100 kutu. Zorluk, makaledeki eğitim EMA'sı yerine doğrulama eşleşmesinden hesaplanır; 30 kutudan azsa w=1.2.
+- ProbCover δ ayarı ortalama 20 komşu hedefleyen uyarlamadır; makaledeki saflık ayarı değildir. Aynı vektörlerde hedef derece tam tutmayabilir.
+- Video pHash/zaman payı güvenlik filtreleri nedeniyle bütçe dolmayabilir. Veri seti kuyruğunda pHash bulunmaz.
+- Sunucusuz CLI, başka sunucu süreçlerinin GPU kilidini göremez; aynı GPU'da eşzamanlı deney başlatılmamalıdır.

@@ -47,3 +47,9 @@ değişmedi.
 ## İleride yapılabilecekler
 - Mevcut modüllerin (davranis, egitim_gecmisi, model_kutuphane, işçiler) kendi okuma/yazmaları `depolama/`'ya
   ayrılabilir (bu refactor'da bilerek ayrılmadı).
+
+
+## C4 deney kaydı
+
+`create_app()` deney blueprint'ini de kaydeder. Yeni işçi ve servisin bağımsız importu Flask yüklemez.
+Ayrıntı: [aktif öğrenme](servisler/aktif_ogrenme/README.md).

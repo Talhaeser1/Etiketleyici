@@ -29,3 +29,10 @@ modüllerini import etmez. Hiçbir proje dosyası bu klasörü kullanmaz.
 ## A1 — 2026-11-06
 
 cikarim_karsilastir.py: TEMP deneme klasöründen beş görüntüyü üç gerçek adaptörde çalıştırır; sayıları Markdown tabloyla verir ve kutuların eşitliğini doğrular. --veri/--model isteğe bağlıdır. Kaynak görüntü veya etikete yazmaz.
+
+
+## C4 deney komutu
+
+`python scripts/al_deney_calistir.py --veri <etiketli-klasör> --on-ayar duman --cikti <yeni-klasör>`.
+`--sure-siniri 1500` 25 dakika sınırıdır. Klasör yeni olmalı ve kaynak dışında bulunmalı; kaynak yalnız okunur.
+Ön ayarlar duman/kisa/tam. Gerçek eğitim yapar; pytest içinde çağrılmaz.

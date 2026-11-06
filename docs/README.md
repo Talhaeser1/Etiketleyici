@@ -40,3 +40,7 @@ A1 model tahmin düzeltmesi ve ölçüm tablosu gece-raporu/02-model-tahmin-hata
 
 ## A2 raporu
 `gece-raporu/03-aktif-model-her-yerde.md`: işlere göre model kaynağı tablosu, öneri kaydı/uyarısı, kütüphane ekleme, test sonuçları ve kararlar.
+
+## C4 — 2026-11-06
+
+[Seçim yöntemleri ve gerçek deney raporu](gece-raporu/07-secim-yontemleri-ve-deney.md): yapılanlar, dosyalar, test ve duman ölçümleri.

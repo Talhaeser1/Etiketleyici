@@ -69,3 +69,8 @@ Başarılı EgitimPipeline.calistir best.pt dosyasını model_kutuphane.ekle ile
 Başarılı turun tahmin modeli, `tahmin/model.json` ve `DURUM.tahmin.model` içine kimlik, ad ve SHA-256 ile kaydedilir.
 Tur başlangıcındaki `aktif_secim` saklanır: iş sırasında yapılan yeni seçim, tur tamamlanınca ezilmez.
 Ölçüm turları yeni iş türü değildir; mevcut `dis` akışı kullanılır.
+
+## C4 eğitim tohumu
+
+`tur.py` eğitim işine seed=42 geçirir; deney işçisi tekrar başına farklı seed verir.
+Etki tahmini ayarı eğitim işçisinde isteğe bağlı checkpoint ve öğrenme hızı kaydını açar.

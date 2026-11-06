@@ -340,3 +340,10 @@ görebilir. Kalıcı Cloudflare alan adı için `--public-url` eklendi.
 - Kendi modelini ekleme artık kütüphane API'sine gider; dosya yükleme ve çıkarım metası desteklenir, liste tazelenir.
 - Altı bölümde ortak model rozeti; seçicide sınıf uyumsuzluğu; SAHI aktif seçimini iş başında çözer.
 - İş sürerken seçilen yeni model, tamamlanan eğitim tarafından ezilmez.
+
+## C4 — Seçim yöntemleri ve 100 → 100 deneyi (2026-11-06)
+
+- TypiClust, ProbCover ve PPAL-DCUS veri seti kuyruğuna ve video kare seçimine eklendi. Eski aktif/rastgele dalları korunur.
+- Eğitim işçisi job seed, isteğe bağlı save_period/lr kaydı, SPPF-GAP vektörleri ve U toplamı üretir.
+- Kopya üzerinde, ortak başlangıç ve sabit test setiyle deney; yönetici uçları, CLI, iptal ve sonuç kayıtları eklendi.
+- Ayrıntı ve gerçek ölçümler: [gece raporu](gece-raporu/07-secim-yontemleri-ve-deney.md).

@@ -80,3 +80,8 @@ başka kod düğmenin yazısını/kilidini değiştirecekse bunu kullan (geri bi
 `dugmeIsle.calistir(...)`: işi koddan başlatır. `mesaj: false`: hata zaten sayfada bir kutuda yazıyorsa toast açılmaz.
 Dikkat: sarılan düğmeye sonradan düz `.onclick =` yazma, geri bildirimi ezer (test denetler). Dört sayfada defer'siz yüklenir.
 `AktifModel.yukle({ zorla: true })`: yoldaki eski okumayı beklemeden yeni liste ister (Yenile, model ekleme, başka sekme haberi).
+
+## C4 video seçenekleri
+
+`kare-secim.js` video paneline tipik/kapsama/ppal düğmelerini ve aktif YOLO vektör seçeneğini ekler.
+Mevcut kimlikler ve index.html korunur. Numpy kümeleme için paket kurulum uyarısı verilmez.

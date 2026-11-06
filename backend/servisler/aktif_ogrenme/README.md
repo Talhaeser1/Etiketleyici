@@ -57,3 +57,11 @@ Kullananları: `api/`, `servisler/egitim/tur.py`, `veri/veri_seti.py`, `etiketle
 `model_etiket.tahmin_model_durumu()` kayıtlı öneri SHA-256'sını aktif ağırlıkla karşılaştırır; `{model, eski}` döndürür.
 Kayıt yoksa eski `son_basarili.agirlik` okunur; kaynak doğrulanamıyorsa eski/bilinmeyen sayılır.
 `model_etiketlenebilir` ve M etiketi yenileme aynı kontrolü kullanır. Eski öneriler otomatik olarak yeni modelin önerisi sayılmaz.
+
+## C4 ekleri
+
+`toplu_secim.py`: saf ortak seçici; tipik/kapsama/ppal ile deneyin aktif/rastgele kolları.
+`deney.py`: ön ayarlar, test ayırma, iş dosyası, eşli sonuç özeti, grafik ve sunucu süreç sahibi.
+`oncelik.py`: ortak ikili entropi, DCUS toplamı ve ağırlığı sıfır zorluk_entropi bileşeni.
+`kuyruk.py`: eski seçim dallarını korur; yeni seçimde etiketli/test/tampon dışlanır, vektör eksikse neden_yok yazar.
+Deney servisinin modül düzeyi importları Flask/durum yüklememeli; ayrı işçi de kullanır.

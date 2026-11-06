@@ -156,3 +156,28 @@ def test_egitim_metadata_hazir_varsayilani_kanit_degil(tmp_path):
     (d / "is.json").write_text(json.dumps({"epochs": 10, "ayarlar": {"parca": 640}}))
     b = model_egitim_bilgisi({"kaynak": "tur", "kimlik": "1"}, tmp_path)
     assert b["egitim_genislik"] == b["imgsz"] == 640
+
+
+@pytest.mark.parametrize("yontem", ["tipik", "kapsama", "ppal"])
+def test_yeni_yontemler_video_akisi(job, yama, yontem):
+    agirlik = Path(job["cikti"]) / "best.pt"
+    agirlik.write_bytes(b"stub")
+    job.update(model={"yol": str(agirlik)}, yontem=yontem, mevcut=[0], yasak=[10], test_pay=0)
+    job["ayar"].update(min_aralik=1, hamming_esik=0, pay=0)
+    yama("normal_tahmin", lambda *a, **kw: [dict(x1=10, y1=10, x2=30, y2=30, cls=0, score=.5)])
+    class Hook:
+        def __init__(self, _):
+            self.i = 0
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            pass
+        def sifirla(self):
+            self.i += 1
+        def al(self):
+            return np.array([self.i, 1], np.float32)
+    yama("YoloVektorHook", Hook)
+    r = W.secim_isini_calistir(job, model_yukle=lambda _: SimpleNamespace(names={0: "insan"}))
+    assert r["durum"] == "tamam", r
+    assert len(r["secilen"]) == 3
+    assert set(r["secilen"]).isdisjoint({0, 10})

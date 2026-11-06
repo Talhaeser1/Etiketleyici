@@ -68,3 +68,8 @@ Video başlatma, iş dizini/süreç oluşturmadan sınıf adlarını denetler; u
 `/api/modeller/ekle` JSON yolunun yanında multipart `dosya` kabul eder; `tam_kare`, `imgsz`, `genislik` metaya gider. Yükleme geçicisi işlem sonunda temizlenir.
 SAHI isteğindeki `aktif_model: true`, model yolunu sunucuda iş başlarken aktif kayıttan çözer. Açık dosya yolu seçimi korunur.
 URL ve etiketçi izin listesi değişmedi; yenileme işi yönetici yetkisi ister.
+
+## C4 deney uçları
+
+`deney.py`: /api/deney/baslat, /durum, /<jid>/sonuc, /<jid>/iptal. Yalnız yönetici; url_prefix yok.
+`egitim_pipeline.gpu_mesgul` st.DENEY süreçlerini de kontrol eder; devam eden eğitimde deney başlatma 409 döner.

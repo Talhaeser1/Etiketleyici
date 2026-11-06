@@ -12,6 +12,9 @@ from backend.utils import ortak as O
 
 # ad: (tür, varsayılan, [min, max] ya da seçenekler)
 AYAR_TANIM = {
+    "etki_tahmini": ("bool", False),
+    "kapsama_derece": ("int", 20, 1, 1000),
+    "ppal_havuz": ("int", 4, 1, 20),
     "oto_egitim": ("bool", True),
     "ilk_egitim_esigi": ("int", 100, 10, 1000000),
     "tur_buyuklugu": ("int", 50, 5, 1000000),
@@ -31,7 +34,7 @@ AYAR_TANIM = {
     "cihaz": ("str", ""),
     "conf_on_etiket": ("float", 0.25, 0.01, 0.99),
     "conf_aday": ("float", 0.05, 0.001, 0.99),
-    "secim": ("secim", "aktif", ["aktif", "rastgele"]),
+    "secim": ("secim", "aktif", ["aktif", "rastgele", "tipik", "kapsama", "ppal"]),
     "agirlik_u": ("float", 0.7, 0.0, 1.0),
     "agirlik_t": ("float", 0.3, 0.0, 1.0),
     "titreme": ("bool", True),
@@ -57,6 +60,9 @@ AYAR_TANIM = {
 
 
 AYAR_ADI = {
+    "etki_tahmini": ("bool", False),
+    "kapsama_derece": ("int", 20, 1, 1000),
+    "ppal_havuz": ("int", 4, 1, 20),
     "oto_egitim": "Otomatik eğitim", "ilk_egitim_esigi": "İlk eğitim eşiği", "tur_buyuklugu": "Tur büyüklüğü",
     "model": "Model", "ilk_epoch": "İlk eğitim epoch", "tur_epoch": "Tur epoch", "patience": "Erken durdurma sabrı",
     "batch": "Batch", "parca": "Parça boyutu", "ortusme": "Örtüşme", "bos_parca_orani": "Boş parça oranı",

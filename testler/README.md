@@ -63,3 +63,10 @@ test_tek_cikarim.py: gerçek küçük YOLO + bus.jpg ile dört çıkarım adapt�
 `test_a2_aktif_model.py`: 19 regresyon; JSON/multipart meta, üç model kaynağıyla eğitim/öneri, SHA eşleşmesi ve kalıcı kayıt, video/kare seçimi iş dosyaları, SAHI aktif seçimi, arayüz sözleşmesi, iş sırasında yeni seçimin korunması. İşçi süreçleri taklit edilir; veriler `tmp_path` içindedir.
 Windows genel geçici klasörüne erişilemiyorsa `PYTEST_DEBUG_TEMPROOT` yazılabilir bir test klasörüne yönlendirilebilir. `test_pipeline.py` gerçek veri kullanan elle çalıştırma betiğidir; pytest dışında tutulmaya devam eder.
 `test_a3_dugme_geri_bildirim.py`: 19 statik/davranış testi; "Yenile" yazılı her düğmenin ve geri bildirimsiz iş düğmelerinin `dugmeIsle` ile bağlı olduğu, ortak-dugme.js'in her sayfada yüklü olduğu, tasarim.css durum sınıfları; ortak-dugme.js Node ile sahte düğmede çalıştırılır (Node yoksa o test atlanır).
+
+## C4 testleri
+
+`test_al_secim_yontemleri.py`: sentetik tipiklik/ön-örtme/δ/DCUS ve eski aktif/rastgele kuyruk anlık görüntüleri.
+`test_al_deney.py`: yama ile sahte eğitim, kopya değişmezliği, ortak tohum, sonuç/iptal/test tamponu ve yönetici yetkisi.
+`test_egitim_kancalari.py`: sahte YOLO train parametreleri ve sahte hook ile npz şeması.
+`test_kare_secim_is.py`: yeni yöntemlerin sentetik video akışı. Hiçbiri gerçek GPU eğitimi başlatmaz.

@@ -242,6 +242,11 @@ class Isci:
         self.durum("egitim", ep, f"Epoch {tr.epoch + 1}/{tr.epochs}", epoch=tr.epoch + 1, epochs=tr.epochs)
 
     def _cb_epoch_sonu(self, tr):
+        if self.ayar.get("etki_tahmini") or self.job.get("save_period") is not None:
+            yol = self.cikti / "checkpoint_lr.json"
+            kayit = O.json_oku(yol, {}) or {}
+            kayit[str(tr.epoch + 1)] = [float(g["lr"]) for g in tr.optimizer.param_groups]
+            O.json_yaz(yol, kayit)
         m = getattr(tr, "metrics", None) or {}
         v = m.get("metrics/mAP50(B)")
         if v is not None:
@@ -280,7 +285,9 @@ class Isci:
                 model.train(
                     data=str(yaml_yol), epochs=E, patience=int(a["patience"]), imgsz=self.P, batch=batch,
                     workers=workers, device=self.cihaz, project=str(self.cikti), name=f"egitim{deneme}",
-                    exist_ok=True, plots=False, verbose=False, seed=42, deterministic=False, amp=amp,
+                    exist_ok=True, plots=False, verbose=False, seed=int(self.job.get("seed", 42)), deterministic=False, amp=amp,
+                    **({"save_period": int(self.job.get("save_period", 1))}
+                       if self.job.get("save_period") is not None or a.get("etki_tahmini") else {}),
                     flipud=float(a["dikey_cevirme"]), close_mosaic=max(0, min(10, E // 2)),
                 )
                 break
@@ -360,6 +367,17 @@ class Isci:
             H, W = img.shape[:2]
             gercek[ad] = O.etiket_piksel(self.etiket_yolu(ad), W, H, self.nc)
             tahmin[ad] = self.temizle(*self.kare_tahmin(model, img, conf=conf_aday, max_det=100))
+        zorluk = {c: [] for c in range(self.nc)}
+        for ad, (b, s, c) in tahmin.items():
+            gb, gc = gercek[ad]
+            for cls in range(self.nc):
+                idx = np.flatnonzero(c == cls)
+                for i, _, iou in P.eslesme_ciftleri(b[idx], gb[gc == cls]):
+                    zorluk[cls].append(1 - float(s[idx[i]])**.6 * float(iou)**.4)
+        self.zorluk_agirlik = {str(c): P.zorluk_katsayisi(float(np.mean(v)) if len(v) >= 30 else 1)
+                              for c, v in zorluk.items()}
+        O.json_yaz(self.cikti / "zorluk.json", {"agirlik": self.zorluk_agirlik,
+                   "ornek": {str(c): len(v) for c, v in zorluk.items()}, "uyarlama": "doğrulama eşleşmesi; en az 30 kutu"})
         skor, dogru, sinif = K.ornekler(tahmin, gercek, self.nc, min_skor=conf_aday)
         if len(skor) < K.SINIF_MIN_ORNEK or dogru.sum() == 0 or dogru.sum() == len(dogru):
             self.log(f"Kalibrasyon için örnek yetersiz ({len(skor)} kutu); ham güven kullanılacak.")
@@ -524,7 +542,7 @@ class Isci:
                        {"w": W, "h": H, "k": kutular, "temiz": True, "pq": True, "kal": kal.yontem})
             pq_kare = P.kare_pq([pq_kutu[i] for i in gorunen_sira])
             oynak = eski_ozet.get(ad, {}).get("oynak", 0.0)
-            kareler[ad] = {"u": round(O.kararsizlik(s), 4), "t": 0.0,
+            kareler[ad] = {"U": P.dcus_puani(s, c, getattr(self, "zorluk_agirlik", {})), "u": round(O.kararsizlik(s), 4), "t": 0.0,
                            **{k2: (round(v, 4) if isinstance(v, float) else v) for k2, v in olcu.items()},
                            "pq": round(float(pq_kare), 4), "seviye": P.seviye(pq_kare, *self.pq_sinirlari())}
             if kk is not None:
@@ -560,6 +578,30 @@ class Isci:
                     " (ilk tur: öğretmen yok, karşılaştırma sonraki turda başlar)"))
         self.bilgi["seviye_sayim"] = sev
         return len(kareler)
+
+    def vektor_kaydet(self, model, agirlik):
+        from backend.depolama.kare_secim import icerik_ozeti
+        from backend.servisler.video.kare_vektor import YoloVektorHook
+
+        adlar = list(dict.fromkeys(self.job.get("etiketli_havuz", []) + self.job.get("tahmin", [])
+                                  + self.job.get("test", [])))
+        if not adlar:
+            return
+        xs, isimler = [], []
+        # Tahmin aşaması predictor'ı ısıttı; boş havuzda da fuse hook'tan önce olmalı.
+        ilk = O.goruntu_oku(self.images / adlar[0])
+        self.tam_tahmin(model, ilk, .05, imgsz=640)
+        with YoloVektorHook(model) as hook:
+            for ad, img in self.goruntuler(adlar):
+                self.durum("vektor", len(xs) / len(adlar), "SPPF-GAP vektörleri çıkarılıyor")
+                hook.sifirla()
+                self.tam_tahmin(model, img, .05, imgsz=640)
+                xs.append(hook.al())
+                isimler.append(ad)
+            katman = hook.katman
+        np.savez_compressed(self.cikti / "tahmin" / "vektorler.npz", adlar=np.asarray(isimler),
+                            vektorler=np.asarray(xs, dtype=np.float32), katman=katman,
+                            model_sha256=icerik_ozeti(agirlik))
 
     def pq_sinirlari(self):
         return float(self.ayar.get("pq_yuksek", P.PQ_YUKSEK)), float(self.ayar.get("pq_dusuk", P.PQ_DUSUK))
@@ -726,6 +768,8 @@ class Isci:
         kal, dogrulama = self.kalibre_et(model)
         metrik = self.test_degerlendir(model, kal, dogrulama, uygulandi=True)
         n = self.tahmin_et(model, kal)
+        if self.job.get("vektor_kaydet", True):
+            self.vektor_kaydet(model, en_iyi)
         self.log(f"{n} kare için ön etiket hazır.")
         return {"agirlik": str(en_iyi), "metrik": metrik, "tahmin_kare": n,
                 "seviye_sayim": self.bilgi.get("seviye_sayim")}

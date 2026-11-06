@@ -108,3 +108,21 @@ ayrı modüllerdedir. `video_etiket.kare_kaydedici` iki akış tarafından payla
 `video_etiket_kayit_al` yeni işlerde test/mevcut kareleri aktarımda yeniden kontrol eder. Eğitim/test seçimi
 ve kalibrasyon koduna değişiklik yapılmaz. Ayrıntı: [video README](../backend/servisler/video/README.md).
 
+
+
+## C4 — Deney ve seçim sınırları (2026-11-06)
+
+`api/deney.py` → `servisler/aktif_ogrenme/deney.py` → `depolama/deney.py` → `utils/ortak.py`.
+`isciler/al_deney.py` sunucudan bağımsız orkestratördür; `python -m backend.isciler.egitim --is ...` alt süreciyle
+mevcut eğitim, kalibrasyon ve test ölçümünü kullanır. Ortak çıkarım `utils/cikarim.py` üzerinden sürer.
+İşçi Flask, api veya cekirdek.durum yüklemez. Sunucudaki süreç sahipleri st.DENEY içindedir; arka plan GPU kontrolüne de görünür.
+Yeni blueprint url_prefix içermez ve ETIKETCI_UCLARI listesine eklenmez.
+
+Uçlar: POST /api/deney/baslat, GET /api/deney/durum (?id=...), GET /api/deney/<jid>/sonuc,
+POST /api/deney/<jid>/iptal. Başlatma gövdesi: {"veri":"klasör", "on_ayar":"duman", "ayar":{}}.
+API çıktıyı çalışma/deneyler/al_100_100/<jid> içine koyar; CLI --cikti açıkça belirler.
+
+Ortak `toplu_secim.sec` kuyruk/video/deneyi aynı seçicilere bağlar. `vektorler.npz`: adlar, float32 L2 vektorler,
+katman, model_sha256. `kuyruk_secim`: yontem, ayar, ad başına tur/metin/deger; geri dönüşte neden_yok.
+Deney sonuc.json: durum, ayar, test, tampon, tekrarlar (seed/tohum/test), satirlar (kol/tekrar/secilen/metrik/süre),
+ozet (ortalama/std ve rastgeleye göre eşli fark), kaynak/kod/model özetleri. Tek tekrarda std null, yorum ayırt edilemedi.

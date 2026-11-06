@@ -10,3 +10,7 @@ Gece çalışmalarının ölçüm raporları. 01-baslangic.md başlangıç kayd�
 
 ## 04 — Yenile düğmeleri
 `04-yenile-dugmeleri.md`: A3 görev raporu; ortak düğme geri bildirimi, Model "Yenile"nin neden çalışmıyor göründüğü, düğme listesi, ekran görüntüleri (`ekran/a3-*.png`).
+
+## C4
+
+`07-secim-yontemleri-ve-deney.md`: G0/G1/G4 uygulaması ve gerçek 100 → 100 duman deneyi.

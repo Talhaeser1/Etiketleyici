@@ -6,8 +6,8 @@ from pathlib import Path
 
 from backend.utils import ortak as O
 
-YONTEMLER = ("cesitli", "bulanik", "tekrar", "akilli", "celisen", "az_sinif")
-MODELLI = ("akilli", "celisen", "az_sinif")
+YONTEMLER = ("cesitli", "bulanik", "tekrar", "akilli", "celisen", "az_sinif", "tipik", "kapsama", "ppal")
+MODELLI = ("akilli", "celisen", "az_sinif", "tipik", "kapsama", "ppal")
 VARSAYILAN = {"butce": 100, "pay": 15, "sahi": "otomatik", "tarama": "hizli", "on_genislik": 1280,
               "vektor_model": "dinov2", "kumeleme": "kmeans", "temsilci": "keskin", "seed": 42,
               "bulanik_yuzde": 10.0, "min_aralik": 15, "hamming_esik": 6, "aday_carpani": 2,
@@ -17,7 +17,7 @@ SAYILAR = {"butce": (int, 1, 10000), "pay": (int, 0, 100000), "on_genislik": (in
            "hamming_esik": (int, 0, 64), "aday_carpani": (int, 1, 20), "komsu": (int, 1, 1000),
            "iou_esik": (float, .05, 1), "alfa": (float, 0, 2), "batch": (int, 1, 64)}
 SECENEKLER = {"sahi": ("otomatik", "acik", "kapali"), "tarama": ("hizli", "tam"),
-              "vektor_model": ("dinov2", "clip"), "kumeleme": ("kmeans", "kmerkez"),
+              "vektor_model": ("dinov2", "clip", "yolo"), "kumeleme": ("kmeans", "kmerkez", "tipik", "kapsama"),
               "temsilci": ("keskin", "merkez")}
 
 
@@ -52,13 +52,16 @@ def yontem_kontrol(yontem, ayar, model, paketler=None):
         raise ValueError("Bilinmeyen seçim yöntemi.")
     if yontem in MODELLI and not model:
         raise ValueError("Önce bir model eğit ya da ekle")
+    if yontem == "cesitli" and ayar["vektor_model"] == "yolo":
+        if not model:
+            raise ValueError("Önce bir model eğit ya da ekle")
+        return
     if yontem == "cesitli":
         p = paketler if paketler is not None else bagimliliklar()
         mod = "transformers" if ayar["vektor_model"] == "dinov2" else "open_clip"
         if not p[mod]:
             raise ValueError("Kurulu değil: pip install " + ("transformers" if mod == "transformers" else "open_clip_torch"))
-        if ayar["kumeleme"] == "kmeans" and not (p["faiss"] or p["sklearn"]):
-            raise ValueError("Kurulu değil: pip install scikit-learn (veya faiss-cpu)")
+        # Kümeleme paketleri yoksa saf numpy motoru kullanılır.
 
 
 def model_egitim_bilgisi(model, calisma_koku):

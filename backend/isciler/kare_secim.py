@@ -47,6 +47,9 @@ def secim_isini_calistir(job, *, model_yukle=None, vektor_yukle=None, ilerleme=N
     yaz = ilerleme or _durum_yazici(d / "durum.json")
     iptal_fn = iptal or (d / "iptal.bayrak").exists
     yontem, secilen, kaydedilen, puanlar = job["yontem"], [], [], {}
+    yeni = yontem in ("tipik", "kapsama", "ppal")
+    yolo_vektor = yontem in ("tipik", "kapsama") or (yontem == "cesitli" and a["vektor_model"] == "yolo")
+    hook = None
     kayit = {"zaman": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "id": d.name, "video": job["video"],
              "yontem": yontem, "ayar": a, "seed": a["seed"], "surumler": _paket_surumu(),
              "model": job.get("model"), "egitim_bilgisi": job.get("egitim_bilgisi"),
@@ -149,7 +152,7 @@ def secim_isini_calistir(job, *, model_yukle=None, vektor_yukle=None, ilerleme=N
         no_liste, keskinlik, hashler, tespitler, vektorler = [], [], [], [], []
         toplam = max(1, int(job.get("kare", 0)))
         embed, cache, batch, grup, grup_no = None, None, a["batch"], [], []
-        if yontem == "cesitli":
+        if yontem == "cesitli" and not yolo_vektor:
             bildir("Görüntü modeli yükleniyor (ilk kullanımda ağırlık indirilir)", .01)
             if not vektor_yukle:
                 import torch
@@ -186,9 +189,19 @@ def secim_isini_calistir(job, *, model_yukle=None, vektor_yukle=None, ilerleme=N
                     grup_no.append(no)
                     if len(grup) >= batch:
                         vektor_grubu()
+            elif yolo_vektor:
+                if hook is None:
+                    tahmin(img, False)
+                    hook = YoloVektorHook(modeli_al())
+                    hook.__enter__()
+                hook.sifirla()
+                tahmin(img, False)
+                vektorler.append(hook.al())
             elif yontem in MODELLI:
                 t = tahmin(img, a["tarama"] == "tam" and job["sahi"]["acik"])
                 tespitler.append(t)
+                if yontem == "ppal":
+                    puanlar[no] = P.dcus_puani([z["score"] for z in t], [z["cls"] for z in t])
                 if yontem == "akilli":
                     b = [[z[c] for c in ("x1", "y1", "x2", "y2")] for z in t]
                     scores, cls = [z["score"] for z in t], [z["cls"] for z in t]
@@ -215,7 +228,17 @@ def secim_isini_calistir(job, *, model_yukle=None, vektor_yukle=None, ilerleme=N
         uygun = S.yakinlik_uygula(no_liste, len(no_liste), pay=0, test_kareleri=job.get("yasak", []),
                                   test_pay=job["test_pay"], mevcut_kareler=job.get("mevcut", []))
         butce = a["butce"]
-        if yontem == "cesitli":
+        if yeni or (yontem == "cesitli" and a["kumeleme"] in ("tipik", "kapsama")):
+            from backend.servisler.aktif_ogrenme.toplu_secim import sec
+            uygun = S.tekrar_at(uygun, np.asarray(hashler)[uygun], a["min_aralik"], a["hamming_esik"])
+            xs = np.asarray(vektorler)
+            et = [n for n in job.get("mevcut", []) if 0 <= n < len(xs)]
+            sira, neden = sec(yontem if yeni else a["kumeleme"], uygun,
+                              xs[uygun] if len(xs) else None, xs[et] if len(xs) else None,
+                              puanlar, butce, a["seed"], a)
+            kayit["neden"] = neden
+            sira += [n for n in uygun if n not in set(sira)]
+        elif yontem == "cesitli":
             x = np.asarray(vektorler)[uygun]
             if a["kumeleme"] == "kmeans":
                 motor = S.kume_motoru()
@@ -291,6 +314,8 @@ def secim_isini_calistir(job, *, model_yukle=None, vektor_yukle=None, ilerleme=N
         traceback.print_exc()
         sonuc = {"durum": "hata", "mesaj": f"{type(e).__name__}: {e}"}
     finally:
+        if hook is not None:
+            hook.__exit__()
         sonuc.update(secilen=secilen, kaydedilen=kaydedilen, sure_sn=round(time.monotonic() - baslangic, 2))
         kayit.update(sonuc=sonuc, secilen=[{"kare": n, "puan": puanlar.get(n)} for n in secilen],
                      puanlar=[{"kare": n, "puan": v} for n, v in sorted(puanlar.items())],
