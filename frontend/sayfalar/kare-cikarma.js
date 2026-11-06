@@ -10,6 +10,25 @@
   const kucuk = ad => '/api/kare_demo/kucuk/' + encodeURIComponent(ad);
   const kisa = ad => String(ad).replace(/\.[^.]+$/, '').split(/[_-]/).pop();
 
+  /* ------------------------------------------------------------ ortak düğme geri bildirimi (A3: dugmeIsle)
+     Sayfadaki `data-geri-bildirim` taşıyan düğme ve bağlantılar buradan bağlanır. Bağlantıda varsayılan
+     gezinme durdurulur (href erişilebilirlik için kalır), işi verilen eylem yapar. Aynı öğe iki kez bağlanmaz. */
+  function bagla(d, is, sec = {}) {
+    if (!d || d.dataset.geriBagli) return d;
+    d.dataset.geriBagli = '1';
+    if (d.tagName === 'A') d.addEventListener('click', e => e.preventDefault());
+    if (typeof window.dugmeIsle === 'function') window.dugmeIsle(d, is, sec);
+    return d;
+  }
+  const gec = sekme => { if (typeof window.SAYFA_SEC === 'function') window.SAYFA_SEC(sekme); };
+  // Sayfa değişince düğme görünmez olur: geri bildirim okunabilsin diye kısa bir an beklenir.
+  function gecBagla(d, sekme) {
+    if (!d) return;
+    d.removeAttribute('data-sekme-git');   // sayfa içi gezinme artık dugmeIsle eyleminde
+    bagla(d, () => new Promise(r => setTimeout(() => { gec(sekme); r(true); }, 150)),
+      { yukleniyor: 'Geçiliyor…', basarili: 'Açıldı', mesaj: false });
+  }
+
   /* ------------------------------------------------------------ kaynakça (yalnız doğrulanmış bağlantılar) */
   const KAYNAK = {
     laplace: { metin: 'J. L. Pech-Pacheco, G. Cristóbal, J. Chamorro-Martínez, J. Fernández-Valdivia, “Diatom autofocusing in brightfield microscopy: a comparative study”, ICPR 2000.', url: 'https://produccioncientifica.ugr.es/documentos/640d45344531f424f8822f22', tur: 'bildiri' },
@@ -60,11 +79,8 @@
       alt.innerHTML = (b.demo ? `<button class="btn kc-demo-ac" type="button" data-demo="${b.demo}" aria-controls="kcTezgah" data-geri-bildirim>${esc(DEMO[b.demo].fiil)}</button>` : '')
         + `<span class="kc-atif">Kaynak ${atif(b.kaynak)}</span>`;
       kart.querySelector('.ks-eksik').before(alt);
-    });
-    panel.addEventListener('click', e => {
-      const d = e.target.closest('.kc-demo-ac');
-      if (!d) return;
-      demoAc(d.dataset.demo, true);
+      bagla(alt.querySelector('.kc-demo-ac'), () => demoAc(b.demo, true),
+        { yukleniyor: 'Hazırlanıyor…', basarili: 'Hazır', mesaj: false });
     });
   }
 
@@ -78,8 +94,9 @@
         <div class="alan"><label for="kcVideoSec">Video</label>
           <select id="kcVideoSec"><option value="">Video seçilmedi</option></select></div>
         <p class="kucuk" id="kcVideoBilgi" aria-live="polite">Video sekmesinde açtığın son videolar burada listelenir.</p>
-        <a class="btn" href="?tab=video" data-sekme-git="video" data-geri-bildirim>Video sekmesinde yeni video aç</a>
+        <a class="btn" id="kcVideoGit" href="?tab=video" data-sekme-git="video" data-geri-bildirim>Video sekmesinde yeni video aç</a>
       </div>`;
+    gecBagla($('kcVideoGit'), 'video');
     $('kcVideoSec').addEventListener('change', () => {
       const meta = VIDEOLAR.find(v => v.id === $('kcVideoSec').value);
       if (meta && typeof vmVideoGoster === 'function') vmVideoGoster(meta);
@@ -188,6 +205,7 @@
   function bos(sahne, mesaj, veriYok) {
     sahne.innerHTML = `<div class="bos-durum">${esc(mesaj)}${veriYok
       ? '<div class="btns"><a class="btn" href="?tab=etiketleme" data-sekme-git="etiketleme" data-geri-bildirim>Veri klasörünü seç</a></div>' : ''}</div>`;
+    gecBagla(sahne.querySelector('a[data-geri-bildirim]'), 'etiketleme');
   }
 
   // Ortak parçalar: kaydırıcı satırı ve canlı ölçü kutusu
@@ -431,6 +449,8 @@
         Bir kutuya tıkla ya da Tab ile gelip Enter'a bas: model o karede nesneyi kaçırmış olur.</p>
       <div class="kc-sahne kc-serit" id="kcSerit"></div>
       <div class="btns"><button class="btn" type="button" id="kcSeritSifirla" data-geri-bildirim>Bütün kutuları geri getir</button></div>`;
+    bagla($('kcSeritSifirla'), async () => { gizli = []; await yukle(); },
+      { yukleniyor: 'Geri getiriliyor…', basarili: 'Geri getirildi', mesaj: false });
     const yukle = async () => {
       const d = await al('/api/kare_demo/celiski?gizli=' + encodeURIComponent(gizli.join(',')));
       if (!gecerli()) return;
@@ -454,7 +474,6 @@
       const r = e.target.closest('[data-k]');
       if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const k = r.dataset.k; degistir(k); requestAnimationFrame(() => s.querySelector(`[data-k="${k}"]`)?.focus()); }
     });
-    $('kcSeritSifirla').addEventListener('click', () => { gizli = []; yukle().catch(e => bos(s, e.message)); });
     await yukle();
   }
 

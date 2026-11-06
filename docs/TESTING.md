@@ -300,3 +300,8 @@ Tam takım sonucu görev raporunda yer alır. Windows erişim hatası nedeniyle 
 Gerçek `testt3` klasörüne yazılmadı; pytest dışında tutulan `test_pipeline.py` çalıştırılmadı.
 
 Son tam koşu: `python -m pytest testler -q` → **327 geçti, 1 atlandı**, 176,42 saniye. Bir mevcut pytest önbellek erişim uyarısı; test hatası yok.
+
+## B+A3 — Kare Çıkarma düğmeleri (2026-11-06)
+`testler/test_kare_cikarma_sayfasi.py::test_geri_bildirimli_ogeler_dugmeIsle_ile_bagli`: dört `data-geri-bildirim`
+öğesinin de `dugmeIsle` sarmalayıcısına (`bagla` / `gecBagla`) verildiğini, eski panel dinleyicisinin kalmadığını ve
+çift bağlanmanın `data-geri-bagli` ile engellendiğini statik denetler. Sayfa davranışı gerçek tarayıcıda da denendi.

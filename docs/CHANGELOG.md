@@ -1,3 +1,8 @@
+## 2026-11-06 — B+A3: Kare Çıkarma düğmeleri ortak geri bildirimde
+- Kare Çıkarma sayfasındaki dört `data-geri-bildirim` öğesi (demo düğmeleri, "Video sekmesinde yeni video aç",
+  "Veri klasörünü seç", "Bütün kutuları geri getir") `dugmeIsle` ile bağlandı; basınca görünür geri bildirim var.
+- Demo düğmeleri artık panel dinleyicisi yerine tek tek bağlanır; çift bağlanma `data-geri-bagli` ile engellenir.
+
 ## 2026-11-06 — G5: Aktif Öğrenme Laboratuvarı sayfası
 - Yeni sayfa `/al-lab` (üst menüde "AL Laboratuvarı"): aktif öğrenmeyi 5 kısa paragraf + şema + sözlükle anlatır; altı seçim
   yöntemini (Rastgele, Belirsizlik, Core-Set, TypiClust, ProbCover, PPAL-DCUS) tohumlu örnek veride canlı gösterir; "100 → 100"

@@ -149,3 +149,17 @@ def test_kaynaklar_yalniz_dogrulanmis_baglantilar():
     assert "blog yazısı" in js
     # Demo düğmeleri eylem bildirir ve ortak geri bildirime bağlanmak üzere işaretlidir
     assert "Bulanıklığı artır" in js and "data-geri-bildirim" in js
+
+
+def test_geri_bildirimli_ogeler_dugmeIsle_ile_bagli():
+    """B sayfasındaki dört `data-geri-bildirim` öğesi de A3 ortak geri bildirimine bağlanır (dugmeIsle)."""
+    js = (KOK / "frontend/sayfalar/kare-cikarma.js").read_text(encoding="utf-8")
+    assert "window.dugmeIsle(d, is, sec)" in js
+    assert js.count(" data-geri-bildirim>") == 4
+    for baglanti in ("bagla(alt.querySelector('.kc-demo-ac')", "gecBagla($('kcVideoGit')",
+                     "gecBagla(sahne.querySelector('a[data-geri-bildirim]')", "bagla($('kcSeritSifirla')"):
+        assert baglanti in js, baglanti
+    # Eski panel dinleyicisi kalmadı: demo düğmesi iki kez çalışmaz
+    assert "e.target.closest('.kc-demo-ac')" not in js
+    # Bağlanan öğe ikinci kez bağlanmaz
+    assert "d.dataset.geriBagli" in js

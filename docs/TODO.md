@@ -1,7 +1,8 @@
-## Kare Çıkarma sayfası (B sonrası)
+## Kare Çıkarma sayfası
 
-- Demo düğmelerindeki `data-geri-bildirim` özniteliğini A3 `ortak-dugme.js` (`dugmeIsle`) ile bağla.
 - Gömme paketleri (transformers/open_clip) kurulursa Çeşitli seç demosunda DINOv2 vektörünü de göster.
+
+(2026-11-06: `data-geri-bildirim` taşıyan demo düğmeleri ve sayfa içi bağlantılar `dugmeIsle` ile bağlandı.)
 
 ## Tek klasör düzeni sonrası
 
