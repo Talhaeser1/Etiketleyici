@@ -84,8 +84,11 @@ def secenekler():
         esle = sinif_eslemesi(adlar, siniflar)
         isimler = adlar if isinstance(adlar, dict) else dict(enumerate(adlar or []))
         uyumlu = any(v is not None for v in esle.values())
-        m["sinif_uyumu"] = {"eslesen": [isimler[k] for k, v in esle.items() if v is not None],
+        eslesen = [isimler[k] for k, v in esle.items() if v is not None]
+        m["sinif_uyumu"] = {"eslesen": eslesen,
                             "eslesmeyen": [isimler[k] for k, v in esle.items() if v is None],
+                            "eksik": [ad for ad in siniflar if str(ad).strip().lower() not in
+                                      {str(e).strip().lower() for e in eslesen}],
                             "biliniyor": adlar is not None, "uyumlu": uyumlu,
                             "uyari": None if uyumlu else sinif_hatasi(siniflar)}
         m["anahtar"] = f"{m['kaynak']}:{m['kimlik']}"

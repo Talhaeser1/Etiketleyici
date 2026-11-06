@@ -9,7 +9,7 @@
  */
 (() => {
   const OLAY = 'aktif-model-degisti';
-  const GRUP = [['tur', 'Eğitilmiş turlar'], ['kutuphane', 'Model kütüphanesi'], ['hazir', 'Hazır ağırlıklar']];
+  const GRUP = [[['tur', 'kutuphane'], 'Senin eğittiğin modeller'], [['hazir'], 'Hazır modeller (genel nesneler, COCO)']];
   const yayin = 'BroadcastChannel' in window ? new BroadcastChannel('aktif-model') : null;
   const D = { modeller: [], aktif: null, uyari: null, yuklendi: false };
   let bekleyen = null;
@@ -78,19 +78,20 @@
   /** Rozet / başlık metni: "Tur 7 · mAP50 %95,1", "best.pt · doğrulama mAP50 %94,2". */
   function etiket(m) {
     if (!m) return 'Model seçilmedi';
-    return m.ad + olcu(m);
+    return (m.kaynak === 'hazir' ? 'Hazır model: ' : 'Senin modelin: ') + m.ad + olcu(m);
   }
 
   function secenekMetni(m) {
-    return m.ad + olcu(m) + (m.kaynak === 'tur' ? '' : ` (${m.kaynak_adi})`) + (m.sinif_uyumu && !m.sinif_uyumu.uyumlu ? ' ⚠ sınıfların uymuyor' : '');
+    return m.ad + olcu(m) + (m.kaynak === 'tur' ? '' : ` (${m.kaynak_adi})`) +
+      (m.kaynak === 'hazir' ? ' · Senin sınıflarını bilmez' : m.sinif_uyumu && !m.sinif_uyumu.uyumlu ? ' ⚠ sınıfların uymuyor' : '');
   }
 
   /** <select>'i güncel listeyle doldurur ve aktif modeli seçili yapar. */
   function doldur(sel) {
     if (!sel) return;
     sel.innerHTML = '';
-    for (const [kaynak, baslik] of GRUP) {
-      const uyan = D.modeller.filter(m => m.kaynak === kaynak);
+    for (const [kaynaklar, baslik] of GRUP) {
+      const uyan = D.modeller.filter(m => kaynaklar.includes(m.kaynak));
       if (!uyan.length) continue;
       const g = document.createElement('optgroup');
       g.label = baslik;
@@ -133,6 +134,31 @@
       if (sahi?.dataset.aktif === '1' && D.aktif) sahi.value = D.aktif.yol;
       el.textContent = sahi && sahi.dataset.aktif !== '1' ? 'SAHI modeli: ' + (sahi.value || 'seçilmedi') : 'Aktif model: ' + etiket(D.aktif);
       el.title = D.uyari || D.aktif?.sinif_uyumu?.uyari || '';
+      const panel = el.parentElement;
+      let kutu = panel.querySelector(':scope > .model-uyum-uyari');
+      if (!kutu) {
+        kutu = document.createElement('div');
+        kutu.className = 'model-uyum-uyari not-uyari';
+        kutu.setAttribute('role', 'alert');
+        kutu.innerHTML = '<strong></strong><p></p><button type="button" class="btn">Kendi modelimi seç</button>';
+        kutu.querySelector('button').addEventListener('click', () => document.querySelector('[data-sekme="model"]')?.click());
+        el.after(kutu);
+      }
+      const m = sahi && sahi.dataset.aktif !== '1'
+        ? D.modeller.find(v => v.yol === sahi.value || v.ad === sahi.value) : D.aktif;
+      const uyum = m?.sinif_uyumu;
+      const eksik = (uyum?.eslesmeyen?.length || 0) + (uyum?.eksik?.length || 0);
+      const uyumsuz = m && (m.kaynak === 'hazir' || uyum?.uyumlu === false || eksik);
+      kutu.hidden = !uyumsuz || panel.id === 'panel-model';
+      if (uyumsuz) {
+        const kismi = uyum?.uyumlu && eksik && m.kaynak !== 'hazir';
+        kutu.querySelector('strong').textContent = kismi ? 'Bazı sınıflar eşleşmiyor' : 'Bu model senin sınıflarını tanımıyor';
+        kutu.querySelector('p').textContent = kismi
+          ? 'Neden? Model yalnız bazı sınıflarınla eşleşiyor. Ne yapmalıyım? Model sekmesinden bütün sınıfları tanıyan modeli seç ya da kendi modelini ekle.'
+          : (m.kaynak === 'hazir' ? 'Neden? Hazır model genel nesneler için eğitildi; senin sınıfların onda yok. '
+            : 'Neden? Model bu veri setinin sınıflarını bilmiyor. ') +
+            'Ne yapmalıyım? Model sekmesinden kendi eğittiğin modeli seç ya da kendi modelini ekle.';
+      }
     });
   }
   document.addEventListener(OLAY, rozetleriYaz);

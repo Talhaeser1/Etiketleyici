@@ -153,6 +153,25 @@ def test_uyari_ve_ortak_rozet_sozlesmesi():
     assert "fetch('/api/modeller/ekle'" in html and 'await window.AktifModel.yukle({ zorla: true })' in html
 
 
+def test_model_secici_gruplari_ve_sade_uyari():
+    js = (Path(__file__).resolve().parents[1] / 'frontend/model-secici.js').read_text(encoding='utf-8')
+    assert 'Senin eğittiğin modeller' in js
+    assert 'Hazır modeller (genel nesneler, COCO)' in js
+    assert 'Bu model senin sınıflarını tanımıyor' in js
+    assert 'Bazı sınıflar eşleşmiyor' in js
+    assert 'Kendi modelimi seç' in js
+
+
+def test_kismi_uyumda_eksik_proje_sinifi_bildirilir(ortam, yama):
+    _, root = ortam
+    yama('read_classes', lambda: ['insan', 'tasit'])
+    yama('sinif_adlari', lambda *a: ['insan'], kaynak='backend.servisler.model.model_kutuphane')
+    (root / 'weights' / 'test.pt').write_bytes(b'model')
+    m = next(m for m in AKTIF.secenekler() if m['kaynak'] == 'hazir')
+    assert m['sinif_uyumu']['uyumlu']
+    assert m['sinif_uyumu']['eksik'] == ['tasit']
+
+
 def test_is_surerken_yeni_secim_korunur(ortam, yama):
     secim = dict(kaynak='hazir', kimlik='yeni.pt')
     yama('acik_secim', lambda: secim, kaynak='backend.servisler.model.aktif')
