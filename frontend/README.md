@@ -64,3 +64,10 @@ Hiçbir Python modülünü import etmez. Sayfalar sunucunun `/api/...` uçların
 
 ## İleride yapılabilecekler
 - `themes/` klasörü ve `rapor.html` kullanılmıyor gibi görünüyor; silinip silinmeyeceğine kullanıcı karar vermeli.
+
+
+## A2 — Ortak model rozeti ve yenileme
+`model-secici.js` altı bölüme aynı `.model-rozet` bileşenini ekler; `AktifModel.etiket()` ve `aktif-model-degisti` ile günceller.
+SAHI elle dosya seçildiyse gerçek dosya yolunu, aktif moddaysa aktif model adını gösterir. Stil `tasarim.css` tokenlarını kullanır.
+Etiketleme yönetici ekranındaki `oneriModelUyari`, `/api/durum.oneri_model` ile görünür. Yenile düğmesi `/api/mevcut_model_oneri` işini başlatır, iş boyunca devre dışıdır.
+`disEkle` artık `/api/modeller/ekle` ile gerçek kütüphane kaydı açar ve listeyi yeniler; ekleme kendiliğinden eğitim/tahmin başlatmaz. Sınıf uyumsuzluğu toast ve seçicideki uyarıyla belirtilir.

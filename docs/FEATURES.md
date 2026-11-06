@@ -143,3 +143,9 @@ opsiyonel DINOv2/CLIP, disk vektör cache'i, mevcut YOLO SPPF temsili, ilerleme/
 Projeye ekleme mevcut kaydedici/aktarıcıyla yapılır; modelsiz kareler etiketsiz, modelli kareler M durumundadır.
 Algoritmalar ve kaynaklar: [video servis README](../backend/servisler/video/README.md).
 
+
+
+## A2 — Seçili modeli izleme (2026-11-06)
+Etiketleme, Video, Kare seçimi, SAHI, Model ve Eğitim bölümleri kullanılan model için küçük bir rozet gösterir.
+Öneriler farklı ağırlıktan geldiyse yönetici “Öneriler eski modelden (<ad>). Yeni modelle yenile” uyarısını görür. Düğme yeniden eğitim yapmadan ölçüm/tahmin turu açar; test seti onayı ve GPU uygunluğu kuralları devam eder.
+“Kendi modelini ekle” modeli kütüphaneye kopyalar. Tam kare/parçalı, girdi boyutu ve genişlik korunur; model seçilebilir olur. Hiç sınıf eşleşmeyen model yanında “⚠ sınıfların uymuyor” yazar.

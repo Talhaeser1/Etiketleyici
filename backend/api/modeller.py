@@ -110,8 +110,19 @@ def model_aktif_yaz():
 
 @bp.post("/api/modeller/ekle")
 def modeller_ekle():
-    v = request.get_json(force=True) or {}
+    yukleme = request.files.get("dosya")
+    v = request.form.to_dict() if yukleme else (request.get_json(force=True) or {})
+    gecici = None
     try:
+        if yukleme:
+            if Path(yukleme.filename or "").suffix.lower() != ".pt":
+                raise ValueError("YOLO model dosyası (.pt) bekleniyordu.")
+            calisma().mkdir(parents=True, exist_ok=True)
+            import tempfile
+            with tempfile.NamedTemporaryFile(suffix=".pt", dir=calisma(), delete=False) as f:
+                gecici = Path(f.name)
+            yukleme.save(gecici)
+            v.update(yol=str(gecici), ad=Path(yukleme.filename or "best.pt").name)
         imgsz = int(v["imgsz"]) if str(v.get("imgsz") or "").strip() else None
         genislik = int(v["genislik"]) if str(v.get("genislik") or "").strip() else None
         if imgsz is not None and not 320 <= imgsz <= 1920:
@@ -119,11 +130,15 @@ def modeller_ekle():
         if genislik and not 320 <= genislik <= 8000:
             raise ValueError("Genişlik 320 ile 8000 arasında olmalı (küçültme yoksa 0).")
         meta = MK.ekle(calisma("modeller"), v.get("yol", ""), v.get("ad"), str(v.get("kosu") or "").strip().strip('"') or None,
-                       imgsz, genislik, read_classes())
+                       imgsz, genislik, read_classes(),
+                       tam_kare=str(v.get("tam_kare", "1")).lower() not in ("0", "false", "hayır", ""))
     except (ValueError, KeyError) as e:
         return jsonify(error=str(e)), 400
     except OSError as e:
         return jsonify(error=f"Dosya kopyalanamadı: {e}"), 400
+    finally:
+        if gecici is not None:
+            gecici.unlink(missing_ok=True)
     return jsonify(ok=True, model=meta)
 
 

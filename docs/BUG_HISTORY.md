@@ -317,3 +317,10 @@ kare ayırma kuralları korunuyor.
 Zorlanmış çağrıda etiket listesi yenilenip histogram baştan hesaplanır. Az sınıf yeni iş başlangıcında bu
 yolu kullanır. Regresyon: aynı dosyadaki insan kutusu taşıta çevrildiğinde sayımların yenilenmesi.
 
+
+
+## A2 — Seçim ile çalışan ağırlığın ayrılması (2026-11-06)
+Belirti: hazır model seçilmesine rağmen yeni tur eski bir eğitim çıktısından başlayabiliyordu. Neden: hazır ağırlık köprüsü ayarları güncelliyor, fakat başlangıç çözümü önce eğitim geçmişini arıyordu. Düzeltme: açık hazır seçim önce döndürülür.
+Belirti: etiket ekranında yeni model seçilmişken önceki modelin kutuları sessizce görünüyordu. Düzeltme: tahmin modelinin SHA-256 kaydı, durum alanı ve mevcut işe bağlı yenileme uyarısı.
+Belirti: kendi modelini ekleme metni kütüphane diyordu fakat düğme `/api/dis_model` ölçüm turunu açıyordu. Düzeltme: `/api/modeller/ekle`, multipart desteği, tam_kare metası ve liste yenileme.
+Ek düzeltmeler: SAHI aktif model yolunun bayat kalması ve sürmekte olan turun daha yeni kullanıcı seçimini ezmesi engellendi.

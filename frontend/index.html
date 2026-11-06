@@ -429,7 +429,7 @@
     <span class="kucuk"> Önce etiketleme sayfasında veri klasörünü seç; Video Araçları, analiz ve eğitim bu klasörü otomatik kullanır. SAHI tek görüntü/klasör yoluyla da çalışabilir.</span>
     <button class="btn" id="pageDatasetChoose" type="button">Etiketleme sayfasına git</button>
   </div>
-  <div class="panel acik" id="panel-etiketleme"><section class="yalniz-yonetici"><h2>Model özeti</h2><div id="canliModel" class="ozet-metrik">Ölçüm bekleniyor.</div></section>
+  <div class="panel acik" id="panel-etiketleme"><div id="oneriModelUyari" class="not-uyari yalniz-yonetici" role="status" hidden><span id="oneriModelMetin"></span> <button id="oneriModelYenile" class="btn" type="button">Yeni modelle yenile</button></div><section class="yalniz-yonetici"><h2>Model özeti</h2><div id="canliModel" class="ozet-metrik">Ölçüm bekleniyor.</div></section>
 <section id="calisma" hidden>
       <h2>Senin çalışman</h2>
       <div id="calismaBilgi" class="kucuk"></div>
@@ -615,7 +615,7 @@
             <div class="yard">Eğitimde resimleri bu genişliğe küçülttüysen yaz (ör. 1280). Küçültmediysen 0.</div></div>
           <div class="alan genis"><label for="disImgsz">Girdi boyutu (imgsz)</label><div class="giris-satir"><input type="number" id="disImgsz" value="640" min="320" max="1920" step="32"><button class="btn" id="disGpuOner" type="button">GPU önerisi al</button></div><div class="yard"><span id="disGpuBilgi"></span> 4K görüntüde 640 resmi yaklaşık 6 kat küçültür ve küçük nesneler kaybolur; ekran kartı belleği yetiyorsa 960–1280 seç. Çok küçük nesneler için SAHI sekmesini kullan.</div></div>
         </div>
-        <div class="btns"><button class="btn ana" id="disEkle" type="button">Modeli ekle ve kareleri tahmin et</button></div>
+        <div class="btns"><button class="btn ana" id="disEkle" type="button">Modeli kütüphaneye ekle</button></div>
       </div>
     </section>
     <section class="blok" data-ray="Özet">
@@ -2751,11 +2751,14 @@ $('#disEkle').onclick = async () => {
     let r;
     if (f) {
       const fd = new FormData(); fd.append('dosya', f); fd.append('tam_kare', tam); fd.append('imgsz', imgsz); fd.append('genislik', genislik);
-      const y = await fetch('/api/dis_model', { method: 'POST', body: fd });
+      const y = await fetch('/api/modeller/ekle', { method: 'POST', body: fd });
       r = await y.json().catch(() => ({}));
       if (!y.ok) throw new Error(r.error || `Sunucu hatası (${y.status})`);
-    } else r = await api('/api/dis_model', { yol, tam_kare: tam, imgsz: +imgsz, genislik: +genislik });
-    toast(r.mesaj, 6000); $('#disDosya').value = ''; $('#disYol').value = ''; durumAl();
+    } else r = await api('/api/modeller/ekle', { yol, tam_kare: tam, imgsz: +imgsz, genislik: +genislik });
+    await window.AktifModel.yukle();
+    const eklenen = window.AktifModel.veri().modeller.find(m => m.kaynak === 'kutuphane' && m.kimlik === r.model.kimlik);
+    toast(eklenen?.sinif_uyumu?.uyari || 'Model kütüphaneye eklendi. Listeden seçebilirsin.', 8000);
+    $('#disDosya').value = ''; $('#disYol').value = ''; durumAl();
   } catch (e) { toast(e.message, 6000); }
   $('#disEkle').disabled = false;
 };
@@ -2778,7 +2781,21 @@ Model sekmesini aç`;
 }
 document.addEventListener('aktif-model-degisti', () => modelRozetYaz(S.durum && S.durum.sayac));
 
+function oneriModelUyariYaz(d) {
+  const bilgi = d?.oneri_model;
+  $('#oneriModelUyari').hidden = !bilgi?.eski;
+  $('#oneriModelMetin').textContent = bilgi?.eski ? `Öneriler eski modelden (${bilgi.model?.ad || 'bilinmiyor'}). Yeni modelle yenile` : '';
+  $('#oneriModelYenile').disabled = !!d?.is;
+  $('#oneriModelYenile').textContent = d?.is ? 'Öneriler hazırlanıyor…' : 'Yeni modelle yenile';
+}
+$('#oneriModelYenile').onclick = async () => {
+  const b = $('#oneriModelYenile'); b.disabled = true; b.textContent = 'Başlatılıyor…';
+  try { await api('/api/mevcut_model_oneri', {}); await durumAl(); }
+  catch (e) { toast(e.message, 6000); oneriModelUyariYaz(S.durum); }
+};
+document.addEventListener('aktif-model-degisti', () => { if (S.durum) durumAl(); });
 function renderModel(d) {
+  oneriModelUyariYaz(d);
   const s = d.sayac, a = d.ayarlar, is = d.is;
   ekipCiz(d.ekip);
   bolumCiz($('#mdBolum'), d.bolum);
@@ -2821,7 +2838,7 @@ function renderModel(d) {
   const baslangic = d.egitim_baslangici;
   const aktifKayit = (d.turlar || []).find(t => t.tur === is?.tur);
   $('#bEgit').textContent = baslangic?.egitilmis ? 'Yeni tur eğit' : 'İlk eğitimi başlat';
-  $('#bMevcutOneri').disabled = !!is || !baslangic?.egitilmis;
+  $('#bMevcutOneri').disabled = !!is || !baslangic?.agirlik;
   mdModelBagla();
   // Tek model kuralı: iki düğme de aynı ağırlığı kullanır. Adı aktif model kaydından gelir; uzun dosya yolu
   // kısaltılır (eskiden ekranı dolduran tam yol ipucuna taşındı).
@@ -3096,7 +3113,7 @@ $('#bEgit').onclick = () => { if (S.durum && !S.durum.test_onay) testSor(true); 
 $('#bMevcutOneri').onclick = async () => {
   const b = $('#bMevcutOneri'); b.disabled = true;
   try { const r = await api('/api/mevcut_model_oneri', {}); toast(r.mesaj); await durumAl(); }
-  catch (e) { toast(e.message, 6000); b.disabled = !!S.durum?.is || !S.durum?.egitim_baslangici?.egitilmis; }
+  catch (e) { toast(e.message, 6000); b.disabled = !!S.durum?.is || !S.durum?.egitim_baslangici?.agirlik; }
 };
 
 /* ---------------- test seti sorusu ---------------- */
@@ -3589,11 +3606,13 @@ try { const k = JSON.parse(localStorage.getItem(SAHI_AYAR_ANAHTAR) || 'null'); i
 $('#sahiGelismis').addEventListener('change', sahiAyarKaydet);
 $('#sahiOnerilen').onclick = () => { sahiAyarYaz({ ...sahiAyarOku(), tamKare: true, birlestirme: 'nmm', metrik: 'ios', sinifBazli: true, esik: 0.5 }); sahiAyarKaydet(); toast('Önerilen birleştirme: tam kare + NMM + IOS + sınıf bazlı.'); };
 $('#sahiVarsayilan').onclick = () => { const a = sahiAyarOku(); sahiAyarYaz({ ...a, tamKare: false, birlestirme: 'nms', metrik: 'iou', sinifBazli: false, esik: 0.5, imgsz: 640 }); sahiAyarKaydet(); toast('Birleştirme önceki davranışa döndü.'); };
+$('#sahiModel').addEventListener('input', () => { $('#sahiModel').dataset.aktif = '0'; });
 $('#sahiAktifModel').onclick = async () => {
   try {
     if (!window.AktifModel.veri().yuklendi) await window.AktifModel.yukle();
     const m = window.AktifModel.veri().aktif;
     if (!m || !m.yol) { toast('Aktif model yok. Model sayfasından bir model seç.', 4000); return; }
+    $('#sahiModel').dataset.aktif = '1';
     $('#sahiModel').value = m.yol; $('#sahiSecimBilgi').textContent = 'Aktif model: ' + (m.ad || m.yol);
   } catch (e) { toast('Aktif model okunamadı: ' + e.message, 4000); }
 };
@@ -3751,6 +3770,7 @@ async function sahiIzle() {
 $('#sahiCalistir').onclick = async () => {
   const body = {
     model: $('#sahiModel').value.trim(),
+    aktif_model: $('#sahiModel').dataset.aktif === '1',
     goruntu: $('#sahiGoruntu').value.trim(),
     tile: +$('#sahiTile').value || 1024,
     overlap: +$('#sahiOverlap').value || 0.2,
@@ -3780,7 +3800,7 @@ async function sahiGirdiSec(tur) {
   try {
     const r = await api('/api/sahi/girdi_sec', { tur });
     if (r.iptal) { $('#sahiSecimBilgi').textContent = 'Seçim iptal edildi.'; return; }
-    if (tur === 'model') $('#sahiModel').value = r.yol;
+    if (tur === 'model') { $('#sahiModel').dataset.aktif = '0'; $('#sahiModel').value = r.yol; $('#sahiModel').dispatchEvent(new Event('input')); }
     else $('#sahiGoruntu').value = r.yol;
     $('#sahiSecimBilgi').textContent = tur === 'klasor' ? 'Klasör seçildi.' : tur === 'model' ? 'Model seçildi.' : 'Görüntü seçildi.';
   } catch (e) { $('#sahiSecimBilgi').textContent = 'Seçici açılamadı: ' + e.message; }

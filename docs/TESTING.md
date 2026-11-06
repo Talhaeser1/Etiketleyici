@@ -260,3 +260,12 @@ Başlangıç: 265 pytest + 12 duman kontrolü geçti. Son: **300 pytest (42,07 s
 
 Chrome doğrulaması: 1440/850/390 px, dört tema, model/bağımlılık uyarıları ve gerçek sentetik projeye üç kare aktarımı başarılı; JavaScript istisnası yok. GPU modeli yerine sahte model ve gerçek CPU SPPF hook testi kullanıldı. Mevcut `test_pipeline.py` dışlaması korunur. Ayrıntılar: [bitiş raporu](raporlar/VIDEO_KARE_SECIM_BITIS_RAPORU.md).
 
+
+
+## A2 — Aktif model her yerde (2026-11-06)
+`python -m pytest testler/test_a2_aktif_model.py -q`: **19 geçti**. Geçici sahte ağırlıklarla işlere geçen model yolları ve kayıt/uyarı sözleşmeleri doğrulandı; gerçek eğitim açılmadı.
+`node --check frontend/model-secici.js` ve index.html içindeki bir inline script için Node sözdizimi kontrolü geçti.
+Tam takım sonucu görev raporunda yer alır. Windows erişim hatası nedeniyle `PYTEST_DEBUG_TEMPROOT=C:\Users\Talha Eser\AppData\Local\Temp\abdul_test_model` kullanıldı. İlk genel geçici klasör denemesi erişim hatası verdi; ayrı tanı koşusunda dataset işinin 10 saniyelik beklemesi doldu. Son koşu sonucu bunlardan ayrı raporlanır.
+Gerçek `testt3` klasörüne yazılmadı; pytest dışında tutulan `test_pipeline.py` çalıştırılmadı.
+
+Son tam koşu: `python -m pytest testler -q` → **327 geçti, 1 atlandı**, 176,42 saniye. Bir mevcut pytest önbellek erişim uyarısı; test hatası yok.

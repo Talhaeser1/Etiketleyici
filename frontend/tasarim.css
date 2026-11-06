@@ -359,3 +359,5 @@ body.arac h2 { font-family: var(--baslik); }
 .dugme-notlari { display: grid; gap: 10px; margin: 12px 0 0; }
 .dugme-notlari dt { font-weight: 600; color: var(--text); }
 .dugme-notlari dd { margin: 2px 0 0; }
+
+.model-rozet { display: inline-block; padding: 4px 10px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: var(--r-orta); background: var(--panel-2); color: var(--muted); font: 500 12px/1.4 var(--govde); }

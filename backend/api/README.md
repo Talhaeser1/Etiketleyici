@@ -60,3 +60,11 @@ hesaplar (`servisler/`), dosya okuma/yazma (`depolama/`), yetki kuralı (`cekird
 ## A1 — 2026-11-06
 
 Video başlatma, iş dizini/süreç oluşturmadan sınıf adlarını denetler; uyumsuz modelde açıklayıcı 400 döner. Aktif model metası ortak çıkarım kararına aktarılır; ön genişlik sıfıra zorlanmaz. URL ve yetki listesi değişmedi.
+
+
+## A2 — Aktif model ve öneriler
+`/api/durum` yönetici yanıtında `oneri_model: {model: {kimlik, ad, sha}, eski}` bulunur.
+`/api/mevcut_model_oneri`, açıkça seçilmiş hazır ağırlığı da mevcut ölçüm turuyla çalıştırır.
+`/api/modeller/ekle` JSON yolunun yanında multipart `dosya` kabul eder; `tam_kare`, `imgsz`, `genislik` metaya gider. Yükleme geçicisi işlem sonunda temizlenir.
+SAHI isteğindeki `aktif_model: true`, model yolunu sunucuda iş başlarken aktif kayıttan çözer. Açık dosya yolu seçimi korunur.
+URL ve etiketçi izin listesi değişmedi; yenileme işi yönetici yetkisi ister.

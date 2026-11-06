@@ -52,6 +52,11 @@ def egitim_baslangici(ayar, siniflar):
     _, aktif_uyari = okunan
     if aktif_uyari:
         return {'agirlik': None, 'egitilmis': False, 'kaynak': 'Aktif model', 'neden': aktif_uyari}
+    aktif, _ = okunan
+    if aktif and AKTIF.acik_secim() and aktif['kaynak'] == 'hazir':
+        return {'agirlik': aktif['yol'], 'egitilmis': False, 'kaynak': f"Aktif model: {aktif['ad']}",
+                'ad': aktif['ad'], 'tam_kare': True, 'imgsz': aktif.get('imgsz') or 640,
+                'genislik': aktif.get('genislik') or 0, 'neden': 'Seçilen hazır ağırlıkla başlanacak.'}
     secili = AKTIF.egitim_agirligi(siniflar, okunan)
     if secili:
         # Tam kare/parçalı bilgisi modelin kendi kaydından gelir. Eskiden genişlikten çıkarılıyordu
@@ -222,6 +227,7 @@ def tur_baslat(manuel, dis=None):
         "egitim_kare": len(egitim), "dogrulama_kare": len(dogrulama), "test_kare": len(test), "kutu": kutu,
         "epochs": epochs, "model": f"Eğitimsiz ölçüm: {dis['ad']}" if dis else ayar["model"], "sicak": sicak, "secim": ayar["secim"],
         "baslangic_agirlik": agirlik, "baslangic_kaynagi": baslangic['kaynak'],
+        "aktif_secim": AKTIF.acik_secim(),
         "tam_kare": bool(dis.get("tam_kare", True)) if dis else False,
         "imgsz": int(dis.get("imgsz", 640)) if dis else ayar["parca"],
         "genislik": int(dis.get("genislik") or 0) if dis else 0,
@@ -259,7 +265,10 @@ def tur_sonucunu_isle(tur, sonuc):
     if kayit["durum"] == "tamam":
         st.DURUM["son_basarili"] = {"tur": tur, "agirlik": sonuc["agirlik"], "model": kayit.get("model"),
                                  "siniflar": read_classes(), "parca": kayit.get("parca")}
-        st.DURUM["tahmin"] = {"tur": tur, "dizin": str(tdir / "tahmin")}
+        model = {"kimlik": f"tur:{tur}", "ad": (kayit.get("dis") or {}).get("ad") or f"Tur {tur}",
+                 "sha": O.dosya_ozeti(sonuc["agirlik"])}
+        O.json_yaz(tdir / "tahmin" / "model.json", model)
+        st.DURUM["tahmin"] = {"tur": tur, "dizin": str(tdir / "tahmin"), "model": model}
         _aktif_modeli_ilerlet(tur, kayit)   # m_etiketlerini_yenile() aktif modele bakar: önce bu
         kareler = (O.json_oku(tdir / "tahmin" / "ozet.json", {}) or {}).get("kareler", {})
         k = math.ceil(ayar["denetim_orani"] * ayar["tur_buyuklugu"]) if ayar["denetim_orani"] > 0 else 0
@@ -308,6 +317,8 @@ def _aktif_modeli_ilerlet(tur, kayit):
     yoksa oku() zaten en yeni tura düşer; ona dokunulmaz. Eğitimsiz ölçüm turu yeni model üretmez: seçim kalır."""
     if kayit.get("dis") or not AKTIF.acik_secim():
         return
+    if "aktif_secim" in kayit and kayit["aktif_secim"] != AKTIF.acik_secim():
+        return   # İş sürerken kullanıcı başka model seçti; bu seçim korunur.
     try:
         AKTIF.sec("tur", tur)
         print(f"[Eğitim] Aktif model tur {tur}'e geçti.")

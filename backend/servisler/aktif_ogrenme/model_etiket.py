@@ -18,14 +18,27 @@ def tahmin_aktif_modele_ait():
     t = st.DURUM.get("tahmin")
     if not t:
         return False
+    return not tahmin_model_durumu()["eski"]
+
+
+def tahmin_model_durumu():
+    """Öneri kaynağı ve aktif modelle içerik eşleşmesi; eski kayıtlar da okunur."""
+    from backend.servisler.model import aktif as AKTIF
+    t = st.DURUM.get("tahmin")
+    if not t:
+        return {"model": None, "eski": False}
+    model = t.get("model") or O.json_oku(Path(t["dizin"]) / "model.json", {}) or {}
     aktif, _ = AKTIF.oku()
     eski = (st.DURUM.get("son_basarili") or {}).get("agirlik")
-    if not aktif or not eski:
-        return False
+    model = dict(model)
+    model.setdefault("ad", f"Tur {t.get('tur', '?')}")
     try:
-        return O.dosya_ozeti(aktif["yol"]) == O.dosya_ozeti(eski)
+        if not model.get("sha") and eski:
+            model["sha"] = O.dosya_ozeti(eski)
+        ayni = bool(aktif and model.get("sha") and O.dosya_ozeti(aktif["yol"]) == model["sha"])
     except OSError:
-        return False
+        ayni = False
+    return {"model": model, "eski": not ayni}
 
 
 def model_etiketlenebilir():

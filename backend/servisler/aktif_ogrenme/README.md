@@ -51,3 +51,9 @@ Kullananları: `api/`, `servisler/egitim/tur.py`, `veri/veri_seti.py`, `etiketle
 ## İleride yapılabilecekler
 - `davranis.py` ve `oncelik.py` (ağırlık dosyası) kendi okuma/yazmalarını yapar; ileride `depolama/`'ya ayrılabilir.
 - Kullanılmayan `aktif_ogrenme.py` ve `hard_example.py` 2026-11-06 ölü kod temizliğinde silindi.
+
+
+## A2 — Önerilerin hangi modelden geldiği
+`model_etiket.tahmin_model_durumu()` kayıtlı öneri SHA-256'sını aktif ağırlıkla karşılaştırır; `{model, eski}` döndürür.
+Kayıt yoksa eski `son_basarili.agirlik` okunur; kaynak doğrulanamıyorsa eski/bilinmeyen sayılır.
+`model_etiketlenebilir` ve M etiketi yenileme aynı kontrolü kullanır. Eski öneriler otomatik olarak yeni modelin önerisi sayılmaz.

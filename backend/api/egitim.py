@@ -265,7 +265,7 @@ def mevcut_model_oneri():
         if mesgul:
             return jsonify(error=f"{mesgul} sürüyor. Bitmesini veya iptalin tamamlanmasını bekle."), 409
         b = egitim_baslangici(ayarlar_oku(), read_classes())
-        if not b['egitilmis']:
+        if not b['egitilmis'] and not (AKTIF.acik_secim() and b.get('agirlik')):
             return jsonify(error=b['neden'] + ' Eğitim geçmişinden eski çıktı klasörünü bağlayabilirsin.'), 400
         ok, mesaj = tur_baslat(manuel=True, dis={**b, 'ad': b.get('ad') or b['kaynak']})
     return (jsonify(ok=True, mesaj='Mevcut model ölçülüyor ve etiket önerileri hazırlanıyor; yeniden eğitim yapılmayacak.'), 200) if ok else (jsonify(error=mesaj), 400)

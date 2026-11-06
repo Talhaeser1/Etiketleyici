@@ -321,3 +321,11 @@ görebilir. Kalıcı Cloudflare alan adı için `--public-url` eklendi.
 - Sınıf sayımının zorla yenilemesi aynı dosyada değişen kutuları yeniden okur.
 - Yeni bağımlılıklar isteğe bağlı; eski video etiketleme/dışa aktarma ve eğitim korunur.
 
+
+
+## A2 — Aktif model her yerde (2026-11-06)
+- Açık hazır model seçimi yeni turun ve eğitimsiz önerinin başlangıcıdır; başka eğitim ağırlığı aranmaz.
+- Öneri modelinin kimlik/ad/SHA-256 kaydı ve eski öneri uyarısı eklendi; yenile mevcut ölçüm işini kullanır.
+- Kendi modelini ekleme artık kütüphane API'sine gider; dosya yükleme ve çıkarım metası desteklenir, liste tazelenir.
+- Altı bölümde ortak model rozeti; seçicide sınıf uyumsuzluğu; SAHI aktif seçimini iş başında çözer.
+- İş sürerken seçilen yeni model, tamamlanan eğitim tarafından ezilmez.

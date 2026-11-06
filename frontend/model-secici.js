@@ -79,7 +79,7 @@
   }
 
   function secenekMetni(m) {
-    return m.ad + olcu(m) + (m.kaynak === 'tur' ? '' : ` (${m.kaynak_adi})`);
+    return m.ad + olcu(m) + (m.kaynak === 'tur' ? '' : ` (${m.kaynak_adi})`) + (m.sinif_uyumu && !m.sinif_uyumu.uyumlu ? ' ⚠ sınıfların uymuyor' : '');
   }
 
   /** <select>'i güncel listeyle doldurur ve aktif modeli seçili yapar. */
@@ -123,6 +123,24 @@
     if (D.yuklendi) tazele(); else yukle().catch(sessiz);
   }
 
+  function rozetleriYaz() {
+    document.querySelectorAll('.model-rozet').forEach(el => {
+      const sahi = el.parentElement.id === 'panel-sahi' && document.getElementById('sahiModel');
+      if (sahi?.dataset.aktif === '1' && D.aktif) sahi.value = D.aktif.yol;
+      el.textContent = sahi && sahi.dataset.aktif !== '1' ? 'SAHI modeli: ' + (sahi.value || 'seçilmedi') : 'Aktif model: ' + etiket(D.aktif);
+      el.title = D.uyari || D.aktif?.sinif_uyumu?.uyari || '';
+    });
+  }
+  document.addEventListener(OLAY, rozetleriYaz);
+  document.addEventListener('DOMContentLoaded', () => {
+    ['panel-etiketleme', 'panel-video', 'kareSecimPanel', 'panel-sahi', 'panel-model', 'panel-egitim'].forEach(id => {
+      const kap = document.getElementById(id);
+      if (kap) { const el = document.createElement('span'); el.className = 'model-rozet'; kap.prepend(el); }
+    });
+    document.getElementById('sahiModel')?.addEventListener('input', rozetleriYaz);
+    document.getElementById('sahiAktifModel')?.addEventListener('click', () => setTimeout(rozetleriYaz, 0));
+    rozetleriYaz();
+  });
   const sessiz = e => { if (!e.yetki) console.error('Aktif model okunamadı:', e); };
 
   if (yayin) yayin.onmessage = () => { bekleyen = null; yukle().catch(() => {}); };

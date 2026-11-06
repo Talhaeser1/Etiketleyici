@@ -7,6 +7,7 @@ from pathlib import Path
 from flask import Blueprint, Response, current_app, jsonify, request
 
 from backend.cekirdek import durum as st
+from backend.servisler.model import aktif as AKTIF
 from backend.servisler.model.sahi_is import _sahi_calistir, csv_metni, onizleme_ciz, onizleme_kaydi
 from backend.utils.pencere import _dosya_penceresi, _klasor_penceresi
 
@@ -65,6 +66,12 @@ def api_sahi_tahmin():
     """SAHI analizini başlatır ve hemen döner; ilerleme /api/sahi/durum ile izlenir."""
     veri = request.get_json(silent=True) or {}
     model_yolu = str(veri.get("model", "")).strip()
+    if veri.get("aktif_model") in _EVET:
+        with st.KILIT:
+            model = AKTIF.agirlik()
+        if not model:
+            return jsonify(error="Aktif model yok. Model sekmesinden bir model seç."), 400
+        model_yolu = model["yol"]
     girdi_metin = str(veri.get("goruntu", "")).strip()
     if not model_yolu or not girdi_metin:
         return jsonify(error="Model .pt dosyası ve görüntü/klasör yolu gerekli."), 400

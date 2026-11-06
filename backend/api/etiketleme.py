@@ -7,6 +7,7 @@ from pathlib import Path
 from flask import Blueprint, Response, abort, current_app, g, jsonify, request, send_file
 
 from backend.cekirdek import durum as st
+from backend.servisler.aktif_ogrenme.model_etiket import tahmin_model_durumu
 from backend.cekirdek.config import AGIRLIK_KLASORU, BASE, GIZLI_ALT_ORAN, RESIM_UZANTILAR
 from backend.cekirdek.yetki import etiketci_mi
 from backend.depolama.calisma import calisma
@@ -258,6 +259,7 @@ def durum():
         kume = etiketli_kume()
         sayac = sayimlar(ayar)
         return jsonify({
+            "oneri_model": tahmin_model_durumu(),
             "is": is_bilgi, "turlar": st.DURUM.get("turlar", []), "ayarlar": ayar, "sayac": sayac,
             "egitim_ozeti": EGECMISI.ozet(egitim_kayitlari()),
             "egitim_baslangici": egitim_baslangici(ayar, read_classes()),

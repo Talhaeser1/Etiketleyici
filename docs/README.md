@@ -36,3 +36,7 @@ Hiçbir şeyi import etmez, hiçbir kod tarafından kullanılmaz. `theme-compari
 ## A1 — 2026-11-06
 
 A1 model tahmin düzeltmesi ve ölçüm tablosu gece-raporu/02-model-tahmin-hatasi.md içinde; ilgili mimari, özellik, hata ve test kayıtları güncellendi.
+
+
+## A2 raporu
+`gece-raporu/03-aktif-model-her-yerde.md`: işlere göre model kaynağı tablosu, öneri kaydı/uyarısı, kütüphane ekleme, test sonuçları ve kararlar.

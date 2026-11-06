@@ -57,3 +57,8 @@ etiketci as E` gibi, eski kısaltmalarla) import eder; ortak durumu `backend.cek
 ## A1 — 2026-11-06
 
 test_tek_cikarim.py: gerçek küçük YOLO + bus.jpg ile dört çıkarım adaptörü, meta kararları, ad eşlemesi, HTTP 400 ve yama ile hafifletilmiş pipeline kütüphane kaydı. SAHI sahte modeli ortak iou/max_det argümanlarını kabul eder; kare seçimi testi çıkarıma özgün kare verildiğini denetler.
+
+
+## A2 — Aktif model her yerde
+`test_a2_aktif_model.py`: 19 regresyon; JSON/multipart meta, üç model kaynağıyla eğitim/öneri, SHA eşleşmesi ve kalıcı kayıt, video/kare seçimi iş dosyaları, SAHI aktif seçimi, arayüz sözleşmesi, iş sırasında yeni seçimin korunması. İşçi süreçleri taklit edilir; veriler `tmp_path` içindedir.
+Windows genel geçici klasörüne erişilemiyorsa `PYTEST_DEBUG_TEMPROOT` yazılabilir bir test klasörüne yönlendirilebilir. `test_pipeline.py` gerçek veri kullanan elle çalıştırma betiğidir; pytest dışında tutulmaya devam eder.
