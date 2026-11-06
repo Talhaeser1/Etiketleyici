@@ -381,3 +381,8 @@ Stiller `tasarim.css` içine taşındı. G2/G3 testleri yönetici yetkisini, 409
 
 Demo benzer kareyi görsel olarak soluklaştırırken seçim sırası bu yakınlık kuralını uygulamıyordu. Sıra artık önceki seçimlere çok benzeyen kareleri dışlar; soluklaştırma da bütün seçilenleri dikkate alır.
 
+## 2026-11-07 — L1: SAHI kartında veri kaynağına özel örnek
+
+- **Neden:** Kart metni drone görüntüsünü örnek veriyor, genel anlatım kuralını bozuyordu.
+- **Düzeltme:** Örnek genelleştirildi; frontend metinlerinde `drone` bulunmaması testle korunuyor.
+

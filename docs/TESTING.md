@@ -365,3 +365,7 @@ Son tam koşu: `python -m pytest testler -q` → **327 geçti, 1 atlandı**, 176
 
 Akıllı seç sırası Node ile benzer karenin yeniden seçilmediği örnekte sınanır. dHash kaydırıcısı ve Çelişenler başlangıcı canlı Playwright tarayıcısında ayrıca kontrol edildi; ayrıntı `docs/gece-raporu/15-h-i-denetim.md`.
 
+## 2026-11-07 — Genel arayüz metni
+
+- `testler/test_arayuz_genel_metin.py`: frontend HTML, JS ve CSS içinde drone örneği bulunmamasını denetler.
+

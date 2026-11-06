@@ -435,3 +435,7 @@ Kare Çıkarma ve SAHI metinleri, parçalı tahminin ancak uygun eğitim ölçe�
 
 Üç SAHI/tarayıcı ölçüm artığı kaldırıldı. Kilitli pytest geçici dizinleri ve bozuk Windows yol adları `.gitignore` kalıplarıyla dışlandı. Test geçici dizinleri sistemin `%TEMP%` yolunda tutuluyor.
 
+## 2026-11-07 — L1: SAHI örneği genelleştirildi
+
+- SAHI kullanım kartındaki drone örneği, her görüntü veri setine uygun uzak insan veya araç örneğiyle değiştirildi.
+
