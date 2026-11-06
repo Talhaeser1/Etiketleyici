@@ -69,6 +69,13 @@ def kilavuz_sayfasi():
     return send_from_directory(current_app.static_folder, "kilavuz.html")
 
 
+@bp.get("/al-lab")
+def al_lab_sayfasi():
+    """Aktif Öğrenme Laboratuvarı (G5): yöntemleri örnek veride anlatan eğitim sayfası. Etiket/veri yazmaz;
+    deney sonucunu yalnız okur (/api/deney/..., yönetici) ya da frontend/sayfalar/al-lab-sonuc.json'dan."""
+    return send_from_directory(current_app.static_folder, "sayfalar/al-lab.html")
+
+
 @bp.get("/model")
 def model_sayfasi():
     return redirect("/?tab=model")

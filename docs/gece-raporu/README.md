@@ -14,3 +14,6 @@ Gece çalışmalarının ölçüm raporları. 01-baslangic.md başlangıç kayd�
 ## C4
 
 `07-secim-yontemleri-ve-deney.md`: G0/G1/G4 uygulaması ve gerçek 100 → 100 duman deneyi.
+
+## 09 — AL Laboratuvarı
+`09-al-laboratuvari.md`: G5 görev raporu; `/al-lab` sayfası, kararlar, ekran görüntüleri (`ekran/g5-*.png`).

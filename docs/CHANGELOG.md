@@ -1,3 +1,14 @@
+## 2026-11-06 — G5: Aktif Öğrenme Laboratuvarı sayfası
+- Yeni sayfa `/al-lab` (üst menüde "AL Laboratuvarı"): aktif öğrenmeyi 5 kısa paragraf + şema + sözlükle anlatır; altı seçim
+  yöntemini (Rastgele, Belirsizlik, Core-Set, TypiClust, ProbCover, PPAL-DCUS) tohumlu örnek veride canlı gösterir; "100 → 100"
+  deney sonucunu satır içi SVG ile çizer; Kaynaklar yalnız doğrulanmış listeden.
+- Deney sonucu önce `frontend/sayfalar/al-lab-sonuc.json` dosyasından (varsa), yoksa `/api/deney/durum` + `/api/deney/<id>/sonuc`'tan
+  okunur. Hiçbir yöntem rastgeleyi açıkça geçemediyse sayfa bunu açıkça yazar; `ozetle()`'nin yorumu ("ayırt edilemedi") aynen gösterilir.
+- Ana sayfanın sekme çubuğuna (`index.html #anaSekmeler`) ve bağımsız sayfaların menüsüne (`ortak.js`) bağlantı eklendi.
+  `tasarim.js`: sekme çubuğundaki gerçek bağlantılar (`a.sekme[href]`) artık index.html'in sekme işleyicisinden çıkarılır;
+  yoksa tıklama önce Etiketleme'ye geçip adresi `?tab=etiketleme` yapıyor, geri tuşu yanlış sekmeye dönüyordu.
+- Etiket, ayar, veri seti yazılmaz; URL'ler değişmedi; etiketçi bu sayfayı göremez (bağlantı `yalniz-yonetici`).
+
 ## 2026-11-06 — A3: Düğmeler basıldığını gösterir
 - Yeni `frontend/ortak-dugme.js` (`dugmeIsle`): basınca renk + dönen simge + "Yenileniyor…", bitince "Güncellendi · 14:32",
   değişiklik yoksa "Zaten güncel", hata olursa kırmızı "Olmadı" + mesaj. İş sürerken ikinci basış yok sayılır.

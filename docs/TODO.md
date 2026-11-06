@@ -28,3 +28,8 @@
 - CALD ek çıkarım maliyeti; Learning Loss/MI-AOD/Choi/Box-Level mimari müdahalesi nedeniyle bu işte seçilmedi.
 - Haussmann/Elezi büyük bütçe ve sözde etiket odaklı; Chen ilk 100 kareyi seçiyor; Pourahmadi merkez seçimi zaten var.
 - HiCAL açık tam metni bulunmadan uygulanmayacak. Influence Functions yerine ayrı G6 TracIn; G2/G3/G5 diğer görevlerin kapsamı.
+
+## G5 sonrası (2026-11-06)
+- `/api/deney/son` (ya da `durum`'da `id` yokken `deneyler/al_100_100` altındaki en yeni tamamlanmış klasör): sunucu yeniden
+  başlasa da AL Laboratuvarı son deneyi bulsun. `backend/api/deney.py` G4'ün dosyası olduğu için G5'te dokunulmadı.
+- AL Laboratuvarı'na açıklama araçları kartı (benzerlik ≠ etki, D-RISE maske animasyonu) G2/G3 birleşince eklenebilir.
