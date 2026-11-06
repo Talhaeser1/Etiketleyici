@@ -1,5 +1,6 @@
 """İzole veri kopyasında çalışan tarayıcı sunucusu."""
 
+import contextlib
 import os
 from pathlib import Path
 import shutil
@@ -38,15 +39,14 @@ def e2e_data(request):
     return target
 
 
-@pytest.fixture(scope="session")
-def e2e_server(request, e2e_data):
-    port = request.config.getoption("--e2e-port")
+@contextlib.contextmanager
+def _server(data, port, log_name):
     with socket.socket() as probe:
         assert probe.connect_ex(("127.0.0.1", port)) != 0, f"Port dolu: {port}"
-    log = (e2e_data.parent / "d1-server.log").open("w", encoding="utf-8")
+    log = (data.parent / log_name).open("w", encoding="utf-8")
     process = subprocess.Popen(
-        [sys.executable, "run.py", "--images", str(e2e_data), "--calisma",
-         str(e2e_data / "e2e_calisma"), "--device", "cpu", "--port", str(port)],
+        [sys.executable, "run.py", "--images", str(data), "--calisma",
+         str(data / "e2e_calisma"), "--device", "cpu", "--port", str(port)],
         cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
         creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
     )
@@ -72,6 +72,18 @@ def e2e_server(request, e2e_data):
             process.kill()
             process.wait(timeout=8)
         log.close()
+
+
+@pytest.fixture(scope="session")
+def e2e_server(request, e2e_data):
+    with _server(e2e_data, request.config.getoption("--e2e-port"), "d1-server.log") as url:
+        yield url
+
+
+@pytest.fixture(scope="session")
+def e2e_server_d2(e2e_data_d2):
+    with _server(e2e_data_d2, 5102, "d2-server.log") as url:
+        yield url
 
 
 @pytest.fixture(scope="session")
