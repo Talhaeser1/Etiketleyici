@@ -1,0 +1,349 @@
+[
+  {
+    "no": 1,
+    "baslik": "Active Learning on a Budget: Opposite Strategies Suit High and Low Budgets (TypiClust)",
+    "yazarlar": "Guy Hacohen, Avihu Dekel, Daphna Weinshall",
+    "yil": 2022,
+    "yer": "ICML 2022 (PMLR 162), arXiv ön baskısı 2022",
+    "baglanti": "https://arxiv.org/abs/2202.02794",
+    "ne_yapiyor": "Düşük bütçede en çok bilgi verecek \"tipik\" (yoğun bölgenin ortasındaki) kareleri seçer; bütçe arttıkça belirsiz karelere geçer. Zıt stratejiler düşük ve yüksek bütçede ayrı ayrı önerilir.",
+    "basari": "CIFAR-10'da 10 etiketli örnekle %93,2 doğruluk; rastgele seçime göre %39,4 iyileştirme (makale özeti)",
+    "yontemler": "Kümeleme + yoğunluk (k-en yakın komşu) ile tipiklik ölçüsü; düşük bütçede tipik, yüksek bütçede atik seçimi",
+    "bize_yarari": "Tam 100-etiket bütçesine uygun; ucuz, sadece görüntü vektörü ister, DINOv2/CLIP vektörleriyle doğrudan denenebilir.",
+    "adimlar": [
+      "Tüm etiketsiz karelerin görüntü vektörleri çıkarılır (DINOv2/CLIP).",
+      "Vektörler k-means ile kümelere ayrılır.",
+      "Her kümeden en yoğun bölgenin ortasındaki (tipik) kare seçilir.",
+      "Seçilen kareler etiketlendikten sonra model yeniden eğitilir."
+    ],
+    "sayilar": [
+      {
+        "etiket": "doğruluk (CIFAR-10, 10 etiketli örnek)",
+        "değer": "%93,2",
+        "birim": "yüzde"
+      },
+      {
+        "etiket": "rastgele seçime karşı iyileştirme",
+        "değer": "%39,4",
+        "birim": "yüzde"
+      }
+    ]
+  },
+  {
+    "no": 2,
+    "baslik": "Plug and Play Active Learning for Object Detection (PPAL)",
+    "yazarlar": "Chenhongyi Yang, Lichao Huang, Elliot J. Crowley",
+    "yil": 2022,
+    "yer": "arXiv ön baskısı 2022, CVPR 2024",
+    "baglanti": "https://arxiv.org/abs/2211.11612",
+    "ne_yapiyor": "İki aşamalı: önce zorluğa göre düzeltülmüş belirsizlikle aday kare havuzu oluşturur, sonra sınıfa bağlı kutu benzerliğiyle bu havuzdan çeşitli kareleri seçer. Algılayıcı mimariye ve eğitim boru hattına dokunmaz.",
+    "basari": "makalede açık sayı yok",
+    "yontemler": "Belirsizlik (zorluk katsayısıyla yeniden ağırlandırılmış), çeşitlilik (sınıfa bağlı eşleştirme benzerliği + k-means++), tak-ve-çalışır",
+    "bize_yarari": "YOLO'na hiç değişiklik gerekmez; deneyimizdeki belirsizlik (B) sonucuna çeşitlilik eklemek için doğrudan kullanılabilir.",
+    "adimlar": [
+      "Her etiketsiz kare için model belirsizlik puanı hesaplanır; zorluk katsayısıyla düzeltilir.",
+      "En belirsiz karelerden bir aday havuzu oluşturulur.",
+      "Havuzdan sınıfa bağlı kutu benzerliğiyle çeşitli (birbirinden farklı) kareler seçilir.",
+      "Seçilen kareler etiketlenir ve model eğitilmeye devam eder."
+    ],
+    "sayilar": []
+  },
+  {
+    "no": 3,
+    "baslik": "Consistency-based Active Learning for Object Detection (CALD)",
+    "yazarlar": "Weiping Yu, Sijie Zhu, Taojiannan Yang, Chen Chen",
+    "yil": 2021,
+    "yer": "arXiv ön baskısı 2021, CVPR-2022 Workshop",
+    "baglanti": "https://arxiv.org/abs/2103.10374",
+    "ne_yapiyor": "Kareyi değiştirip (ör. yatay ayna) yeniden tahmin eder; orijinal ve değişmiş tahminler tutarsız çıkarsa o kare bilgilidir ve seçilir. Kutu regresyonu ve sınıflandırmayı tek puanla birleştirir, en bilgilendiği yerel bölgeye odaklanır.",
+    "basari": "Faster R-CNN tabanlı; PASCAL VOC 2007, PASCAL VOC 2012 ve MS COCO'da rastgele seçime göre sırasıyla +2,9 / +2,8 / +0,8 mAP (makale özeti)",
+    "yontemler": "Tutarlılık (artırılmış görüntü karşılaştırması), tek model–tek çıkarım, lokal odaklı puan, sınıf dengesi için mutual information",
+    "bize_yarari": "Eğitim boru hattına dokunmadan sadece bir kez daha çıkış gerekir; 100 karelik küçük bütçeye uygun, YOLO ile kolay denenebilir.",
+    "adimlar": [
+      "Her etiketsiz kareyle model bir kez çıkarım yapılır.",
+      "Kare artırılır (ör. yatay ayna) ve tekrar çıkarım yapılır.",
+      "İki tahmin arasındaki tutarsızlık kare puanı olur; en yüksek puanlılar seçilir.",
+      "Seçilen kareler etiketlenir."
+    ],
+    "sayilar": [
+      {
+        "etiket": "mAP artışı (PASCAL VOC 2007 / VOC 2012 / MS COCO)",
+        "değer": "+2,9 / +2,8 / +0,8",
+        "birim": "mAP puanı"
+      }
+    ]
+  },
+  {
+    "no": 4,
+    "baslik": "Box-Level Active Detection (ComPAS)",
+    "yazarlar": "Mengyao Lyu, Jundong Zhou, Hui Chen, Yijie Huang, Dongdong Yu, Yaqian Li, Yandong Guo, Yuchen Guo, Liuyu Xiang, Guiguang Ding",
+    "yil": 2023,
+    "yer": "CVPR 2023 (highlight)",
+    "baglanti": "https://arxiv.org/abs/2303.13089",
+    "ne_yapiyor": "Bütçeyi kare değil kutu sayısıyla ölçer; kullanıcı yalnızca bilgilendirici kutuları düzeltir, iyi öğrenilmiş kutulara model pseudo etiket atar. Komite puanıyla seçimin yapıldığı bir iş akışı önerir.",
+    "basari": "PASCAL VOC07+12'de tam denetimli performansın %100'üne sadece %19 kutu etiketiyle ulaşıldı; COCO'da ikinci en iyi yönteme göre en fazla +4,3 mAP iyileştirme; %85 etiket indirimiyle COCO denetimli performansının %90'ının üstüne çıkıldı (makale özeti)",
+    "yontemler": "Kutu bazlı bütçe, ComPAS (ikilemli pseudo-etiket stratejisi), input-end komite, pseudo-etiketleme",
+    "bize_yarari": "Kalabalık karelerde sadece şüpheli kutulara odaklanarak etiketleme süresini kısaltır; bütçeyi korur.",
+    "adimlar": [
+      "Model komitesi etiketsiz karelerdeki kutuları puanlar.",
+      "En bilgilendirici kutular kullanıcıya sunulur ve yalnızca bunlar düzeltilir.",
+      "Öğrenilmiş kutular modele pseudo etiket olarak verilir.",
+      "Model güncellenir ve sonraki döngü için yeni kareler seçilir."
+    ],
+    "sayilar": [
+      {
+        "etiket": "kutu etiketi oranı (VOC07+12'de %100 denetimli performans)",
+        "değer": "%19",
+        "birim": "yüzde"
+      },
+      {
+        "etiket": "COCO'da mAP iyileştirmesi (ikinci en iyi yönteme göre)",
+        "değer": "+4,3",
+        "birim": "mAP puanı"
+      },
+      {
+        "etiket": "denetimli performansın %90'ına ulaşan etiket indirimi (COCO)",
+        "değer": "%85",
+        "birim": "yüzde"
+      }
+    ]
+  },
+  {
+    "no": 5,
+    "baslik": "Not All Labels Are Equal: Rationalizing The Labeling Costs for Training Object Detection",
+    "yazarlar": "Ismail Elezi, Zhiding Yu, Anima Anandkumar, Laura Leal-Taixe, Jose M. Alvarez",
+    "yil": 2021,
+    "yer": "arXiv ön baskısı 2021 (arXiv sayfasında hakemli yayın yeri yok)",
+    "baglanti": "https://arxiv.org/abs/2106.11921",
+    "ne_yapiyor": "Belirsizliği ve dedektörün bütün sınıflardaki dayanıklılığını birleştirir; otomatik etiketlemeyle dağıtım sapmasını engeller ve performansı artırır.",
+    "basari": "PASCAL VOC07+12 ve MS COCO'da en fazla %7,7 mAP iyileştirme veya en fazla %82 etiket maliyeti indirimi (makale özeti)",
+    "yontemler": "Belirsizlik + dayanıklılık, otomatik etiketleme (pseudo label), sınıf dengesi",
+    "bize_yarari": "Belirsiz kare insana, kesin kare modele fikri 100 karelik pilotta denenebilir; pseudo-etiket kalitesi düşük modelde düşük olabilir.",
+    "adimlar": [
+      "Model etiketsiz karelerde tahmin yapar ve her kareye belirsizlik/dayanıklılık puanı verir.",
+      "Belirsiz kareler insan etiketleyiciye, kesin kareler pseudo etiketle modele gönderilir.",
+      "Model, gelen etiketlerle yeniden eğitilir ve süreç tekrarlanır."
+    ],
+    "sayilar": [
+      {
+        "etiket": "mAP iyileştirmesi (PASCAL VOC07+12, MS COCO)",
+        "değer": "%7,7",
+        "birim": "yüzde"
+      },
+      {
+        "etiket": "etiket maliyeti indirimi",
+        "değer": "%82",
+        "birim": "yüzde"
+      }
+    ]
+  },
+  {
+    "no": 6,
+    "baslik": "FOCAL: A Cost-Aware Video Dataset for Active Learning",
+    "yazarlar": "Kiran Kokilepersaud, Yash-Yee Logan, Ryan Benkert, Chen Zhou, Mohit Prabhushankar, Ghassan AlRegib, Enrique Corona, Kunjan Singh, Mostafa Parchami",
+    "yil": 2023,
+    "yer": "IEEE International Conference on Big Data (ana konferans makarası)",
+    "baglanti": "https://arxiv.org/abs/2311.10591",
+    "ne_yapiyor": "Video aktif öğrenmede \"etiketleme maliyeti\"ni (etiketleme ve kalite güvence süresi) doğrudan ölçen FOCAL veri setini tanıtır. Ardışık video yapısından yararlanan conformity tabanlı algoritmalar önerir; performans-maliyet dengesi için sıra seçme çerçevesi sunar.",
+    "basari": "126 video dizisi, 69 farklı şehir sahnesi (farklı havaışığı, aydınlatma, mevsim). Hesaplama yükü (FLOPS) en az %77,67 azaltıldı. En iyi conformity tabanlı aktive öğrenme yöntemi, en iyi geleneksel yönteme göre 113 saat daha ucuz (makale özeti)",
+    "yontemler": "Conformal aktive öğrenme, ardışık video yapısı (sekans yapısı), sıra seçme, gerçek etiketleme-maliyet etiketleri",
+    "bize_yarari": "Video etiketleme maliyeti bu makalenin merkezi konusu — projenin düşük bütçe senaryosu için doğrudan ilgili. Ardışık kare/sekans seçimi için uygulanabilir.",
+    "adimlar": [
+      "Her video dizisi için gerçek etiketleme-süresi kaydı tutulur.",
+      "Ardışık karelerin yapısı dikkate alınarak temsilci diziler seçilir.",
+      "Seçilen diziler etiketlenir, model eğitilir; maliyet-performans denizesi izlenir."
+    ],
+    "sayilar": [
+      {
+        "etiket": "video dizisi sayısı",
+        "değer": "126",
+        "birim": "dizi"
+      },
+      {
+        "etiket": "farklı şehir sahnesi",
+        "değer": "69",
+        "birim": "sahne"
+      },
+      {
+        "etiket": "hesaplama yükü (FLOPS) azalması",
+        "değer": "%77,67",
+        "birim": "yüzde"
+      },
+      {
+        "etiket": "fiyat avantajı (en iyi conformity yöntemi)",
+        "değer": "113",
+        "birim": "saat"
+      }
+    ]
+  },
+  {
+    "no": 7,
+    "baslik": "Active Learning for Convolutional Neural Networks: A Core-Set Approach",
+    "yazarlar": "Ozan Sener, Silvio Savarese",
+    "yil": 2018,
+    "yer": "ICLR 2018, arXiv ön baskısı 2017",
+    "baglanti": "https://arxiv.org/abs/1708.00489",
+    "ne_yapiyor": "Etiketli karelerin çevresine \"örtme topları\" çizip bütün veriyi örtmeyi hedefler; en uzakta kalan kareleri seçerek çeşitlilik sağlar.",
+    "basari": "makalede açık sayı yok",
+    "yontemler": "k-merkez (min-max) açgözlü seçim; 2-OPT garanti; MIP ile aykırı nokta toleransı (opsiyonel)",
+    "bize_yarari": "Video kareleri birbirine çok benzer; Core-Set aynı sahneden tekrar seçmek yerine farklı sahneleri seçer. Kodda `k_merkez_sec` olarak var.",
+    "adimlar": [
+      "Her kare için vektör çıkarılır.",
+      "Zaten etiketli karelere en yakın olanlar işaretlenir.",
+      "Etiketli kümeden en uzak kareler seçilir (açgözlü k-merkez).",
+      "Seçilenler etiketlenir ve döngü tekrarlanır."
+    ],
+    "sayilar": []
+  },
+  {
+    "no": 8,
+    "baslik": "Localization-Aware Active Learning for Object Detection",
+    "yazarlar": "Chieh-Chi Kao, Teng-Yok Lee, Pradeep Sen, Ming-Yu Liu",
+    "yil": 2018,
+    "yer": "arXiv ön baskısı 2018",
+    "baglanti": "https://arxiv.org/abs/1801.05124",
+    "ne_yapiyor": "İki metrik önerir: \"lokalizasyon sıklığı\" (teklif edilen bölge ile tahmin overlap oranı) ve \"lokalizasyon istikrarı\" (gürültülü girdide kutu konumunun değişimi). Bunları sınıflandırma-dayanak aktif öğrenme algoritmasına ekler.",
+    "basari": "PASCAL 2007 ve 2012'de etiketli veri miktarını %25'e kadar azaltabiliyor; lokalizasyon-istikrar metodu sınıflandırmaya dayalı taban hattına göre %96,5 / %81,9 ortalama göreli iyileştirme yapıyor (makale özeti)",
+    "yontemler": "Lokalizasyon sıklığı ve istikrar metrikleri, gürültü testi",
+    "bize_yarari": "Küçük bütçede en çok değer veren kareleri bulmaya yardımcı; kutu konumu kararlılığı YOLO çıkışından hesaplanabilir.",
+    "adimlar": [
+      "Her kare için tahmin kutularının kararlılığı ölçülür (gürültülü girişle tekrar çıkarım).",
+      "Sınıflandırma-belirşine lokalizasyon sıklığı ve istikrar puanları eklenir.",
+      "En yüksek bilgililik puanlı kareler seçilir ve etiketlenir."
+    ],
+    "sayilar": [
+      {
+        "etiket": "etiketli veri azalması",
+        "değer": "%25",
+        "birim": "yüzde"
+      },
+      {
+        "etiket": "ortalama göreli iyileştirme (PASCAL VOC 2007 / 2012)",
+        "değer": "%96,5 / %81,9",
+        "birim": "yüzde"
+      }
+    ]
+  },
+  {
+    "no": 9,
+    "baslik": "Correlation-aware active learning for surgery video segmentation (COWAL)",
+    "yazarlar": "Fei Wu, Pablo Marquez-Neila, Mingyi Zheng, Hedyeh Rafii-Tari, Raphael Sznitman",
+    "yil": 2023,
+    "yer": "arXiv ön baskısı 2023, WACV 2024",
+    "baglanti": "https://arxiv.org/abs/2311.08811",
+    "ne_yapiyor": "Kareleri karşıtlıkla öğrenilmiş gizli uzaya (latent space) projekte eder; sonra videonun yerel kümelerinden (ardışık karelerin kümelerinden) temsilci kareler seçer. Model belirsizliği ve video dizilerinin zaman yapısı birlikte dikkate alınır.",
+    "basari": "makalede açık sayı yok",
+    "yontemler": "Karşıtlıkla öğrenme, gizli vektör (embedding), ardışık karelerin yerel kümeleme, belirsizlik + temsilcilik (diversity)",
+    "bize_yarari": "Ardışık kare benzerliğinden yararlanarak temsilci kare seçimi — zamansal tutarlılık ve temsilcilik için doğrudan ilham kaynağı.",
+    "adimlar": [
+      "Her kare bir embedding vektörüne dönüştürülür (karşıtlıkla öğrenilmiş model).",
+      "Ardışık kareler yerel kümelere bölünür.",
+      "Her kümeden en temsilci (merkeze/en yüksek belirsizliğe yakın) kare seçilir.",
+      "Seçilen kareler etiketlenir."
+    ],
+    "sayilar": []
+  },
+  {
+    "no": 10,
+    "baslik": "Active Teacher for Semi-Supervised Object Detection",
+    "yazarlar": "Peng Mi, Jianghang Lin, Yiyi Zhou, Yunhang Shen, Gen Luo, Xiaoshuai Sun, Liujuan Cao, Rongrong Fu, Qiang Xu, Rongrong Ji",
+    "yil": 2023,
+    "yer": "arXiv ön baskısı 2023",
+    "baglanti": "https://arxiv.org/abs/2303.08348",
+    "ne_yapiyor": "Teacher-student çerçevesini yinelemeli hale getirir; etiket seti kısmen başlar, zorluk/bilgi/çeşitlilik faktörlerine göre büyür; sözde etiket kalitesini artırır.",
+    "basari": "MS-COCO'da Faster-RCNN, %100 denetimli performansa %40 etiketli örnekle ulaşıyor (makale özeti)",
+    "yontemler": "Yinelemeli teacher-student; etiketsiz örnekleri zorluk/bilgi/çeşitlilik ile puanlama ve etiket setine ekleme",
+    "bize_yarari": "Az etiketle başla, sonra akıllıca büyüt fikri; projenin kuyruk ve sözde etiket akışına model olur.",
+    "adimlar": [
+      "İlk küçük etiketli setle öğretmen ve öğrenci modeli eğitilir.",
+      "Öğretmen, etiketsiz kareleri zorluk/bilgi/çeşitlilik ile puanlar ve pseudo etiket üretir.",
+      "En bilgilendirici kareler etiketleme akışına eklenir; öğrenci yeniden eğitilir.",
+      "Süreç tekrarlanıp etiket seti büyütülür."
+    ],
+    "sayilar": [
+      {
+        "etiket": "denetimli performansa ulaşan etiketli örnek oranı (MS-COCO)",
+        "değer": "%40",
+        "birim": "yüzde"
+      }
+    ]
+  },
+  {
+    "no": 11,
+    "baslik": "Active Learning in Video Tracking",
+    "yazarlar": "Sima Behpour",
+    "yil": 2019,
+    "yer": "ICML 2019 (s. 563-572), arXiv ön baskısı 2019",
+    "baglanti": "https://arxiv.org/abs/1912.12557",
+    "ne_yapiyor": "Videodaki nesne takibi gibi karmaşık tahmin problemleri için aktif öğrenme. İleri-geri takip edilen tespitleri bir çizge (graf) içinde bağlar; eşleştirme üzerinden adversarial bir yaklaşım önerir, bu sayede hesaplama maliyeti düşük tutulur.",
+    "basari": "makalede açık sayı yok",
+    "yontemler": "Yapılandırılmış tahmin, çizge/takip bağlantısı, adversarial aktive öğrenme, eşleştirme",
+    "bize_yarari": "Ardışık karelerdeki takip ilişkisini aktif kare seçimine katkı sağlayabilir; etiketleri ardışık kareler arasında yayma fikrine ilişkin.",
+    "adimlar": [
+      "Kareler arası takip çizgesi kurulur (tespitler eşleştirilir).",
+      "Çizge üzerindeki çelişkiler (yanlış pozitif/kaçırma) puanlanır.",
+      "En yüksek çelişkiye sahip kareler etiket seçimi için önceliklenir."
+    ],
+    "sayilar": []
+  },
+  {
+    "no": 12,
+    "baslik": "Active Learning Through a Covering Lens (ProbCover)",
+    "yazarlar": "Ofer Yehuda, Avihu Dekel, Guy Hacohen, Daphna Weinshall",
+    "yil": 2022,
+    "yer": "NeurIPS 2022, arXiv ön baskısı 2022",
+    "baglanti": "https://arxiv.org/abs/2205.11320",
+    "ne_yapiyor": "Her kare çevresine sabit yarıçaplı bir top çizer; en çok \"örtülmemiş\" komşuyu kapsayan kareyi seçerek az bütçede kapsamayı en büyük yapar.",
+    "basari": "makalede açık sayı yok",
+    "yontemler": "Olasılık kapsamı (probability coverage) enbüyütme; yalnızca vektörler arası uzaklık ister",
+    "bize_yarari": "Düşük bütçe için TypiClust'tan sonra gelen, ondan iyi raporlanan yöntem; yalnızca hazır vektörlerle çalışır, GPU maliyeti yok denecek kadar az.",
+    "adimlar": [
+      "Her kare vektörü için çevredeki komşuların mesafeleri hesaplanır.",
+      "En çok yeni (örtülmemiş) alanı kapsayan kare seçilir.",
+      "Seçilen kare etiketlenir ve kapsam güncellenir."
+    ],
+    "sayilar": []
+  },
+  {
+    "no": 13,
+    "baslik": "Deep Batch Active Learning by Diverse, Uncertain Gradient Lower Bounds (BADGE)",
+    "yazarlar": "Jordan T. Ash, Chicheng Zhang, Akshay Krishnamurthy, John Langford, Alekh Agarwal",
+    "yil": 2020,
+    "yer": "ICLR 2020, arXiv ön baskısı 2019",
+    "baglanti": "https://arxiv.org/abs/1906.03671",
+    "ne_yapiyor": "Hem belirsiz hem birbirinden farklı kareleri, k-means++ başlangıç kuralıyla tek adımda seçer; gradyan uzayında \"büyük ve çeşitli\" vektörleri alır.",
+    "basari": "makalede açık sayı yok",
+    "yontemler": "Gradyan embedding + k-means++ seeding; belirsizlik ve çeşitliliği tek adımda dengeleme",
+    "bize_yarari": "Koddaki `akilli_sec` bunun bir çeşidi; gradyan vektörü yerine DINOv2/CLIP vektörüyle YOLO'ya uyarlanabilir, YOLO'ya dokunmadan uygulanabilir.",
+    "adimlar": [
+      "Her etiketsiz kare için vektör (gradyan veya DINOv2/CLIP) çıkarılır.",
+      "k-means++ ile ilk örneklere kıyasla en uzak/çşitli noktalar seçilir.",
+      "Belirli sayıda en bilgilendirici kare etiketlenir."
+    ],
+    "sayilar": []
+  },
+  {
+    "no": 14,
+    "baslik": "A Simple Baseline for Low-Budget Active Learning",
+    "yazarlar": "Kossar Pourahmadi, Parsa Nooralinejad, Hamed Pirsiavash",
+    "yil": 2021,
+    "yer": "arXiv ön baskısı 2021 (hakemli yayın yeri sayfada yok)",
+    "baglanti": "https://arxiv.org/abs/2110.12033",
+    "ne_yapiyor": "Kendi kendine öğrenmiş (self-supervised) vektörler üzerinde k-means yapıp küme merkezine en yakın kareleri seçmek, düşük bütçede karmaşık yöntemleri yakalar.",
+    "basari": "ImageNet'in %0,2'si etiketlenebilen düşük bütçe; bu ayarda k-means seçimi son teknoloji aktif öğrenme yöntemlerini geçebiliyor (makale özeti)",
+    "yontemler": "Tek seferlik self-supervised özellik çıkarımı + k-means; küme merkezine en yakın örnek seçimi",
+    "bize_yarari": "Neredeyse sıfır maliyetli karşılaştırma tabanı olarak çok uygun; kodda `kume_sec(..., temsilci=\"merkez\")` + DINOv2 vektörü (`kare_vektor.py`) bu yöntemin aynısıdır.",
+    "adimlar": [
+      "Tüm karelerin self-supervised vektörleri bir kez çıkarılır.",
+      "Vektörler k-means ile kümelere ayrılır.",
+      "Her küme merkezine en yakın kare seçilir ve etiketlenir."
+    ],
+    "sayilar": [
+      {
+        "etiket": "ImageNet etiket bütçesi",
+        "değer": "%0,2",
+        "birim": "yüzde"
+      }
+    ]
+  }
+]

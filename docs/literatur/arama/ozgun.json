@@ -1,0 +1,61 @@
+[
+  {
+    "ad": "Düzeltme-Komşu Seçimi (DKS)",
+    "fikir": "Etiketçi daha önce düzelttiği karelere SPPF uzayında en yakın etiketlenmemiş kareleri seç; çünkü bu bölgeler modelin hata yaptığı yerlerdir.",
+    "esin": "Makale #4 (Box-Level / ComPAS) ve Makale #5 (Not All Labels Are Equal)",
+    "veri": "Etiket geçmişi (eklenen/silinen/değişen kutu sayıları), SPPF-GAP vektörleri (vektorler.npz), model tahminleri, zaman damgaları",
+    "adimlar": [
+      "Her etiketli kare için düzeltme puanı hesapla: d = eklenen + silinen + degisen_kutu.",
+      "d > 0 olan kareleri referans kümesi R yap; hiç düzeltme yoksa en yüksek belirsizlikli 100 kareyi R say (yedek).",
+      "mu = normalize(sum(d_i * v_i)) (referans karelerin ağırlıklı ortalama SPPF vektörü).",
+      "Her etiketlenmemiş aday için puan = cosine(v_aday, mu).",
+      "Test ± tampon ve etiketli kareleri adaydan çıkar.",
+      "puan azalan sırala; yakinlik_uygula(..., pay=15) ile zaman yakınlığını uygula.",
+      "En üstteki butce (100) kareyi seç.",
+      "Gerekçe: 'Bu kare, daha önce en çok düzeltme yapılan karelerin SPPF uzayındaki komşusu (benzerlik = ...)'."
+    ],
+    "maliyet": "Vektörler eğitimden sonra zaten hazır; CPU'da kosinüs; 5000 kare için < 2 sn; GPU kullanmaz.",
+    "deney": "100 → 100: aynı 100 tohum, aynı havuz, aynı sabit test seti, en az 3 tekrar; birincil ölçüt mAP50-95 (ayrıca mAP50 ve sınıf bazlı AP). Deneyde düzeltme puanı başlangıç modelinin kâhin etiketine göre hatalı bulduğu karelerden proxy olarak türetilir.",
+    "risk": "Düzeltme sayısı azsa referans kümesi güvensiz; etiketçi hataları da düzeltme sayılabilir; modelin hata yaptığı yerler her zaman en bilgilendirici yer olmayabilir; proxy deney gerçek kullanımın tam kopyası değildir."
+  },
+  {
+    "ad": "Ölçek Tutarlılığı Seçimi (ÖTS)",
+    "fikir": "Her kareyi iki farklı girdi boyutunda modele ver; kutu eşleşmesi düşük olan (ölçek duyarlı) kareleri seç.",
+    "esin": "Makale #3 (CALD) ve Makale #8 (Lokalizasyon-Bilgilendirici Aktif Öğrenme); ek esin SAHI doğruluk bulgusu (docs/gece-raporu/11-sahi-dogruluk.md)",
+    "veri": "Model tahminleri (iki farklı imgsz), kutu koordinatları ve güven skorları, sınıf kimlikleri, ardışık kareler (zaman yakınlığı), SPPF vektörü (yedek sıralama)",
+    "adimlar": [
+      "Eğitim boyutu S1 (ör. 640) ve ikinci boyut S2 (ör. 320 ya da 1280) seç.",
+      "Her aday kare için A = model.predict(kare, imgsz=S1), B = model.predict(kare, imgsz=S2).",
+      "A ve B kutularını IoU >= 0.5 ile eşleştir.",
+      "puan = (1 - ortalama_IoU(eslesen)) + abs(len(A)-len(B)) / (len(A)+len(B)+1).",
+      "Hiç kutu yoksa puan = 0 (boş kare seçme).",
+      "Test ± tampon ve etiketli kareleri çıkar.",
+      "puan azalan sırala; zaman yakınlığı filtresi uygula.",
+      "En üstteki butce kareyi seç.",
+      "Gerekçe: 'Bu karede iki girdi boyutu arasında kutu eşleşmesi düşük (IoU = ...); model ölçeğe duyarlı'."
+    ],
+    "maliyet": "İki kez çıkarım; 800 kare için tahmin ~8–12 dk (ölçülmedi); eğitim işçisi çalışırken başlatılmamalı (GPU paylaşımı, 409).",
+    "deney": "100 → 100: aynı deney ayarı; başlangıç modeli ile puan hesaplanır, tüm kollar aynı vektörleri kullanır (eşli karşılaştırma); birincil ölçüt mAP50-95. Kısa sürümde (3 tekrar, 4 kol) ilk çalıştırma önerilir.",
+    "risk": "Puan nesne sayısına ve küçük nesnelere duyarlı olabilir; seçilen kareler modelin zaten kaçırdığı yerler olmayabilir; iki kat maliyet; eşik ve boyut seçimi keyfi; CALD'a benzediği için gerçekten yeni bilgi ekleyip eklemediği belirsiz."
+  },
+  {
+    "ad": "Olay Sınırı Seçimi (OSS)",
+    "fikir": "Videoda ardışık kareler arasında SPPF vektörü ve tespit kümesi aniden değişen yerleri (sahne geçişi / yeni nesne girişi) seç; durağan uzun kesitlerden tek temsilci al.",
+    "esin": "Makale #9 (COWAL) ve Makale #11 (Aktif Öğrenme Video Takip İçin); ek olarak Makale #6 (FOCAL)",
+    "veri": "Ardışık kareler (zaman sırası), SPPF-GAP vektörleri, model tahminleri (kutu sayısı ve sınıf kümesi), zaman damgaları; tahmin yoksa yalnız vektörle çalışır (yedek)",
+    "adimlar": [
+      "Kareleri zaman sırasına diz: v[0..N-1], sinif[0..N-1].",
+      "Her i için geçiş puanı: g = 1 - cosine(v[i], v[i-1]).",
+      "Nesne değişimi: o = jaccard_degisimi(sinif[i], sinif[i-1]) (0..1).",
+      "Birleşik puan: puan[i] = 0.6*g + 0.4*o (tahmin yoksa puan[i] = g).",
+      "Yerel maksimumları bul: puan[i] > puan[i-1] ve puan[i] > puan[i+1] ve puan[i] > esik.",
+      "Aday sayısı butceden azsa kalanları puan azalan sırayla (zaman yakınlığı filtresiyle) doldur.",
+      "Test ± tampon ve etiketli kareleri çıkar.",
+      "En üstteki butce kareyi seç.",
+      "Gerekçe: 'Bu kare, bir önceki kareden SPPF uzayında (...) ve tespit kümesinde (...) aniden ayrılan bir geçiş noktasıdır'."
+    ],
+    "maliyet": "Vektörler hazır; CPU'da O(N); 5000 kare için < 2 sn; GPU kullanmaz. Tahmin verisi varsa önceden üretilmiş olmalı.",
+    "deney": "100 → 100: aynı deney ayarı; birincil ölçüt mAP50-95; eşik ve ağırlık (0.6/0.4) deneyden önce sabitlenir ve deney sırasında değiştirilmez; sonuç 'ayırt edilemedi' olabilir.",
+    "risk": "Geçiş kareleri bulanık / hareketli olabilir; drone havada asılı kalınca sahte geçişler (titreme) seçilebilir; durağan ama nadir sahneler atlanabilir; eşik ayarı veri setine bağlı."
+  }
+]
