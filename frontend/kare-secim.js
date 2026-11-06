@@ -9,16 +9,16 @@
   $('ksVektor').add(new Option('Aktif YOLO (SPPF-GAP)', 'yolo'));
   $('ksKume').add(new Option('TypiClust (tipik sahne)', 'tipik'));
   $('ksKume').add(new Option('ProbCover (kapsama)', 'kapsama'));
-  for (const [ad, baslik, aciklama] of [
-    ['tipik', 'Tipik seç', 'Az etiketli sahne gruplarından yoğun örnekler seçer.'],
-    ['kapsama', 'Kapsama seç', 'Etiketli karelerin örtmediği benzer sahneleri kapsar.'],
-    ['ppal', 'PPAL seç', 'Entropi toplamı yüksek 4× bütçelik havuzdan rastgele seçer.']]) {
+  for (const [ad, baslik, aciklama, not] of [
+    ['tipik', 'Tipik seç', 'Az etiketli sahne gruplarından tipik kareler seçer.', 'Aktif model gerekir; tipiklik sahne benzerliğini ölçer.'],
+    ['kapsama', 'Kapsama seç', 'Etiketli karelerin kapsamadığı sahneleri seçer.', 'Aktif model gerekir; etiketlenmiş sahneleri karşılaştırır.'],
+    ['ppal', 'PPAL seç', 'Kararsız kare havuzundan örnekler seçer.', 'Aktif model gerekir; seçim modelin kararsızlığına dayanır.']]) {
     const kart = panel.querySelector('.ks-yontem').cloneNode(true);
     const btn = kart.querySelector('[data-ks-yontem]');
     btn.dataset.ksYontem = ad;
     btn.textContent = baslik;
     kart.querySelector('em').textContent = aciklama;
-    kart.querySelector('.ks-oneri').textContent = 'Aktif model gerekir; tipiklik nesneyi değil sahneyi ölçer.';
+    kart.querySelector('.ks-oneri').textContent = not;
     panel.querySelectorAll('.ks-yontemler')[1].append(kart);
   }
   const dugmeler = [...panel.querySelectorAll('[data-ks-yontem]')];

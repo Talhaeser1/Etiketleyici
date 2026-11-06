@@ -102,3 +102,6 @@ Tuzak: index.html `#anaSekmeler .sekme` öğelerinin hepsine `onclick = sayfaSec
 `sayfalar/neden-panel.js` öncelik katkısı, ham değer, kaynak ve iki ondalıklı kosinüs benzerliği gösterir.
 `sayfalar/isi-haritasi.js` seçili kutu için 500 maskeli D-RISE benzeri kaplamayı açıp kapatır.
 Her iki panelin stilleri `tasarim.css` içindedir; yönetici uçları etiketçi erişimine kapalıdır.
+# Kare çıkarma metinleri
+
+Yöntem kartları genel veri setleri için yazılır; Tipik, Kapsama ve PPAL notları yöntemin kendi ölçüsünü açıklar.

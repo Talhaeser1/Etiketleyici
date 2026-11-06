@@ -49,8 +49,8 @@
   /* ------------------------------------------------------------ yöntem kartlarına eklenenler */
   const YONTEM = {
     cesitli: { zaman: 'İlk kez etiketlemeye başlarken, henüz model yokken.', kaynak: ['dinov2', 'clip', 'coreset'], demo: 'cesitli' },
-    bulanik: { zaman: 'Drone titreşimli ya da hızlı dönen bir uçuş yaptıysa.', kaynak: ['laplace'], demo: 'keskinlik' },
-    tekrar: { zaman: 'Drone uzun süre havada asılı kaldıysa; aynı görüntüyü defalarca etiketlememek için.', kaynak: ['dhash'], demo: 'dhash' },
+    bulanik: { zaman: 'Hareket ya da odak kaybıyla bulanıklaşmış kareleri atmak istediğinde.', kaynak: ['laplace'], demo: 'keskinlik' },
+    tekrar: { zaman: 'Birbirine çok benzeyen kareleri tekrar etiketlememek istediğinde.', kaynak: ['dhash'], demo: 'dhash' },
     esit: { zaman: 'Videoyu baştan sona, her bölümünden eşit örnekle tanımak istediğinde.', kaynak: ['laplace'], demo: 'esit' },
     akilli: { zaman: 'Bir model eğittikten sonra, her yeni etiketleme turunda.', kaynak: ['ppal', 'badge', 'coreset', 'aldet'], demo: 'akilli' },
     celisen: { zaman: 'Model bir nesneyi bir karede bulup hemen yanındaki karede kaçırıyorsa.', kaynak: ['zamansal'], demo: 'celiski' },
@@ -495,13 +495,13 @@
     s.innerHTML = `<div class="kc-giris kc-soru"><h4>Kare çıkarırken SAHI neden var?</h4>
         <p>4K bir karede bir insan 30 piksel boyundadır. Model kareyi 640 piksele küçültünce o insan 5 piksele iner ve kaybolur.
         <b>SAHI</b> (parçalı tahmin) resmi küçük parçalara böler ve her parçaya ayrı bakar; küçük nesneler parçada yeterince büyük kalır.</p>
-        <p>Kare seçerken iki işe yarar: küçük nesneli kareleri kaçırmazsın ve seçilen karelere daha iyi ön etiket gelir.
-        Bedeli yavaşlıktır: her parça ayrı bir tahmin demektir. Bu yüzden uygulama videoyu hızlı tarar, SAHI'yi yalnız seçilen karelerde açar.</p></div>
+        <p>Küçük nesneleri bulmaya yardımcı olabilir; ancak küçük parçada bağlam kaybolur, yanlış kutular artabilir ve büyük nesneler bölünebilir.
+        Her parça ayrı tahmin gerektirir. Kararı kutu sayısına değil, etiketlerle karşılaştırmaya göre ver.</p></div>
       <div class="alan kc-sec"><label for="kcSahiKare">Örnek kare</label><select id="kcSahiKare">
         ${ornek.map(o => `<option value="${esc(o.ad)}">${esc(kisa(o.ad))} · ${o.W}×${o.H} · etikette ${o.kutu} kutu</option>`).join('')}</select></div>
       <div class="kc-sahne kc-ikili" id="kcSahiSahne"></div>
       ${kaydirici('kcSahiParca', 'Parça boyutu', 0, parcalar.length - 1, 1, Math.max(0, parcalar.indexOf(640)))}
-      <div class="olculer kc-olculer">${olcu('kcSahiNormal', 'Normal tahminde kutu')}${olcu('kcSahiSahi', 'SAHI ile kutu')}${olcu('kcSahiAdet', 'Parça (ayrı tahmin)')}</div>
+      <div class="olculer kc-olculer">${olcu('kcSahiNormal', 'Normal · doğru / yanlış / kaçırılan')}${olcu('kcSahiSahi', 'SAHI · doğru / yanlış / kaçırılan')}${olcu('kcSahiAdet', 'Parça (ayrı tahmin)')}</div>
       <p class="kucuk" id="kcSahiNot"></p>`;
     const sec = $('kcSahiKare'), kay = $('kcSahiParca');
     const ciz = async () => {
@@ -514,15 +514,17 @@
       $('kcSahiNot').textContent = 'Model parçalara bakıyor…';
       const d = await al(`/api/kare_demo/sahi?ad=${encodeURIComponent(o.ad)}&parca=${parca}`);
       if (!gecerli() || parcalar[+kay.value] !== parca || sec.value !== o.ad) return;
-      const kutular = l => l.map(k => `<rect class="kc-kutu tahmin" x="${k[0] * W}" y="${k[1] * H}" width="${Math.max(2, (k[2] - k[0]) * W)}" height="${Math.max(2, (k[3] - k[1]) * H)}"/>`).join('');
+      const kutular = (l, durum) => l.map((k, i) => `<rect class="kc-kutu tahmin ${durum?.[i] || ''}" x="${k[0] * W}" y="${k[1] * H}" width="${Math.max(2, (k[2] - k[0]) * W)}" height="${Math.max(2, (k[3] - k[1]) * H)}"/>`).join('');
+      const etiketCiz = l => l.map(k => `<rect class="kc-kutu kacirilan" x="${k[0] * W}" y="${k[1] * H}" width="${Math.max(2, (k[2] - k[0]) * W)}" height="${Math.max(2, (k[3] - k[1]) * H)}"/>`).join('');
       const izgara = d.izgara.map(k => `<rect class="kc-parca" x="${k[0] * W}" y="${k[1] * H}" width="${(k[2] - k[0]) * W}" height="${(k[3] - k[1]) * H}"/>`).join('');
-      $('kcSahiSahne').innerHTML = `<figure>${resimSvg(o.ad, W, H, kutular(d.normal), 'Normal tahmin')}<figcaption>Normal: tüm kare 640 px'e küçülür</figcaption></figure>
-        <figure>${resimSvg(o.ad, W, H, izgara + kutular(d.sahi), 'SAHI tahmini')}<figcaption>SAHI: ${parca} px parçalar, %20 örtüşme</figcaption></figure>`;
+      $('kcSahiSahne').innerHTML = `<figure>${resimSvg(o.ad, W, H, etiketCiz(d.normal_kacirilan || []) + kutular(d.normal, d.normal_durum), 'Normal tahmin')}<figcaption>Normal: tüm kare 640 px'e küçülür</figcaption></figure>
+        <figure>${resimSvg(o.ad, W, H, izgara + etiketCiz(d.sahi_kacirilan || []) + kutular(d.sahi, d.sahi_durum), 'SAHI tahmini')}<figcaption>SAHI: ${parca} px parçalar, %20 örtüşme</figcaption></figure>`;
       $('kcSahiSahne').removeAttribute('aria-busy');
-      $('kcSahiNormal').textContent = d.normal.length;
-      $('kcSahiSahi').textContent = d.sahi.length;
+      const say = x => x ? `${x.dogru} / ${x.yanlis} / ${x.kacirilan}` : 'Etiket yok';
+      $('kcSahiNormal').textContent = say(d.normal_olcu);
+      $('kcSahiSahi').textContent = say(d.sahi_olcu);
       $('kcSahiAdet').textContent = d.izgara.length;
-      $('kcSahiNot').textContent = `Model: ${d.model}. Etiket dosyasında bu karede ${o.kutu} kutu var. Sonuçlar parça boyutu başına saklanır; geri dönünce yeniden hesaplanmaz.`;
+      $('kcSahiNot').textContent = `Model: ${d.model} (${d.model_kaynak === 'hazir' ? 'hazır COCO' : 'senin modelin'}). Doğru: düz yeşil; yanlış: kesik kırmızı; kaçırılan: noktalı sarı. IoU ≥ 0,5. ${d.model_kaynak === 'hazir' || d.uyum?.uyumlu === false ? 'Bu model senin sınıflarını tanımıyor; bu sayılar sınıf uyumu olmadan anlamlı değil.' : ''}`;
     };
     const calistir = () => ciz().catch(e => { $('kcSahiNot').textContent = e.message; $('kcSahiSahne').removeAttribute('aria-busy'); if (e.bos) bos(s, e.message); });
     kay.addEventListener('change', calistir);

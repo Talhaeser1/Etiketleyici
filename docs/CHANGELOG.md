@@ -409,3 +409,6 @@ görebilir. Kalıcı Cloudflare alan adı için `--public-url` eklendi.
 ## 2026-11-06 — D1: Ham çıktı düğmesinin hazır olma durumu
 - Kılavuzda ham analiz hazır değilse "Ham çıktı" düğmesi devre dışı görünür.
 
+# Kare çıkarma metinleri
+
+Yöntem kartlarındaki özel video örnekleri ve tekrarlanan notlar sadeleştirildi.
