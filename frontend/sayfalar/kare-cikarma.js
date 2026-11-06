@@ -515,10 +515,10 @@
     const ornek = [...v.ornekler].sort((a, b) => b.kutu - a.kutu || b.W - a.W);
     const parcalar = v.parcalar;
     s.innerHTML = `<div class="kc-giris kc-soru"><h4>Kare çıkarırken SAHI neden var?</h4>
-        <p>4K bir karede bir insan 30 piksel boyundadır. Model kareyi 640 piksele küçültünce o insan 5 piksele iner ve kaybolur.
-        <b>SAHI</b> (parçalı tahmin) resmi küçük parçalara böler ve her parçaya ayrı bakar; küçük nesneler parçada yeterince büyük kalır.</p>
-        <p>Küçük nesneleri bulmaya yardımcı olabilir; ancak küçük parçada bağlam kaybolur, yanlış kutular artabilir ve büyük nesneler bölünebilir.
-        Her parça ayrı tahmin gerektirir. Kararı kutu sayısına değil, etiketlerle karşılaştırmaya göre ver.</p></div>
+        <p><b>SAHI</b> (parçalı tahmin) kareyi parçalara böler; küçük nesneler modelin girdisinde daha büyük görünür.
+        Model de parçalarla veya büyük girdi boyutuyla eğitildiyse bu, küçük nesneleri bulmaya yardımcı olabilir.</p>
+        <p>Tam kareyle eğitilmiş bir model, parçada büyüyen nesneleri tanımayabilir; yanlış kutular artabilir ve nesneler kaçırılabilir.
+        Önce aşağıdaki normal ve SAHI sonuçlarının doğru / yanlış / kaçırılan sayılarına bak. Kutu sayısı tek başına başarı değildir.</p></div>
       <div class="alan kc-sec"><label for="kcSahiKare">Örnek kare</label><select id="kcSahiKare">
         ${ornek.map(o => `<option value="${esc(o.ad)}">${esc(kisa(o.ad))} · ${o.W}×${o.H} · etikette ${o.kutu} kutu</option>`).join('')}</select></div>
       <div class="kc-sahne kc-ikili" id="kcSahiSahne"></div>

@@ -178,6 +178,15 @@ def test_geri_bildirimli_ogeler_dugmeIsle_ile_bagli():
     js = (KOK / "frontend/sayfalar/kare-cikarma.js").read_text(encoding="utf-8")
     assert "window.dugmeIsle(d, is, sec)" in js
     assert js.count(" data-geri-bildirim>") == 4
+
+
+def test_sahi_aciklamasi_model_egitimine_bagli_ve_olculu():
+    js = (KOK / "frontend/sayfalar/kare-cikarma.js").read_text(encoding="utf-8")
+    html = (KOK / "frontend/index.html").read_text(encoding="utf-8")
+    assert "Model de parçalarla veya büyük girdi boyutuyla eğitildiyse" in js
+    assert "doğru / yanlış / kaçırılan sayılarına bak" in js
+    assert "4K bir karede bir insan 30 piksel" not in js
+    assert "Tam kareyle eğitilmiş model" in html
     for baglanti in ("bagla(alt.querySelector('.kc-demo-ac')", "gecBagla($('kcVideoGit')",
                      "gecBagla(sahne.querySelector('a[data-geri-bildirim]')", "bagla($('kcSeritSifirla')"):
         assert baglanti in js, baglanti

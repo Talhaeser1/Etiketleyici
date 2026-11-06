@@ -357,3 +357,7 @@ Son tam koşu: `python -m pytest testler -q` → **327 geçti, 1 atlandı**, 176
 - `testler/test_g3_drise.py`, hesaplayıcı ve servis varsayılanlarının 200 olduğunu, API'nin parametresiz istekte 200 ve açık `n=500` isteğinde 500 maske kullandığını, arayüz seçicisinin 200 ile başlayıp daha yüksek seçenekleri isteğe aktardığını sınar.
 - Hedefli koşu: 14 geçti. Tam takım: `python -m pytest testler -q` → 416 geçti, 2 atlandı, 32 kapsam dışı. Windows geçici dizin izni ve yol uzunluğu nedeniyle `PYTEST_ADDOPTS` ile kısa, izinli `abdul_test_veri` geçici dizini ve önbelleği kullanıldı.
 
+# 2026-11-07 — SAHI metin denetimi
+
+`test_kare_cikarma_sayfasi.py`, SAHI açıklamasının eğitim koşulunu ve demo ölçülerini belirtmesini, ölçülmemiş piksel iddiasını içermemesini doğrular.
+

@@ -14,6 +14,7 @@ Ana uygulamadan (`index.html`) ayrı duran ve kendi dosyalarını taşıyan sayf
 - `kare-cikarma.js`: Kare Çıkarma sayfası. Başlık ve video seçimi (`#kcUst`), yöntem kartlarına
   "Ne zaman seçmeliyim?" + demo düğmesi + kaynak atfı, demo tezgâhı (`#kcTezgah`, yedi demo), Kaynaklar
   (`#kcKaynaklar`). Sekme ilk açıldığında kurulur. Demolar yalnız `GET /api/kare_demo/...` çağırır.
+  SAHI açıklaması modelin eğitim ölçeğine bağlı sonucu ve doğru / yanlış / kaçırılan karşılaştırmasını vurgular.
 - `kare-cikarma.css`: aynı sayfanın stilleri; yalnız `tasarim.css` token'ları (yeni renk yok).
 
 ### "Bu kareyi neden önerdim?" paneli (G2) — Etiketleme

@@ -427,3 +427,7 @@ Model seçicide eğitilmiş ve hazır modeller ayrıldı. Hazır veya sınıf uy
 
 - D-RISE benzeri ısı haritasının varsayılan maske sayısı 500'den 200'e indirildi. Etiketleme ekranından 500, 1000 veya 2000 maske seçilebilir; API'nin 10–2000 sınırı korunur.
 
+# 2026-11-07 — SAHI açıklaması
+
+Kare Çıkarma ve SAHI metinleri, parçalı tahminin ancak uygun eğitim ölçeğinde yardımcı olabileceğini açıklar. Ölçülmemiş kesin piksel örneği kaldırıldı; demo karşılaştırmasındaki doğru / yanlış / kaçırılan sayıları öne çıkarıldı.
+
