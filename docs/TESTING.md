@@ -330,3 +330,7 @@ Son tam koşu: `python -m pytest testler -q` → **327 geçti, 1 atlandı**, 176
 
 `python -m pytest testler/e2e -m e2e -q` komutu Chromium ile 5101 portunda, `abdul_test_veri` kopyası olan `abdul_e2e/d1` üzerinde çalışır. `--e2e-port` ve `--e2e-data` seçenekleri vardır. Fixture sunucuyu alt süreçte başlatır ve kapatır; mutasyon istekleri tarayıcıda engellenir. Görünür ve etkin düğmeler tıklanır; geri bildirim, konsol, ağ ve HTTP hataları kaydedilir. Sayfa listesi ve ekranlar `docs/gece-raporu/10-kapsamli-test.md` altındadır. Varsayılan `python -m pytest testler -q` koşusunda `e2e` işaretli testler çalışmaz.
 Üç ardışık D1 koşusu: **13/13, 13/13, 13/13 geçti**. Tam takım: **408 geçti, 2 atlandı, 13 e2e seçilmedi**.
+
+## D2 — Veri ve akış E2E testleri (2026-11-06)
+
+`python -m pytest testler/e2e/test_e2e_akislar.py -m e2e -q` komutu 5102 portunda, yalnız `abdul_e2e/d2` geçici veri kopyasıyla çalışır. `python -m pytest testler/e2e -m e2e -q` D1 ve D2 testlerini birlikte çalıştırır. Fixture sunucuyu CPU modunda açar ve test sonunda kapatır. Kısa video okunur kaynak videonun ilk yaklaşık 10 saniyesinden üretilir. Testler etiket kaydı ve yeniden açma, etkin model rozetleri ve istek gövdeleri, on kare seçimi yöntemi, deney başlatma/durum/iptal akışını kapsar. Üç ardışık D2 koşusu: **13/13, 13/13, 13/13 geçti**. Birleşik E2E: **26 geçti**. Varsayılan tam takım: **408 geçti, 2 atlandı, 26 E2E seçilmedi**. Ekran görüntüleri `docs/gece-raporu/ekran/e2e-d2-*.png` altındadır.

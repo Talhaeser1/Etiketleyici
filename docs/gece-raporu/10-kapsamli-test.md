@@ -31,3 +31,21 @@ Tarayıcı bağlamı oturum boyunca paylaşıldı; tekrar koşularında oluşan 
 ## 4. Verdiğim kararlar ve emin olmadığım yerler
 
 Boş girişle alınan doğrulama konsol kayıtları ve tarayıcıdaki güvenlik engelinin ürettiği 400 yanıtları beklenen sonuç olarak ayrı kaydedilir; beklenmedik konsol, ağ ve GET 4xx/5xx hataları testi düşürür. İlk açılışta gizli veya devre dışı olan düğmeler envanterde görünür, tıklanmaz. Native dosya seçicileri ve gerçek eğitim/silme işlemleri çalıştırılmadı. Bu koşullarda gerçek eğitim sonrası veya dosya seçimi sonrası açılan dinamik düğme yolları doğrulanmış sayılmaz.
+
+# D2 — Veri ve akışlar
+
+## 1. Ne yapıldı
+
+Geçici `abdul_e2e/d2` altında altı küçük görüntü, 1080p ve 4K örnek, tek ve iki sınıflı klasörler, boş etiket ve `Deneme Klasörü ğüşıöç` adlı veri klasörü hazırlandı. Kaynak video yalnız okunarak ilk yaklaşık 10 saniyesi 320×180 kısa videoya dönüştürüldü. Tarayıcıda etiket kaydı ve yeniden açma, etkin model rozetleri ile SAHI/video/öneri istekleri; API'de on kare seçimi yöntemi ve 100 → 100 deneyinin başlatma/durum/iptal yolu denendi.
+
+## 2. Hangi dosyalar değişti
+
+`testler/e2e/test_e2e_akislar.py`, `testler/e2e/conftest.py`, `docs/TESTING.md`, bu rapor ve `docs/gece-raporu/ekran/e2e-d2-*.png`.
+
+## 3. Nasıl denendi ve sonuç
+
+`python run.py --help` ile `--images`, `--calisma`, `--device` ve `--port` doğrulandı. `python -m pytest testler/e2e/test_e2e_akislar.py -m e2e -q --tb=short` üç kez baştan çalıştırıldı: **13/13, 13/13, 13/13 geçti**. Birleşik D1+D2: **26 geçti**. `python -m pytest testler -q --tb=short`: **408 geçti, 2 atlandı, 26 E2E seçilmedi**. Sunucular her tur sonunda kapandı.
+
+## 4. Verdiğim kararlar ve emin olmadığım yerler
+
+Model gerektirebilen kare seçimi işlerinde gerçek uzun işlem ve GPU çalıştırılmadı; her yöntemin başlatma, durum ve iptal yolu doğrulandı. SAHI, video etiketleme ve öneri tarayıcı istekleri gövdeleri denetlenip ağır arka plan işlemlerini çalıştırmamak için yakalandı. Deney başlatılıp iptal edildi; eğitim sonucunun kalitesi bu testin kapsamında değildir. Gerçek veri klasörü açılmadı veya yazılmadı.
