@@ -1,5 +1,7 @@
 # aktif_ogrenme
 
+`etki.py`: Detect başlığının son 1×1 Conv gradyanları, TracInCP iç çarpımı, dal normalizasyonu, Spearman sıra uyumu ve etiket/checkpoint anahtarı. Ağır hesap `isciler/etki.py` içindedir; sonuç olasılık değildir.
+
 ## Video kare seçimiyle paylaşım
 
 Yeni [video seçimi](../video/README.md) `oncelik.hesapla`, `ham_olculer`, PQ ve `eslestir` yordamlarını çağırır;

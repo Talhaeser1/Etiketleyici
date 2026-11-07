@@ -1,6 +1,7 @@
 """Aktif öğrenme uçları: öncelik, model etiketleme, otomatik kabul ve geri alma, test seti, otomatik devam, Kılavuz analizi, eğri.
 Refactor Adım 6'da app.py'den taşındı. url_prefix yok: adresler aynı."""
 import csv
+import hashlib
 import io
 import os
 import subprocess
@@ -20,6 +21,7 @@ from backend.servisler.aktif_ogrenme import oncelik as P
 from backend.servisler.aktif_ogrenme.analiz import _analiz_hesapla, analiz_durumu
 from backend.servisler.aktif_ogrenme.kuyruk import kuyruk_kur, model_etiket_kokleri, oncelik_agirlik, sinif_sayim
 from backend.servisler.aktif_ogrenme.neden import neden_paneli
+from backend.servisler.aktif_ogrenme.etki import checkpointler, onbellek_anahtari
 from backend.servisler.aktif_ogrenme.model_etiket import (kare_seviyeleri, m_etiketlerini_yenile, model_etiketi_yaz,
                                                           model_etiketlenebilir)
 from backend.servisler.aktif_ogrenme.test_seti import basarili_turlar, test_seti_uygula
@@ -126,6 +128,56 @@ def oneri_neden(name):
         return jsonify(error="k sayı olmalı."), 400
     with st.KILIT:
         return jsonify(neden_paneli(name, k))
+
+
+@bp.get("/api/oneri_etki/<path:name>")
+def oneri_etki(name):
+    """Etki işi yalnız istek üzerine başlar; hazır değilse iş durumunu döndürür."""
+    with st.KILIT:
+        tur = (st.DURUM.get("tahmin") or {}).get("tur")
+    if tur is None:
+        return jsonify(durum="yok", mesaj="Bu tur için checkpoint kaydı yok"), 202
+    tdir = _tur_dizini(tur)
+    job_yolu = tdir / "is.json"
+    job = O.json_oku(job_yolu, {}) or {}
+    if not job.get("ayarlar", {}).get("etki_tahmini"):
+        return jsonify(durum="kapali", mesaj="Bu tur için checkpoint kaydı yok"), 202
+    if name not in job.get("tahmin", []):
+        return jsonify(error="Kare bu turun öneri listesinde yok."), 404
+    cp = checkpointler(tdir, job["epochs"])
+    if len(cp) < 2:
+        return jsonify(durum="yok", mesaj="Bu tur için yeterli ara checkpoint kaydı yok"), 202
+    kod = hashlib.sha256(name.encode()).hexdigest()[:16]
+    is_dizini = tdir / "etki"
+    is_dizini.mkdir(exist_ok=True)
+    sonuc_yolu, durum_yolu = is_dizini / f"{kod}.json", is_dizini / f"{kod}.durum.json"
+    etiketler = [Path(job["labels"]) / (Path(a).stem + ".txt") for a in job.get("egitim", [])
+                 if (Path(job["labels"]) / (Path(a).stem + ".txt")).exists()]
+    anahtar = onbellek_anahtari(cp, etiketler)
+    sonuc = O.json_oku(sonuc_yolu, {}) or {}
+    if sonuc.get("anahtar") == anahtar:
+        return jsonify(sonuc)
+    durum = O.json_oku(durum_yolu, {}) or {}
+    if durum.get("durum") in ("basladi", "hazirlaniyor"):
+        return jsonify(durum), 202
+    for diger in is_dizini.glob("*.durum.json"):
+        if diger != durum_yolu and (O.json_oku(diger, {}) or {}).get("durum") in ("basladi", "hazirlaniyor"):
+            return jsonify(durum="bekliyor", mesaj="Başka bir etki hesabı sürüyor"), 202
+    mesgul = gpu_mesgul()
+    if mesgul:
+        return jsonify(durum="bekliyor", mesaj=f"Ekran kartı meşgul: {mesgul}"), 202
+    is_yolu = is_dizini / f"{kod}.is.json"
+    O.json_yaz(is_yolu, {"tur_is": str(job_yolu), "ad": name, "sonuc": str(sonuc_yolu), "durum": str(durum_yolu)})
+    O.json_yaz(durum_yolu, {"durum": "basladi", "mesaj": "Etki hesabı başladı"})
+    try:
+        with (is_dizini / f"{kod}.log").open("w", encoding="utf-8") as log:
+            subprocess.Popen([sys.executable, "-m", "backend.isciler.etki", "--is", str(is_yolu)],
+                             cwd=str(BASE), stdout=log, stderr=subprocess.STDOUT,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except OSError as e:
+        O.json_yaz(durum_yolu, {"durum": "hata", "mesaj": str(e)})
+        return jsonify(durum="hata", mesaj=str(e)), 500
+    return jsonify(durum="basladi", mesaj="Etki hesabı başladı"), 202
 
 
 @bp.post("/api/oncelik")

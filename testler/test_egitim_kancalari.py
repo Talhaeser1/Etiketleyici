@@ -10,8 +10,10 @@ from backend.isciler.egitim import Isci
 from backend.utils import ortak as O
 
 
-@pytest.mark.parametrize("ek,beklenen", [({}, {}), ({"seed": 17, "save_period": 2}, {"save_period": 2})])
-def test_egitim_seed_save_period(tmp_path, monkeypatch, ek, beklenen):
+@pytest.mark.parametrize("ek,etki_acik,beklenen", [({}, False, {}),
+    ({"seed": 17, "save_period": 2}, False, {"save_period": 2}),
+    ({}, True, {"save_period": 5})])
+def test_egitim_seed_save_period(tmp_path, monkeypatch, ek, etki_acik, beklenen):
     (tmp_path / "weights").mkdir()
     (tmp_path / "weights/best.pt").touch()
     cagri = {}
@@ -24,8 +26,9 @@ def test_egitim_seed_save_period(tmp_path, monkeypatch, ek, beklenen):
             cagri.update(kw)
     monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=Model))
     w = Isci.__new__(Isci)
-    w.job = {"epochs": 1, "baslangic_agirlik": "sahte", **ek}
-    w.ayar = {"batch": 1, "workers": 0, "patience": 0, "dikey_cevirme": .5}
+    w.job = {"epochs": 25 if etki_acik else 1, "baslangic_agirlik": "sahte", **ek}
+    w.ayar = {"batch": 1, "workers": 0, "patience": 0, "dikey_cevirme": .5,
+              "etki_tahmini": etki_acik}
     w.cihaz, w.cikti, w.P, w.bilgi = "cpu", tmp_path, 640, {}
     w.egit(tmp_path / "veri.yaml")
     assert cagri["seed"] == ek.get("seed", 42)

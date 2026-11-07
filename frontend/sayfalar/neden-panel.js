@@ -55,16 +55,46 @@
       + `<button type="button" class="btn np-kapat" aria-label="Paneli kapat">Kapat</button></div>`
       + (r.secim ? `<p class="np-secim"><b>${esc(r.secim.yontem)}:</b> ${esc(r.secim.metin)}</p>` : '')
       + `<h3>Öncelik puanında ağır basanlar</h3>${bilesenHtml(r)}`
-      + `<h3>${esc(r.baslik)}</h3>${benzerHtml(r)}`;
+      + `<div class="np-sekmeler" role="tablist" aria-label="Örnek açıklaması">`
+      + `<button type="button" class="btn np-sekme" role="tab" aria-selected="true" data-sekme="benzer">Benzer kareler</button>`
+      + `<button type="button" class="btn np-sekme" role="tab" aria-selected="false" data-sekme="etki">Etki tahmini (yaklaşık)</button></div>`
+      + `<div class="np-benzer"><h3>${esc(r.baslik)}</h3>${benzerHtml(r)}</div>`
+      + `<div class="np-etki" hidden><div class="bos-durum">Etki tahmini yükleniyor…</div></div>`;
     el.dataset.ad = r.ad;
     el.hidden = false;
     dugme.setAttribute('aria-expanded', 'true');
     el.querySelector('.np-kapat').addEventListener('click', kapat);
+    el.querySelectorAll('.np-sekme').forEach(b => b.addEventListener('click', () => sekmeAc(b.dataset.sekme)));
     el.querySelectorAll('.np-kare').forEach(b => b.addEventListener('click', () => {
       const i = byName.get(b.dataset.ad);
       if (i === undefined) { toast('Bu kare listede yok.'); return; }
       load(i);
     }));
+  }
+
+  function etkiHtml(r) {
+    if (r.durum !== 'hazir') return `<div class="bos-durum">${esc(r.mesaj || 'Bu tur için checkpoint kaydı yok')}</div>`;
+    const kart = b => `<li class="np-etki-kare"><img loading="lazy" alt="${esc(b.ad)}" src="/api/image/${encodeURIComponent(b.ad)}"><span>${esc(b.ad)} · Etki sırası: ${b.skor.toFixed(3)}</span></li>`;
+    return `<p class="kucuk">${esc(r.not)} Etiket yokken bu sıralama modelin kendi kararını destekleyen kareleri gösterir; doğruluk kanıtı değildir.</p>`
+      + `<p class="kucuk">Checkpoint sırası: ${r.kararlilik === 'belirsiz' ? 'belirsiz' : 'tutarlı'}</p>`
+      + `<h3>Destekleyen kareler</h3><ul class="np-etki-destek">${(r.destekleyen || []).map(kart).join('')}</ul>`
+      + `<h3>Karşı çıkan kareler</h3><ul class="np-etki-karsi">${(r.karsi || []).map(kart).join('')}</ul>`;
+  }
+
+  async function sekmeAc(ad) {
+    const el = panel();
+    el.querySelectorAll('.np-sekme').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sekme === ad)));
+    el.querySelector('.np-benzer').hidden = ad !== 'benzer';
+    el.querySelector('.np-etki').hidden = ad !== 'etki';
+    if (ad !== 'etki') return;
+    const kare = el.dataset.ad;
+    try {
+      const r = await api('/api/oneri_etki/' + encodeURIComponent(kare));
+      if (el.dataset.ad !== kare || el.hidden) return;
+      el.querySelector('.np-etki').innerHTML = etkiHtml(r);
+      if (['basladi', 'hazirlaniyor', 'bekliyor'].includes(r.durum))
+        setTimeout(() => { if (!el.hidden && el.dataset.ad === kare && !el.querySelector('.np-etki').hidden) sekmeAc('etki'); }, 2000);
+    } catch (e) { el.querySelector('.np-etki').innerHTML = `<div class="bos-durum">Etki hesabı okunamadı.</div>`; }
   }
 
   function kapat() {

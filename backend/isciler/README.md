@@ -62,3 +62,4 @@ Vektör tam kare SPPF-GAP 640 geçişidir; tespit çıkarımı yine ortak cikari
 `kare_secim.py`: tipik/kapsama için tüm karelerden YOLO vektörü, ppal için kutu entropi toplamı; hook finally ile kaldırılır.
 `al_deney.py`, `tipik_dino` için yalnız deney kopyasından DINOv2 vektörleri çıkarır; `transformers` eksikse kolu gerekçesiyle atlar.
 
+- `etki.py` — `--is <iş.json>` ile tek öneri karesinin etki hesabı. Yalnız tur/etiket/görüntü/checkpoint okur; tur altına önbellek, durum ve sonuç yazar. Flask veya sunucu durumunu içe aktarmaz.

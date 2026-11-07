@@ -383,3 +383,9 @@ Akıllı seç sırası Node ile benzer karenin yeniden seçilmediği örnekte s�
 
 `test_al_deney.py`, eksik `transformers` importunu ve sahte küçük DINOv2 vektörleriyle deney kolunu sınar. Gerçek `facebook/dinov2-small` ile beş 4K karede CLS vektörü boyutu **384**, çıkarım **0,92 sn** (5 kare), model yükleme **8,72 sn**, tepe GPU belleği **0,12 GB** (RTX 3050 6 GB). torch **2.14.1+cu130** kurulum öncesi/sonrası değişmedi.
 
+## D3 — Etki tahmini (2026-11-07)
+
+`testler/test_etki.py`: elle hesaplanan TracInCP toplamı ve işaretleri, son 1×1 Conv seçimi, Spearman belirsizliği, etiket/checkpoint önbellek geçersizleşmesi, kapalı ayar API 202 ve dosya yazmama. RTX 3050 6 GB üzerinde kurulu Ultralytics ile **rastgele ağırlıklı YOLO11n**, 640×640 boş hedefli tek kare, son katman gradyanı ölçümü: `torch.cuda.max_memory_allocated()` **74,7 MiB**, `max_memory_reserved()` **88,0 MiB**, gradyan 31.920 eleman. Gerçek checkpoint, etiketli kare ve tüm iş akışının tepe belleği ölçülmedi; <1 GB koşulu için bu yalnız küçük model ölçümüdür.
+Ek uçtan uca duman deneyi: geçici dizinde rastgele YOLO11n ağırlığından iki checkpoint, bir sentetik etiketli kare ve bir etiketsiz sorgu ile `backend.isciler.etki.hesapla()` sonucu `hazir` oldu; gerçek kullanıcı verisi kullanılmadı.
+Bu küçük işçi akışında (320×320, önbellek hazır) CUDA tepe ayrılmış bellek **66,1 MiB**, rezerve bellek **100,0 MiB** ölçüldü. 640×640 çok checkpoint'li gerçek tur işçisi ayrıca ölçülmedi.
+

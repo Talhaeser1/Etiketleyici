@@ -1,5 +1,7 @@
 # frontend/sayfalar
 
+`neden-panel.js`: ayrı etki sekmesi `GET /api/oneri_etki/<kare>` sonucunu gösterir. 202 iş durumunu bekler; destekleyen ve karşı çıkanları `tasarim.css` renk tokenlarıyla ayırır, skorları olasılık olarak sunmaz.
+
 ## Bu klasör ne için?
 Ana uygulamadan (`index.html`) ayrı duran ve kendi dosyalarını taşıyan sayfalar.
 

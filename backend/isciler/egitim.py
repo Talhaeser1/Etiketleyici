@@ -286,7 +286,7 @@ class Isci:
                     data=str(yaml_yol), epochs=E, patience=int(a["patience"]), imgsz=self.P, batch=batch,
                     workers=workers, device=self.cihaz, project=str(self.cikti), name=f"egitim{deneme}",
                     exist_ok=True, plots=False, verbose=False, seed=int(self.job.get("seed", 42)), deterministic=False, amp=amp,
-                    **({"save_period": int(self.job.get("save_period", 1))}
+                    **({"save_period": int(self.job.get("save_period", max(1, E // 5)))}
                        if self.job.get("save_period") is not None or a.get("etki_tahmini") else {}),
                     flipud=float(a["dikey_cevirme"]), close_mosaic=max(0, min(10, E // 2)),
                 )

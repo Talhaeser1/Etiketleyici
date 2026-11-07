@@ -1,5 +1,7 @@
 # api
 
+`aktif_ogrenme.py` içindeki `GET /api/oneri_etki/<path:name>` yöneticiye açıktır; kapalı/yetersiz turda 202, hazır sonuçta 200 döndürür. Hesabı `isciler/etki.py` sürecine verir; aynı anda ikinci etki işi başlatmaz.
+
 ## Video kare seçimi
 
 `kare_secim.py`: GET `/api/video/kare_secim/bilgi`, POST `/api/video/<vid>/kare_secim/baslat`,

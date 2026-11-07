@@ -260,3 +260,7 @@ Model seçici eğitilmiş ve hazır COCO modellerini ayrı gösterir. Sınıf uy
 
 Çeşitli seç, `transformers` kurulu olduğunda `facebook/dinov2-small` vektörlerini kullanır. `tam` deneyindeki `tipik_dino`, TypiClust seçimini aynı vektörlerle yapar; paket eksikse kolun atlanma nedeni sonuca yazılır.
 
+## D3 — TracIn etki tahmini (2026-11-07)
+
+Öneri panelinde ayrı "Etki tahmini (yaklaşık)" sekmesi vardır. Ayar varsayılan kapalıdır. Açık turda ara eğitim checkpoint'leriyle etiketli karelerin son tespit katmanı gradyanları karşılaştırılır; destekleyen ve karşı çıkan kareler ayrı gösterilir. Etiketsiz sorgu son modelin sahte etiketlerini kullanır; sonuç yalnız yaklaşık sıralamadır.
+

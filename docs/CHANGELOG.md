@@ -457,3 +457,7 @@ Kare Çıkarma ve SAHI metinleri, parçalı tahminin ancak uygun eğitim ölçe�
 
 - `transformers` kuruldu; Video › Kare seç bölümünde DINOv2 ile Çeşitli seç kullanılabilir. `tam` deneye `tipik_dino` kolu eklendi.
 
+## 2026-11-07 — D3: İsteğe bağlı etki tahmini
+
+`etki_tahmini` açıkken eğitim ara checkpoint aralığı epoch sayısına göre seçilir. Öneri paneline ayrı etki sekmesi ve yalnız istek üzerine çalışan işçi eklendi. Kapalı ayarda eğitim çağrısına yeni parametre eklenmez.
+

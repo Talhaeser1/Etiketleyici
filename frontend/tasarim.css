@@ -413,6 +413,13 @@ body.arac h2 { font-family: var(--baslik); }
 .np-kare:hover, .np-kare:focus-visible { border-color: var(--accent); outline: none; }
 .np-kare img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: var(--stage); display: block; }
 .np-kare span { font-variant-numeric: tabular-nums; color: var(--muted); }
+.np-sekmeler { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.np-sekme[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.np-etki-destek, .np-etki-karsi { list-style: none; padding: 0; margin: 6px 0; }
+.np-etki-kare { display: flex; align-items: center; gap: 8px; padding: 5px; border: 1px solid var(--line); border-radius: var(--r-kucuk); margin-bottom: 4px; }
+.np-etki-kare img { width: 64px; height: 40px; object-fit: cover; }
+.np-etki-destek .np-etki-kare { border-left: 3px solid var(--pos); }
+.np-etki-karsi .np-etki-kare { border-left: 3px solid var(--neg); }
 
 /* D-RISE benzeri ısı haritası sonuç kutusu (G3). Yalnız tasarim.css belirteçleri; satır içi stil yok. */
 .isi-sonuc { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-kucuk); background: var(--panel-2); font-size: 12.5px; }

@@ -50,3 +50,4 @@ Adım 4'te taşınan servis modülleri ve 6 test. `config.py`'yi kullananlar: `r
 
 `durum.DENEY` çalışma kökü başına deney süreç sahibini tutar. HTTP ve otomatik eğitim izleyicisi aynı meşguliyet bilgisini görür.
 İşçiler bu modülü yüklemez; iptal ve ilerleme yalnız iş klasörü dosyalarıyla aktarılır.
+`yetki.py`: D3 etki ucu yöneticiye özeldir; etiketçi izin listesine eklenmez. Panel de yöneticiye özeldir.

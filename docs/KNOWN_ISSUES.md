@@ -156,3 +156,7 @@ Eski eğitimde results.csv/grafik_verisi.json saklanmadıysa epoch eğrisi üret
   başlarsa ya da deney `scripts/al_deney_calistir.py` ile sunucusuz çalıştırıldıysa sayfa onu bulamaz ve boş durum gösterir.
   Geçici yol: `sonuc.json`'ı `frontend/sayfalar/al-lab-sonuc.json` olarak kopyala. Kalıcı çözüm için TODO'ya bakın.
 - `al-lab-sonuc.json` yokken tarayıcı konsolunda bir 404 satırı görünür (fetch'in doğal kaydı); sayfa bunu hata saymaz.
+
+## D3 — Etki tahmini sınırları (2026-11-07)
+
+Etiketsiz sorgu son modelin 0,25 eşik üstü tahminlerini sahte etiket olarak kullanır; düşük güvenli kutular dışarıda kalabilir. EMA/FP16 checkpoint ve olası AdamW eğitimi nedeniyle TracInCP sonucu yaklaşık sıralamadır. Gerçek, çok checkpoint'li bir turda tam işçi GPU tepe belleği henüz ölçülmedi.
