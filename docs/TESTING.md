@@ -379,3 +379,7 @@ Akıllı seç sırası Node ile benzer karenin yeniden seçilmediği örnekte s�
 
 `test_al_secim_yontemleri.py`: küçük sahte vektör ve kutularla DKS, ÖTS, OSS için beklenen seçim, bütçe ve tekrarsızlık. `test_al_deney.py`: `tam` yeni kolları içerir; `kisa` aynı kalır. Tam takım: **424 geçti, 2 atlandı, 32 E2E seçilmedi** (`-p no:cacheprovider`, geçici dizin `pt_d1_final`). Yerel `yolov8n.pt` ile iki sentetik karede gerçek çıkarım yolu da çalıştı: toplam **7,74 sn**, ikinci boyut **1280**. Gerçek veri üzerinde başarı ölçümü yapılmadı.
 
+## DINOv2 doğrulaması (2026-11-07)
+
+`test_al_deney.py`, eksik `transformers` importunu ve sahte küçük DINOv2 vektörleriyle deney kolunu sınar. Gerçek `facebook/dinov2-small` ile beş 4K karede CLS vektörü boyutu **384**, çıkarım **0,92 sn** (5 kare), model yükleme **8,72 sn**, tepe GPU belleği **0,12 GB** (RTX 3050 6 GB). torch **2.14.1+cu130** kurulum öncesi/sonrası değişmedi.
+

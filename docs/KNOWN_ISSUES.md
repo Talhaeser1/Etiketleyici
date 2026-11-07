@@ -130,7 +130,9 @@ Eski eğitimde results.csv/grafik_verisi.json saklanmadıysa epoch eğrisi üret
 - Gerçek GPU eğitimi ve 4K VRAM sınırları, kullanıcının kendi CUDA ortamında doğrulanmalıdır.
 ## Videodan kare çıkar — doğrulama sınırları
 
-- Gerçek DINOv2/CLIP ağırlıkları, FAISS ve RTX üzerinde GPU yolu bu oturumda denenmedi; sahte model/CPU hook testleri geçti. İsteğe bağlı paket veya ilk ağırlık indirmesi yoksa ilgili yöntem kullanılamaz.
+- CLIP ağırlıkları ve FAISS bu oturumda denenmedi. DINOv2 için `transformers` kurulu olmalı;ilk kullanımda ~90 MB `facebook/dinov2-small` indirilir. GPU belleği < 1.5 GB, vektör boyutu 384 (CLS token).
+  Kurulum: `python -m pip install transformers` (torch sürümü değişmez).
+  Paket eksikse `tipik_dino` kolu `@pytest.mark.skipif` ile atlanır; deney hata ile çökmez, anlaşılır uyarı verir.
 - 224 px sahne vektörleri küçük nesne çeşitliliğini garanti etmez. IoU tutarlılığı hızlı kamera hareketinde yanlış çelişki verebilir.
 - Yakınlık/test koruması veya aynı vektörler nedeniyle istenenden az kare seçilebilir. İptal tamamlanmış kayıtları geri silmez; model indirme/kümeleme sırasında gecikebilir.
 - Eğitim bilgisi bilinmeyen modelde otomatik SAHI kapalı kalır ve uyarı gösterilir. Farklı donanım/paket sürümleri arasında bit düzeyinde tekrar üretim garanti edilmez.

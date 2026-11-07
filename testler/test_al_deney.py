@@ -76,7 +76,47 @@ def test_zaman_tamponu():
 
 def test_tam_on_ayar_yeni_kollari_icerir():
     assert ON_AYAR["kisa"]["kollar"] == ["rastgele", "aktif", "tipik", "kapsama", "ppal"]
-    assert ON_AYAR["tam"]["kollar"][-3:] == ["dks", "ots", "oss"]
+    assert ON_AYAR["tam"]["kollar"][-4:-1] == ["dks", "ots", "oss"]
+    assert "tipik_dino" in ON_AYAR["tam"]["kollar"]
+
+
+@pytest.mark.parametrize("eksik", [True, False])
+def test_tipik_dino_eksik_paket_ve_sahte_vektor(veri, tmp_path, yama, monkeypatch, eksik):
+    job = is_kur(veri, tmp_path / "deney", "duman", tohum=5, butce=4,
+                 kollar=["rastgele", "tipik_dino"])
+    import builtins
+    asil_import = builtins.__import__
+
+    def import_et(ad, *args, **kwargs):
+        if eksik and ad == "transformers":
+            raise ImportError("transformers yok")
+        return asil_import(ad, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", import_et)
+    cagri = []
+
+    def sahte(j, kontrol):
+        kontrol()
+        cagri.append(j)
+        d = Path(j["cikti"])
+        (d / "tahmin").mkdir()
+        adlar = j["etiketli_havuz"] + j["tahmin"] + j["test"]
+        O.json_yaz(d / "tahmin/ozet.json", {"kareler": {ad: {"u": .4, "U": i} for i, ad in enumerate(j["tahmin"])}})
+        np.savez(d / "tahmin/vektorler.npz", adlar=adlar,
+                 vektorler=np.ones((len(adlar), 4)))
+        return {"agirlik": "sahte.pt", "metrik": {"map50": .7, "map5095": .5}}
+
+    yama("egitim_calistir", sahte)
+    yama("dino_vektorleri", lambda images, adlar, kontrol: {
+        ad: np.array([i, i % 3, 1., 0.]) for i, ad in enumerate(adlar)})
+    sonuc = W.calistir(job)
+    assert sonuc["durum"] == "tamam", sonuc
+    if eksik:
+        assert "transformers" in sonuc["atlanan"]["tipik_dino"]
+        assert [s["kol"] for s in sonuc["satirlar"]] == ["rastgele"]
+    else:
+        assert [s["kol"] for s in sonuc["satirlar"]] == ["rastgele", "tipik_dino"]
+        assert len(sonuc["satirlar"][1]["secilen"]) == 4
 
 
 def test_yonetici_ucu_ve_mesguliyet(yama, monkeypatch, tmp_path):

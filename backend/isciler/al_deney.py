@@ -88,6 +88,26 @@ def egitim_calistir(job, kontrol):
     return sonuc
 
 
+def dino_vektorleri(images, adlar, kontrol):
+    """Deney kopyasındaki kareler için DINOv2 CLS vektörleri."""
+    import cv2
+    import torch
+    from backend.servisler.video.kare_vektor import GoruntuVektoru, uyarlanan_batch
+
+    model = GoruntuVektoru("dinov2", "cuda" if torch.cuda.is_available() else "cpu")
+    sonuc = {}
+    for i in range(0, len(adlar), 4):
+        kontrol()
+        parca = adlar[i:i + 4]
+        kareler = [cv2.imread(str(images / ad)) for ad in parca]
+        if any(k is None for k in kareler):
+            raise ValueError("DINOv2 için bir kare okunamadı.")
+        vektorler, _ = uyarlanan_batch(kareler, model, batch=4, iptal=kontrol,
+                                      bellek_bosalt=model.bellek_bosalt)
+        sonuc.update(zip(parca, vektorler))
+    return sonuc
+
+
 def calistir(job):
     d, a = Path(job["cikti"]), job["ayar"]
     bas = time.monotonic()
@@ -149,6 +169,15 @@ def calistir(job):
             ham = O.json_oku(kok / "tahmin" / "ozet.json")["kareler"]
             with np.load(kok / "tahmin" / "vektorler.npz", allow_pickle=False) as z:
                 v = dict(zip(z["adlar"].tolist(), z["vektorler"]))
+            dino = None
+            if "tipik_dino" in a["kollar"]:
+                try:
+                    import transformers  # noqa: F401 - eksik pakette yalnız bu kol atlanır
+                except ImportError:
+                    sonuc.setdefault("atlanan", {})["tipik_dino"] = "DINOv2 için transformers kurulu değil."
+                else:
+                    asama = f"Tekrar {r+1}: DINOv2 vektörleri"
+                    dino = dino_vektorleri(d / "kopya" / "images", tohum + havuz, kontrol)
             baglam = {"siniflar": job["siniflar"], "sinif_sayim": {}}
             for ad in tohum:
                 for cls, *_ in O.etiket_oku(d / "kopya" / "kahin" / (Path(ad).stem + ".txt")):
@@ -166,6 +195,8 @@ def calistir(job):
                 ozgun["sayim"] = {ad: len((O.json_oku(kok / "tahmin" / "kareler" /
                                       (Path(ad).stem + ".json"), {}) or {}).get("k", [])) for ad in havuz}
             for kol in a["kollar"]:
+                if kol == "tipik_dino" and dino is None:
+                    continue
                 kontrol()
                 asama = f"Tekrar {r+1}: {kol}"
                 puan = {ad: P.hesapla(ham[ad], baglam, agirlik)["oncelik"] if kol == "aktif" else ham[ad]["U"] for ad in havuz}
@@ -174,8 +205,9 @@ def calistir(job):
                     sec_ayar = {**a, "dks_referans": {ad: v[ad] for ad in tohum},
                                 "dks_puan": ozgun.get("fark", {}), "ots_tahmin": ozgun.get("cift", {}),
                                 "oss_sayim": ozgun.get("sayim")}
-                secilen, neden = sec(kol, havuz, np.asarray([v[ad] for ad in havuz]),
-                                     np.asarray([v[ad] for ad in tohum]), puan, a["butce"], seed, sec_ayar)
+                temsil = dino if kol == "tipik_dino" else v
+                secilen, neden = sec(kol, havuz, np.asarray([temsil[ad] for ad in havuz]),
+                                     np.asarray([temsil[ad] for ad in tohum]), puan, a["butce"], seed, sec_ayar)
                 t = time.monotonic()
                 # Her kol aynı başlangıç ağırlığıyla devam eder.
                 son = egit(tohum + secilen, d / f"tekrar_{r}" / kol, seed, [], ilk["agirlik"])

@@ -60,3 +60,5 @@ eğitim alt süreci, JSON/CSV/grafik, iptal ve süre sınırı. Gerçek veri kla
 tahmin/ozet.json U ve tahmin/vektorler.npz. `vektor_kaydet=False` deney kolunda gereksiz taramayı kapatır.
 Vektör tam kare SPPF-GAP 640 geçişidir; tespit çıkarımı yine ortak cikarim yordamındadır.
 `kare_secim.py`: tipik/kapsama için tüm karelerden YOLO vektörü, ppal için kutu entropi toplamı; hook finally ile kaldırılır.
+`al_deney.py`, `tipik_dino` için yalnız deney kopyasından DINOv2 vektörleri çıkarır; `transformers` eksikse kolu gerekçesiyle atlar.
+

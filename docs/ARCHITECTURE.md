@@ -160,3 +160,7 @@ ozet (ortalama/std ve rastgeleye göre eşli fark), kaynak/kod/model özetleri. 
 ## D1 — Özgün seçimlerin veri akışı (2026-11-07)
 
 `toplu_secim.sec` DKS, ÖTS, OSS için `ozgun_secim.py` içindeki saf puanlayıcıları çağırır. `al_deney.py` başlangıç modelinden tohum karelerinin kâhin etiketlerine göre vekil hata puanını ve havuzun iki ölçekli tahminlerini üretir. Aynı başlangıç ağırlığı her kolun devam eğitiminde kullanılır. ÖTS süre/boyut bilgisi deney sonucuna yazılır; kaynak etiketler yalnız deney kopyasına alınır.
+## DINOv2 deney kolu
+
+`al_deney.py`, deney kopyasındaki karelerden dört karelik parçalarla DINOv2 vektörleri çıkarır. `toplu_secim.sec`, `tipik_dino` için mevcut TypiClust yolunu kullanır. Eksik `transformers` yalnız bu kolu atlatır.
+

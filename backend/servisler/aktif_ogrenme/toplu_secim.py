@@ -25,7 +25,7 @@ def sec(yontem, adlar, vektorler=None, etiketli_vektorler=None, U=None, butce=10
             neden[i] = {"tur": yontem, "metin": ("Entropi toplamı yüksek aday havuzundan tohumlu rastgele seçildi."
                           if yontem == "ppal" else "Mevcut öncelik puanına göre seçildi."),
                         "deger": {"puan": float(puan.get(adlar[i], 0))}}
-    elif yontem == "tipik":
+    elif yontem in ("tipik", "tipik_dino"):
         sira = S.kume_sec(no, vektorler, np.zeros(len(no)), butce, temsilci="tipik", seed=seed,
                          etiketli_vektorler=etiketli_vektorler, neden=neden)
     elif yontem == "kapsama":

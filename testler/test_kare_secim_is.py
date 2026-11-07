@@ -209,3 +209,16 @@ def test_yeni_yontemler_video_akisi(job, yama, yontem):
     assert r["durum"] == "tamam", r
     assert len(r["secilen"]) == 3
     assert set(r["secilen"]).isdisjoint({0, 10})
+
+
+import importlib.util
+
+@pytest.mark.skipif(importlib.util.find_spec("transformers") is None, reason="transformers kurulu değil")
+def test_dinov2_gercek_vektor_boyutu():
+    import numpy as np
+    from backend.servisler.video.kare_vektor import GoruntuVektoru
+    kareler = [np.zeros((64, 64, 3), dtype=np.uint8) for _ in range(5)]
+    model = GoruntuVektoru("dinov2", "cpu")
+    v = model(kareler)
+    assert v.shape == (5, 384)
+    assert v.dtype == np.float32

@@ -256,3 +256,7 @@ Model seçici eğitilmiş ve hazır COCO modellerini ayrı gösterir. Sınıf uy
 
 `dks`: modelin tohum karelerinde hata yaptığı örneklere SPPF vektöründe yakın kareler. `ots`: iki girdi boyutundaki kutu uyuşmazlığı yüksek kareler. `oss`: ardışık karelerde görüntü özeti ve tespit sayısı değişen geçişler. Üç yöntem `tam` deneyinde ve `toplu_secim.sec` seçim API'sinde bulunur; kuyruk ve Kare Çıkarma arayüzüne eklenmedi. DKS'nin deney puanı gerçek etiketçi düzeltmesi yerine model–kâhin farkıdır.
 
+## DINOv2 ile kare seçimi ve deney
+
+Çeşitli seç, `transformers` kurulu olduğunda `facebook/dinov2-small` vektörlerini kullanır. `tam` deneyindeki `tipik_dino`, TypiClust seçimini aynı vektörlerle yapar; paket eksikse kolun atlanma nedeni sonuca yazılır.
+

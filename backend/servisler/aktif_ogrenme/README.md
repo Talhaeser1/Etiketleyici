@@ -81,3 +81,5 @@ paylaştırır, veri olmayan bileşenleri ayrı listeler; `kuyruk_secim.neden` v
 Vektör kaydı yoksa "Bu tur için vektör kaydı yok; bir sonraki tahmin turunda oluşur." döner. Benzerlik listesi modelin
 karar gerekçesi değildir (metinler bunu söyler). Uç: `GET /api/oneri_neden/<path:name>?k=6`, yalnız yönetici
 (`ETIKETCI_UCLARI`'nda yok). Test: `testler/test_g2_neden_panel.py`.
+`tipik_dino`, mevcut TypiClust seçicisini DINOv2 kare vektörleriyle çalıştırır; yalnız `tam` ön ayarındadır.
+
