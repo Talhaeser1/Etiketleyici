@@ -4,6 +4,7 @@ import random
 import numpy as np
 
 from backend.servisler.video import kare_secim as S
+from backend.servisler.aktif_ogrenme import ozgun_secim as Y
 
 
 def sec(yontem, adlar, vektorler=None, etiketli_vektorler=None, U=None, butce=100, seed=42, ayar=None):
@@ -30,6 +31,22 @@ def sec(yontem, adlar, vektorler=None, etiketli_vektorler=None, U=None, butce=10
     elif yontem == "kapsama":
         sira = S.kapsama_sec(no, vektorler, butce, hedef_derece=a.get("kapsama_derece", 20),
                             delta=a.get("delta"), etiketli=etiketli_vektorler if etiketli_vektorler is not None else (), neden=neden)
+    elif yontem == "dks":
+        sira, puan = Y.dks(adlar, np.asarray(vektorler), a.get("dks_referans", {}), a.get("dks_puan", {}), butce)
+        if len(sira) < butce:
+            raise ValueError("DKS için düzeltme referansı gerekli.")
+        neden = {i: {"tur": yontem, "metin": "Hatalı tahmin edilen etiketli kareye benziyor.",
+                     "deger": {"benzerlik": puan[i]}} for i in sira}
+    elif yontem == "ots":
+        if not a.get("ots_tahmin"):
+            raise ValueError("ÖTS için iki ölçekli tahmin gerekli.")
+        sira, puan = Y.ots(adlar, a["ots_tahmin"], butce)
+        neden = {i: {"tur": yontem, "metin": "İki girdi boyutunda kutular uyuşmuyor.",
+                     "deger": {"uyusmazlik": puan[adlar[i]]}} for i in sira}
+    elif yontem == "oss":
+        sira, puan = Y.oss(adlar, np.asarray(vektorler), a.get("oss_sayim"), butce)
+        neden = {i: {"tur": yontem, "metin": "Önceki kareye göre görüntü veya tespit sayısı değişiyor.",
+                     "deger": {"gecis": puan[adlar[i]]}} for i in sira}
     else:
         raise ValueError("Bilinmeyen seçim yöntemi.")
     return [adlar[i] for i in sira], {adlar[i]: neden.get(i, {"tur": yontem, "metin": "Tohumlu rastgele seçim.", "deger": {}}) for i in sira}

@@ -65,6 +65,8 @@ Kayıt yoksa eski `son_basarili.agirlik` okunur; kaynak doğrulanamıyorsa eski/
 
 ## C4 ekleri
 
+`ozgun_secim.py`: DKS için hatalı tohum komşuları, ÖTS için kutu/IoU farkı, OSS için ardışık SPPF ve tespit sayısı geçişi. `toplu_secim.sec` bunları seçim API'si olarak sunar; DKS referans/hata puanı ve ÖTS çift tahmini çağıran taraftan ister. `tam` ön ayarı üç kolu da içerir.
+
 `toplu_secim.py`: saf ortak seçici; tipik/kapsama/ppal ile deneyin aktif/rastgele kolları.
 `deney.py`: ön ayarlar, test ayırma, iş dosyası, eşli sonuç özeti, grafik ve sunucu süreç sahibi.
 `oncelik.py`: ortak ikili entropi, DCUS toplamı ve ağırlığı sıfır zorluk_entropi bileşeni.

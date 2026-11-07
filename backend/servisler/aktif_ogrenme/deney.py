@@ -7,9 +7,9 @@ from backend.depolama.deney import kaynak_oku
 from backend.utils import ortak as O
 from backend.servisler.aktif_ogrenme.oncelik import varsayilan_agirliklar
 
-KOLLAR = ["rastgele", "aktif", "tipik", "kapsama", "ppal"]
+KOLLAR = ["rastgele", "aktif", "tipik", "kapsama", "ppal", "dks", "ots", "oss"]
 ON_AYAR = {"duman": {"tekrar": 1, "kollar": KOLLAR[:2], "epoch": 3},
-           "kisa": {"tekrar": 3, "kollar": KOLLAR, "epoch": 15},
+           "kisa": {"tekrar": 3, "kollar": KOLLAR[:5], "epoch": 15},
            "tam": {"tekrar": 3, "kollar": KOLLAR, "epoch": 25}}
 
 

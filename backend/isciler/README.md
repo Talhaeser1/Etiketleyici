@@ -52,6 +52,8 @@ Etiket önerisi ve video utils/cikarim.py kullanır; kare seçiminin kare_tahmin
 
 ## C4 ekleri
 
+`al_deney.py` DKS için tohum tahminini kâhin etiketiyle karşılaştırır; ÖTS için havuzu iki boyutta tahmin eder ve süreyi sonuç satırında saklar. GPU bellek hatasında ikinci boyut 1,5 kata iner. Bunlar yalnız deney kopyasında çalışır.
+
 `al_deney.py --is is.json`: kaynak kopyası, tekrar başına ortak başlangıç, her kola ayrı açılmış etiketler,
 eğitim alt süreci, JSON/CSV/grafik, iptal ve süre sınırı. Gerçek veri klasörüne hiçbir çıktı yazılmaz.
 `egitim.py`: job seed (varsayılan 42), isteğe bağlı save_period, checkpoint_lr.json, zorluk.json,

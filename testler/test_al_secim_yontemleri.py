@@ -9,6 +9,37 @@ from backend.servisler.aktif_ogrenme import oncelik as P
 from backend.servisler.aktif_ogrenme.toplu_secim import sec
 
 
+def test_dks_hata_komsularini_tekrarsiz_secer():
+    ad = ["a_1", "a_2", "a_3"]
+    x = np.array([[1., 0.], [0., 1.], [-1., 0.]])
+    ayar = {"dks_referans": {"r1": x[0], "r2": x[1]}, "dks_puan": {"r1": 3, "r2": 2}}
+    secilen, neden = sec("dks", ad, x, butce=2, ayar=ayar)
+    assert secilen == ["a_1", "a_2"] and len(secilen) == len(set(secilen)) == len(neden) == 2
+
+
+def test_dks_hata_yoksa_referanslarla_butceyi_doldurur():
+    ad = ["a", "b"]
+    x = np.eye(2)
+    secilen, _ = sec("dks", ad, x, butce=2,
+                     ayar={"dks_referans": {"r": x[0]}, "dks_puan": {"r": 0}})
+    assert secilen == ad
+
+
+def test_ots_kutu_uyusmazligi_secer():
+    bos = (np.empty((0, 4)), np.empty(0, dtype=int))
+    kutu = (np.array([[0, 0, 10, 10]]), np.array([0]))
+    ayar = {"ots_tahmin": {"a": (kutu, kutu), "b": (kutu, bos), "c": (bos, bos)}}
+    secilen, neden = sec("ots", ["a", "b", "c"], butce=2, ayar=ayar)
+    assert secilen == ["b", "a"] and len(secilen) == len(set(secilen)) == len(neden) == 2
+
+
+def test_oss_gecis_ve_duragan_temsilci():
+    ad = [f"ada_{i}" for i in range(5)]
+    x = np.array([[1., 0.], [1., 0.], [0., 1.], [0., 1.], [0., 1.]])
+    secilen, neden = sec("oss", ad, x, butce=2, ayar={"oss_sayim": dict(zip(ad, [1, 1, 3, 3, 3]))})
+    assert secilen[0] == "ada_2" and len(secilen) == len(set(secilen)) == len(neden) == 2
+
+
 @pytest.mark.parametrize("yontem,alan", [("celisen", "ogretmen_ogrenci"), ("az_sinif", "sinif_dengesi")])
 def test_kisa_kuyruk_yontemi_ilgili_puani_siralar(tmp_path, yama, monkeypatch, yontem, alan):
     from backend.cekirdek import durum as st

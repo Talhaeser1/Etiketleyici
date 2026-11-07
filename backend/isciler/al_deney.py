@@ -17,10 +17,50 @@ from backend.servisler.aktif_ogrenme import oncelik as P
 from backend.servisler.aktif_ogrenme.deney import ozetle, grafik_yaz
 from backend.servisler.aktif_ogrenme.toplu_secim import sec
 from backend.utils import ortak as O
+from backend.servisler.aktif_ogrenme.ozgun_secim import kutu_farki
 
 
 class Iptal(Exception):
     pass
+
+
+def ozgun_tahminler(agirlik, images, tohum, havuz, kahin, ayar, kontrol):
+    """Başlangıç modelinden DKS vekil hatası ve ÖTS çift ölçek tahmini."""
+    from ultralytics import YOLO
+    model = YOLO(agirlik)
+    imgsz = int(ayar["imgsz"])
+    conf = float(ayar.get("conf_aday", .05))
+    def tahmin(ad, boyut):
+        r = model.predict(str(images / ad), imgsz=boyut, conf=conf,
+                          max_det=int(ayar.get("en_fazla_kutu", 100)), verbose=False)[0]
+        return r.boxes.xyxy.cpu().numpy(), r.boxes.cls.cpu().numpy().astype(int)
+
+    fark, cift, sayim = {}, {}, {}
+    for ad in tohum:
+        kontrol()
+        b, c = tahmin(ad, imgsz)
+        w, h = O.goruntu_boyutu(images / ad)
+        etiket = O.etiket_oku(kahin / (Path(ad).stem + ".txt"))
+        gercek = (np.asarray([[(x-y/2)*w, (z-t/2)*h, (x+y/2)*w, (z+t/2)*h]
+                             for _, x, z, y, t in etiket], dtype=float).reshape(-1, 4),
+                  np.asarray([int(k) for k, *_ in etiket], dtype=int))
+        fark[ad] = kutu_farki((b, c), gercek)
+    ikinci = imgsz * 2
+    for ad in havuz:
+        kontrol()
+        ilk = tahmin(ad, imgsz)
+        try:
+            diger = tahmin(ad, ikinci)
+        except Exception as e:
+            import torch
+            if not isinstance(e, torch.cuda.OutOfMemoryError):
+                raise
+            torch.cuda.empty_cache()
+            ikinci = int(imgsz * 1.5 // 32 * 32)
+            diger = tahmin(ad, ikinci)
+        cift[ad] = (ilk, diger)
+        sayim[ad] = len(ilk[0])
+    return fark, cift, sayim, ikinci
 
 
 def egitim_calistir(job, kontrol):
@@ -115,12 +155,27 @@ def calistir(job):
                     k = str(int(cls))
                     baglam["sinif_sayim"][k] = baglam["sinif_sayim"].get(k, 0)+1
             agirlik = a.get("oncelik_agirlik") or {k: b["varsayilan"] for k, b in P.BILESENLER.items()}
+            ozgun = {}
+            if "dks" in a["kollar"] or "ots" in a["kollar"]:
+                asama = f"Tekrar {r+1}: iki ölçekli tahmin"
+                t_olcek = time.monotonic()
+                ozgun["fark"], ozgun["cift"], ozgun["sayim"], ozgun["ikinci"] = ozgun_tahminler(
+                    ilk["agirlik"], d / "kopya" / "images", tohum, havuz, d / "kopya" / "kahin", a, kontrol)
+                ozgun["sure_sn"] = round(time.monotonic()-t_olcek, 2)
+            if "oss" in a["kollar"] and not ozgun:
+                ozgun["sayim"] = {ad: len((O.json_oku(kok / "tahmin" / "kareler" /
+                                      (Path(ad).stem + ".json"), {}) or {}).get("k", [])) for ad in havuz}
             for kol in a["kollar"]:
                 kontrol()
                 asama = f"Tekrar {r+1}: {kol}"
                 puan = {ad: P.hesapla(ham[ad], baglam, agirlik)["oncelik"] if kol == "aktif" else ham[ad]["U"] for ad in havuz}
+                sec_ayar = a
+                if kol in ("dks", "ots", "oss"):
+                    sec_ayar = {**a, "dks_referans": {ad: v[ad] for ad in tohum},
+                                "dks_puan": ozgun.get("fark", {}), "ots_tahmin": ozgun.get("cift", {}),
+                                "oss_sayim": ozgun.get("sayim")}
                 secilen, neden = sec(kol, havuz, np.asarray([v[ad] for ad in havuz]),
-                                     np.asarray([v[ad] for ad in tohum]), puan, a["butce"], seed, a)
+                                     np.asarray([v[ad] for ad in tohum]), puan, a["butce"], seed, sec_ayar)
                 t = time.monotonic()
                 # Her kol aynı başlangıç ağırlığıyla devam eder.
                 son = egit(tohum + secilen, d / f"tekrar_{r}" / kol, seed, [], ilk["agirlik"])
@@ -128,6 +183,8 @@ def calistir(job):
                 satirlar.append({"kol": kol, "tekrar": r, "seed": seed, "tohum": tohum, "secilen": secilen,
                                  "neden": neden, "test": job["test"], "map50": m["map50"], "map5095": m["map5095"],
                                  "sinif": m.get("sinif"), "sure_sn": round(time.monotonic()-t, 2)})
+                if kol == "ots":
+                    satirlar[-1].update(olcek_tahmin_sn=ozgun["sure_sn"], ikinci_imgsz=ozgun["ikinci"])
                 kaydet()
         sonuc["durum"] = "tamam"
     except Iptal as e:

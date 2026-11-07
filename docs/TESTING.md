@@ -375,3 +375,7 @@ Akıllı seç sırası Node ile benzer karenin yeniden seçilmediği örnekte s�
 - Aynı genişliklerde uzun, boşluksuz video klasör yolu kart içinde kırılıyor (`scrollWidth = clientWidth`), tam yol `title` içinde. Ekranlar: `docs/gece-raporu/ekran/l-video-{1280,900}.png`.
 - Tam takım: `python -m pytest testler -q --basetemp "C:/Users/TALHAE~1/AppData/Local/Temp/pt_L"` → **419 geçti, 2 atlandı, 32 e2e seçilmedi**.
 
+## D1 — Özgün seçimler (2026-11-07)
+
+`test_al_secim_yontemleri.py`: küçük sahte vektör ve kutularla DKS, ÖTS, OSS için beklenen seçim, bütçe ve tekrarsızlık. `test_al_deney.py`: `tam` yeni kolları içerir; `kisa` aynı kalır. Tam takım: **424 geçti, 2 atlandı, 32 E2E seçilmedi** (`-p no:cacheprovider`, geçici dizin `pt_d1_final`). Yerel `yolov8n.pt` ile iki sentetik karede gerçek çıkarım yolu da çalıştı: toplam **7,74 sn**, ikinci boyut **1280**. Gerçek veri üzerinde başarı ölçümü yapılmadı.
+

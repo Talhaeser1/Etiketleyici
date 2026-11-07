@@ -156,3 +156,7 @@ Ortak `toplu_secim.sec` kuyruk/video/deneyi aynı seçicilere bağlar. `vektorle
 katman, model_sha256. `kuyruk_secim`: yontem, ayar, ad başına tur/metin/deger; geri dönüşte neden_yok.
 Deney sonuc.json: durum, ayar, test, tampon, tekrarlar (seed/tohum/test), satirlar (kol/tekrar/secilen/metrik/süre),
 ozet (ortalama/std ve rastgeleye göre eşli fark), kaynak/kod/model özetleri. Tek tekrarda std null, yorum ayırt edilemedi.
+
+## D1 — Özgün seçimlerin veri akışı (2026-11-07)
+
+`toplu_secim.sec` DKS, ÖTS, OSS için `ozgun_secim.py` içindeki saf puanlayıcıları çağırır. `al_deney.py` başlangıç modelinden tohum karelerinin kâhin etiketlerine göre vekil hata puanını ve havuzun iki ölçekli tahminlerini üretir. Aynı başlangıç ağırlığı her kolun devam eğitiminde kullanılır. ÖTS süre/boyut bilgisi deney sonucuna yazılır; kaynak etiketler yalnız deney kopyasına alınır.

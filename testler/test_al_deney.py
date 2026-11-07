@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from backend.isciler import al_deney as W
-from backend.servisler.aktif_ogrenme.deney import is_kur, ozetle, bolumle
+from backend.servisler.aktif_ogrenme.deney import is_kur, ozetle, bolumle, ON_AYAR
 from backend.utils import ortak as O
 
 
@@ -72,6 +72,11 @@ def test_zaman_tamponu():
     havuz, test, tampon = bolumle(ad, 10)
     assert (len(havuz), len(test), len(tampon)) == (75, 15, 10)
     assert set(havuz).isdisjoint(test+tampon)
+
+
+def test_tam_on_ayar_yeni_kollari_icerir():
+    assert ON_AYAR["kisa"]["kollar"] == ["rastgele", "aktif", "tipik", "kapsama", "ppal"]
+    assert ON_AYAR["tam"]["kollar"][-3:] == ["dks", "ots", "oss"]
 
 
 def test_yonetici_ucu_ve_mesguliyet(yama, monkeypatch, tmp_path):

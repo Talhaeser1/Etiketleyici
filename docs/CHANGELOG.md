@@ -447,3 +447,9 @@ Kare Çıkarma ve SAHI metinleri, parçalı tahminin ancak uygun eğitim ölçe�
 
 - Video telemetrisindeki uzun klasör yolları kart içinde satıra kırılır; tam yol başlık ipucunda bulunur.
 
+## 2026-11-07 — D1: Üç deney seçimi
+
+- DKS, ÖTS ve OSS deneyin `tam` ön ayarına ve ortak seçim API'sine eklendi; `duman` ve `kisa` aynı kaldı. Etiketleme ve Kare Çıkarma düğmeleri değişmedi.
+- ÖTS'de başlangıç modeli havuz karelerini `imgsz` ve `2 × imgsz` ile işler. GPU bellek hatasında ikinci boyut `1,5 × imgsz` olur. Model yükleme, tohum ve çift ölçek çıkarımının ölçülen süresi ile kullanılan boyut her tekrarın `sonuc.json` satırındaki `olcek_tahmin_sn` ve `ikinci_imgsz` alanlarında tutulur. `yolov8n.pt` ile iki sentetik 64×64 karede 640/1280 boyutları için toplam **7,74 sn** ölçüldü; gerçek veri havuzunun süresi ölçülmedi.
+- DKS deneyinde “düzeltme”, tohum karelerinde model tahmini ile kâhin etiketi arasındaki farktır; gerçek kullanıcı düzeltmesi değildir.
+
