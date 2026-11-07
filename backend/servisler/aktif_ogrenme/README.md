@@ -71,6 +71,8 @@ Kayıt yoksa eski `son_basarili.agirlik` okunur; kaynak doğrulanamıyorsa eski/
 
 `toplu_secim.py`: saf ortak seçici; tipik/kapsama/ppal ile deneyin aktif/rastgele kolları.
 `deney.py`: ön ayarlar, test ayırma, iş dosyası, eşli sonuç özeti, grafik ve sunucu süreç sahibi.
+`gece` ön ayarı tekil havuzu açar; eşli farkın %95 aralığı tekrarlar üzerinden bootstrap ile hesaplanır. Grafik tur başına sınav eğrisidir.
+`etki.py` önbellek anahtarı checkpoint ve etiket içeriğini özetler; yalnız dosya zamanına dayanmaz.
 `oncelik.py`: ortak ikili entropi, DCUS toplamı ve ağırlığı sıfır zorluk_entropi bileşeni.
 `kuyruk.py`: eski seçim dallarını korur; yeni seçimde etiketli/test/tampon dışlanır, vektör eksikse neden_yok yazar.
 Deney servisinin modül düzeyi importları Flask/durum yüklememeli; ayrı işçi de kullanır.

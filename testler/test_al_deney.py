@@ -59,6 +59,56 @@ def test_esli_fark_std():
     assert ozetle(ss)["aktif"]["esli_fark"]["yorum"] == "ayırt edilemedi"
 
 
+def test_esli_bootstrap_ve_kazanma():
+    ss = [{"kol": k, "tekrar": r, "map50": v, "map5095": v}
+          for k, vals in [("rastgele", [.5, .5, .5]), ("aktif", [.6, .7, .8])]
+          for r, v in enumerate(vals)]
+    fark = ozetle(ss)["aktif"]["esli_fark"]
+    assert fark["ortalama"] == pytest.approx(.2)
+    assert (fark["kazandi"], fark["tekrar"]) == (3, 3)
+    assert fark["guven_araligi_95"] == pytest.approx([.1, .3])
+    assert fark["yorum"] == "rastgeleden yüksek"
+    assert fark["bootstrap"] == "eşli tekrarlar, 10000 örnekleme"
+
+
+def test_tekil_havuz_ayni_ve_farkli_kare(tmp_path):
+    import cv2
+
+    img = np.tile(np.arange(90, dtype=np.uint8), (80, 1))
+    adlar = ["a.png", "b.png", "c.png"]
+    for ad, kare in zip(adlar, [img, img.copy(), np.fliplr(img)]):
+        assert cv2.imwrite(str(tmp_path / ad), kare)
+    assert W.tekil_havuz(tmp_path, adlar, lambda: None) == ["a.png", "c.png"]
+
+
+def test_iki_tur_sahte_egitim(veri, tmp_path, yama):
+    job = is_kur(veri, tmp_path / "iki_tur", "duman", tohum=5, butce=4, tur=2)
+    isler = []
+
+    def sahte(j, kontrol):
+        kontrol()
+        isler.append(j)
+        d = Path(j["cikti"])
+        if j["tahmin"]:
+            (d / "tahmin").mkdir()
+            O.json_yaz(d / "tahmin/ozet.json", {"kareler": {ad: {"U": i} for i, ad in enumerate(j["tahmin"])}})
+            adlar = j["etiketli_havuz"] + j["tahmin"] + j["test"]
+            np.savez(d / "tahmin/vektorler.npz", adlar=adlar, vektorler=np.arange(len(adlar) * 4).reshape(-1, 4))
+        return {"agirlik": str(d / "best.pt"), "metrik": {"map50": .6, "map5095": len(j["etiketli_havuz"]) / 100}}
+
+    yama("egitim_calistir", sahte)
+    sonuc = W.calistir(job)
+    assert sonuc["durum"] == "tamam", sonuc
+    assert len(isler) == 5
+    for kol in ("rastgele", "aktif"):
+        satirlar = [s for s in sonuc["satirlar"] if s["kol"] == kol]
+        assert [s["tur"] for s in satirlar] == [1, 2]
+        assert [s["map5095"] for s in satirlar] == [.09, .13]
+        assert set(satirlar[0]["secilen"]).isdisjoint(satirlar[1]["secilen"])
+    assert isler[2]["baslangic_agirlik"] == str(Path(isler[1]["cikti"]) / "best.pt")
+    assert sonuc["havuz_kare_sayisi"] == {"once": 30, "sonra": 30}
+
+
 def test_iptal_ve_kaynak_icinde_cikti_yasak(veri, tmp_path):
     with pytest.raises(ValueError):
         is_kur(veri, veri / "deney", tohum=5, butce=4)

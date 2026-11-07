@@ -169,3 +169,7 @@ ozet (ortalama/std ve rastgeleye göre eşli fark), kaynak/kod/model özetleri. 
 `GET /api/oneri_etki/<path:name>` turdaki `is.json` ayarını ve checkpoint'leri denetler. Hazır sonuç yoksa 202 ve iş durumu döndürür; GPU boşsa `python -m backend.isciler.etki` sürecini başlatır. İşçi sunucu durumu/API/Flask içe aktarmaz. `servisler/aktif_ogrenme/etki.py` son Detect 1×1 Conv gradyanını ve TracInCP iç çarpımını hesaplar. Kutu ve sınıf dalları ayrı normalize edilir. Tur altındaki gradyan önbelleği etiket mtime/boyutu ve checkpoint içeriğiyle geçersizleşir. Etiket/görüntü dosyalarına yazılmaz.
 Checkpoint dosyası `epochN.pt` sıfır tabanlıdır; `checkpoint_lr.json` anahtarı `N+1` kullanılır. Yeniden deneme varsa yalnız son `egitimN/weights` dizini işlenir.
 
+## D6 — Deney turları ve tekil havuz
+
+`deney.is_kur` ön ayarı ve tur kapasitesini doğrular. İşçi kaynak kopyasından sonra yalnız eğitim havuzuna mevcut `kare_ayikla.dhash/hamming` yordamlarıyla tekil filtre uygular; test ve tampon ayrımı korunur. Her tekrar ortak tohum eğitimiyle başlar; sonraki seçimlerde her kolun kendi son ağırlığı, tahmini ve kalan havuzu kullanılır. `sonuc.json` her turu ve eşli tekrarları yeniden örnekleyen bootstrap özetini taşır.
+

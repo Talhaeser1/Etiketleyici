@@ -396,3 +396,7 @@ Demo benzer kareyi görsel olarak soluklaştırırken seçim sırası bu yakınl
 - **Neden:** Tek satırlık yol gösterimi uzun klasör adında okunabilirliği azaltıyordu.
 - **Düzeltme:** Yol kart genişliğinde kırılır; tam değer `title` özniteliğinde korunur. 1280 ve 900 px Playwright denemesinde yatay taşma yok.
 
+## 2026-11-07 — Etki önbelleği zaman damgası çakışması
+
+Etiket aynı boyutta ve dosya sisteminin zaman çözünürlüğü içinde yeniden yazılınca önbellek anahtarı değişmeyebiliyordu. Anahtar artık etiket içeriğini de özetler; `test_etki.py::test_onbellek_etiket_ve_checkpoint` tam takımda kararlı çalışır.
+

@@ -24,6 +24,31 @@ class Iptal(Exception):
     pass
 
 
+def tekil_havuz(images, adlar, kontrol, esik=6):
+    """dHash uzaklığı eşikten küçük olan karelerden ilkini tut."""
+    from backend.servisler.video.kare_ayikla import dhash, hamming, resim_oku
+
+    kalan, temsilciler = [], []
+    for ad in adlar:
+        kontrol()
+        kare = resim_oku(images / ad)
+        if kare is None:
+            raise ValueError(f"Kare okunamadı: {ad}")
+        import cv2
+        iz = dhash(cv2.cvtColor(kare, cv2.COLOR_BGR2GRAY))
+        if all(hamming(iz, onceki) >= esik for onceki in temsilciler):
+            kalan.append(ad)
+            temsilciler.append(iz)
+    return kalan
+
+
+def tahmin_oku(kok):
+    ham = O.json_oku(kok / "tahmin" / "ozet.json")["kareler"]
+    with np.load(kok / "tahmin" / "vektorler.npz", allow_pickle=False) as z:
+        v = dict(zip(z["adlar"].tolist(), z["vektorler"]))
+    return ham, v
+
+
 def ozgun_tahminler(agirlik, images, tohum, havuz, kahin, ayar, kontrol):
     """Başlangıç modelinden DKS vekil hatası ve ÖTS çift ölçek tahmini."""
     from ultralytics import YOLO
@@ -120,7 +145,7 @@ def calistir(job):
         sonuc.update(ozet=ozetle(satirlar), sure_sn=round(time.monotonic()-bas, 2))
         O.json_yaz(d / "sonuc.json", sonuc)
         with (d / "sonuc.csv").open("w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=["kol", "tekrar", "seed", "map50", "map5095", "sure_sn"], extrasaction="ignore")
+            w = csv.DictWriter(f, fieldnames=["kol", "tekrar", "tur", "seed", "map50", "map5095", "sure_sn"], extrasaction="ignore")
             w.writeheader()
             w.writerows(satirlar)
 
@@ -131,7 +156,7 @@ def calistir(job):
             raise Iptal("Deney süre sınırına ulaştı.")
         alt = O.json_oku(alt_is / "durum.json", {}) if alt_is else {}
         O.json_yaz(d / "durum.json", {"durum": "calisiyor", "asama": asama, "alt_is": alt,
-                                      "tamamlanan": len(satirlar), "toplam": a["tekrar"]*len(a["kollar"]),
+                                      "tamamlanan": len(satirlar), "toplam": a["tekrar"]*len(a["kollar"])*a.get("tur", 1),
                                       "gecen_sn": round(time.monotonic()-bas, 1)})
 
     def egit(adlar, hedef, seed, tahmin, model):
@@ -158,17 +183,20 @@ def calistir(job):
         if Path(a["model"]).is_file():
             sonuc["model_sha256"] = icerik_ozeti(a["model"])
         sonuc["kaynak_sha256"] = kopyala(Path(job["images"]), Path(job["labels"]), job["adlar"], d / "kopya", kontrol)
+        uygun = (tekil_havuz(d / "kopya" / "images", job["havuz"], kontrol)
+                 if a.get("tekil", False) else job["havuz"])
+        sonuc["havuz_kare_sayisi"] = {"once": len(job["havuz"]), "sonra": len(uygun)}
+        if len(uygun) < a["tohum"] + a["butce"] * a.get("tur", 1):
+            raise ValueError("Tekil havuz, tohum ve tüm turların bütçesi için yetersiz.")
         for r in range(a["tekrar"]):
             seed = int(a["seed"])+r
-            tohum = random.Random(seed).sample(job["havuz"], a["tohum"])
-            havuz = [ad for ad in job["havuz"] if ad not in set(tohum)]
+            tohum = random.Random(seed).sample(uygun, a["tohum"])
+            havuz = [ad for ad in uygun if ad not in set(tohum)]
             tekrarlar.append({"tekrar": r, "seed": seed, "tohum": tohum, "test": job["test"]})
             asama = f"Tekrar {r+1}: başlangıç eğitimi"
             kok = d / f"tekrar_{r}" / "baslangic"
             ilk = egit(tohum, kok, seed, havuz, a["model"])
-            ham = O.json_oku(kok / "tahmin" / "ozet.json")["kareler"]
-            with np.load(kok / "tahmin" / "vektorler.npz", allow_pickle=False) as z:
-                v = dict(zip(z["adlar"].tolist(), z["vektorler"]))
+            ham, v = tahmin_oku(kok)
             dino = None
             if "tipik_dino" in a["kollar"]:
                 try:
@@ -178,46 +206,64 @@ def calistir(job):
                 else:
                     asama = f"Tekrar {r+1}: DINOv2 vektörleri"
                     dino = dino_vektorleri(d / "kopya" / "images", tohum + havuz, kontrol)
-            baglam = {"siniflar": job["siniflar"], "sinif_sayim": {}}
-            for ad in tohum:
-                for cls, *_ in O.etiket_oku(d / "kopya" / "kahin" / (Path(ad).stem + ".txt")):
-                    k = str(int(cls))
-                    baglam["sinif_sayim"][k] = baglam["sinif_sayim"].get(k, 0)+1
             agirlik = a.get("oncelik_agirlik") or {k: b["varsayilan"] for k, b in P.BILESENLER.items()}
-            ozgun = {}
-            if "dks" in a["kollar"] or "ots" in a["kollar"]:
-                asama = f"Tekrar {r+1}: iki ölçekli tahmin"
-                t_olcek = time.monotonic()
-                ozgun["fark"], ozgun["cift"], ozgun["sayim"], ozgun["ikinci"] = ozgun_tahminler(
-                    ilk["agirlik"], d / "kopya" / "images", tohum, havuz, d / "kopya" / "kahin", a, kontrol)
-                ozgun["sure_sn"] = round(time.monotonic()-t_olcek, 2)
-            if "oss" in a["kollar"] and not ozgun:
-                ozgun["sayim"] = {ad: len((O.json_oku(kok / "tahmin" / "kareler" /
-                                      (Path(ad).stem + ".json"), {}) or {}).get("k", [])) for ad in havuz}
+            ilk_ozgun = None
             for kol in a["kollar"]:
                 if kol == "tipik_dino" and dino is None:
                     continue
-                kontrol()
-                asama = f"Tekrar {r+1}: {kol}"
-                puan = {ad: P.hesapla(ham[ad], baglam, agirlik)["oncelik"] if kol == "aktif" else ham[ad]["U"] for ad in havuz}
-                sec_ayar = a
-                if kol in ("dks", "ots", "oss"):
-                    sec_ayar = {**a, "dks_referans": {ad: v[ad] for ad in tohum},
-                                "dks_puan": ozgun.get("fark", {}), "ots_tahmin": ozgun.get("cift", {}),
-                                "oss_sayim": ozgun.get("sayim")}
-                temsil = dino if kol == "tipik_dino" else v
-                secilen, neden = sec(kol, havuz, np.asarray([temsil[ad] for ad in havuz]),
-                                     np.asarray([temsil[ad] for ad in tohum]), puan, a["butce"], seed, sec_ayar)
-                t = time.monotonic()
-                # Her kol aynı başlangıç ağırlığıyla devam eder.
-                son = egit(tohum + secilen, d / f"tekrar_{r}" / kol, seed, [], ilk["agirlik"])
-                m = son["metrik"]
-                satirlar.append({"kol": kol, "tekrar": r, "seed": seed, "tohum": tohum, "secilen": secilen,
-                                 "neden": neden, "test": job["test"], "map50": m["map50"], "map5095": m["map5095"],
-                                 "sinif": m.get("sinif"), "sure_sn": round(time.monotonic()-t, 2)})
-                if kol == "ots":
-                    satirlar[-1].update(olcek_tahmin_sn=ozgun["sure_sn"], ikinci_imgsz=ozgun["ikinci"])
-                kaydet()
+                acik, kalan = list(tohum), list(havuz)
+                kol_ham, kol_v, model, tahmin_dizini = ham, v, ilk["agirlik"], kok / "tahmin"
+                for tur in range(1, a.get("tur", 1) + 1):
+                    kontrol()
+                    asama = f"Tekrar {r+1}, tur {tur}: {kol}"
+                    baglam = {"siniflar": job["siniflar"], "sinif_sayim": {}}
+                    for ad in acik:
+                        for cls, *_ in O.etiket_oku(d / "kopya" / "kahin" / (Path(ad).stem + ".txt")):
+                            k = str(int(cls))
+                            baglam["sinif_sayim"][k] = baglam["sinif_sayim"].get(k, 0) + 1
+                    ozgun = {}
+                    if kol in ("dks", "ots"):
+                        if tur == 1 and ilk_ozgun is not None:
+                            ozgun = ilk_ozgun
+                        else:
+                            t_olcek = time.monotonic()
+                            ozgun["fark"], ozgun["cift"], ozgun["sayim"], ozgun["ikinci"] = ozgun_tahminler(
+                                model, d / "kopya" / "images", acik, kalan, d / "kopya" / "kahin", a, kontrol)
+                            ozgun["sure_sn"] = round(time.monotonic() - t_olcek, 2)
+                            if tur == 1:
+                                ilk_ozgun = ozgun
+                    if kol == "oss":
+                        if tur == 1 and ilk_ozgun is not None:
+                            ozgun["sayim"] = ilk_ozgun["sayim"]
+                        else:
+                            ozgun["sayim"] = {ad: len((O.json_oku(tahmin_dizini / "kareler" /
+                                                  (Path(ad).stem + ".json"), {}) or {}).get("k", [])) for ad in kalan}
+                    puan = {ad: P.hesapla(kol_ham[ad], baglam, agirlik)["oncelik"] if kol == "aktif"
+                            else kol_ham[ad]["U"] for ad in kalan}
+                    sec_ayar = a
+                    if kol in ("dks", "ots", "oss"):
+                        sec_ayar = {**a, "dks_referans": {ad: kol_v[ad] for ad in acik},
+                                    "dks_puan": ozgun.get("fark", {}), "ots_tahmin": ozgun.get("cift", {}),
+                                    "oss_sayim": ozgun.get("sayim")}
+                    temsil = dino if kol == "tipik_dino" else kol_v
+                    secilen, neden = sec(kol, kalan, np.asarray([temsil[ad] for ad in kalan]),
+                                         np.asarray([temsil[ad] for ad in acik]), puan, a["butce"], seed + tur - 1, sec_ayar)
+                    t = time.monotonic()
+                    acik += secilen
+                    kalan = [ad for ad in kalan if ad not in set(secilen)]
+                    hedef = d / f"tekrar_{r}" / kol if a.get("tur", 1) == 1 else d / f"tekrar_{r}" / kol / f"tur_{tur}"
+                    son = egit(acik, hedef, seed, kalan if tur < a.get("tur", 1) else [], model)
+                    m = son["metrik"]
+                    satirlar.append({"kol": kol, "tekrar": r, "tur": tur, "seed": seed, "tohum": tohum,
+                                     "secilen": secilen, "neden": neden, "test": job["test"],
+                                     "map50": m["map50"], "map5095": m["map5095"],
+                                     "sinif": m.get("sinif"), "sure_sn": round(time.monotonic()-t, 2)})
+                    if kol == "ots":
+                        satirlar[-1].update(olcek_tahmin_sn=ozgun["sure_sn"], ikinci_imgsz=ozgun["ikinci"])
+                    kaydet()
+                    if kalan and tur < a.get("tur", 1):
+                        kol_ham, kol_v = tahmin_oku(hedef)
+                        model, tahmin_dizini = son["agirlik"], hedef / "tahmin"
         sonuc["durum"] = "tamam"
     except Iptal as e:
         sonuc.update(durum="iptal", mesaj=str(e))

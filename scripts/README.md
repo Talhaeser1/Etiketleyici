@@ -34,6 +34,7 @@ cikarim_karsilastir.py: TEMP deneme klasöründen beş görüntüyü üç gerçe
 ## C4 deney komutu
 
 `python scripts/al_deney_calistir.py --veri <etiketli-klasör> --on-ayar duman --cikti <yeni-klasör>`.
+`--on-ayar gece` tam kolları, 3 tekrar, 25 epoch, 1 tur ve tekil havuzla çalıştırır. `--kollar` (virgüllü), `--tekrar`, `--epoch`, `--tur`, `--tekil` veya `--no-tekil` ön ayarı geçersiz kılar.
 `--sure-siniri 1500` 25 dakika sınırıdır. Klasör yeni olmalı ve kaynak dışında bulunmalı; kaynak yalnız okunur.
 Ön ayarlar duman/kisa/tam. Gerçek eğitim yapar; pytest içinde çağrılmaz.
 `sahi_dogruluk_olc.py` test kopyasında 20 kareyi yalnız okuyarak normal ve 480/640/960 SAHI doğruluğunu ölçer.

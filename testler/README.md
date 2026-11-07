@@ -83,4 +83,5 @@ Windows genel geçici klasörüne erişilemiyorsa `PYTEST_DEBUG_TEMPROOT` yazıl
 - `e2e/` — Chromium ile çalışan izole D1 düğme testleri; `python -m pytest testler/e2e -m e2e -q`.
 SAHI demo testleri özgün koordinatların parça→kare→küçük resim dönüşümünü ve etiket eşleşme sayılarını denetler.
 `test_al_deney.py`, eksik `transformers` ve sahte DINOv2 vektörleriyle `tipik_dino` kolunu da doğrular.
+Dosya ayrıca küçük görüntülerle tekil dHash filtresini, sahte eğitimle iki turu ve elle hesaplanan eşli bootstrap özetini sınar.
 

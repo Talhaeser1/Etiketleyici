@@ -79,7 +79,7 @@ def dallari_normalize_et(vektorler, kutu_boyutu):
 
 
 def onbellek_anahtari(checkpointler, etiketler):
-    """Checkpoint içeriği ve etiket mtime/boyutu değişince anahtar değişir."""
+    """Checkpoint ve etiket içeriği değişince anahtar değişir."""
     h = hashlib.sha256()
     for yol in [*checkpointler, *etiketler]:
         p = Path(yol)
@@ -89,10 +89,9 @@ def onbellek_anahtari(checkpointler, etiketler):
             continue
         s = p.stat()
         h.update(f"{s.st_mtime_ns}:{s.st_size}".encode())
-        if p.suffix == ".pt":
-            with p.open("rb") as f:
-                for blok in iter(lambda: f.read(1024 * 1024), b""):
-                    h.update(blok)
+        with p.open("rb") as f:
+            for blok in iter(lambda: f.read(1024 * 1024), b""):
+                h.update(blok)
     return h.hexdigest()
 
 

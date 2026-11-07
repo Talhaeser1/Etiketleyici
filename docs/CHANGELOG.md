@@ -461,3 +461,9 @@ Kare Çıkarma ve SAHI metinleri, parçalı tahminin ancak uygun eğitim ölçe�
 
 `etki_tahmini` açıkken eğitim ara checkpoint aralığı epoch sayısına göre seçilir. Öneri paneline ayrı etki sekmesi ve yalnız istek üzerine çalışan işçi eklendi. Kapalı ayarda eğitim çağrısına yeni parametre eklenmez.
 
+## 2026-11-07 — D6: Deney güvenilirliği
+
+- `gece` ön ayarı ve CLI'de kol, tekrar, epoch, tur ve tekil havuz seçenekleri eklendi. Eski ön ayarların varsayılanları korundu.
+- Tekil havuz dHash ile benzer kareleri ayıklar. Çoklu turda her kol kendi modeliyle devam eder; sınav puanları ve öğrenme eğrisi kaydedilir.
+- Sonuç özetine rastgeleye göre eşli fark, kazanılan tekrar sayısı ve tekrarlar üzerinden bootstrap %95 güven aralığı eklendi.
+

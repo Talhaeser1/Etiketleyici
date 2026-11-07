@@ -264,3 +264,7 @@ Model seçici eğitilmiş ve hazır COCO modellerini ayrı gösterir. Sınıf uy
 
 Öneri panelinde ayrı "Etki tahmini (yaklaşık)" sekmesi vardır. Ayar varsayılan kapalıdır. Açık turda ara eğitim checkpoint'leriyle etiketli karelerin son tespit katmanı gradyanları karşılaştırılır; destekleyen ve karşı çıkan kareler ayrı gösterilir. Etiketsiz sorgu son modelin sahte etiketlerini kullanır; sonuç yalnız yaklaşık sıralamadır.
 
+## D6 — Güvenilir deney seçenekleri (2026-11-07)
+
+`gece` ön ayarı `tam` kollarını üç tekrar, 25 epoch, bir tur ve açık tekil havuzla çalıştırır. `--tekil` dHash uzaklığı 6 bitten küçük kareleri aynı gruba alır ve ilkini tutar. `--tur` her kolun seçimini ve eğitimini kendi son modeliyle sürdürür; `sonuc.json` her turu, havuz sayısını ve rastgeleye göre eşli farkın tekrarlar üzerinden bootstrap güven aralığını içerir. Aralık sıfırı içerirse sonuç “ayırt edilemedi” olarak yazılır.
+

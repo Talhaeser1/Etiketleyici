@@ -61,3 +61,8 @@
 - "aktif" kolu, deneyin ilk turunda öğretmen modeli olmadığı için bazı öncelik bileşenleri boşken çalışıyor.
   Gerçek kullanımdaki "aktif" seçimden biraz farklı olabilir.
 - "kisa" sürüm (3 tekrar, 5 kol, 15 epoch) için tahmin: yaklaşık 3–4 saat.
+## D6 — Tam deney öncesi seçenekler
+
+`--on-ayar gece`, `tam` ile aynı kolları üç tekrar, 25 epoch, bir tur ve açık tekil havuzla çalıştırır. `duman`, `kisa` ve `tam` varsayılanları değişmedi. CLI'de `--kollar rastgele,aktif`, `--tekrar 3`, `--epoch 25`, `--tur 2`, `--tekil` ön ayarı geçersiz kılar; gece ön ayarında tekil filtreyi kapatmak için `--no-tekil` kullanılabilir. Her ek tur 100 kare seçip yeniden eğitir ve süreyi artırır.
+
+Tekil filtre kaynak kopyasındaki havuz karelerini mevcut dHash yordamıyla tarar; Hamming uzaklığı 6 bitten küçük olanlar için ilk kareyi tutar. `sonuc.json` içindeki `havuz_kare_sayisi` önce/sonra sayılarıdır. `satirlar[].tur` her tur sonu sınav puanını verir; `grafik.png` bu puanların öğrenme eğrisidir. `ozet` son tamamlanan turun rastgele koluyla aynı tekrarları eşler. `esli_fark.kazandi/tekrar`, kazanılan tekrar oranını; `guven_araligi_95`, eşli farkların tekrarlar üzerinden 10.000 bootstrap yeniden örneklemesini gösterir. İki eşten azsa aralık hesaplanmaz ve sonuç “ayırt edilemedi” olur. Bu aralık sınav karelerini yeniden örneklemez.

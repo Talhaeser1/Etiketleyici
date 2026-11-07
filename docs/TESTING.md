@@ -389,3 +389,8 @@ Akıllı seç sırası Node ile benzer karenin yeniden seçilmediği örnekte s�
 Ek uçtan uca duman deneyi: geçici dizinde rastgele YOLO11n ağırlığından iki checkpoint, bir sentetik etiketli kare ve bir etiketsiz sorgu ile `backend.isciler.etki.hesapla()` sonucu `hazir` oldu; gerçek kullanıcı verisi kullanılmadı.
 Bu küçük işçi akışında (320×320, önbellek hazır) CUDA tepe ayrılmış bellek **66,1 MiB**, rezerve bellek **100,0 MiB** ölçüldü. 640×640 çok checkpoint'li gerçek tur işçisi ayrıca ölçülmedi.
 
+## D6 — Deney güvenilirliği testleri (2026-11-07)
+
+`test_al_deney.py`: gerçek küçük görüntülerle dHash tekil havuzu; sahte eğitimle iki tur, ayrı seçimler ve model aktarımı; elle hesaplanan eşli fark, 3/3 kazanma ve tekrarlar üzerinden bootstrap aralığı. Hedefli komut: `python -m pytest testler/test_al_deney.py -q -p no:cacheprovider --basetemp "C:/Users/TALHAE~1/AppData/Local/Temp/pt_d6_hedef2"` → 11 geçti.
+Tam takımın hızlı dosya yazımlarında ortaya çıkardığı etiket zaman damgası çakışması, etki önbellek anahtarına etiket içeriği eklenerek düzeltildi.
+
