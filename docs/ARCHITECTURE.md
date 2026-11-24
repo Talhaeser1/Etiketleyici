@@ -1,3 +1,9 @@
+## AL Laboratuvarı — Atlas üretimi ve rotaları (2026-11-10)
+
+Kaynak `docs/makale-sitesi/` → `build.py` → (1) `file://` ile açılan bağımsız site, (2) `frontend/sayfalar/al-lab-atlas/` uygulama kopyası (belirteç bloğu çıkarılmış CSS, uygulama kabuğu, mutlak bağlantılar), (3) `frontend/sayfalar/al-lab.html` içindeki `ATLAS` işaretleyici parçaları. `al-lab-kopru.css`, site belirteçlerini `tasarim.css` belirteçlerine eşler.
+
+`backend/api/sayfalar.py`, `/al-lab/ders/<ad>`, `/al-lab/makale/<no>`, `/al-lab/makaleler` ve `/al-lab/ozgun` rotalarını sunar. `backend/depolama/atlas.py` yalnız mevcut dosya adlarını beyaz listeye alır; kullanıcı girdisini dosya yoluna eklemez. Sayfa rotaları yöneticiye özeldir. Üretilen HTML, `al-lab.html` gibi `/static` altında da bulunur.
+
 ## G2/G3 — Neden paneli ve ısı haritası (2026-11-06)
 
 - **G2 — "Bu kareyi neden önerdim?" paneli:** `api/aktif_ogrenme.py` (`GET /api/oneri_neden/<path:name>`, `k` 1-6,
@@ -156,3 +162,6 @@ Ortak `toplu_secim.sec` kuyruk/video/deneyi aynı seçicilere bağlar. `vektorle
 katman, model_sha256. `kuyruk_secim`: yontem, ayar, ad başına tur/metin/deger; geri dönüşte neden_yok.
 Deney sonuc.json: durum, ayar, test, tampon, tekrarlar (seed/tohum/test), satirlar (kol/tekrar/secilen/metrik/süre),
 ozet (ortalama/std ve rastgeleye göre eşli fark), kaynak/kod/model özetleri. Tek tekrarda std null, yorum ayırt edilemedi.
+## Bağımsız aktif öğrenme turnuvası (2026-11-09)
+
+`al_turnuva/` uygulama backend'ini import etmez. `veri.py` resmi ve yerel YOLO splitlerini bulur; `baglam.py` tahmin ve özellikleri tur boyunca önbellekler; `yontemler.py` seçim arayüzünü sağlar; `kos.py` seed/tur akışını ve checkpoint devamını yönetir; `analiz.py` eşli sonuçları özetler.

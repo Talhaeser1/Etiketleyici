@@ -1,5 +1,10 @@
 # api
 
+## AL Laboratuvarı Atlas sayfaları
+
+`sayfalar.py`: `GET /al-lab/ders/<ad>`, `/al-lab/makale/<int:no>`, `/al-lab/makaleler`, `/al-lab/ozgun`.
+Yalnız yöneticiye açıktır; `depolama/atlas.py` yalnız var olan üretilmiş HTML dosyalarını seçer, bulunmayan sayfa 404 döner.
+
 ## Video kare seçimi
 
 `kare_secim.py`: GET `/api/video/kare_secim/bilgi`, POST `/api/video/<vid>/kare_secim/baslat`,

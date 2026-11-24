@@ -1,0 +1,233 @@
+<!doctype html>
+<!-- ÜRETİLDİ: docs/makale-sitesi/build.py — elle değiştirmeyin -->
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CALD — Ders · AL Laboratuvarı · Etiketleyici</title>
+<link rel="stylesheet" href="/static/ortak.css"><link rel="stylesheet" href="/static/tasarim.css">
+<script src="/static/tema.js"></script><link rel="stylesheet" href="/static/temalar.css">
+<link rel="stylesheet" href="/static/sayfalar/al-lab-atlas/css/site.css"><link rel="stylesheet" href="/static/sayfalar/al-lab-atlas/css/ders.css">
+<link rel="stylesheet" href="/static/sayfalar/al-lab-kopru.css"><script src="/static/ortak.js" defer></script></head>
+<body class="atlas" data-uygulama="1" data-page="lesson" ><nav id="menu" data-aktif="al-lab"></nav>
+<nav class="lab-gezinme wrap" aria-label="AL Laboratuvarı"><a href="/al-lab">AL Laboratuvarı</a><a href="/al-lab#dersler" aria-current="page">Dersler</a><a href="/al-lab#tezgah">Yöntem tezgâhı</a><a href="/al-lab#deney">Deney</a><a href="/al-lab/makaleler">Makaleler</a><a href="/al-lab/ozgun">Özgün yöntemler</a></nav>
+<main class="wrap lesson-page">
+<a href="/al-lab#dersler">← Derslere dön</a>
+<p class="eyebrow">Ders · CALD / TTA tutarlılığı</p>
+<h1>Aynı soruyu iki kez sor: cevap değişiyorsa o kare öğreticidir</h1>
+<p class="lead">Bu derste, modelin bir kareyi gerçekten bilip bilmediğini nasıl anlayacağımızı öğreneceğiz: kareyi aynalayıp modele bir daha gösteririz. Model fikrini değiştiriyorsa o kareyi etiketlemek ona en çok şey öğretir.</p>
+
+<div class="ozet">
+  <section class="ozet-kutu" aria-labelledby="ozet-b"><h2 id="ozet-b">30 saniyede</h2>
+    <ul class="ozet-satirlari">
+      <li><b>Sorun</b><span>Binlerce etiketsiz kare var, ama yalnız 100 tanesini etiketleyecek vaktimiz var. Hangileri?</span></li>
+      <li><b>Fikir</b><span>Her kareyi modele iki kez göster: bir normal, bir aynalanmış. İki cevap birbirini tutmuyorsa model o kareyi bilmiyordur; onu seç.</span></li>
+      <li><b>Kazanç</b><span>Ek eğitim gerekmez; aynı modelle bir tahmin daha yapmak yeter. İlk turda, elinde tek model varken bile çalışır.</span></li>
+      <li><b>Bedel</b><span>Her kareye iki kez bakıldığı için tahmin süresi yaklaşık iki katına çıkar.</span></li>
+    </ul></section>
+  <figure class="gorsel"><img src="/static/sayfalar/al-lab-atlas/img/ders-cald.webp" width="1200" height="750" alt="Yan yana iki benzer oda sahnesi; koltuğun kutusu ikisinde de var, kedinin kesik çizgili kutusu ikincisinde boş kalmış."><figcaption>Aynı sahne iki kez: modelin fikrini değiştirdiği yer, öğreneceği yerdir. Çizim fikri anlatır, deney sonucu değildir.</figcaption></figure>
+</div>
+
+<section class="bolum" aria-labelledby="b-hikaye"><h2 id="b-hikaye">Hikâye: aynı soruyu iki farklı şekilde sormak</h2>
+<p>Bir öğretmen düşün. Öğrencisine "8 çarpı 7 kaç?" diye soruyor, öğrenci "56" diyor. Sonra "7 çarpı 8 kaç?" diye soruyor. Öğrenci yine "56" diyorsa konuyu biliyordur. "54" diyorsa ezberlemiş ama anlamamıştır. Öğretmenin zamanını harcaması gereken yer tam da burasıdır.</p>
+<p>Modelimiz de böyle sınanabilir. 100 kareyle eğittiğimiz bir YOLO modeli var. Etiketsiz bir kareyi ona normal haliyle gösteriyoruz, sonra aynı kareyi aynada görünen haliyle (sağı sola çevrilmiş) gösteriyoruz. Sahnedeki nesneler değişmedi, yalnız yönü değişti. Model iki görüntüde aynı nesneleri, aynı yerde, aynı sınıfla buluyorsa o kareyi zaten biliyordur. Bir kutu kayıyor, kayboluyor ya da sınıf değişiyorsa (köpek iken kedi oluyorsa), model kararsızdır. O kareyi etiketleyip modele göstermek ona en çok şey öğretir.</p>
+<p>Bu fikrin adı <b>tutarlılık</b>tır. Kareyi aynalamak, küçültüp büyütmek ya da parlaklığını değiştirmek gibi küçük oynamalara <b>TTA</b> (test anında artırma) denir: eğitimde değil, tahmin yaparken resmi biraz değiştirip modele bir daha sormak. CALD, bu fikri nesne tespitinde kullanan bir yöntemdir.</p>
+</section>
+
+<section class="bolum" aria-labelledby="b-adim"><h2 id="b-adim">Adım adım nasıl çalışır?</h2>
+<p>Aşağıdaki çizimlerde gerçek etiketi (insanın çizdiği doğru kutuyu) öğretmek için gösteriyoruz. Gerçek kullanımda etiketsiz karenin doğru cevabını bilmeyiz; yöntem yalnız iki tahmini birbiriyle karşılaştırır. Bütün tahmin kutuları temsilidir; gerçek bir modelin çıktısı değildir.</p>
+  <ol class="anlatim">
+    <li><div><h3>Kareye bir kez normal bak</h3><p>Model etiketsiz kareye her zamanki gibi bakar ve kutularını çizer. Bu örnekte bir insan ve bir araba buldu. Bu ilk cevabı bir kenara yazarız.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Sokak sahnesi: model insanı ve arabayı doğru kutulamış; gerçek etiketlerle örtüşüyor.">
+        <rect x="10" y="10" width="340" height="170" rx="6" class="f-zemin s-cizgi"/>
+        <line x1="10" y1="160" x2="350" y2="160" class="s-cizgi" stroke-width="2"/>
+        <circle cx="90" cy="70" r="12" class="f-kagit s-ink" stroke-width="2"/>
+        <rect x="78" y="84" width="24" height="60" rx="4" class="f-kagit s-ink" stroke-width="2"/>
+        <rect x="225" y="90" width="70" height="24" rx="6" class="f-kagit s-ink" stroke-width="2"/>
+        <rect x="200" y="110" width="120" height="36" rx="6" class="f-kagit s-ink" stroke-width="2"/>
+        <circle cx="225" cy="148" r="10" class="f-ink"/><circle cx="295" cy="148" r="10" class="f-ink"/>
+        <rect x="70" y="52" width="40" height="100" class="f-yok s-ink" stroke-width="1.5"/>
+        <rect x="195" y="84" width="130" height="72" class="f-yok s-ink" stroke-width="1.5"/>
+        <rect x="66" y="48" width="48" height="108" class="f-yok s-ok" stroke-width="3"/>
+        <rect x="191" y="80" width="138" height="80" class="f-yok s-ok" stroke-width="3"/>
+        <text x="66" y="40">insan</text><text x="191" y="72">araba</text>
+        <text x="180" y="206" text-anchor="middle" class="kucuk">Normal görüntü: 2 tahmin, ikisi de doğru</text>
+      </svg>
+      <ul class="lejant"><li><i></i>doğru tahmin</li><li><i class="gercek"></i>gerçek etiket</li></ul>
+      <figcaption>Tahminler: örnek YOLO modeli. Çizim temsilidir, gerçek çıktı değildir.</figcaption></figure></li>
+
+    <li><div><h3>Kareyi aynala, bir daha sor</h3><p>Aynı kareyi sağı sola çevirip modele yeniden gösteririz. Sahne aynı, yalnız yönü değişti. Bu sefer model insanı yine buldu ama arabayı göremedi. Model fikrini değiştirdi: bu bir uyarı işaretidir.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Solda normal görüntüde insan ve araba bulunmuş. Sağda aynalı görüntüde insan bulunmuş, araba kaçırılmış.">
+        <rect x="10" y="10" width="165" height="160" rx="6" class="f-zemin s-cizgi"/>
+        <rect x="185" y="10" width="165" height="160" rx="6" class="f-zemin s-cizgi"/>
+        <line x1="10" y1="140" x2="175" y2="140" class="s-cizgi" stroke-width="2"/>
+        <line x1="185" y1="140" x2="350" y2="140" class="s-cizgi" stroke-width="2"/>
+        <circle cx="40" cy="60" r="9" class="f-kagit s-ink" stroke-width="2"/>
+        <rect x="31" y="70" width="18" height="50" rx="3" class="f-kagit s-ink" stroke-width="2"/>
+        <rect x="100" y="86" width="45" height="16" rx="4" class="f-kagit s-ink" stroke-width="2"/>
+        <rect x="85" y="100" width="75" height="26" rx="4" class="f-kagit s-ink" stroke-width="2"/>
+        <circle cx="100" cy="128" r="7" class="f-ink"/><circle cx="145" cy="128" r="7" class="f-ink"/>
+        <rect x="26" y="48" width="28" height="78" class="f-yok s-ink" stroke-width="1.5"/>
+        <rect x="80" y="80" width="85" height="58" class="f-yok s-ink" stroke-width="1.5"/>
+        <rect x="23" y="45" width="34" height="84" class="f-yok s-ok" stroke-width="3"/>
+        <rect x="77" y="77" width="91" height="64" class="f-yok s-ok" stroke-width="3"/>
+        <text x="23" y="37">insan</text><text x="77" y="69">araba</text>
+        <circle cx="320" cy="60" r="9" class="f-kagit s-ink" stroke-width="2"/>
+        <rect x="311" y="70" width="18" height="50" rx="3" class="f-kagit s-ink" stroke-width="2"/>
+        <rect x="215" y="86" width="45" height="16" rx="4" class="f-kagit s-ink" stroke-width="2"/>
+        <rect x="200" y="100" width="75" height="26" rx="4" class="f-kagit s-ink" stroke-width="2"/>
+        <circle cx="215" cy="128" r="7" class="f-ink"/><circle cx="260" cy="128" r="7" class="f-ink"/>
+        <rect x="306" y="48" width="28" height="78" class="f-yok s-ink" stroke-width="1.5"/>
+        <rect x="303" y="45" width="34" height="84" class="f-yok s-ok" stroke-width="3"/>
+        <rect x="195" y="80" width="85" height="58" class="f-yok s-miss kesik" stroke-width="3"/>
+        <text x="296" y="37">insan</text><text x="195" y="69">kaçırıldı</text>
+        <text x="92" y="192" text-anchor="middle">Normal</text>
+        <text x="267" y="192" text-anchor="middle">Aynalı</text>
+        <text x="180" y="212" text-anchor="middle" class="kucuk">Aynı sahne, farklı cevap: araba kayboldu</text>
+      </svg>
+      <ul class="lejant"><li><i></i>doğru tahmin</li><li><i class="kacan"></i>kaçırılan</li><li><i class="gercek"></i>gerçek etiket</li></ul>
+      <figcaption>Tahminler: örnek YOLO modeli. Çizim temsilidir, gerçek çıktı değildir.</figcaption></figure></li>
+
+    <li><div><h3>Kutuları geri çevir, üst üste koy</h3><p>Aynalı görüntüdeki kutular ters taraftadır. Onları da aynalayıp asıl yerine geri getiririz. Sonra her normal kutuyu, ona en çok örten aynalı kutuyla eşleştiririz. İki kutunun ne kadar örtüştüğünü <b>IoU</b> ile ölçeriz.</p><p>IoU = örtüşen alan ÷ iki kutunun kapladığı toplam alan. Sözle: iki kutu tam üst üsteyse 1, hiç değmiyorsa 0.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Normal tahmin kutusu ile aynalıdan geri çevrilen kutu neredeyse tam örtüşüyor; IoU 0,91.">
+        <rect x="10" y="10" width="160" height="200" rx="6" class="f-zemin s-cizgi"/>
+        <rect x="64" y="44" width="58" height="138" class="f-vurgu2"/>
+        <rect x="60" y="40" width="60" height="140" class="f-yok s-ink" stroke-width="1.5"/>
+        <rect x="58" y="38" width="64" height="144" class="f-yok s-ok" stroke-width="3"/>
+        <rect x="64" y="44" width="64" height="144" class="f-yok s-vurgu kesik" stroke-width="2.5"/>
+        <line x1="185" y1="50" x2="210" y2="50" class="s-ok" stroke-width="3"/>
+        <text x="218" y="55">Normal tahmin</text>
+        <line x1="185" y1="85" x2="210" y2="85" class="s-vurgu kesik" stroke-width="3"/>
+        <text x="218" y="90">Aynalıdan gelen</text>
+        <rect x="185" y="112" width="25" height="16" class="f-vurgu2"/>
+        <text x="218" y="125">Örtüşen alan</text>
+        <text x="185" y="168">IoU = 0,91</text>
+        <text x="185" y="190" class="kucuk">Neredeyse tam örtüşme</text>
+      </svg>
+      <ul class="lejant"><li><i></i>doğru tahmin</li><li><i class="gercek"></i>gerçek etiket</li></ul>
+      <figcaption>Oyuncak sayı. Tahminler: örnek YOLO modeli; çizim temsilidir, gerçek çıktı değildir.</figcaption></figure></li>
+
+    <li><div><h3>Her kutuya bir tutarlılık puanı ver</h3><p>Her eşleşen çift için puan basit: sınıf aynıysa puan IoU'dur. Sınıf değiştiyse (köpek iken kedi) ya da kutunun eşi yoksa (bir görüntüde var, ötekinde yok) puan 0'dır.</p><p>Puan 1'e yakınsa model emindir. 0'a yakınsa model fikrini değiştirmiştir.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Üç kutu çifti: insan iki görüntüde de insan, puan 0,91; köpek aynalıda kedi olmuş, puan 0; bisiklet aynalıda kaybolmuş, puan 0.">
+        <rect x="20" y="14" width="40" height="52" class="f-yok s-ok" stroke-width="3"/>
+        <rect x="26" y="18" width="40" height="52" class="f-yok s-vurgu kesik" stroke-width="2"/>
+        <text x="85" y="36">insan → insan</text>
+        <text x="85" y="56" class="kucuk">aynı sınıf, IoU 0,91</text>
+        <text x="340" y="46" text-anchor="end">0,91</text>
+        <line x1="10" y1="80" x2="350" y2="80" class="s-cizgi"/>
+        <rect x="20" y="90" width="52" height="42" class="f-yok s-bad" stroke-width="3"/>
+        <text x="85" y="108">köpek → kedi</text>
+        <text x="85" y="128" class="kucuk">yer aynı, sınıf değişti</text>
+        <text x="340" y="118" text-anchor="end">0</text>
+        <line x1="10" y1="146" x2="350" y2="146" class="s-cizgi"/>
+        <rect x="20" y="156" width="46" height="46" class="f-yok s-miss kesik" stroke-width="3"/>
+        <text x="85" y="176">bisiklet → yok</text>
+        <text x="85" y="196" class="kucuk">aynalıda kayboldu</text>
+        <text x="340" y="186" text-anchor="end">0</text>
+      </svg>
+      <ul class="lejant"><li><i></i>iki görüntüde de doğru</li><li><i class="yanlis"></i>yanlış sınıf (gerçekte köpek)</li><li><i class="kacan"></i>kaçırılan</li></ul>
+      <figcaption>Oyuncak sayılar. Renkler gerçek etikete göre. Tahminler: örnek YOLO modeli; çizim temsilidir, gerçek çıktı değildir.</figcaption></figure></li>
+
+    <li><div><h3>Karenin puanı: en zayıf kutusu</h3><p>Bir karede birden çok kutu olabilir. Karenin puanı, en düşük kutu puanıdır. Neden ortalama değil? Çünkü ortalama, tek bir kararsız nesneyi saklar. Zincir en zayıf halkası kadar sağlamdır; kare de en kararsız nesnesi kadar "bilinir".</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Otopark karesi: araba puanı 1,00, bisiklet puanı 0. Karenin puanı en düşük olan, yani 0.">
+        <rect x="20" y="20" width="150" height="50" rx="6" class="f-kagit s-cizgi" stroke-width="1.5"/>
+        <text x="95" y="50" text-anchor="middle">araba 1,00</text>
+        <rect x="190" y="20" width="150" height="50" rx="6" class="f-kagit s-bad" stroke-width="2.5"/>
+        <text x="265" y="50" text-anchor="middle">bisiklet 0</text>
+        <line x1="95" y1="70" x2="170" y2="118" class="s-cizgi" stroke-width="2"/>
+        <line x1="265" y1="70" x2="190" y2="118" class="s-vurgu" stroke-width="3"/>
+        <rect x="70" y="120" width="220" height="50" rx="6" class="f-vurgu2 s-vurgu" stroke-width="2"/>
+        <text x="180" y="150" text-anchor="middle">Kare puanı: 0 (en düşük)</text>
+        <text x="180" y="194" text-anchor="middle" class="kucuk">Ortalama alsaydık 0,50 çıkardı;</text>
+        <text x="180" y="211" text-anchor="middle" class="kucuk">kaybolan bisiklet gözden kaçardı.</text>
+      </svg>
+      <figcaption>Oyuncak sayılar: aşağıdaki tablodaki "Otopark" karesi.</figcaption></figure></li>
+
+    <li><div><h3>Puanı en düşük kareleri seç</h3><p>Bütün etiketsiz karelerin puanını hesaplarız ve küçükten büyüğe sıralarız. Bütçemiz kaç kareyse (bizde 100) en baştakileri etiketlemeye göndeririz. Bunlar modelin en çok kafasının karıştığı karelerdir.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Beş kare ve puanları: Sokak 0,91, Park 0, Market 0,60, Otopark 0, Çiftlik 0,98. Bütçe 2 olduğu için Park ve Otopark seçildi.">
+        <text x="180" y="22" text-anchor="middle" class="kucuk">Bütçe: 2 kare</text>
+        <rect x="9" y="40" width="62" height="80" rx="6" class="f-kagit s-cizgi" stroke-width="1.5"/>
+        <rect x="79" y="40" width="62" height="80" rx="6" class="f-vurgu2 s-vurgu" stroke-width="3"/>
+        <rect x="149" y="40" width="62" height="80" rx="6" class="f-kagit s-cizgi" stroke-width="1.5"/>
+        <rect x="219" y="40" width="62" height="80" rx="6" class="f-vurgu2 s-vurgu" stroke-width="3"/>
+        <rect x="289" y="40" width="62" height="80" rx="6" class="f-kagit s-cizgi" stroke-width="1.5"/>
+        <text x="40" y="66" text-anchor="middle" class="kucuk">Sokak</text><text x="40" y="98" text-anchor="middle">0,91</text>
+        <text x="110" y="66" text-anchor="middle" class="kucuk">Park</text><text x="110" y="98" text-anchor="middle">0</text>
+        <text x="180" y="66" text-anchor="middle" class="kucuk">Market</text><text x="180" y="98" text-anchor="middle">0,60</text>
+        <text x="250" y="66" text-anchor="middle" class="kucuk">Otopark</text><text x="250" y="98" text-anchor="middle">0</text>
+        <text x="320" y="66" text-anchor="middle" class="kucuk">Çiftlik</text><text x="320" y="98" text-anchor="middle">0,98</text>
+        <text x="110" y="142" text-anchor="middle">seçildi</text>
+        <text x="250" y="142" text-anchor="middle">seçildi</text>
+        <text x="180" y="190" text-anchor="middle" class="kucuk">Puanı en düşük 2 kare etiketlemeye gider.</text>
+      </svg>
+      <figcaption>Oyuncak sayılar; deney sonucu değildir.</figcaption></figure></li>
+  </ol></section>
+
+<section class="bolum" aria-labelledby="b-ornek"><h2 id="b-ornek">Küçük bir örnek (oyuncak sayılar)</h2>
+<p>Beş etiketsiz kare düşünelim. Resim genişliği 640 piksel. Her kare için modelin normal ve aynalı cevabını karşılaştırdık ve yukarıdaki kuralla puan verdik. Bütçemiz 2 kare. Sayılar uydurma bir örnektir; amacı hesabı göstermektir.</p>
+  <div class="tablo-kap"><table><caption>Oyuncak örnek; deney sonucu değildir. Puan: sınıf aynıysa IoU, değilse ya da eşi yoksa 0; kare puanı en zayıf kutunun puanı.</caption>
+    <thead><tr><th scope="col">Kare</th><th scope="col">Normal görüntüde</th><th scope="col">Aynalı görüntüde (geri çevrilince)</th><th scope="col">En zayıf kutu</th><th scope="col">Kare puanı</th><th scope="col">Seçildi mi</th></tr></thead>
+    <tbody>
+      <tr><td>Sokak</td><td>insan, araba</td><td>insan (IoU 0,91), araba (IoU 1,00)</td><td>insan 0,91</td><td>0,91</td><td>Hayır</td></tr>
+      <tr class="secili"><td>Park</td><td>köpek</td><td>kedi; yer aynı (IoU 1,00) ama sınıf değişti</td><td>köpek 0</td><td>0</td><td>Evet</td></tr>
+      <tr><td>Market</td><td>insan</td><td>insan, kutu 40 piksel kaydı (IoU 0,60)</td><td>insan 0,60</td><td>0,60</td><td>Hayır</td></tr>
+      <tr class="secili"><td>Otopark</td><td>araba, bisiklet</td><td>yalnız araba (IoU 1,00); bisiklet yok</td><td>bisiklet 0</td><td>0</td><td>Evet</td></tr>
+      <tr><td>Çiftlik</td><td>inek</td><td>inek (IoU 0,98)</td><td>inek 0,98</td><td>0,98</td><td>Hayır</td></tr>
+    </tbody></table></div>
+  <p>Sokak ve Çiftlik karelerinde model iki görüntüde de aynı şeyi söylüyor; bunları etiketlemek ona pek bir şey katmaz. Park'ta sınıf, Otopark'ta bir nesnenin varlığı değişiyor: model burada kararsız. Market ortada kalıyor; bütçe daha büyük olsaydı sıradaki aday o olurdu.</p>
+  <div class="deneme" id="deneme">
+    <label for="kayma">Aynalı görüntüde kutu kaç piksel kaysın?</label>
+    <input type="range" id="kayma" min="0" max="60" step="5" value="10">
+    <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 200" role="img" aria-label="Normal tahmin kutusu ile aynalıdan gelen kutu; kaydırıcıyla aradaki kayma değişir.">
+      <rect x="10" y="10" width="340" height="180" rx="6" class="f-zemin s-cizgi"/>
+      <rect x="100" y="40" width="80" height="140" class="f-yok s-ink" stroke-width="1.5"/>
+      <rect x="100" y="40" width="80" height="140" class="f-yok s-ok" stroke-width="3"/>
+      <rect id="deneme-kutu" x="110" y="40" width="80" height="140" class="f-yok s-bad" stroke-width="3"/>
+      <text x="100" y="30">insan</text>
+    </svg>
+    <ul class="lejant"><li><i class="gercek"></i>gerçek etiket</li><li><i></i>normal tahmin (doğru)</li><li><i class="yanlis"></i>aynalıdan gelen tahmin (kayıyor)</li></ul>
+    <figcaption>Tahminler: örnek YOLO modeli. Çizim temsilidir, gerçek çıktı değildir.</figcaption></figure>
+    <output class="sonuc" for="kayma" aria-live="polite" id="deneme-sonuc">Kayma 10 piksel → IoU 0,78: model biraz kararsız; kare aday listesine girebilir.</output>
+  </div>
+</section>
+
+<section class="bolum" aria-labelledby="b-proje"><h2 id="b-proje">Bizim projede ne işe yarar?</h2>
+<p>Hedefimiz şu: 100 kare etiketleyip modeli eğittik; sıradaki 100 kareyi seçeceğiz. İlk turda elimizde tek bir model var. "Önceki modelle bu model anlaşıyor mu?" gibi karşılaştırmalar yapılamaz, çünkü önceki model yok. Tutarlılık fikri bu boşluğu doldurur: tek modelle, kareyi biraz değiştirerek ikinci bir görüş alır.</p>
+<p>Aktif öğrenme turnuvamızda bu fikrin üç sade sürümü var: <code>cevirme_tutarliligi</code> (kareyi aynalar), <code>olcek_tutarliligi</code> (kareyi küçültüp büyütür) ve <code>tta_bald</code> (aynalama, ölçek, bulanıklık ve parlaklığı birlikte dener). İlk ikisi, modelin iki görüntüde verdiği sınıf olasılıklarının ortalamasını karşılaştırır; bir görüntüde kutu olup ötekinde hiç yoksa kareye en yüksek tutarsızlık puanını verir. Yani bizim sürümler CALD'ın sadeleştirilmiş akrabalarıdır, makaledeki yöntemin birebir kopyası değildir.</p>
+  <div class="iki-sutun"><section class="panel"><h3>Ne zaman işe yarar</h3><ul>
+    <li>İlk turda, elde tek model varken.</li>
+    <li>Model bazı karelerde nesneyi bir görüyor bir görmüyorsa; bu kararsızlığı yakalar.</li>
+    <li>Model yüksek güvenle yanlış kutu çiziyorsa: güven puanı bunu kaçırır, ama kutu aynalayınca kayboluyorsa tutarlılık yakalar.</li>
+    <li>Eğitim koduna dokunmak istemiyorsak: yalnız tahmin aşamasına bir geçiş eklenir.</li>
+  </ul></section><section class="panel"><h3>Dikkat edilecekler</h3><ul>
+    <li>YOLO eğitimde kareleri zaten sık sık aynalar. Model aynalamayı tanıdığı için çoğu kare "tutarlı" çıkabilir ve sinyal zayıflar. Ölçek ya da parlaklık değişimi daha ayırt edici olabilir.</li>
+    <li>100 kareyle eğitilmiş model çok zayıfsa neredeyse her kare tutarsız çıkar; o zaman puan kareleri birbirinden ayıramaz.</li>
+    <li>Puanı 0 olan her kare değerli değildir: arka planda bir gölgeye bir kez kutu çizilmesi de 0 puan verir. Makale bu yüzden en tutarsız kutuları değil, "yarı tutarlı" kutuları öne alır.</li>
+    <li>Tahmin süresi yaklaşık iki katına çıkar.</li>
+  </ul></section></div></section>
+
+<section class="bolum" aria-labelledby="b-makale"><h2 id="b-makale">Makale ne diyor?</h2>
+<p>CALD makalesinin yazarları yöntemi Faster R-CNN adlı bir dedektörle denemiş (YOLO ile değil). Rastgele kare seçmeye göre mAP (dedektörün genel doğruluk puanı) PASCAL VOC 2007'de +2,9, PASCAL VOC 2012'de +2,8, MS COCO'da +0,8 puan artmış (makale özeti).</p>
+<p>Makaledeki yöntem bizim ders sürümümüzden biraz daha ayrıntılı: sınıf karşılaştırmasında tek etiketi değil, bütün sınıf olasılıklarını karşılaştırır; en tutarsız yerine "yarı tutarlı" kutuları öne alır; ayrıca seçilen kareler arasında sınıf dengesini korumak için ikinci bir eleme yapar.</p>
+<p class="note uyari">Bu sayılar başka veri setlerinde ve başka bir modelde ölçüldü. Makale 500 etiketle başlıyor, biz 100 ile. Bizim veride ve YOLO'da aynı kazancın çıkacağının garantisi yok. Hangi yöntemin bizim için daha iyi olduğunu kendi turnuva deneyimiz belirler.</p>
+<p><a href="/al-lab/makale/3">Makale sayfasını aç</a></p></section>
+
+<section class="bolum" aria-labelledby="b-soru"><h2 id="b-soru">Kendini dene</h2><div class="sorular">
+  <details><summary>Model bir karede normal halde 3 kişi, aynalı halde yine 3 kişi buluyor ve kutular tam üst üste. Bu kareyi seçer miyiz?</summary><p>Hayır. Model iki görüntüde de aynı cevabı veriyor, yani bu kareyi büyük ihtimalle biliyor. Puanı 1'e yakın çıkar ve sıranın sonuna düşer.</p></details>
+  <details><summary>Neden karenin puanı için ortalama değil en düşük kutu puanı kullanılıyor?</summary><p>Çünkü ortalama, tek bir kararsız nesneyi saklar. Bir karede 9 kutu çok tutarlı, 1 kutu tamamen tutarsızsa ortalama yüksek çıkar ve kare seçilmez. Oysa modelin öğrenmesi gereken yer tam o tek kutudur.</p></details>
+  <details><summary>Bu yöntem gerçek etiketi kullanıyor mu?</summary><p>Hayır. Etiketsiz karenin doğru cevabını bilmiyoruz. Yöntem yalnız modelin iki cevabını birbiriyle karşılaştırır. Derste gerçek etiketi sadece öğretmek için çizdik.</p></details>
+</div></section>
+
+<section class="bolum" aria-labelledby="b-sozluk"><h2 id="b-sozluk">Sözlük</h2><dl class="sozluk">
+  <dt>Aktif öğrenme</dt><dd>Hangi karelerin etiketleneceğini modelin kararsızlığına bakarak seçmek; rastgele seçmek yerine en öğretici kareleri bulmak.</dd>
+  <dt>Etiket bütçesi</dt><dd>Bir turda etiketleyebileceğimiz kare sayısı (bizde 100).</dd>
+  <dt>Gerçek etiket</dt><dd>İnsanın çizdiği doğru kutu ve sınıf.</dd>
+  <dt>TTA</dt><dd>Test anında artırma: tahmin yaparken resmi biraz değiştirip (aynalama, ölçek, parlaklık) modele bir daha sormak.</dd>
+  <dt>Aynalama</dt><dd>Resmi sağı sola çevirmek; aynada görünen hali.</dd>
+  <dt>IoU</dt><dd>İki kutunun örtüşme oranı: örtüşen alan ÷ toplam alan. 1 tam örtüşme, 0 hiç değmeme.</dd>
+  <dt>Tutarlılık puanı</dt><dd>Modelin iki görüntüde ne kadar aynı şeyi söylediği. Düşükse model kararsızdır.</dd>
+  <dt>mAP</dt><dd>Bir dedektörün bütün sınıflardaki ortalama doğruluk puanı; büyük olması iyidir.</dd>
+  <dt>Faster R-CNN</dt><dd>YOLO'dan önce yaygın olan, iki aşamada çalışan bir nesne tespit modeli.</dd>
+</dl></section>
+
+<nav class="ders-gezinme" aria-label="Dersler arası gezinme"><a href="/al-lab/ders/ppal">← Önceki ders: PPAL</a><a href="/al-lab/ders/maxherding">Sonraki ders: MaxHerding →</a></nav>
+</main>
+<footer class="footer"><div class="wrap">Kaynak: Weiping Yu, Sijie Zhu, Taojiannan Yang, Chen Chen — Consistency-based Active Learning for Object Detection (CALD), arXiv ön baskısı 2021, CVPR 2022 Workshop.</div></footer>
+<script src="/static/sayfalar/al-lab-atlas/js/site.js"></script><script src="/static/sayfalar/al-lab-atlas/js/ders-cald.js"></script></body></html>

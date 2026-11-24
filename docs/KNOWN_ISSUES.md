@@ -1,3 +1,7 @@
+## Atlas statik dosya erişimi (2026-11-10)
+
+Üretilen Atlas HTML dosyaları, `al-lab.html` gibi, etiketçilere açık `/static/sayfalar/al-lab-atlas/` yolundan erişilebilir. `/al-lab/...` sayfa rotaları yalnız yöneticiye açıktır. İçerik yalnız eğitim amaçlıdır; kullanıcı verisi içermez.
+
 ## G3 — GPU işlerinin eşzamanlılığı (2026-11-06)
 
 Isı haritası isteği başlarken çalışan GPU işleri varsa 409 döner; aynı anda ikinci harita da kilitle reddedilir. Ancak harita başladıktan sonra başka bir eğitim/analiz işinin başlamasını engelleyen uygulama genelinde ortak GPU rezervasyonu yoktur. Ölçüm sırasında diğer işler başlatılmadı. Ortak kaynak rezervasyonu gelecekte ayrıca ele alınmalı.
