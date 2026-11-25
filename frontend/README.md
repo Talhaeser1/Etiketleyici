@@ -92,6 +92,7 @@ Mevcut kimlikler ve index.html korunur. Numpy kümeleme için paket kurulum uyar
 
 ## G5 — Aktif Öğrenme Laboratuvarı
 `sayfalar/al-lab.html`, `al-lab.js`, `al-lab.css` → `/al-lab` (ayrıntı: `sayfalar/README.md`). Menü bağlantısı iki yerde:
+`sayfalar/al-lab-kopru.css` ve üretilen `sayfalar/al-lab-atlas/`, Atlas dersleri ve makale incelemelerini uygulamaya taşır.
 `ortak.js` `SEKMELER`'de üçüncü öğesi yol olan `['al-lab', 'AL Laboratuvarı', '/al-lab']` (bu öğe `SAYFA_SEC` çağırmaz, gerçek
 bağlantıdır) ve `index.html #anaSekmeler`'de `<a class="sekme yalniz-yonetici" data-sekme="al-lab" href="/al-lab">`.
 Tuzak: index.html `#anaSekmeler .sekme` öğelerinin hepsine `onclick = sayfaSec(...)` bağlar; `tasarim.js` `a.sekme[href]`

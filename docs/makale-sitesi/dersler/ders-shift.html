@@ -1,0 +1,225 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHIFT — Ders</title><link rel="stylesheet" href="../css/site.css"><link rel="stylesheet" href="../css/ders.css"></head><body data-page="lesson">
+<header class="top"><div class="wrap top-inner"><a class="brand" href="../index.html">Aktif Öğrenme Atlası</a><nav aria-label="Ana gezinme"><a href="../index.html">Özet</a><a href="../dersler.html" aria-current="page">Dersler</a><a href="../index.html#makaleler">Makaleler</a><a href="../ozgun.html">Özgün yöntemler</a><button id="theme" class="theme" type="button">Koyu tema</button></nav></div></header>
+<main class="wrap lesson-page">
+<a href="../dersler.html">← Derslere dön</a>
+<p class="eyebrow">Ders · SHIFT</p>
+<h1>Her saniyeden değil, her sahneden bir fotoğraf al</h1>
+<p class="lead">Videoda yan yana kareler neredeyse aynıdır. SHIFT, görüntünün gerçekten değiştiği yerleri bulur ve etiketleme bütçesini oralara harcar. Model eğitmeye gerek duymaz.</p>
+
+<div class="ozet">
+  <section class="ozet-kutu" aria-labelledby="ozet-b"><h2 id="ozet-b">30 saniyede</h2>
+    <ul class="ozet-satirlari">
+      <li><b>Sorun</b><span>Aynı sahneden 50 kare etiketlemek, modele 1 kareden pek fazlasını öğretmez. Emek boşa gider.</span></li>
+      <li><b>Fikir</b><span>Komşu kareler ne kadar değişmiş, ölç. Çok değişen yerden çok kare, durgun yerden az kare seç.</span></li>
+      <li><b>Kazanç</b><span>Eğitim gerektirmez; hiç model yokken, ilk 100 kareyi seçerken bile kullanılır.</span></li>
+      <li><b>Bedel</b><span>Görüntü değişimine bakar, modelin neyi bilmediğine bakmaz. Ufak ama önemli bir nesne fark edilmeyebilir.</span></li>
+    </ul></section>
+  <figure class="gorsel"><img src="../img/ders-shift.webp" width="1200" height="750" alt="Sokak, oturma odası ve park sahnelerinden oluşan üç film şeridi; bazı kareler sarı çerçeveyle seçilmiş."><figcaption>Her sahneden birkaç kare; birbirinin aynısı olanlar tekrar seçilmez. Çizim fikri anlatır, deney sonucu değildir.</figcaption></figure>
+</div>
+
+<section class="bolum" aria-labelledby="b-hikaye"><h2 id="b-hikaye">Hikâye: bir filmi özetlemek</h2>
+<p>Arkadaşına iki saatlik bir filmi fotoğraflarla anlatacaksın. Her saniyeden bir fotoğraf alırsan 7200 fotoğraf olur. Çoğu birbirinin aynısıdır: aynı oda, aynı yüz. Akıllıca olan, her sahneden bir fotoğraf almaktır. Kovalamaca sahnesinden birkaç tane, uzun ve sessiz bir konuşmadan bir tane yeter.</p>
+<p>Etiketlemede de durum aynı. Telefonla 1 dakikalık bir mutfak videosu çekersen yaklaşık 1800 kare (videoyu oluşturan tek tek fotoğraflar) çıkar. Tezgâhın önünde kimse yokken geçen 20 saniyenin 600 karesi neredeyse birbirinin kopyasıdır. Bunlardan 50 tanesini etiketlemek modele yeni bir şey öğretmez. SHIFT bu kopyaları ayıklar ve etiketleme sırasını görüntünün değiştiği anlara verir.</p>
+<p>Önemli bir not: <b>Bu yöntem modele hiç sormaz.</b> Bizim eğittiğimiz YOLO modeline hiçbir kareyi göstermez. Yalnız kareleri birbiriyle karşılaştırır.</p></section>
+
+<section class="bolum" aria-labelledby="b-adim"><h2 id="b-adim">Adım adım nasıl çalışır?</h2>
+<p>Aşağıdaki adımlarda sayılar oyuncak sayılardır: fikri göstermek için uydurduk. Videomuz 16 karelik; üç sahnesi var: önce boş bir park, sonra arabaların geçtiği bir sokak, en sonda yemek yapılan bir mutfak. Altı kare etiketleyebiliyoruz.</p>
+  <ol class="anlatim">
+    <li><div><h3>Videoyu karelere ayır</h3><p>Video, art arda çekilmiş fotoğraflardır. Saniyede çoğu zaman 25–30 kare vardır. Kamera durduğunda ya da sahnede bir şey kıpırdamadığında, yan yana kareler neredeyse aynı çıkar.</p><p>Rastgele seçim bu yüzden şanssızdır: aynı durgun sahneden birkaç kare çekip etiketletebilir.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Beş kare yan yana. İlk dördü aynı park görüntüsü, beşincisi yeni bir sokak sahnesi.">
+        <text x="180" y="28" text-anchor="middle">Video = art arda fotoğraflar</text>
+        <g><rect x="16" y="50" width="56" height="44" rx="4" class="f-kagit s-cizgi" stroke-width="1.5"/><line x1="16" y1="84" x2="72" y2="84" class="s-cizgi" stroke-width="1.5"/><rect x="26" y="74" width="22" height="6" class="f-zemin s-ink" stroke-width="1"/><circle cx="60" cy="66" r="9" class="f-ok"/></g>
+        <g><rect x="82" y="50" width="56" height="44" rx="4" class="f-kagit s-cizgi" stroke-width="1.5"/><line x1="82" y1="84" x2="138" y2="84" class="s-cizgi" stroke-width="1.5"/><rect x="92" y="74" width="22" height="6" class="f-zemin s-ink" stroke-width="1"/><circle cx="126" cy="66" r="9" class="f-ok"/></g>
+        <g><rect x="148" y="50" width="56" height="44" rx="4" class="f-kagit s-cizgi" stroke-width="1.5"/><line x1="148" y1="84" x2="204" y2="84" class="s-cizgi" stroke-width="1.5"/><rect x="158" y="74" width="22" height="6" class="f-zemin s-ink" stroke-width="1"/><circle cx="193" cy="66" r="9" class="f-ok"/></g>
+        <g><rect x="214" y="50" width="56" height="44" rx="4" class="f-kagit s-cizgi" stroke-width="1.5"/><line x1="214" y1="84" x2="270" y2="84" class="s-cizgi" stroke-width="1.5"/><rect x="224" y="74" width="22" height="6" class="f-zemin s-ink" stroke-width="1"/><circle cx="259" cy="66" r="9" class="f-ok"/></g>
+        <g><rect x="280" y="50" width="56" height="44" rx="4" class="f-kagit s-altin" stroke-width="2.5"/><rect x="280" y="76" width="56" height="18" class="f-zemin"/><rect x="290" y="66" width="24" height="12" rx="3" class="f-vurgu"/><circle cx="295" cy="80" r="3" class="f-ink"/><circle cx="309" cy="80" r="3" class="f-ink"/></g>
+        <text x="44" y="114" text-anchor="middle" class="kucuk">Kare 1</text><text x="110" y="114" text-anchor="middle" class="kucuk">Kare 2</text><text x="176" y="114" text-anchor="middle" class="kucuk">Kare 3</text><text x="242" y="114" text-anchor="middle" class="kucuk">Kare 4</text><text x="308" y="114" text-anchor="middle" class="kucuk">Kare 5</text>
+        <path d="M16 130 V138 H270 V130" class="f-yok s-cizgi" stroke-width="1.5"/>
+        <text x="143" y="160" text-anchor="middle">4 kare, aynı park</text>
+        <text x="308" y="160" text-anchor="middle">yeni</text>
+        <text x="180" y="200" text-anchor="middle" class="kucuk">Etiketlemek için birinci ve beşinci kare yeter.</text>
+      </svg><figcaption>İlk dört kare neredeyse aynı; asıl yeni bilgi beşinci karede.</figcaption></figure></li>
+
+    <li><div><h3>Komşu iki kareyi karşılaştır</h3><p>SSIM, iki resmin yapısal benzerlik puanıdır. Işığa, karşıtlığa ve şekillerin yerine bakar. 1 ise iki resim aynıdır; 0'a yaklaştıkça birbirinden uzaklaşır.</p><p>Biz bunu "değişim" puanına çeviririz: <b>değişim = 1 − benzerlik</b>. Yani iki kare ne kadar az benziyorsa, aradaki değişim o kadar büyüktür.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Solda iki park karesi, benzerlik 0,97, değişim 0,03. Sağda bir park ve bir sokak karesi, benzerlik 0,30, değişim 0,70.">
+        <rect x="20" y="40" width="60" height="46" rx="4" class="f-kagit s-cizgi" stroke-width="1.5"/><rect x="32" y="66" width="22" height="6" class="f-zemin s-ink" stroke-width="1"/><circle cx="66" cy="58" r="9" class="f-ok"/>
+        <rect x="90" y="40" width="60" height="46" rx="4" class="f-kagit s-cizgi" stroke-width="1.5"/><rect x="103" y="66" width="22" height="6" class="f-zemin s-ink" stroke-width="1"/><circle cx="137" cy="58" r="9" class="f-ok"/>
+        <rect x="210" y="40" width="60" height="46" rx="4" class="f-kagit s-cizgi" stroke-width="1.5"/><rect x="222" y="66" width="22" height="6" class="f-zemin s-ink" stroke-width="1"/><circle cx="256" cy="58" r="9" class="f-ok"/>
+        <rect x="280" y="40" width="60" height="46" rx="4" class="f-kagit s-cizgi" stroke-width="1.5"/><rect x="280" y="68" width="60" height="18" class="f-zemin"/><rect x="292" y="58" width="26" height="12" rx="3" class="f-vurgu"/>
+        <text x="85" y="116" text-anchor="middle">benzerlik 0,97</text>
+        <text x="85" y="140" text-anchor="middle" class="kucuk">değişim 0,03</text>
+        <text x="275" y="116" text-anchor="middle">benzerlik 0,30</text>
+        <text x="275" y="140" text-anchor="middle" class="kucuk">değişim 0,70</text>
+        <line x1="180" y1="36" x2="180" y2="150" class="s-cizgi kesik" stroke-width="1"/>
+        <text x="180" y="180" text-anchor="middle">1 = aynı · 0 = bambaşka</text>
+        <text x="180" y="204" text-anchor="middle" class="kucuk">Oyuncak sayılar</text>
+      </svg><figcaption>Aynı parkın iki karesi çok benzer; park ile sokak az benzer.</figcaption></figure></li>
+
+    <li><div><h3>Değişimi biriktir, sıçramaları bul</h3><p>Her adımdaki değişimi üst üste toplarız; buna <b>birikim</b> deriz. Çizgi durgun yerde yatay gider, hareketli yerde tırmanır.</p><p>Tek adımda kocaman bir sıçrama varsa, orada sahne değişmiştir (sahne kesmesi). Oyuncak örnekte "değişim 0,5'i geçerse kesme say" dedik. Böylece video üç bölüme ayrılır: park, sokak, mutfak.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Biriken değişim çizgisi: parkta yatay, sokakta tırmanıyor, iki yerde dik sıçrama var, mutfakta yavaş artıyor.">
+        <text x="40" y="24" class="kucuk">biriken değişim ↑</text>
+        <line x1="40" y1="180" x2="344" y2="180" class="s-cizgi" stroke-width="1.5"/>
+        <line x1="40" y1="34" x2="40" y2="180" class="s-cizgi" stroke-width="1.5"/>
+        <polyline points="40,180 60,179.5 80,179 100,178 120,177.6 140,141.4 160,131.7 180,119.6 200,112.4 220,101.8 240,93.1 260,54.4 280,50.6 300,45.7 320,43.3 340,40" class="f-yok s-vurgu" stroke-width="3" stroke-linejoin="round"/>
+        <line x1="120" y1="177.6" x2="140" y2="141.4" class="s-altin" stroke-width="4"/>
+        <line x1="240" y1="93.1" x2="260" y2="54.4" class="s-altin" stroke-width="4"/>
+        <text x="80" y="166" text-anchor="middle" class="kucuk">park: düz</text>
+        <text x="225" y="150" text-anchor="middle" class="kucuk">sokak: tırmanış</text>
+        <text x="236" y="56" text-anchor="end" class="kucuk">sıçrama = kesme</text>
+        <text x="96" y="132" text-anchor="middle" class="kucuk">kesme</text>
+        <text x="344" y="204" text-anchor="end" class="kucuk">zaman (kare) →</text>
+      </svg><figcaption>Altın çizgiler sahne kesmeleri: tek adımda büyük değişim.</figcaption></figure></li>
+
+    <li><div><h3>Bütçeyi bölümlere paylaştır</h3><p>Bütçe, kaç kare etiketleyeceğimizdir; burada 6. Oyuncak kuralımız: önce her bölüme 1 kare ver ki hiçbir sahne unutulmasın. Kalan 3 kareyi bölüm içindeki değişime oranla dağıt.</p><p>Sokakta çok şey değişiyor (1,00), mutfakta biraz (0,30), parkta neredeyse hiç (0,05). Sonuç: park 1, sokak 3, mutfak 2 kare.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Üç bölüm yan yana: park değişim 0,05 ve 1 kare, sokak değişim 1,00 ve 3 kare, mutfak değişim 0,30 ve 2 kare. Toplam bütçe 6 kare.">
+        <text x="70" y="48" text-anchor="middle" class="kucuk">değişim 0,05</text>
+        <text x="180" y="48" text-anchor="middle" class="kucuk">değişim 1,00</text>
+        <text x="290" y="48" text-anchor="middle" class="kucuk">değişim 0,30</text>
+        <rect x="20" y="60" width="100" height="40" rx="4" class="f-zemin s-cizgi" stroke-width="1.5"/>
+        <rect x="122" y="60" width="116" height="40" rx="4" class="f-zemin s-cizgi" stroke-width="1.5"/>
+        <rect x="240" y="60" width="100" height="40" rx="4" class="f-zemin s-cizgi" stroke-width="1.5"/>
+        <text x="70" y="85" text-anchor="middle">Park</text>
+        <text x="180" y="85" text-anchor="middle">Sokak</text>
+        <text x="290" y="85" text-anchor="middle">Mutfak</text>
+        <circle cx="70" cy="130" r="9" class="f-altin2 s-altin" stroke-width="2.5"/>
+        <circle cx="152" cy="130" r="9" class="f-altin2 s-altin" stroke-width="2.5"/><circle cx="180" cy="130" r="9" class="f-altin2 s-altin" stroke-width="2.5"/><circle cx="208" cy="130" r="9" class="f-altin2 s-altin" stroke-width="2.5"/>
+        <circle cx="276" cy="130" r="9" class="f-altin2 s-altin" stroke-width="2.5"/><circle cx="304" cy="130" r="9" class="f-altin2 s-altin" stroke-width="2.5"/>
+        <text x="70" y="164" text-anchor="middle" class="kucuk">1 kare</text>
+        <text x="180" y="164" text-anchor="middle" class="kucuk">1 + 2 = 3 kare</text>
+        <text x="290" y="164" text-anchor="middle" class="kucuk">1 + 1 = 2 kare</text>
+        <text x="180" y="200" text-anchor="middle">Bütçe: 6 kare</text>
+      </svg><figcaption>Çok değişen sokak en büyük payı alır; durgun park 1 kareyle yetinir.</figcaption></figure></li>
+
+    <li><div><h3>Bölümün içinden kareleri seç</h3><p>Sokak bölümünde 3 kare alacağız. Sokağın içindeki birikimi (0'dan 1,00'e) üç eşit dilime böleriz. Her dilimin ortasına en yakın kareyi alırız.</p><p>Dilim ortaları 0,17, 0,50 ve 0,83'tür. En yakın kareler: 7 (0,20), 8 (0,45) ve 10 (0,82). Böylece kareler zamana göre değil, değişime göre aralıklı olur.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Sokak bölümünün birikim cetveli. Kareler 6'dan 11'e dizili. Üç dilimin ortasına en yakın 7, 8 ve 10 numaralı kareler seçilmiş.">
+        <text x="80" y="40" text-anchor="middle" class="kucuk">dilim 1</text>
+        <text x="180" y="40" text-anchor="middle" class="kucuk">dilim 2</text>
+        <text x="280" y="40" text-anchor="middle" class="kucuk">dilim 3</text>
+        <line x1="130" y1="30" x2="130" y2="124" class="s-cizgi kesik" stroke-width="1.5"/>
+        <line x1="230" y1="30" x2="230" y2="124" class="s-cizgi kesik" stroke-width="1.5"/>
+        <path d="M74 70 H86 L80 82 Z" class="f-vurgu"/><path d="M174 70 H186 L180 82 Z" class="f-vurgu"/><path d="M274 70 H286 L280 82 Z" class="f-vurgu"/>
+        <text x="80" y="62" text-anchor="middle" class="kucuk">orta</text><text x="180" y="62" text-anchor="middle" class="kucuk">orta</text><text x="280" y="62" text-anchor="middle" class="kucuk">orta</text>
+        <line x1="30" y1="104" x2="330" y2="104" class="s-ink" stroke-width="2"/>
+        <circle cx="30" cy="104" r="5" class="f-kagit s-cizgi" stroke-width="2"/>
+        <circle cx="90" cy="104" r="9" class="f-altin2 s-altin" stroke-width="2.5"/>
+        <circle cx="165" cy="104" r="9" class="f-altin2 s-altin" stroke-width="2.5"/>
+        <circle cx="210" cy="104" r="5" class="f-kagit s-cizgi" stroke-width="2"/>
+        <circle cx="276" cy="104" r="9" class="f-altin2 s-altin" stroke-width="2.5"/>
+        <circle cx="330" cy="104" r="5" class="f-kagit s-cizgi" stroke-width="2"/>
+        <text x="30" y="138" text-anchor="middle">6</text><text x="90" y="138" text-anchor="middle">7</text><text x="165" y="138" text-anchor="middle">8</text><text x="210" y="138" text-anchor="middle">9</text><text x="276" y="138" text-anchor="middle">10</text><text x="330" y="138" text-anchor="middle">11</text>
+        <text x="180" y="176" text-anchor="middle">Seçilen: kare 7, 8, 10</text>
+        <text x="180" y="202" text-anchor="middle" class="kucuk">Cetvel: sokakta biriken değişim, 0 → 1,00</text>
+      </svg><figcaption>Kare numaraları birikim cetvelindeki yerlerinde duruyor; altın daireler seçilenler.</figcaption></figure></li>
+
+    <li><div><h3>Makalenin son dokunuşu: seçilenler birbirine benzemesin</h3><p>Makale bir adım daha ekliyor. Hazır, önceden eğitilmiş bir resim ağı (ResNet-50) her kareyi bir sayı listesine çevirir; buna gömme denir. Birbirine benzeyen karelerin gömmeleri yakın düşer. SHIFT bu gömmelerle seçilen karelerin çeşitli olmasını zorlar.</p><p>Bu çeşitlilik adımının tam hesabı (makalede "açgözlü entropi" deniyor) makale notlarımızda yok. Bu yüzden burada formülünü vermiyoruz. Bizim eğittiğimiz YOLO modeli bu adımda da kullanılmaz.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Noktalar üç küme oluşturuyor: park, sokak, mutfak. Her kümeden en az bir nokta altın halkayla seçilmiş; aynı kümeden yan yana iki nokta seçilmemiş.">
+        <text x="180" y="24" text-anchor="middle" class="kucuk">Her nokta bir kare · yakın nokta = benzer kare</text>
+        <circle cx="62" cy="80" r="5" class="f-zemin s-cizgi" stroke-width="1.5"/><circle cx="74" cy="90" r="5" class="f-zemin s-cizgi" stroke-width="1.5"/><circle cx="58" cy="96" r="5" class="f-zemin s-cizgi" stroke-width="1.5"/><circle cx="70" cy="74" r="5" class="f-zemin s-cizgi" stroke-width="1.5"/>
+        <circle cx="66" cy="86" r="9" class="f-altin2 s-altin" stroke-width="2.5"/>
+        <circle cx="160" cy="130" r="5" class="f-zemin s-cizgi" stroke-width="1.5"/><circle cx="190" cy="118" r="5" class="f-zemin s-cizgi" stroke-width="1.5"/><circle cx="214" cy="146" r="5" class="f-zemin s-cizgi" stroke-width="1.5"/><circle cx="176" cy="150" r="5" class="f-zemin s-cizgi" stroke-width="1.5"/>
+        <circle cx="150" cy="112" r="9" class="f-altin2 s-altin" stroke-width="2.5"/><circle cx="204" cy="132" r="9" class="f-altin2 s-altin" stroke-width="2.5"/><circle cx="168" cy="160" r="9" class="f-altin2 s-altin" stroke-width="2.5"/>
+        <circle cx="290" cy="70" r="5" class="f-zemin s-cizgi" stroke-width="1.5"/><circle cx="306" cy="84" r="5" class="f-zemin s-cizgi" stroke-width="1.5"/><circle cx="296" cy="96" r="5" class="f-zemin s-cizgi" stroke-width="1.5"/>
+        <circle cx="282" cy="88" r="9" class="f-altin2 s-altin" stroke-width="2.5"/><circle cx="312" cy="64" r="9" class="f-altin2 s-altin" stroke-width="2.5"/>
+        <text x="66" y="126" text-anchor="middle">park</text>
+        <text x="182" y="196" text-anchor="middle">sokak</text>
+        <text x="298" y="126" text-anchor="middle">mutfak</text>
+      </svg><figcaption>Fikir: seçilenler noktalar arasında dağılsın. Gerçek hesabın ayrıntısı notlarımızda yok.</figcaption></figure></li>
+  </ol></section>
+
+<section class="bolum" aria-labelledby="b-ornek"><h2 id="b-ornek">Küçük bir örnek (oyuncak sayılar)</h2>
+<p>Yukarıdaki 16 karelik videonun bütün sayıları aşağıda. "Benzerlik" her karenin bir önceki kareyle SSIM puanı; "değişim" bunun 1'den farkı; "birikim" o sahnenin başından beri toplanan değişim. Kesme satırlarında birikim sıfırdan başlar, çünkü yeni sahne başlamıştır. Bütçe 6 karedir; seçilenler vurgulu satırlardır.</p>
+<p>Karşılaştırma için: eşit aralıklı seçim (her üç karede bir: 1, 4, 7, 10, 13, 16) neredeyse aynı iki park karesini (1 ve 4) birlikte alırdı. SHIFT parktan tek kare alır ve artanı sokağa verir.</p>
+  <div class="tablo-kap"><table><caption>Oyuncak örnek; deney sonucu değildir.</caption>
+    <thead><tr><th scope="col">Kare</th><th scope="col">Sahne</th><th scope="col">Benzerlik</th><th scope="col">Değişim</th><th scope="col">Birikim</th><th scope="col">Seçildi mi?</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Park</td><td>—</td><td>—</td><td>0</td><td>hayır</td></tr>
+      <tr><td>2</td><td>Park</td><td>0,99</td><td>0,01</td><td>0,01</td><td>hayır</td></tr>
+      <tr class="secili"><td>3</td><td>Park</td><td>0,99</td><td>0,01</td><td>0,02</td><td>evet (park dilim ortası 0,025)</td></tr>
+      <tr><td>4</td><td>Park</td><td>0,98</td><td>0,02</td><td>0,04</td><td>hayır</td></tr>
+      <tr><td>5</td><td>Park</td><td>0,99</td><td>0,01</td><td>0,05</td><td>hayır</td></tr>
+      <tr><td>6</td><td>Sokak</td><td>0,25</td><td>0,75 (kesme)</td><td>0</td><td>hayır</td></tr>
+      <tr class="secili"><td>7</td><td>Sokak</td><td>0,80</td><td>0,20</td><td>0,20</td><td>evet (orta 0,17)</td></tr>
+      <tr class="secili"><td>8</td><td>Sokak</td><td>0,75</td><td>0,25</td><td>0,45</td><td>evet (orta 0,50)</td></tr>
+      <tr><td>9</td><td>Sokak</td><td>0,85</td><td>0,15</td><td>0,60</td><td>hayır</td></tr>
+      <tr class="secili"><td>10</td><td>Sokak</td><td>0,78</td><td>0,22</td><td>0,82</td><td>evet (orta 0,83)</td></tr>
+      <tr><td>11</td><td>Sokak</td><td>0,82</td><td>0,18</td><td>1,00</td><td>hayır</td></tr>
+      <tr><td>12</td><td>Mutfak</td><td>0,20</td><td>0,80 (kesme)</td><td>0</td><td>hayır</td></tr>
+      <tr class="secili"><td>13</td><td>Mutfak</td><td>0,92</td><td>0,08</td><td>0,08</td><td>evet (orta 0,075)</td></tr>
+      <tr><td>14</td><td>Mutfak</td><td>0,90</td><td>0,10</td><td>0,18</td><td>hayır</td></tr>
+      <tr class="secili"><td>15</td><td>Mutfak</td><td>0,95</td><td>0,05</td><td>0,23</td><td>evet (orta 0,225)</td></tr>
+      <tr><td>16</td><td>Mutfak</td><td>0,93</td><td>0,07</td><td>0,30</td><td>hayır</td></tr>
+    </tbody></table></div>
+<p>Pay hesabı sözle: üç sahneye birer kare verince 3 kare kalır. Değişimlerin toplamı 0,05 + 1,00 + 0,30 = 1,35. Sokağın payı 3 × 1,00 / 1,35 ≈ 2,22, yani 2 kare; mutfağınki ≈ 0,67, parkınki ≈ 0,11. Artan 1 kare, küsuratı en büyük olan mutfağa gider.</p>
+  <div class="deneme" id="deneme">
+    <label for="butce">Bütçe: kaç kare etiketleyebiliriz?</label>
+    <input id="butce" type="range" min="3" max="10" step="1" value="6">
+    <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 96" role="img" aria-label="16 karelik şerit; seçilen kareler altın renkli.">
+      <rect data-kare="1" x="4" y="10" width="20" height="30" rx="3" class="f-kagit s-cizgi" stroke-width="1.5"/>
+      <rect data-kare="2" x="26" y="10" width="20" height="30" rx="3" class="f-kagit s-cizgi" stroke-width="1.5"/>
+      <rect data-kare="3" x="48" y="10" width="20" height="30" rx="3" class="f-altin2 s-altin" stroke-width="3"/>
+      <rect data-kare="4" x="70" y="10" width="20" height="30" rx="3" class="f-kagit s-cizgi" stroke-width="1.5"/>
+      <rect data-kare="5" x="92" y="10" width="20" height="30" rx="3" class="f-kagit s-cizgi" stroke-width="1.5"/>
+      <rect data-kare="6" x="118" y="10" width="20" height="30" rx="3" class="f-kagit s-cizgi" stroke-width="1.5"/>
+      <rect data-kare="7" x="140" y="10" width="20" height="30" rx="3" class="f-altin2 s-altin" stroke-width="3"/>
+      <rect data-kare="8" x="162" y="10" width="20" height="30" rx="3" class="f-altin2 s-altin" stroke-width="3"/>
+      <rect data-kare="9" x="184" y="10" width="20" height="30" rx="3" class="f-kagit s-cizgi" stroke-width="1.5"/>
+      <rect data-kare="10" x="206" y="10" width="20" height="30" rx="3" class="f-altin2 s-altin" stroke-width="3"/>
+      <rect data-kare="11" x="228" y="10" width="20" height="30" rx="3" class="f-kagit s-cizgi" stroke-width="1.5"/>
+      <rect data-kare="12" x="254" y="10" width="20" height="30" rx="3" class="f-kagit s-cizgi" stroke-width="1.5"/>
+      <rect data-kare="13" x="276" y="10" width="20" height="30" rx="3" class="f-altin2 s-altin" stroke-width="3"/>
+      <rect data-kare="14" x="298" y="10" width="20" height="30" rx="3" class="f-kagit s-cizgi" stroke-width="1.5"/>
+      <rect data-kare="15" x="320" y="10" width="20" height="30" rx="3" class="f-altin2 s-altin" stroke-width="3"/>
+      <rect data-kare="16" x="342" y="10" width="14" height="30" rx="3" class="f-kagit s-cizgi" stroke-width="1.5"/>
+      <text x="58" y="62" text-anchor="middle" class="kucuk">Park 1–5</text>
+      <text x="183" y="62" text-anchor="middle" class="kucuk">Sokak 6–11</text>
+      <text x="305" y="62" text-anchor="middle" class="kucuk">Mutfak 12–16</text>
+      <text x="180" y="88" text-anchor="middle" class="kucuk">Altın = seçilen kare</text>
+    </svg></figure>
+    <output class="sonuc" for="butce" aria-live="polite">Bütçe 6 kare → Park 1, Sokak 3, Mutfak 2. Seçilen kareler: 3, 7, 8, 10, 13, 15.</output>
+  </div>
+</section>
+
+<section class="bolum" aria-labelledby="b-proje"><h2 id="b-proje">Bizim projede ne işe yarar?</h2>
+<p>Uygulamamız videodan kare çıkarıp etiketletiyor. Bu karelerde yan yana olanlar çok benzer. Bugüne kadar denediğimiz hiçbir aktif öğrenme yöntemi, bizim video karelerimizde rastgele seçimi açıkça geçemedi. Olası nedenlerden biri bu benzerlik: yöntemler aynı sahneden kopya gibi kareler seçip bütçeyi harcıyor olabilir.</p>
+<p>SHIFT eğitimsiz olduğu için daha model yokken, ilk 100 kareyi seçerken de kullanılabilir. Turnuvada <code>shift</code> anahtarıyla denenecek. Yanında <code>komsu_bastir</code> da düşünülüyor: bir kare seçilince onun hemen önündeki ve arkasındaki komşu kareleri geri plana atar (Na ve De-Silva'nın "ağırlık eğrisi" fikri). İkisi aynı derde iki taraftan bakar: biri bütçeyi değişime göre dağıtır, öteki seçilen karenin kopyalarını sıradan çıkarır.</p>
+  <div class="iki-sutun"><section class="panel"><h3>Ne zaman işe yarar</h3><ul>
+    <li>Uzun durgun bölümleri olan videolarda: sabit kamera, boş koridor, bekleyen araç.</li>
+    <li>Hiç model yokken, ilk partiyi seçerken.</li>
+    <li>Birkaç farklı sahneyi art arda içeren kayıtlarda: her sahne en az bir kareyle temsil edilir.</li>
+    <li>Hesap ucuz olsun istediğimizde: yalnız resim karşılaştırması ve hazır bir resim ağı yeter.</li>
+  </ul></section><section class="panel"><h3>Dikkat edilecekler</h3><ul>
+    <li>Değişim, öğrenilecek bilgi demek değildir. Kamera titremesi ya da ışık değişimi de "değişim" sayılır.</li>
+    <li>Küçük bir nesne (uzaktaki bir kedi) resmin geneline az etki eder; SSIM onu kaçırabilir.</li>
+    <li>Eşik ve bölümleme kuralı videoya göre ayarlanmalı. Bu dersteki eşik (0,5) oyuncak bir sayıdır.</li>
+    <li>Makaleye göre yalnız görüntü değişimine bakan yöntemler düşük bütçede rastgelenin altında kalabiliyor; çeşitlilik adımı önemli.</li>
+  </ul></section></div></section>
+
+<section class="bolum" aria-labelledby="b-makale"><h2 id="b-makale">Makale ne diyor?</h2>
+<p>Avena ve arkadaşları (2026, CVPR Çalıştayları) "Which Frames Matter?" başlıklı çalışmada SHIFT'i sunuyor. Yöntem iki parçalı: kareleri biriken görsel değişime (SSIM) göre paylaştırıyor, sonra hazır bir resim ağının (ResNet-50) gömmeleriyle seçimin çeşitli olmasını sağlıyor. Hiç eğitim gerektirmiyor; bu yüzden "ilk modeli nereden bulacağız?" sorunu yok.</p>
+<p>Deneyler sürüş videolarında, YOLO11 ailesinden bir modelle (YOLO11X) ve verinin çok küçük bir kısmını etiketlemek gibi düşük bütçelerde yapılmış. Notlarımıza göre makale SHIFT'in rastgele ve eşit aralıklı seçimden iyi çıktığını bildiriyor. Aynı tabloda yalnız görüntü değişimine (optik akış ya da SSIM) bakan başka yöntemler düşük bütçede rastgelenin altında kalmış. Yazarlar, ilkeli bir çeşitlilik ölçütü olmadan basit seçimleri yenmenin zor olduğunu söylüyor.</p>
+<p>Notlarımızda olmayanlar: bölümlemenin kesin kuralı, eşik değeri ve çeşitlilik adımının formülü. Bu derste gösterdiğimiz paylaştırma kuralı, fikri anlatmak için kurduğumuz basit bir yorumdur.</p>
+<p class="note uyari">Bu yöntemin başarı sayıları sitenin kaynak veri dosyasında (makaleler.json) kayıtlı değil; o yüzden burada sayı vermiyoruz. Ayrıntı için <code>mdler/AL_TURNUVA_50_YONTEM.md</code> notlarına bakın. Ayrıca makaledeki video ve model bizimkinden farklı; bizim veride hangi yöntemin kazandığını ancak kendi turnuva deneyimiz belirler.</p></section>
+
+<section class="bolum" aria-labelledby="b-soru"><h2 id="b-soru">Kendini dene</h2><div class="sorular">
+  <details><summary>Bir video baştan sona hiç kıpırdamayan bir sahneyse SHIFT ne yapar?</summary><p>Değişim neredeyse sıfır olur, tek bir bölüm çıkar. O bölümden bütçe kadar kare alınır ama hepsi birbirine çok benzer. Böyle bir videodan çok kare etiketlemek zaten az şey öğretir; bütçeyi başka videolara ayırmak daha iyidir.</p></details>
+  <details><summary>SHIFT'i kullanmak için önce modeli eğitmek gerekir mi?</summary><p>Hayır. SHIFT yalnız kareleri birbiriyle karşılaştırır ve hazır bir resim ağı kullanır. Bizim YOLO modelimize hiç sormaz. Bu yüzden ilk 100 kareyi seçerken de kullanılabilir.</p></details>
+  <details><summary>İki karenin benzerliği 0,97. Aradaki değişim kaçtır, bu az mı çok mu?</summary><p>Değişim = 1 − 0,97 = 0,03. Çok azdır: iki kare neredeyse aynı. Böyle iki kareden birini etiketlemek genelde yeter.</p></details>
+</div></section>
+
+<section class="bolum" aria-labelledby="b-sozluk"><h2 id="b-sozluk">Sözlük</h2><dl class="sozluk">
+  <dt>Kare</dt><dd>Videoyu oluşturan tek bir fotoğraf.</dd>
+  <dt>Bütçe</dt><dd>Kaç kare etiketleyebileceğimiz; vaktimiz ve emeğimiz kadar.</dd>
+  <dt>SSIM</dt><dd>İki resmin yapısal benzerlik puanı. 1 = aynı; küçüldükçe farklı.</dd>
+  <dt>Değişim</dt><dd>1 − benzerlik. İki komşu kare arasında ne kadar şey değiştiği.</dd>
+  <dt>Birikim</dt><dd>Değişimlerin baştan beri toplanmış hali. Durgun yerde yavaş, hareketli yerde hızlı artar.</dd>
+  <dt>Sahne kesmesi</dt><dd>Tek adımda görüntünün birden değiştiği yer; yeni bölümün başı.</dd>
+  <dt>Gömme</dt><dd>Bir resmi özetleyen sayı listesi. Benzer resimlerin gömmeleri birbirine yakın olur.</dd>
+  <dt>Eğitimsiz yöntem</dt><dd>Seçim yapmak için önce model eğitmeyi gerektirmeyen yöntem.</dd>
+  <dt>Rastgele seçim</dt><dd>Kareleri kura çeker gibi seçmek; aktif öğrenme yöntemlerinin karşılaştırıldığı temel çizgi.</dd>
+  <dt>komsu_bastir</dt><dd>Seçilen karenin hemen yanındaki komşu kareleri sıranın gerisine atan yardımcı kural.</dd>
+</dl></section>
+
+<nav class="ders-gezinme" aria-label="Dersler arası gezinme"><a href="../dersler.html">← Bütün dersler</a><a href="ders-active-teacher.html">Sonraki ders: Active Teacher →</a></nav>
+</main>
+<footer class="footer"><div class="wrap">Kaynak: Avena ve ark., "Which Frames Matter?" (SHIFT), CVPR Çalıştayları 2026.</div></footer>
+<script src="../js/site.js"></script><script src="../js/ders-shift.js"></script></body></html>

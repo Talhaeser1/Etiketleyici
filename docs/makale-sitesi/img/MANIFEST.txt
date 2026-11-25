@@ -1,0 +1,9 @@
+Yontem: imagegen ile uretilmis gorseller; Pillow ile 1200x750 WebP olarak kaydedildi.
+Boyutlar (bayt):
+ana-hikaye.webp: 125708
+ders-ppal.webp: 162868
+ders-cald.webp: 148834
+ders-shift.webp: 231548
+ders-maxherding.webp: 200552
+ders-active-teacher.webp: 250646
+Toplam (6 gorsel): 1120156 bayt

@@ -1,0 +1,229 @@
+<!doctype html>
+<!-- ÜRETİLDİ: docs/makale-sitesi/build.py — elle değiştirmeyin -->
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Active Teacher — Ders · AL Laboratuvarı · Etiketleyici</title>
+<link rel="stylesheet" href="/static/ortak.css"><link rel="stylesheet" href="/static/tasarim.css">
+<script src="/static/tema.js"></script><link rel="stylesheet" href="/static/temalar.css">
+<link rel="stylesheet" href="/static/sayfalar/al-lab-atlas/css/site.css"><link rel="stylesheet" href="/static/sayfalar/al-lab-atlas/css/ders.css">
+<link rel="stylesheet" href="/static/sayfalar/al-lab-kopru.css"><script src="/static/ortak.js" defer></script></head>
+<body class="atlas" data-uygulama="1" data-page="lesson" ><nav id="menu" data-aktif="al-lab"></nav>
+<nav class="lab-gezinme wrap" aria-label="AL Laboratuvarı"><a href="/al-lab">AL Laboratuvarı</a><a href="/al-lab#dersler" aria-current="page">Dersler</a><a href="/al-lab#tezgah">Yöntem tezgâhı</a><a href="/al-lab#deney">Deney</a><a href="/al-lab/makaleler">Makaleler</a><a href="/al-lab/ozgun">Özgün yöntemler</a></nav>
+<main class="wrap lesson-page">
+<a href="/al-lab#dersler">← Derslere dön</a>
+<p class="eyebrow">Ders · Active Teacher (sahte etiket)</p>
+<h1>Öğretmen kolay soruları kendi çözer, zorları sana sorar</h1>
+<p class="lead">Etiketlemediğin binlerce kare boşa gitmesin: model emin olduğu kutuları kendisi etiketlesin, sen yalnız modelin takıldığı karelere bak. Bu derste bunun nasıl çalıştığını ve nerede tehlikeli olduğunu öğreneceğiz.</p>
+
+<div class="ozet">
+  <section class="ozet-kutu" aria-labelledby="ozet-b"><h2 id="ozet-b">30 saniyede</h2>
+    <ul class="ozet-satirlari">
+      <li><b>Sorun</b><span>100 kareyi etiketledin, binlerce kare boşta duruyor. Hepsini elle etiketlemeye vaktin yok.</span></li>
+      <li><b>Fikir</b><span>Model (öğretmen) çok emin olduğu kutuları kendi etiketler; buna sahte etiket denir. Sana yalnız en çok zorlandığı kareler gelir.</span></li>
+      <li><b>Kazanç</b><span>Boştaki kareler de eğitime katılır; senin emeğin yalnız gerçekten gereken yere gider.</span></li>
+      <li><b>Bedel</b><span>Model yanlış ama emin olabilir. Yanlış sahte etiket hatayı büyütür; bu yüzden eşik yüksek tutulur.</span></li>
+    </ul></section>
+  <figure class="gorsel"><img src="/static/sayfalar/al-lab-atlas/img/ders-active-teacher.webp" width="1200" height="750" alt="Masada iki fotoğraf yığını: soldakilerin kutuları çizilip onay işareti almış, sağdaki birkaç fotoğrafın kutularını bir kalem düzeltiyor."><figcaption>Öğretmen kolayları kendi çözer, zorları sana sorar. Çizim fikri anlatır, deney sonucu değildir.</figcaption></figure>
+</div>
+
+<section class="bolum" aria-labelledby="b-hikaye"><h2 id="b-hikaye">Hikâye: 100 kare etiketli, 4.900 kare boşta</h2>
+<p>Bir sokak kamerasının videosundan 5.000 kare çıkardın. Bunların 100’ünü elle etiketledin: her arabanın, yayanın, bisikletin çevresine kutu çizdin. Modeli bu 100 kareyle eğittin. Kalan 4.900 kare ise klasörde öylece duruyor.</p>
+<p>Şimdi bir sınıf düşün. Öğretmen tahtadaki kolay soruları kendisi çözer; yalnız takıldığı soruları müdüre sorar. Active Teacher da böyle çalışır. Model kolay kareleri kendisi etiketler, takıldığı kareleri sana (müdüre) gönderir. Böylece hem boştaki kareler işe yarar hem de senin 100 karelik emeğin en zor yerlere harcanır.</p>
+<p>Tek bir şart var: öğretmen “kolay” sandığı bir soruyu yanlış çözerse, sınıf yanlışı ezberler. Bu yüzden öğretmen yalnız <em>çok emin</em> olduğu cevapları tahtaya yazar.</p></section>
+
+<section class="bolum" aria-labelledby="b-adim"><h2 id="b-adim">Adım adım nasıl çalışır?</h2><p>Yöntemde iki model var. <strong>Öğrenci</strong>, her adımda eğitilen modeldir. <strong>Öğretmen</strong>, öğrencinin ağırlıklarının yavaş bir ortalamasıdır; daha sakin ve daha güvenilir tahmin yapar. Altı adımda bakalım.</p>
+  <ol class="anlatim">
+    <li><div><h3>Başlangıç: az etiket, çok boş kare</h3><p>Elinde 100 etiketli kare var. Bunlar insan etiketidir, yani doğru kabul edilir. Binlerce kare ise etiketsiz. Normal eğitimde bu kareler hiç kullanılmaz.</p><p>Öğretmen ve öğrenci önce bu 100 kareyle eğitilir.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Solda üst üste duran etiketli kareler, sağda çok sayıda boş kare.">
+        <rect x="40" y="40" width="100" height="70" rx="4" class="f-kagit s-cizgi"/>
+        <rect x="32" y="48" width="100" height="70" rx="4" class="f-kagit s-cizgi"/>
+        <rect x="24" y="56" width="100" height="70" rx="4" class="f-kagit s-ink" stroke-width="1.5"/>
+        <rect x="56" y="70" width="36" height="42" class="f-yok s-ink" stroke-width="2.5"/>
+        <text x="80" y="156" text-anchor="middle">100 etiketli</text>
+        <text x="80" y="176" text-anchor="middle" class="kucuk">insan çizdi</text>
+        <g class="f-zemin s-cizgi">
+          <rect x="190" y="40" width="24" height="18"/><rect x="220" y="40" width="24" height="18"/><rect x="250" y="40" width="24" height="18"/><rect x="280" y="40" width="24" height="18"/><rect x="310" y="40" width="24" height="18"/>
+          <rect x="190" y="64" width="24" height="18"/><rect x="220" y="64" width="24" height="18"/><rect x="250" y="64" width="24" height="18"/><rect x="280" y="64" width="24" height="18"/><rect x="310" y="64" width="24" height="18"/>
+          <rect x="190" y="88" width="24" height="18"/><rect x="220" y="88" width="24" height="18"/><rect x="250" y="88" width="24" height="18"/><rect x="280" y="88" width="24" height="18"/><rect x="310" y="88" width="24" height="18"/>
+          <rect x="190" y="112" width="24" height="18"/><rect x="220" y="112" width="24" height="18"/><rect x="250" y="112" width="24" height="18"/><rect x="280" y="112" width="24" height="18"/><rect x="310" y="112" width="24" height="18"/>
+        </g>
+        <text x="262" y="156" text-anchor="middle">Binlerce boş</text>
+        <text x="262" y="176" text-anchor="middle" class="kucuk">etiketsiz kare</text>
+        <text x="180" y="208" text-anchor="middle" class="kucuk">Soru: boştakiler de işe yarayabilir mi?</text>
+      </svg><figcaption>Siyah kutu insan etiketidir. Boş karelerde henüz hiç kutu yok.</figcaption></figure></li>
+
+    <li><div><h3>Öğretmen tahmin eder, eşik süzer</h3><p>Öğretmen boş karelere bakar ve kutular önerir. Her kutunun bir <strong>güveni</strong> vardır: modelin “bu kutu doğru” deme gücü, 0 ile 1 arası.</p><p>Bir <strong>güven eşiği</strong> seçilir, örneğin 0,70. Eşiğin üstündeki kutular <strong>sahte etiket</strong> olur; altındakiler atılır. Dikkat: çizimdeki kırmızı kutu 0,91 güvenle “yaya” denmiş ama aslında bir direk. Model yanlış ama emin olabilir.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Bir sokak karesinde üç kutu: doğru bir araba, yanlışlıkla yaya denmiş bir direk, eşik altında kalıp kaçırılan bir köpek.">
+        <rect x="10" y="10" width="340" height="170" rx="4" class="f-zemin s-cizgi"/>
+        <rect x="30" y="90" width="110" height="60" class="f-yok s-ok" stroke-width="3"/>
+        <text x="30" y="82">araba 0,93</text>
+        <rect x="178" y="44" width="36" height="110" class="f-yok s-bad" stroke-width="3"/>
+        <text x="166" y="36">yaya 0,91</text>
+        <text x="196" y="104" text-anchor="middle" class="kucuk">direk</text>
+        <rect x="252" y="112" width="80" height="44" class="f-yok s-miss kesik" stroke-width="3"/>
+        <text x="252" y="104">köpek 0,45</text>
+        <text x="180" y="204" text-anchor="middle" class="kucuk">Eşik 0,70: üstü sahte etiket, altı atılır</text>
+      </svg>
+      <ul class="lejant"><li><i aria-hidden="true"></i>Doğru sahte etiket</li><li><i class="yanlis" aria-hidden="true"></i>Yanlış ama emin</li><li><i class="kacan" aria-hidden="true"></i>Gerçek nesne, eşik altında kaldı (kaçırılan)</li></ul>
+      <figcaption>Kutular: öğretmen model (örnek YOLO). Renkler gerçek etiketle karşılaştırmadır. Çizim temsilidir, gerçek çıktı değildir.</figcaption></figure></li>
+
+    <li><div><h3>Öğrenci iki kaynaktan öğrenir</h3><p>Öğrenci hem senin 100 etiketinle hem de öğretmenin sahte etiketleriyle eğitilir. Böylece boş kareler de bir şey öğretmeye başlar.</p><p>Sahte etiketler gerçek etiket <em>sayılmaz</em>. Bir kısmı yanlıştır (önceki adımdaki direk gibi). Bu yüzden her turda yeniden üretilirler ve dosyaya kalıcı yazılmazlar.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="İnsan etiketi ve sahte etiket kutularından öğrenci modele giden iki ok.">
+        <defs><marker id="at-ok3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="f-ink"/></marker></defs>
+        <rect x="10" y="20" width="150" height="70" rx="6" class="f-kagit s-ink" stroke-width="1.5"/>
+        <text x="85" y="50" text-anchor="middle">İnsan etiketi</text>
+        <text x="85" y="72" text-anchor="middle" class="kucuk">100 kare, güvenilir</text>
+        <rect x="10" y="118" width="150" height="88" rx="6" class="f-altin2 s-altin" stroke-width="1.5"/>
+        <text x="85" y="144" text-anchor="middle">Sahte etiket</text>
+        <text x="85" y="164" text-anchor="middle" class="kucuk">eşik üstü kutular</text>
+        <rect x="52" y="176" width="26" height="18" class="f-yok s-ok" stroke-width="2.5"/>
+        <rect x="92" y="176" width="26" height="18" class="f-yok s-bad" stroke-width="2.5"/>
+        <rect x="226" y="76" width="124" height="70" rx="6" class="f-vurgu2 s-vurgu" stroke-width="1.5"/>
+        <text x="288" y="108" text-anchor="middle">Öğrenci</text>
+        <text x="288" y="128" text-anchor="middle" class="kucuk">eğitilir</text>
+        <line x1="162" y1="58" x2="222" y2="100" class="s-ink" stroke-width="2" marker-end="url(#at-ok3)"/>
+        <line x1="162" y1="160" x2="222" y2="124" class="s-ink" stroke-width="2" marker-end="url(#at-ok3)"/>
+      </svg>
+      <ul class="lejant"><li><i class="gercek" aria-hidden="true"></i>İnsan etiketi</li><li><i aria-hidden="true"></i>Doğru sahte etiket</li><li><i class="yanlis" aria-hidden="true"></i>Yanlış sahte etiket</li></ul>
+      <figcaption>Sahte etiketler: öğretmen model (örnek YOLO). İçlerinde yanlış olan da var. Çizim temsilidir.</figcaption></figure></li>
+
+    <li><div><h3>Öğretmen yavaş güncellenir (EMA)</h3><p>Öğretmen ayrıca eğitilmez. Öğrencinin ağırlıklarının <strong>EMA</strong>’sıdır: eski bilgiyi koruyarak azar azar güncellenen ortalama.</p><p><strong>yeni öğretmen = m × eski öğretmen + (1 − m) × öğrenci</strong></p><p>Sözle: öğretmen her adımda kendinden %99’u tutar, öğrenciden yalnız %1 alır (m = 0,99 iken). Öğrencinin bir kötü adımı öğretmeni bozamaz. Oyuncak örnek: öğretmende bir ağırlık 1,00, öğrencide 2,00 ise yeni öğretmen 0,99 × 1,00 + 0,01 × 2,00 = 1,01 olur.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Öğrenciden öğretmene yüzde bir, öğretmenin kendisinden yüzde doksan dokuz pay alması.">
+        <defs><marker id="at-ok4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="f-ink"/></marker></defs>
+        <rect x="16" y="76" width="124" height="70" rx="6" class="f-vurgu2 s-vurgu" stroke-width="1.5"/>
+        <text x="78" y="108" text-anchor="middle">Öğrenci</text>
+        <text x="78" y="128" text-anchor="middle" class="kucuk">hızlı değişir</text>
+        <rect x="220" y="76" width="124" height="70" rx="6" class="f-altin2 s-altin" stroke-width="1.5"/>
+        <text x="282" y="108" text-anchor="middle">Öğretmen</text>
+        <text x="282" y="128" text-anchor="middle" class="kucuk">yavaş değişir</text>
+        <line x1="142" y1="111" x2="216" y2="111" class="s-ink" stroke-width="2" marker-end="url(#at-ok4)"/>
+        <text x="179" y="100" text-anchor="middle" class="kucuk">%1</text>
+        <path d="M252,74 C252,28 312,28 312,72" class="f-yok s-ink" stroke-width="2" marker-end="url(#at-ok4)"/>
+        <text x="282" y="22" text-anchor="middle" class="kucuk">%99 eskisi kalır</text>
+        <text x="180" y="184" text-anchor="middle" class="kucuk">yeni = 0,99 × eski + 0,01 × öğrenci</text>
+        <text x="180" y="206" text-anchor="middle" class="kucuk">oyuncak: 1,00 ve 2,00 → 1,01</text>
+      </svg><figcaption>Bu çizimde model çıktısı yok; yalnız ağırlıkların nasıl karıştığı gösteriliyor.</figcaption></figure></li>
+
+    <li><div><h3>Aktif seçim: hangi kare sana gelsin?</h3><p>Öğretmen her boş kareye üç puan verir:</p><p><strong>Zorluk</strong>: kutularda ne kadar kararsız. <strong>Bilgi</strong>: karede ne kadar çok nesne var. <strong>Çeşitlilik</strong>: kaç farklı sınıf var.</p><p>Üç puanın toplamı en yüksek kareler sana gider. Kalanlarda eşik üstü kutular sahte etiket olur. Çizimde bütçe 2 kare: K5 ve K2 sana gelir.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Altı kare ve puanları; en yüksek puanlı K2 ve K5 vurgulanmış, içlerindeki küçük kutular doğru, yanlış veya kaçırılan olarak renkli.">
+        <text x="35" y="30" text-anchor="middle">K1</text><text x="93" y="30" text-anchor="middle">K2</text><text x="151" y="30" text-anchor="middle">K3</text><text x="209" y="30" text-anchor="middle">K4</text><text x="267" y="30" text-anchor="middle">K5</text><text x="325" y="30" text-anchor="middle">K6</text>
+        <rect x="9" y="40" width="52" height="60" rx="3" class="f-zemin s-cizgi"/>
+        <rect x="67" y="40" width="52" height="60" rx="3" class="f-vurgu2 s-vurgu" stroke-width="3"/>
+        <rect x="125" y="40" width="52" height="60" rx="3" class="f-zemin s-cizgi"/>
+        <rect x="183" y="40" width="52" height="60" rx="3" class="f-zemin s-cizgi"/>
+        <rect x="241" y="40" width="52" height="60" rx="3" class="f-vurgu2 s-vurgu" stroke-width="3"/>
+        <rect x="299" y="40" width="52" height="60" rx="3" class="f-zemin s-cizgi"/>
+        <g class="f-yok" stroke-width="2">
+          <rect x="15" y="48" width="16" height="18" class="s-ok"/><rect x="39" y="48" width="16" height="18" class="s-ok"/>
+          <rect x="73" y="48" width="16" height="18" class="s-ok"/><rect x="97" y="48" width="16" height="18" class="s-ok"/><rect x="73" y="74" width="16" height="18" class="s-bad"/><rect x="97" y="74" width="16" height="18" class="s-miss kesik"/>
+          <rect x="131" y="48" width="16" height="18" class="s-ok"/>
+          <rect x="189" y="48" width="16" height="18" class="s-ok"/><rect x="213" y="48" width="16" height="18" class="s-bad"/><rect x="189" y="74" width="16" height="18" class="s-miss kesik"/>
+          <rect x="247" y="48" width="16" height="18" class="s-ok"/><rect x="271" y="48" width="16" height="18" class="s-ok"/><rect x="247" y="74" width="16" height="18" class="s-ok"/><rect x="271" y="74" width="16" height="18" class="s-bad"/>
+          <rect x="305" y="48" width="16" height="18" class="s-ok"/><rect x="329" y="48" width="16" height="18" class="s-ok"/>
+        </g>
+        <text x="35" y="122" text-anchor="middle">1,22</text><text x="93" y="122" text-anchor="middle">2,34</text><text x="151" y="122" text-anchor="middle">0,99</text><text x="209" y="122" text-anchor="middle">1,64</text><text x="267" y="122" text-anchor="middle">2,83</text><text x="325" y="122" text-anchor="middle">1,26</text>
+        <text x="35" y="144" text-anchor="middle" class="kucuk">sahte</text><text x="93" y="144" text-anchor="middle">sana</text><text x="151" y="144" text-anchor="middle" class="kucuk">sahte</text><text x="209" y="144" text-anchor="middle" class="kucuk">bekler</text><text x="267" y="144" text-anchor="middle">sana</text><text x="325" y="144" text-anchor="middle" class="kucuk">sahte</text>
+        <text x="180" y="180" text-anchor="middle" class="kucuk">Üst sayı: toplam puan (oyuncak)</text>
+        <text x="180" y="202" text-anchor="middle" class="kucuk">Bütçe 2 kare: en yüksek iki puan sana</text>
+      </svg>
+      <ul class="lejant"><li><i aria-hidden="true"></i>Doğru kutu</li><li><i class="yanlis" aria-hidden="true"></i>Yanlış kutu</li><li><i class="kacan" aria-hidden="true"></i>Kaçırılan nesne</li></ul>
+      <figcaption>Kutular ve puanlar: öğretmen model (örnek YOLO), oyuncak sayılar; ayrıntısı aşağıdaki tabloda. Çizim temsilidir, gerçek çıktı değildir.</figcaption></figure></li>
+
+    <li><div><h3>Tekrar et: etiket seti büyür</h3><p>Sen seçilen kareleri etiketleyince etiketli set büyür. Öğrenci yeniden eğitilir, öğretmen EMA ile güncellenir, sahte etiketler yeniden üretilir.</p><p>Her turda öğretmen biraz daha iyi olur. Daha iyi öğretmen daha az yanlış sahte etiket üretir ve sana daha doğru kareleri seçer.</p></div>
+      <figure class="cizim" tabindex="0" aria-label="Çizim alanı, yana kaydırılabilir"><svg viewBox="0 0 360 220" role="img" aria-label="Eğit, puanla, sor ve sahte etiketle, büyüt adımlarından oluşan döngü.">
+        <defs><marker id="at-ok6" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="f-ink"/></marker></defs>
+        <rect x="16" y="24" width="140" height="56" rx="6" class="f-kagit s-cizgi" stroke-width="1.5"/>
+        <text x="86" y="50" text-anchor="middle">1. Eğit</text><text x="86" y="70" text-anchor="middle" class="kucuk">öğrenci + EMA</text>
+        <rect x="204" y="24" width="140" height="56" rx="6" class="f-kagit s-cizgi" stroke-width="1.5"/>
+        <text x="274" y="50" text-anchor="middle">2. Puanla</text><text x="274" y="70" text-anchor="middle" class="kucuk">boş kareler</text>
+        <rect x="204" y="140" width="140" height="56" rx="6" class="f-vurgu2 s-vurgu" stroke-width="1.5"/>
+        <text x="274" y="166" text-anchor="middle">3. Sor / sahte</text><text x="274" y="186" text-anchor="middle" class="kucuk">zor: sana, kolay: model</text>
+        <rect x="16" y="140" width="140" height="56" rx="6" class="f-kagit s-cizgi" stroke-width="1.5"/>
+        <text x="86" y="166" text-anchor="middle">4. Büyüt</text><text x="86" y="186" text-anchor="middle" class="kucuk">etiket seti artar</text>
+        <line x1="158" y1="52" x2="200" y2="52" class="s-ink" stroke-width="2" marker-end="url(#at-ok6)"/>
+        <line x1="274" y1="82" x2="274" y2="136" class="s-ink" stroke-width="2" marker-end="url(#at-ok6)"/>
+        <line x1="202" y1="168" x2="160" y2="168" class="s-ink" stroke-width="2" marker-end="url(#at-ok6)"/>
+        <line x1="86" y1="138" x2="86" y2="84" class="s-ink" stroke-width="2" marker-end="url(#at-ok6)"/>
+        <text x="180" y="115" text-anchor="middle" class="kucuk">her tur</text>
+      </svg><figcaption>Döngü her turda bir kez döner. Bu çizimde model çıktısı yok.</figcaption></figure></li>
+  </ol></section>
+
+<section class="bolum" aria-labelledby="b-ornek"><h2 id="b-ornek">Küçük bir örnek (oyuncak sayılar)</h2>
+<p>Önce sahte etiket kısmı. Öğretmen boş karelerde 8 kutu önerdi. Biz burada gerçeği de biliyoruz (gerçek hayatta bilmeyiz). Havuzda gerçekte 6 nesne var; biri için model hiç kutu çizmedi. Eşik 0,70.</p>
+  <div class="tablo-kap"><table><caption>Oyuncak örnek; deney sonucu değildir. Kutular: öğretmen model (örnek YOLO), temsilî. Seçili satırlar eşik 0,70’te sahte etiket olanlar. Toplam: 4 doğru, 1 yanlış, 2 kaçırılan.</caption>
+    <thead><tr><th>Kutu</th><th>Model ne dedi</th><th>Güven</th><th>Gerçekte ne var</th><th>Eşik 0,70’te</th></tr></thead>
+    <tbody>
+      <tr class="secili"><td>1</td><td>araba</td><td>0,97</td><td>araba</td><td>Sahte etiket, doğru</td></tr>
+      <tr class="secili"><td>2</td><td>yaya</td><td>0,93</td><td>yaya</td><td>Sahte etiket, doğru</td></tr>
+      <tr class="secili"><td>3</td><td>köpek</td><td>0,91</td><td>çöp poşeti</td><td>Sahte etiket, yanlış</td></tr>
+      <tr class="secili"><td>4</td><td>bisiklet</td><td>0,84</td><td>bisiklet</td><td>Sahte etiket, doğru</td></tr>
+      <tr class="secili"><td>5</td><td>araba</td><td>0,76</td><td>araba</td><td>Sahte etiket, doğru</td></tr>
+      <tr><td>6</td><td>yaya</td><td>0,62</td><td>direk</td><td>Atılır (iyi ki: yanlıştı)</td></tr>
+      <tr><td>7</td><td>kedi</td><td>0,55</td><td>kedi</td><td>Atılır, kaçırılan</td></tr>
+      <tr><td>8</td><td>araba</td><td>0,41</td><td>gölge</td><td>Atılır (iyi ki: yanlıştı)</td></tr>
+      <tr><td>—</td><td>kutu yok</td><td>—</td><td>ağaç arkasında kişi</td><td>Kaçırılan</td></tr>
+    </tbody></table></div>
+  <p>Eşiği kaydırıp dene. Eşiği yükseltince yanlışlar azalır ama kaçırılanlar artar. Eşiği düşürünce tersi olur. 0,91 güvenli yanlış kutu, eşik 0,92’ye çıkmadan elenmez: emin olmak doğru olmak demek değildir.</p>
+  <div class="deneme" id="deneme"><label for="esik">Güven eşiği (yüzde): 40 ile 99 arası</label><input type="range" id="esik" min="40" max="99" step="1" value="70"><output id="esik-sonuc" class="sonuc" for="esik" aria-live="polite">Eşik 0,70: 5 kutu sahte etiket olur — 4 doğru, 1 yanlış; 2 gerçek nesne kaçırılır.</output></div>
+
+<p>Şimdi aktif seçim kısmı. Altı boş kare var, bütçen 2 kare. Öğretmen her kareye üç ölçü verir:</p>
+<ul>
+  <li><strong>Zorluk</strong>: kutuların ortalama kararsızlığı. Kararsızlık = −p·log₂p − (1−p)·log₂(1−p). Sözle: güven p, 0,5’e (yazı tura) yaklaştıkça değer 1’e çıkar; 0 veya 1’e yaklaştıkça 0’a iner. Örnek: güven 0,93 iken kararsızlık yaklaşık 0,37.</li>
+  <li><strong>Bilgi</strong>: kutu güvenlerinin toplamı. Sözle: çok nesneli kare çok şey öğretir.</li>
+  <li><strong>Çeşitlilik</strong>: karedeki farklı sınıf sayısı.</li>
+</ul>
+<p><strong>Puan = zorluk ÷ en büyük zorluk + bilgi ÷ en büyük bilgi + çeşitlilik ÷ en büyük çeşitlilik.</strong> Sözle: her ölçü havuzdaki en büyüğe bölünüp 0–1 arasına çekilir, sonra üçü toplanır (en fazla 3). Örnek K5: 0,82 ÷ 0,99 + 2,77 ÷ 2,77 + 4 ÷ 4 ≈ 2,83. Bu, makaledeki fikrin sadeleştirilmiş hâlidir.</p>
+  <div class="tablo-kap"><table><caption>Oyuncak örnek; deney sonucu değildir. Kutular ve puanlar: öğretmen model (örnek YOLO), temsilî. Seçili satırlar insana giden 2 kare. Sağdaki sütun, modelin kutularını gerçek etiketle karşılaştırır.</caption>
+    <thead><tr><th>Kare</th><th>Öğretmenin kutuları (güven)</th><th>Zorluk</th><th>Bilgi</th><th>Çeşitlilik</th><th>Puan</th><th>Ne olur?</th><th>Gerçekle karşılaştırma</th></tr></thead>
+    <tbody>
+      <tr><td>K1</td><td>araba 0,96; araba 0,94</td><td>0,28</td><td>1,90</td><td>1</td><td>1,22</td><td>2 kutu sahte etiket</td><td>2 doğru</td></tr>
+      <tr class="secili"><td>K2</td><td>köpek 0,55; yaya 0,60; bisiklet 0,48</td><td>0,99</td><td>1,63</td><td>3</td><td>2,34</td><td>Sana gider</td><td>2 doğru, 1 yanlış, 1 kaçırılan</td></tr>
+      <tr><td>K3</td><td>yaya 0,92</td><td>0,40</td><td>0,92</td><td>1</td><td>0,99</td><td>1 kutu sahte etiket</td><td>1 doğru</td></tr>
+      <tr><td>K4</td><td>araba 0,51; araba 0,58</td><td>0,99</td><td>1,09</td><td>1</td><td>1,64</td><td>Bekler: eşik üstü kutu yok</td><td>1 doğru, 1 yanlış, 1 kaçırılan</td></tr>
+      <tr class="secili"><td>K5</td><td>araba 0,90; yaya 0,70; bisiklet 0,65; otobüs 0,52</td><td>0,82</td><td>2,77</td><td>4</td><td>2,83</td><td>Sana gider</td><td>3 doğru, 1 yanlış</td></tr>
+      <tr><td>K6 (K1’in komşu karesi)</td><td>araba 0,95; araba 0,93</td><td>0,33</td><td>1,88</td><td>1</td><td>1,26</td><td>2 kutu sahte etiket</td><td>2 doğru</td></tr>
+    </tbody></table></div>
+  <p>Ne gördük? Sana gelen K5 ve K2, modelin hem kararsız hem de yanlış kutu çizdiği karelerdi. Model kendi başına çözdüğü K1, K3 ve K6’da hiç yanlış yapmadı. K4 bu tur bekler; bir sonraki turda öğretmen daha iyi olunca yeniden puanlanır.</p>
+</section>
+
+<section class="bolum" aria-labelledby="b-proje"><h2 id="b-proje">Bizim projede ne işe yarar?</h2>
+<p>Uygulamamızda zaten <strong>model ön etiketi</strong> var: model kutuyu önerir, sen düzeltirsin. Bu, sahte etiketin “insan onaylı” kardeşidir ve etiketleme emeğini asıl düşüren şey budur. Active Teacher bir adım ileri gider: onay beklemeden, yalnız eğitim sırasında, çok emin kutuları da kullanır.</p>
+<p>Aktif öğrenme turnuvasında (yöntemleri aynı veride yarıştırdığımız deney) her finalist yöntem iki biçimde denenecek: yalnız seçim ve “seçim + sahte etiket”. Hangisinin bizim veride işe yaradığını bu deney gösterecek.</p>
+  <div class="iki-sutun"><section class="panel"><h3>Ne zaman işe yarar</h3><ul>
+    <li>Etiketsiz kare sayısı etiketliden çok fazlaysa.</li>
+    <li>Video karelerinde: ardışık kareler birbirine benzer. İnsan onaylı bir karenin komşularında model genelde emindir; bu, sahte etikete uygun bir durumdur (tablodaki K1 ve K6 gibi).</li>
+    <li>Model ilk eğitimden sonra az da olsa iş görüyorsa. Hiç bilmeyen öğretmen sahte etiket üretemez.</li>
+  </ul></section><section class="panel"><h3>Dikkat edilecekler</h3><ul>
+    <li><strong>Doğrulama yanlılığı:</strong> model yanlış ama eminse, yanlış sahte etiketle eğitilir ve aynı yanlışı daha emin yapar. Eşik bu yüzden yüksek tutulur.</li>
+    <li>Sahte etiketler kullanıcının gerçek etiket dosyalarına <strong>asla</strong> yazılmaz. Yalnız eğitim sırasında geçici kullanılır.</li>
+    <li>Sahte etiket gerçek etiket sayılmaz; başarı ölçümü yalnız insan etiketli kareler üzerinde yapılır.</li>
+    <li>Az görülen sınıflarda model genelde emin olamaz; bu sınıflar sahte etiketten az pay alır ve insan seçimine daha çok ihtiyaç duyar.</li>
+  </ul></section></div></section>
+
+<section class="bolum" aria-labelledby="b-makale"><h2 id="b-makale">Makale ne diyor?</h2>
+<p>Makale, öğretmen-öğrenci eğitimini tur tur tekrarlar. Etiket seti küçük başlar; her turda öğretmen boş kareleri zorluk, bilgi ve çeşitlilik ile puanlar, en bilgilendirici kareler etiketlenir ve öğrenci yeniden eğitilir.</p>
+<p>Makalenin özetine göre: gündelik fotoğraflardan oluşan MS-COCO veri setinde, Faster R-CNN modeliyle, etiketli örneklerin yalnız %40’ını kullanarak tüm verinin etiketli olduğu (%100 denetimli) eğitimin başarısına ulaşılıyor.</p>
+<p class="note uyari">Bu sonuç farklı bir veri setinde (MS-COCO fotoğrafları) ve farklı bir modelde (Faster R-CNN, YOLO değil) ölçüldü. Bizim video karelerimizde aynısının çıkacağının garantisi yok. Bizim veride hangi yöntemin kazandığını turnuva deneyi belirleyecek.</p>
+<p><a href="/al-lab/makale/10">Makale sayfasını aç</a></p></section>
+
+<section class="bolum" aria-labelledby="b-soru"><h2 id="b-soru">Kendini dene</h2><div class="sorular">
+  <details><summary>Model bir kutuya 0,95 güven verdi. Bu kutu kesin doğru mu?</summary><p>Hayır. Güven, modelin ne kadar emin olduğunu söyler; doğru olduğunu değil. Örnekteki 0,91 güvenli “köpek” aslında bir çöp poşetiydi. Bu yüzden sahte etiketler gerçek etiket sayılmaz.</p></details>
+  <details><summary>Neden öğretmen doğrudan eğitilmiyor da öğrencinin yavaş ortalaması (EMA) alınıyor?</summary><p>Öğrenci her adımda hızlı değişir ve bazen kötü bir adım atar. Öğretmen her seferinde kendinden %99’u koruduğu için bu sarsıntıları yumuşatır; daha sakin ve güvenilir sahte etiket üretir.</p></details>
+  <details><summary>Eşiği 0,40’a indirirsek ne olur?</summary><p>Daha çok kutu sahte etiket olur, kaçırılan azalır; ama yanlış sahte etiketler de artar (oyuncak örnekte 3 yanlış). Model bu yanlışları öğrenir ve hatası pekişir. Bu yüzden eşik yüksek tutulur.</p></details>
+</div></section>
+
+<section class="bolum" aria-labelledby="b-sozluk"><h2 id="b-sozluk">Sözlük</h2><dl class="sozluk">
+  <dt>Sahte etiket</dt><dd>Modelin kendi tahmininden üretilen, insanın çizmediği etiket. Yalnız eğitim sırasında geçici kullanılır.</dd>
+  <dt>Güven</dt><dd>Modelin bir kutu için “bu doğru” deme gücü; 0 ile 1 arası.</dd>
+  <dt>Güven eşiği</dt><dd>Bir kutunun sahte etiket olması için geçmesi gereken en düşük güven.</dd>
+  <dt>Öğretmen model</dt><dd>Sahte etiketleri üreten ve kareleri puanlayan model; öğrencinin yavaş ortalamasıdır.</dd>
+  <dt>Öğrenci model</dt><dd>İnsan etiketleri ve sahte etiketlerle her adımda eğitilen model.</dd>
+  <dt>EMA</dt><dd>Üstel hareketli ortalama: eski değerin çoğunu koruyup yeniden az pay alarak güncellenen ortalama.</dd>
+  <dt>Aktif seçim</dt><dd>İnsana gidecek kareleri rastgele değil, modelin en çok öğreneceği karelerden seçmek.</dd>
+  <dt>Doğrulama yanlılığı</dt><dd>Modelin yanlış tahminiyle eğitilip aynı yanlışı daha emin yapması.</dd>
+  <dt>Yarı denetimli eğitim</dt><dd>Hem etiketli hem etiketsiz veriyi kullanan eğitim.</dd>
+</dl></section>
+
+<nav class="ders-gezinme" aria-label="Dersler arası gezinme"><a href="/al-lab/ders/shift">← Önceki ders: SHIFT</a><a href="/al-lab/ders/ppal">Sonraki ders: PPAL →</a></nav>
+</main>
+<footer class="footer"><div class="wrap">Kaynak: Peng Mi, Jianghang Lin, Yiyi Zhou ve ark., “Active Teacher for Semi-Supervised Object Detection”, CVPR 2022 (arXiv: 2303.08348, Mart 2023'te yüklendi).</div></footer>
+<script src="/static/sayfalar/al-lab-atlas/js/site.js"></script><script src="/static/sayfalar/al-lab-atlas/js/ders-active-teacher.js"></script></body></html>

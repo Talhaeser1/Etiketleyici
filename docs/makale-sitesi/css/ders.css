@@ -1,0 +1,148 @@
+/* Ders sayfaları. site.css belirteçlerini kullanır.
+   İki ders türü vardır: (1) anlatım dersi: düz HTML, bölümler alt alta;
+   (2) PPAL: js/ders.js ile kurulan 12 adımlı etkileşimli gezgin. */
+.lesson-index, .lesson-page { padding-block: var(--s8) 0; }
+.lesson-page > a:first-child, .geri { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; font-weight: 500; }
+
+/* Dersler listesi */
+.lesson-cards { list-style: none; padding: 0; margin: var(--s8) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); }
+.lesson-card { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+.lesson-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--line); }
+.lesson-card-body { padding: var(--s6); display: flex; flex-direction: column; flex: 1; }
+.lesson-card h2 { margin: 0 0 var(--s2); }
+.lesson-card p { color: var(--muted); margin: 0 0 var(--s3); }
+.lesson-card .benzetme { color: var(--ink); font-size: 1.2rem; line-height: 1.4; font-family: var(--serif); }
+.lesson-card a { margin-top: auto; align-self: flex-start; }
+.lesson-card.genis { grid-column: 1 / -1; flex-direction: row; }
+.lesson-card.genis img { width: 50%; border-bottom: 0; border-right: 1px solid var(--line); }
+
+/* Anlatım dersi */
+.ozet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s8); align-items: center; margin-top: var(--s6); }
+.ozet-kutu { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--s6); }
+.ozet-kutu h2 { font-family: var(--sans); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: var(--s4); }
+.ozet-kutu .ozet-satirlari { margin-top: 0; }
+.gorsel { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.gorsel img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.bolum { padding-top: var(--s12); }
+.bolum > p, .bolum > ul, .bolum > ol:not(.anlatim) { max-width: var(--prose); }
+.bolum > ul, .bolum > ol:not(.anlatim) { padding-left: var(--s6); }
+.bolum li { margin-bottom: var(--s2); }
+.anlatim { list-style: none; margin: var(--s6) 0 0; padding: 0; display: grid; gap: var(--s4); counter-reset: anlatim; }
+.anlatim > li { counter-increment: anlatim; margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--s6); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s8); align-items: center; }
+.anlatim h3::before { content: counter(anlatim) ". "; color: var(--accent); }
+.anlatim p:last-child { margin-bottom: 0; }
+.cizim { margin: 0; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: var(--s3); overflow-x: auto; }
+.cizim svg { display: block; width: 100%; min-width: 360px; height: auto; }
+.cizim figcaption { font-size: .875rem; color: var(--muted); padding-top: var(--s2); }
+/* Çizim 360 px'ten dar alanda yana kayar; SVG yazıları 12 px'in altına inmez.
+   Kaydırma sırasında başlık ve lejant yerinde kalır; klavyeyle odaklanılabilir. */
+.cizim figcaption, .cizim .lejant { position: sticky; left: 0; }
+.cizim:focus-visible, .kaydir:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+/* Çizim renkleri: SVG içinde sabit renk yerine bu sınıflar kullanılır; iki temada da okunur. */
+.cizim text { font: 500 14px var(--sans); fill: var(--ink); stroke: none; }
+.cizim text.kucuk { font-size: 12px; fill: var(--muted); font-weight: 400; }
+.f-ink { fill: var(--ink); } .f-kagit { fill: var(--paper); } .f-zemin { fill: var(--sunk); } .f-vurgu { fill: var(--accent); } .f-vurgu2 { fill: var(--accent2); }
+.f-altin { fill: var(--gold); } .f-altin2 { fill: var(--gold-soft); } .f-ok { fill: var(--ok); } .f-bad { fill: var(--bad); } .f-yok { fill: none; }
+.s-ink { stroke: var(--ink); } .s-cizgi { stroke: var(--line-strong); } .s-vurgu { stroke: var(--accent); } .s-altin { stroke: var(--gold); } .s-ok { stroke: var(--ok); } .s-bad { stroke: var(--bad); } .s-miss { stroke: var(--miss); }
+.kesik { stroke-dasharray: 6 5; }
+.lejant { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); padding: 0; margin: var(--s2) 0 0; font-size: .875rem; color: var(--muted); }
+.lejant li { display: inline-flex; align-items: center; gap: var(--s2); margin: 0; }
+.lejant i { width: 16px; height: 12px; border: 2px solid var(--ok); border-radius: 2px; }
+.lejant i.yanlis { border-color: var(--bad); }
+.lejant i.kacan { border-color: var(--miss); border-style: dashed; }
+.lejant i.gercek { border-color: var(--ink); }
+.tablo-kap { overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); margin: var(--s4) 0; max-width: 100%; }
+.tablo-kap table { min-width: 480px; }
+.tablo-kap caption { caption-side: bottom; text-align: left; padding: var(--s3) var(--s4); font-size: .875rem; color: var(--muted); border-top: 1px solid var(--line); }
+.tablo-kap tr.secili td { background: var(--accent2); font-weight: 500; }
+.iki-sutun { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); margin-top: var(--s6); }
+.iki-sutun > * { min-width: 0; }
+.iki-sutun ul { padding-left: var(--s6); margin: 0; }
+.deneme { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s6); margin-top: var(--s4); max-width: var(--prose); }
+.deneme label { display: block; font-weight: 500; margin-bottom: var(--s3); }
+.deneme input[type=range] { display: block; width: 100%; min-height: 44px; accent-color: var(--accent); }
+.deneme button { min-height: 44px; padding: 0 var(--s4); border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); font-weight: 500; }
+.deneme button[aria-pressed=true] { background: var(--accent2); border-color: var(--accent); }
+.deneme .dugmeler { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3); }
+.deneme output, .deneme .sonuc { display: block; font-weight: 500; min-height: 24px; }
+.sorular { display: grid; gap: var(--s2); margin-top: var(--s4); max-width: var(--prose); }
+.sorular details { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 0 var(--s4); }
+.sorular summary { min-height: 48px; display: flex; align-items: center; font-weight: 500; cursor: pointer; }
+.sorular details p { margin: 0 0 var(--s4); color: var(--muted); }
+.sozluk { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr); gap: var(--s2) var(--s6); max-width: var(--prose); margin: var(--s4) 0 0; }
+.sozluk dt { font-weight: 600; }
+.sozluk dd { margin: 0; color: var(--muted); }
+.ders-gezinme { display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; padding-top: var(--s12); }
+.ders-gezinme a { background: var(--paper); border: 1px solid var(--line-strong); min-height: 44px; display: inline-flex; align-items: center; padding: 0 var(--s4); border-radius: 8px; text-decoration: none; font-weight: 500; }
+
+/* PPAL etkileşimli gezgin (js/ders.js) */
+.gezgin-bas { padding-top: var(--s12); }
+.progress-track { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.progress-track span { display: block; height: 100%; background: var(--accent); }
+.step-nav { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s4) 0 var(--s6); }
+.step-nav button, .step-controls button, .demo-controls button, .quiz button, .map button { min-height: 44px; min-width: 44px; padding: var(--s2) var(--s3); border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); font-weight: 500; }
+.step-nav button[aria-current=step], .demo-controls button[aria-pressed=true] { background: var(--accent2); border-color: var(--accent); }
+.lesson-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .4fr); gap: var(--s6); align-items: start; }
+.lesson-layout > * { min-width: 0; }
+.adim { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--s6); }
+.adim[hidden], #lesson-end[hidden] { display: none; }
+.adim h2 { margin: 0 0 var(--s4); }
+.adim-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); }
+.adim ul { padding-left: var(--s6); margin: 0; }
+.adim li { margin: 0 0 var(--s3); }
+.demo { min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: var(--s4); background: var(--bg); }
+.demo svg { display: block; width: 100%; height: auto; max-height: 320px; }
+.demo svg text { font: 13px var(--sans); fill: var(--ink); }
+/* js/ders.js çizimleri: svg() bunları .kaydir içine sarar; dar alanda çizim yana kayar. */
+.kaydir { overflow-x: auto; }
+.kaydir svg { min-width: 360px; }
+.kaydir-ipucu { display: none; }
+.demo-controls { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s3) 0; }
+.demo label { display: block; margin: var(--s3) 0; font-weight: 500; }
+.demo input[type=range] { display: block; width: 100%; min-height: 32px; accent-color: var(--accent); }
+.demo input[type=checkbox] { width: 20px; height: 20px; vertical-align: middle; }
+.demo .table-shell { margin: var(--s3) 0; box-shadow: none; }
+.readout { font-weight: 500; min-height: 24px; }
+.remember { margin: var(--s6) 0 0; padding: var(--s3) var(--s4); border-radius: 0 8px 8px 0; background: var(--gold-soft); color: var(--ink); border-left: 4px solid var(--gold); }
+.algorithm { position: sticky; top: var(--s4); font-size: .875rem; }
+.algorithm ol { padding-left: var(--s6); margin: 0; }
+.algorithm li { padding: var(--s1); overflow-wrap: anywhere; }
+.algorithm li.active { background: var(--accent2); border-radius: 4px; font-weight: 500; }
+.step-controls { display: flex; justify-content: space-between; gap: var(--s3); margin: var(--s6) 0; }
+.step-controls button { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); padding-inline: var(--s4); }
+.step-controls button:disabled { opacity: .5; cursor: default; }
+.mini-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--s1); }
+.mini-grid button { aspect-ratio: 1; min-width: 0; min-height: 44px; border: 2px solid var(--line-strong); border-radius: 4px; padding: 0; }
+.mini-grid button.selected { border-color: var(--accent); outline: 2px solid var(--accent); }
+.data-table { width: 100%; min-width: 0; }
+.data-table th, .data-table td { padding: var(--s1) var(--s2); font-size: .875rem; }
+.chart-key { display: flex; gap: var(--s3); flex-wrap: wrap; }
+.map button { margin: var(--s1); }
+.quiz fieldset { border: 1px solid var(--line); border-radius: 8px; margin: var(--s3) 0; padding: var(--s3); }
+.quiz label { font-weight: 400; min-height: 32px; }
+.quiz .feedback { font-weight: 500; }
+.flow svg { max-height: none; }
+.svg-handle { cursor: grab; }
+.svg-handle:focus { outline: 3px solid var(--gold); }
+
+@media (max-width: 1023.98px) {
+  .lesson-layout { grid-template-columns: 1fr; }
+  .algorithm { position: static; }
+}
+@media (max-width: 767.98px) {
+  .lesson-cards, .adim-body, .ozet, .iki-sutun, .anlatim > li { grid-template-columns: 1fr; }
+  .lesson-card.genis { flex-direction: column; }
+  .lesson-card.genis img { width: 100%; border-right: 0; border-bottom: 1px solid var(--line); }
+  .ozet, .anlatim > li { gap: var(--s4); }
+  .anlatim > li, .adim, .ozet-kutu, .lesson-card-body, .deneme { padding: var(--s4); }
+  .bolum, .gezgin-bas, .ders-gezinme { padding-top: var(--s8); }
+  .sozluk { grid-template-columns: 1fr; gap: 0; }
+  .sozluk dd { margin-bottom: var(--s3); }
+}
+/* Dar ekranda çizim, kartın kenarlarına kadar genişler; böylece SVG yazıları küçülmez. */
+@media (max-width: 767.98px) {
+  .anlatim .cizim, .deneme .cizim { margin-inline: calc(-1 * var(--s4)); border-inline: 0; border-radius: 0; padding: var(--s2) 0; }
+  .anlatim .cizim figcaption, .anlatim .cizim .lejant, .deneme .cizim figcaption, .deneme .cizim .lejant { padding-inline: var(--s4); }
+  .cizim::after { content: "Çizimin tamamı için yana kaydır"; display: block; position: sticky; left: 0; padding: var(--s2) var(--s4) 0; font-size: .75rem; color: var(--muted); }
+  .kaydir-ipucu { display: block; margin: var(--s2) 0 0; font-size: .75rem; color: var(--muted); }
+}

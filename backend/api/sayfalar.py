@@ -3,11 +3,12 @@ Refactor Adım 6'da app.py'den taşındı. url_prefix yok: adresler aynı."""
 import json
 from pathlib import Path
 
-from flask import Blueprint, Response, current_app, jsonify, redirect, request, send_from_directory
+from flask import Blueprint, Response, abort, current_app, jsonify, redirect, request, send_from_directory
 
 from backend.cekirdek import durum as st
 from backend.cekirdek.config import BASE
 from backend.cekirdek.yetki import CEREZ, CEREZ_OMRU, etiketci_mi
+from backend.depolama.atlas import atlas_dosyasi
 from backend.isciler import video_etiket as VET
 from backend.servisler.ekip import etiketci as E
 
@@ -74,6 +75,38 @@ def al_lab_sayfasi():
     """Aktif Öğrenme Laboratuvarı (G5): yöntemleri örnek veride anlatan eğitim sayfası. Etiket/veri yazmaz;
     deney sonucunu yalnız okur (/api/deney/..., yönetici) ya da frontend/sayfalar/al-lab-sonuc.json'dan."""
     return send_from_directory(current_app.static_folder, "sayfalar/al-lab.html")
+
+
+@bp.get("/al-lab/ders/<ad>")
+def al_lab_ders(ad):
+    dosya = atlas_dosyasi(current_app.static_folder, "ders", ad)
+    if dosya is None:
+        abort(404)
+    return send_from_directory(current_app.static_folder, dosya)
+
+
+@bp.get("/al-lab/makale/<int:no>")
+def al_lab_makale(no):
+    dosya = atlas_dosyasi(current_app.static_folder, "makale", no)
+    if dosya is None:
+        abort(404)
+    return send_from_directory(current_app.static_folder, dosya)
+
+
+@bp.get("/al-lab/makaleler")
+def al_lab_makaleler():
+    dosya = atlas_dosyasi(current_app.static_folder, "makaleler")
+    if dosya is None:
+        abort(404)
+    return send_from_directory(current_app.static_folder, dosya)
+
+
+@bp.get("/al-lab/ozgun")
+def al_lab_ozgun():
+    dosya = atlas_dosyasi(current_app.static_folder, "ozgun")
+    if dosya is None:
+        abort(404)
+    return send_from_directory(current_app.static_folder, dosya)
 
 
 @bp.get("/model")
