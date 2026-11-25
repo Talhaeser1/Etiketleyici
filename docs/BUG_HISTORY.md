@@ -17,13 +17,18 @@
   sayısı eşiği zaten geçmişse onay, eğitimi dolaylı olarak başlatıyordu. Aynı yan etki "veri bölümü" kaydında da vardı
   (o da `test_seti_uygula` çağırır).
 - **Düzeltme:** `test_seti_uygula`: otomatik eğitim koşulları onay anında zaten sağlanıyorsa `oto_beklet = "test_onay"`
-  yazılır (`.xml` içe aktarmadaki `ice_aktarma` beklemesiyle aynı düzenek). Model sekmesi "Test seti onaylandı; otomatik
-  eğitim onayını bekliyor" uyarısını ve var olan "Otomatik eğitimi sürdür" düğmesini gösterir. "Şimdi eğit" ile elle
-  başlatmak beklemeyi kaldırır. Koşullar sonradan (etiketledikçe) sağlanırsa otomatik eğitim eskisi gibi kendiliğinden
+  yazılır (`.xml` içe aktarmadaki `ice_aktarma` beklemesiyle aynı düzenek). Eğitim sekmesi "Test seti onaylandı; otomatik
+  eğitim onayını bekliyor" uyarısını ve var olan "Otomatik eğitimi sürdür" düğmesini gösterir. "Yeni tur eğit" ile elle
+  başlatmak beklemeyi kaldırır. Onaysız durumdaki uyarı metni de "Eğitim, test seti onaylanmadan başlamaz" oldu. Koşullar sonradan (etiketledikçe) sağlanırsa otomatik eğitim eskisi gibi kendiliğinden
   başlar. Koşul tek yerde: `test_seti.oto_egitim_kosulu` (`tur.oto_tetik` de onu kullanır).
 - **Değişmeyen:** pencere 0 kareyi kabul etmeye devam eder; bu belgelenmiş bir seçenektir ("0 = test seti yok, başarı
   ölçülmez").
-- **Test:** `testler/test_test_onayi_egitim_baslatmaz.py` (8 test; bekletme olmadan 4'ü düşer).
+- **Bilinen sınırlar (bağımsız doğrulama):** bekleme konduktan sonra koşul bozulup yeniden sağlanırsa eğitim
+  kendiliğinden başlamaz, "sürdür" gerekir (zararsız yön). Otomatik eğitimi ayarlardan açmak ya da eşiği düşürmek, koşul
+  hazırsa eskisi gibi sormadan başlatır. Bekleme sürerken bir ölçüm turu çökme koduyla biterse `is_kontrol` eğitim
+  başlatabiliyor (bu düzeltmeden önce de vardı; yalnız sahte dönüş koduyla gözlendi).
+- **Test:** `testler/test_test_onayi_egitim_baslatmaz.py` (8 test; bekletme olmadan 4'ü düşer). Playwright (Edge, 6 koşu):
+  eski sürümde onaydan ~1 sn sonra eğitim başlıyor; yeni sürümde 20 sn başlamıyor, düğmeyle başlıyor.
 
 ## 2026-11-25 — `/api/acikla` etiketçiye test ve tampon karelerinin etiketini sızdırıyordu
 - **Belirti:** Etiketçi bir havuz karesi için "neden bu sınıf?" açıklaması istediğinde yanıtta "Sonraki karede

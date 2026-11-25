@@ -2911,7 +2911,7 @@ function renderModel(d) {
       + (d.son_hata.log?.length ? `<details><summary>Ayrıntı (log)</summary><pre>${esc(d.son_hata.log.join('\n'))}</pre></details>` : '') + devam]);
   }
   if (!d.test_onay) {
-    u.unshift(['sari', `<b>Test seti henüz onaylanmadı</b> (şu an ${s.test} kare). Eğitim, test setini onaylayınca başlar.`
+    u.unshift(['sari', `<b>Test seti henüz onaylanmadı</b> (şu an ${s.test} kare). Eğitim, test seti onaylanmadan başlamaz.`
       + '<br><button class="btn ana" data-test-sec>Test setini seç</button>']);
   }
   if (s.model_etiketli > 0 && d.tahmin_tur && !is) {
@@ -3187,7 +3187,7 @@ $('#testForm').onsubmit = async e => {
     $('#dlgTest').close();
     await bilgiYukle(); S.testSurum = undefined; await durumAl(); await kuyrukYukle(false); listeKur();
     toast(`Test seti onaylandı: ${r.test} kare. Yanındaki ${r.tampon} kare tampon olarak kullanılmayacak.`
-      + (r.oto_bekliyor && !S.testSonraEgit ? ' Otomatik eğitim, Model sekmesinde sen başlatana kadar bekliyor.' : ''), 5000);
+      + (r.oto_bekliyor && !S.testSonraEgit ? ' Otomatik eğitim, Eğitim sekmesinde sen başlatana kadar bekliyor.' : ''), 5000);
     if (S.idx >= 0) { S.rol = S.images[S.idx].rol; bannerGuncelle(); }
     if (S.testSonraEgit) egitBaslat();
   } catch (err) { $('#tHata').textContent = err.message; }
