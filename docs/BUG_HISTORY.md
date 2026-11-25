@@ -1,3 +1,30 @@
+## 2026-11-25 — Etiketçi, kare adının harfini değiştirerek sahiplik ve test seti korumasını atlıyordu
+- **Belirti:** "Doğrudan" yetkili uzak etiketçi `POST /api/labels/TEST.PNG` ile test karesinin (`test.png`) ve başka
+  etiketçinin etiketini ezebiliyor, `GET` ile test kutularını okuyabiliyordu. Gerçek adla aynı istek 403 dönüyordu.
+  Diskteki etiket dosyasının adı da değişiyordu (`Test.txt`), sahiplik tablosuna ikinci bir kayıt ekleniyordu.
+- **Neden:** Windows dosya sistemi harfe duyarsızdır: `find_image` yalnız `p.exists()` baktığı için `TEST.PNG` aynı
+  dosyayı buluyordu. Rol (`rol`), sahiplik (`depo.sahip`) ve inceleme kayıtları ise adı düz metin karşılaştırır;
+  `TEST.PNG` listede olmadığı için "havuz, sahipsiz" sayılıyordu. Windows kısa (8.3) adı da aynı yolu açıyordu.
+- **Düzeltme:** `backend/depolama/goruntuler.py` `find_image`: ad, klasör listesindeki adla harfi harfine aynı
+  değilse 404. Önce 3 sn'lik liste önbelleğine, orada yoksa (yeni yüklenen kare) klasöre doğrudan bakılır. Kare adı
+  alan bütün etiket/görüntü uçları `find_image`'dan geçtiği için tek yerde kapandı.
+- **Test:** `testler/test_kare_adi_harf_korumasi.py` (9 test; eski kodla 8'i düşüyor). Bağımsız doğrulama:
+  `..\gece_2026-11-25\ajan_raporlari\dogrulama_02_duzeltmeler.md`.
+
+## 2026-11-25 — `pytest` gerçek tur geçmişini (`calisma/durum.json`) siliyordu
+- **Belirti:** `python -m pytest testler` koşusundan sonra projenin gerçek `<proje>/calisma/durum.json` dosyası boş
+  tur listesiyle yeniden yazılıyordu. `calisma/` gitignore'da olduğu için `git status` göstermiyordu.
+- **Neden:** `test_sinif_yonetimi.py` fixture'ı gerçek `veri_seti_yukle()` çağırıyor; bu, izleyici iş parçacığını
+  başlatıyor ve iş parçacığı süreç bitene kadar 2 sn'de bir çalışıyor. Fixture `CFG`'yi eski hâline (varsayılan:
+  `calisma = <proje>/calisma`) döndürüyor ama `DURUM`'u ve izleyiciyi geri almıyor; izleyici testin boş `DURUM`'unu
+  gerçek klasöre yazıyordu. (`docs/KNOWN_ISSUES.md`'de yalnız "FileNotFoundError uyarısı" olarak biliniyordu.)
+- **Düzeltme (yalnız test tarafı, uygulama kodu değişmedi):** `testler/conftest.py`: (1) varsayılan çalışma klasörü,
+  test modülleri toplanmadan önce (`pytest_sessionstart`) geçici klasöre çevrilir; (2) `CFG`'de `calisma` yoksa ya da
+  `None` ise `calisma()` yedeği de geçici klasöre gider; (3) izleyici birim testlerinde başlatılmaz; (4) gerçek
+  `durum.json` / `ayarlar.json` bir test sırasında değişirse o test, gerçek klasörün dosya izi oturum sonunda
+  değişmişse takım hata verir. Kapsamadığı durum: testin gerçek yolu açıkça yazması; o da (4)'te yakalanır.
+- **Test:** `testler/test_gercek_calisma_korumasi.py` (6 test).
+
 ## 2026-11-06 — A3: Model sekmesinde "Yenile" çalışmıyor görünüyordu
 - **Belirti:** Kendi .pt dosyasını seçip "Yenile"ye basan kullanıcı hiçbir değişiklik görmedi; model listede çıkmadı.
 - **Neden:** (1) `#istYenile` ve `#miaVeri` yalnızca `modelPanelYukle`'ye bağlıydı: etiket sayılarını ve analizi aynı veriyle

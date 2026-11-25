@@ -17,7 +17,13 @@ kullanır; gerçek GPU eğitimi gerektirmez (Ultralytics çoğunda sahte modüll
 kökteki `duman_testi.py` ve `test_pipeline.py` de buraya taşındı.
 
 ## İçindeki dosyalar
-- `conftest.py` — pytest ayarı: `test_pipeline.py`'nin toplanmasını engeller; `yama` fixture'ı (aşağıda).
+- `conftest.py` — pytest ayarı: `test_pipeline.py`'nin toplanmasını engeller; `yama` fixture'ı (aşağıda);
+  gerçek çalışma klasörü koruması (`pytest_sessionstart`, `gercek_calisma_korumasi`, `gercek_calisma_her_testte`):
+  testlerde varsayılan çalışma klasörü ve `calisma()` yedeği geçici klasördür, izleyici iş parçacığı başlatılmaz;
+  gerçek `<proje>/calisma` bir test sırasında değişirse o test, oturum sonunda değişmişse takım hata verir. Yeni bir
+  test `st.CFG["calisma"]` değerine gerçek proje yolunu yazmamalıdır.
+- `test_kare_adi_harf_korumasi.py` — kare adının farklı harfle / Windows kısa adıyla yazılarak sahiplik ve test seti
+  korumasının atlanamaması. `test_gercek_calisma_korumasi.py` — yukarıdaki korumanın kendisi.
 - `duman_testi.py` — duman testi: geçici 4K resimle sunucuyu ayrı süreçte başlatır; 640 px önizleme, ETag/304, gw/gh ve ziyaretçi kısıtını yoklar.
 - `test_pipeline.py` — **manuel entegrasyon testi** (test fonksiyonu yok): gerçek bir veri setinde 2 epoch'luk CPU eğitimi yapar. Refactor adımlarında çalıştırılmaz.
 - `test_davranis.py` — `davranis.py`: kullanıcı davranış kaydı.

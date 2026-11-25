@@ -94,7 +94,9 @@ Temizlenenler CHANGELOG'da ("Ölü kod temizliği"); `/api/surum` 404'ü düzelt
 ## Refactor Adım 3'te fark edildi (önceden var, düzeltilmedi)
 
 - ~~**Hiçbir yerden import edilmeyen modüller**~~ — 2026-11-06'da silindi (CHANGELOG): `servisler/kalite/etiket_kalite.py`, `servisler/kalite/istatistik.py`, `servisler/aktif_ogrenme/aktif_ogrenme.py`, `servisler/aktif_ogrenme/hard_example.py`, `servisler/veri/dataset_islemleri.py`, `servisler/egitim/egitim_iyilestirme.py` (ve yalnızca onun kullandığı `servisler/model/model_analiz.py`), `utils/logger.py`. Eski raporlarda adı geçen bazı uçlar (ör. `/api/etiket_istatistik`) bugünkü URL haritasında yok.
-- **pytest sırasında arada bir arka plan iş parçacığı uyarısı**: bir test `veri_seti_yukle()` ile izleyici iş parçacığını başlatıyor; sonraki testler `CFG`'yi varsayılana döndürünce iş parçacığı `<proje>/calisma/durum.json` yazmaya çalışıp `FileNotFoundError` basıyor (klasör yok). Zamanlamaya bağlı; test sonuçlarını etkilemiyor (165 passed).
+- ~~**pytest sırasında arada bir arka plan iş parçacığı uyarısı**~~ — 2026-11-25'te düzeltildi (BUG_HISTORY: klasör
+  varken izleyici gerçek `durum.json`'u boş tur listesiyle eziyordu; artık testlerde izleyici başlatılmıyor ve varsayılan
+  çalışma klasörü geçici). Eski kayıt: bir test `veri_seti_yukle()` ile izleyici iş parçacığını başlatıyor; sonraki testler `CFG`'yi varsayılana döndürünce iş parçacığı `<proje>/calisma/durum.json` yazmaya çalışıp `FileNotFoundError` basıyor (klasör yok). Zamanlamaya bağlı; test sonuçlarını etkilemiyor (165 passed).
 - `egitim_pipeline` ↔ `web_egitim` karşılıklı import ediyor (ikisi de fonksiyon içinde, refactor öncesinden).
 
 ## Refactor Adım 2'de fark edildi (önceden var, düzeltilmedi)

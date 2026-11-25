@@ -16,7 +16,9 @@ yardımcılar içerikleri değiştirilmeden buraya taşındı. Kod buradadır; v
 - `calisma.py` — `calisma(*p)` (çalışma klasörü altında yol; veri seti seçilmeden `<proje>/calisma`), `video_dizini`,
   `ve_dizini`, `arac_dizini` (iş klasörleri), `_tur_dizini` (eğitim turu klasörü).
 - `goruntuler.py` — `goruntu_adlari()` (images klasöründeki resimler, doğal sıralı, 3 sn önbellek; önbellek
-  klasöre bağlı, `st._ONB["yol"]`: klasör değişince süre dolmadan yeniden taranır), `find_image(ad)`.
+  klasöre bağlı, `st._ONB["yol"]`: klasör değişince süre dolmadan yeniden taranır), `find_image(ad)` (ad klasördeki
+  adla harfi harfine aynı değilse 404: Windows'ta `A.PNG` ile `a.png` aynı dosyayı açar ama rol ve sahiplik kayıtları
+  adı düz metin karşılaştırır; kare adı alan her yeni uç dosyaya `find_image` üzerinden ulaşmalı).
 - `etiketler.py` — `label_path(resim)` (.txt yolu), `etiketli_kume()` (etiket dosyası olan kareler, 2 sn önbellek, klasöre bağlı,
   frozenset), `etiket_degisti()` (önbelleği geçersiz kılar; etiket yazan her kod çağırmalı), `etiket_yaz(resim,
   satirlar)` (etiket dosyasını yazar + `etiket_degisti`; boş dosya "nesne yok" demektir; Adım 6'da save_labels'tan).

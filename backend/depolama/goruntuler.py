@@ -37,4 +37,18 @@ def find_image(name):
     p = images / name
     if p.parent != images or p.suffix.lower() not in O.IMG_EXTS or not p.exists():
         abort(404)
+    # Kare adı diskteki dosya adıyla HARFİ HARFİNE aynı olmalı. Windows'ta "A.PNG" ve "a.png" aynı dosyayı açar
+    # (kısa 8.3 adlar da öyle); ama sahiplik, test/tampon rolü ve inceleme kayıtları adı düz metin olarak karşılaştırır.
+    # Eskiden etiketçi adın harfini değiştirerek bu korumaları atlıyor, başkasının ve test setinin etiketini
+    # ezebiliyordu (2026-11-25). Bir karenin tek geçerli adı vardır: klasör listesindeki ad.
+    if name not in goruntu_adlari() and not _diskte_tam_adla_var(images, name):
+        abort(404)
     return p
+
+
+def _diskte_tam_adla_var(images, name):
+    """Önbellekteki liste bayat olabilir (yeni yüklenen kare 3 sn listede görünmez): klasöre doğrudan bakılır."""
+    try:
+        return any(e.name == name for e in os.scandir(images))
+    except OSError:
+        return False
