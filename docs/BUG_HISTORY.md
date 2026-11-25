@@ -1,3 +1,14 @@
+## 2026-11-25 — Etiketçi, aynı köklü ikinci resimle test karesinin etiketini okuyup ezebiliyordu
+- **Belirti:** Klasörde aynı adlı, uzantısı farklı iki resim varsa (`ortak.png` test karesi + `ortak.jpg`; `Foto.png` +
+  `foto.jpg` de), "doğrudan" yetkili etiketçi ikinci adla ortak etiket dosyasını (`ortak.txt`) okuyabiliyor ve
+  ezebiliyordu. Başka etiketçinin karesi için de aynısı geçerliydi.
+- **Neden:** Etiket dosyası kök addan türetilir (`label_path` → `<kök>.txt`); rol ve sahiplik kayıtları tam ada
+  bakar. İkinci resim "sahipsiz havuz karesi" göründüğü için bütün denetimlerden geçiyordu.
+- **Düzeltme:** `backend/depolama/goruntuler.py` `etiketi_ortak_mi(ad)` (kök, harf büyüklüğüne bakılmadan; görüntü
+  listesiyle birlikte önbellekte). Etiketi başka resimle ortak olan kare etiketçiye açılmaz
+  (`etiketci_kare_kontrol` → 403) ve etiketçinin listesinde görünmez (`/api/info`). Yönetici için değişiklik yok.
+- **Test:** `testler/test_ayni_koklu_resim_korumasi.py` (8 test; koruma olmadan 5'i düşer).
+
 ## 2026-11-25 — Etiketçi, kare adının harfini değiştirerek sahiplik ve test seti korumasını atlıyordu
 - **Belirti:** "Doğrudan" yetkili uzak etiketçi `POST /api/labels/TEST.PNG` ile test karesinin (`test.png`) ve başka
   etiketçinin etiketini ezebiliyor, `GET` ile test kutularını okuyabiliyordu. Gerçek adla aynı istek 403 dönüyordu.

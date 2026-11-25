@@ -10,7 +10,7 @@ from backend.cekirdek import durum as st
 from backend.cekirdek.config import ONIZLEME_KALITE, ONIZLEME_KENAR
 from backend.depolama.calisma import calisma
 from backend.depolama.etiketler import label_path
-from backend.depolama.goruntuler import find_image
+from backend.depolama.goruntuler import etiketi_ortak_mi, find_image
 from backend.servisler.aktif_ogrenme.kuyruk import rol
 from backend.servisler.aktif_ogrenme.test_seti import test_onayli
 from backend.utils import ortak as O
@@ -57,6 +57,11 @@ def etiketci_kare_kontrol(name, k):
         return (jsonify(error="Yönetici henüz test setini onaylamadı."), 409), None
     if r != "havuz":
         return (jsonify(error="Test ve tampon kareleri yalnızca yönetici tarafından etiketlenir."), 403), None
+    if etiketi_ortak_mi(name):
+        # Aynı adlı (uzantısı farklı) başka bir resim aynı etiket dosyasını kullanıyor; o resim test karesi ya da
+        # başkasının karesi olabilir. Rol ve sahiplik tam ada bakar, etiket dosyası köke: etiketçiye açılmaz.
+        return (jsonify(error="Bu karenin etiket dosyası aynı adlı başka bir resimle ortak; yalnızca yönetici "
+                              "etiketleyebilir."), 403), None
     lab = label_path(find_image(name)).exists()
     bekleyen = depo.veri["inceleme"].get(name)
     if bekleyen and bekleyen["kim"] != k["anahtar"]:

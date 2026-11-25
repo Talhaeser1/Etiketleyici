@@ -46,6 +46,25 @@ def find_image(name):
     return p
 
 
+def etiketi_ortak_mi(name):
+    """Bu karenin etiket dosyasını başka bir resim de kullanıyor mu? (aynı ad, farklı uzantı: ortak.png + ortak.jpg)
+
+    Etiket dosyası kök addan türetilir (<kök>.txt); rol ve sahiplik kayıtları ise tam ada bakar. Aynı köklü iki resim
+    varsa biri test karesi ya da başkasının karesi iken öteki "sahipsiz havuz karesi" görünür ve aynı etiket dosyasını
+    açar (2026-11-25). Kök harf büyüklüğüne bakılmadan karşılaştırılır: Windows'ta Foto.txt ile foto.txt aynı dosyadır.
+    Sonuç, görüntü listesiyle birlikte önbellekte tutulur (liste yenilenince yeniden hesaplanır)."""
+    adlar = goruntu_adlari()
+    onb = st._ONB
+    if onb.get("ortak_kaynak") is not adlar:
+        sayim = {}
+        for a in adlar:
+            kok = os.path.splitext(a)[0].casefold()
+            sayim[kok] = sayim.get(kok, 0) + 1
+        onb["ortak"] = frozenset(k for k, n in sayim.items() if n > 1)
+        onb["ortak_kaynak"] = adlar
+    return os.path.splitext(name)[0].casefold() in onb["ortak"]
+
+
 def _diskte_tam_adla_var(images, name):
     """Önbellekteki liste bayat olabilir (yeni yüklenen kare 3 sn listede görünmez): klasöre doğrudan bakılır."""
     try:

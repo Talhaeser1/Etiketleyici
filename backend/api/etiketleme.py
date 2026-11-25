@@ -13,7 +13,7 @@ from backend.cekirdek.config import AGIRLIK_KLASORU, BASE, GIZLI_ALT_ORAN, RESIM
 from backend.cekirdek.yetki import etiketci_mi
 from backend.depolama.calisma import calisma
 from backend.depolama.etiketler import etiket_yaz, etiketli_kume, label_path
-from backend.depolama.goruntuler import find_image, goruntu_adlari
+from backend.depolama.goruntuler import etiketi_ortak_mi, find_image, goruntu_adlari
 from backend.depolama.siniflar import read_classes, sinif_renkleri
 from backend.servisler.aktif_ogrenme.analiz import analiz_durumu
 from backend.servisler.aktif_ogrenme.emek import davranis_kaydet, emek_ozeti
@@ -56,8 +56,8 @@ def info():
             sahip = depo.sahip(ad) if lab else None
             kayit = {"name": ad, "labeled": lab, "count": 0, "rol": r, "model": ad in mset}
             if k["rol"] == "etiketci":
-                if r != "havuz" or ad in baskasinda or not test_hazir:
-                    continue
+                if r != "havuz" or ad in baskasinda or not test_hazir or etiketi_ortak_mi(ad):
+                    continue   # etiketi başka resimle ortak kare etiketçiye açılmaz (bkz. etiketci_kare_kontrol)
                 if bekleyen:
                     if bekleyen["kim"] != k["anahtar"]:
                         continue
