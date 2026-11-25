@@ -1,6 +1,7 @@
 ﻿"""A2: seçilen ağırlık, öneri kaynağı ve model ekleme sözleşmeleri; yalnız tmp_path."""
 import io
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -77,6 +78,11 @@ def test_oneri_sha_model_degisimi_ve_ayni_dosya_kopyasi(ortam, yama):
     assert ME.tahmin_model_durumu() == dict(model=st.DURUM['tahmin']['model'], eski=True)
     assert not ME.tahmin_aktif_modele_ait()
     q.write_bytes(b'a')
+    # O.dosya_ozeti önbelleği yol + boyut + değişme zamanına bakar. Aynı boyutta art arda iki yazma Windows'ta çoğu
+    # kez aynı değişme zamanını alır (2000 denemede 1913) ve eski özet döner: test 40 koşunun 22'sinde düşüyordu.
+    # Gerçekte değiştirilen bir model dosyası daha geç bir zaman taşır; test bunu açıkça kurar.
+    s = os.stat(q)
+    os.utime(q, ns=(s.st_atime_ns, s.st_mtime_ns + 1_000_000_000))
     assert ME.tahmin_aktif_modele_ait()
 
 

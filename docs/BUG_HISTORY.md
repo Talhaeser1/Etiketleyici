@@ -1,3 +1,14 @@
+## 2026-11-25 — Kararsız test: `test_oneri_sha_model_degisimi_ve_ayni_dosya_kopyasi`
+- **Belirti:** Test, kod değişmeden kimi koşuda geçiyor kimi koşuda düşüyordu (tek başına 40 koşunun 22'sinde düştü).
+- **Neden:** Test aynı dosyaya art arda aynı boyutta farklı içerik yazıyor (`b'b'` → `b'a'`). `O.dosya_ozeti` önbelleği
+  yol + boyut + değişme zamanına bakar; Windows'ta art arda iki yazma çoğu kez aynı değişme zamanını alır (2000
+  denemede 1913) ve eski özet döner. Ürün hatası değil: gerçek bir model dosyası aynı boyutta ve aynı zaman
+  damgasıyla değiştirilmez.
+- **Düzeltme (yalnız test):** ikinci yazmadan sonra dosyanın değişme zamanı açıkça 1 sn ileri alınır
+  (`testler/test_a2_aktif_model.py`). Uygulama kodu değişmedi. Sonuç: 60 koşuda 0 düşme; tam takım 3 koşuda 478 geçti.
+- **Bilinen sınır:** `dosya_ozeti` aynı boyutta ve aynı değişme zamanıyla değiştirilen dosyayı fark etmez (bilerek
+  bırakıldı; özet her çağrıda yeniden hesaplanırsa büyük model dosyalarında yavaşlar).
+
 ## 2026-11-25 — Test seti onaylanınca sorulmadan otomatik eğitim başlıyordu
 - **Belirti:** Hazır etiketli bir veri setinde (120 karenin hepsi etiketli) test seti penceresi onaylanınca — 0 kare
   seçilse bile — saniyeler içinde "tur 1, otomatik, 100 epoch" eğitimi başladı. Pencere eğitimden söz etmiyordu,
