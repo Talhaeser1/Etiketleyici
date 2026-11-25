@@ -1,3 +1,23 @@
+## Dört düzeltmenin testleri (2026-11-25)
+
+- `testler/test_ayni_koklu_resim_korumasi.py` (11 test): aynı köklü eşi olan karenin etiketçiye okuma ve kayıtta 403
+  döndüğünü, listesinde görünmediğini, eş klasöre doğrudan kopyalanınca (liste önbelleği bayatken) da korunduğunu, eski
+  sahiplik kaydıyla zip'in ve eski inceleme kaydının onayının ortak etikete ulaşmadığını, eşi olmayan karede ve
+  yöneticide akışın değişmediğini sınar.
+- `testler/test_acikla_etiketci_korumasi.py` (12 test): etiketçinin `/api/acikla` yanıtında test, tampon, ortak etiketli,
+  başka etiketçiye ait ve sahipsiz etiketli karelerin adının geçmediğini, gizli karelerin etiketi değişince yanıtın
+  hiç değişmediğini (boyut istatistiği dahil), bu kareler için 403, olmayan ad için 404 döndüğünü, yöneticinin yanıtının
+  bütün kareleri kullanmaya devam ettiğini sınar.
+- `testler/test_test_onayi_egitim_baslatmaz.py` (8 test): test seti onayında koşullar zaten sağlanıyorsa otomatik eğitimin
+  beklediğini, "sürdür" ile başladığını, koşul sonradan sağlanınca kendiliğinden başladığını sınar. Bekletme olmadan 4'ü düşer.
+- `testler/test_a2_aktif_model.py::test_oneri_sha_model_degisimi_ve_ayni_dosya_kopyasi`: 40 koşunun 22'sinde düşüyordu;
+  düzeltmeden sonra 60 koşuda 0.
+- Tam takım: 483 geçti, 2 atlandı, 32 e2e seçilmedi. Yalnız commit edilmiş dosyalarla (temiz dışa aktarım):
+  459 geçti, 8 atlandı. `al_turnuva`: 103 geçti.
+- Bağımsız doğrulama ve Playwright (yüklü Edge, sahte eğitim işçisi): dört düzeltme için de "giderildi";
+  `..\gece_2026-11-25\ajan_raporlari\dogrulama_03_guvenlik.md`, `dogrulama_04_egitim_ve_test.md`; ekran görüntüleri
+  `..\gece_2026-11-25\ekran_goruntuleri\duzeltme_dogrulama\`.
+
 ## Kare adı koruması ve test izolasyonu (2026-11-25)
 
 - `testler/test_kare_adi_harf_korumasi.py` (9 test): etiketçi ve yönetici için farklı harfle yazılmış kare adının

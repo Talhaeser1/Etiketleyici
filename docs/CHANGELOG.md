@@ -1,3 +1,15 @@
+## 2026-11-25 — Dört düzeltme (etiketçi modu, otomatik eğitim, kararsız test)
+
+- Etiketi başka bir resimle ortak olan kare (aynı ad, farklı uzantı: `ortak.png` + `ortak.jpg`) etiketçiye açılmaz ve
+  listesinde görünmez; yönetici için değişiklik yok.
+- `/api/acikla`: etiketçi yalnız havuz karesi için sorabilir; yanıtı yalnız kendi görebildiği karelerden hesaplanır
+  (test, tampon, ortak etiketli ve başkasının etiketlediği kareler girmez).
+- Test setini onaylamak artık sorulmadan eğitim başlatmaz: etiketli kare sayısı eşiği onay anında zaten geçmişse otomatik
+  eğitim, Eğitim sekmesindeki "Otomatik eğitimi sürdür" ya da "Yeni tur eğit" ile başlatılana kadar bekler. Eşik sonradan
+  dolarsa otomatik eğitim eskisi gibi kendiliğinden başlar.
+- Kararsız `test_oneri_sha_model_degisimi_ve_ayni_dosya_kopyasi` testi kararlı hale getirildi (yalnız test).
+- Ayrıntı: `docs/BUG_HISTORY.md`.
+
 ## 2026-11-25 — İki hata düzeltmesi (etiketçi modu güvenliği, test izolasyonu)
 
 - Kare adı artık yalnız klasördeki adıyla harfi harfine aynı yazıldığında kabul edilir; başka yazım (farklı büyük/küçük
