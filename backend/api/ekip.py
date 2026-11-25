@@ -7,8 +7,9 @@ from flask import Blueprint, g, jsonify, request, send_file
 from backend.cekirdek import durum as st
 from backend.depolama.calisma import calisma
 from backend.depolama.etiketler import etiket_degisti, label_path
-from backend.depolama.goruntuler import find_image
+from backend.depolama.goruntuler import etiketi_ortak_mi, find_image
 from backend.depolama.siniflar import read_classes
+from backend.servisler.aktif_ogrenme.kuyruk import rol
 from backend.servisler.ayarlar import durum_yaz
 from backend.servisler.ekip import etiketci as E
 from backend.servisler.ekip.panel import etiket_linki
@@ -49,6 +50,10 @@ def etiketci_incele():
             return jsonify(error="Görüntü bulunamadı."), 404
         hedef = label_path(p)
         if karar == "onayla":
+            if etiketi_ortak_mi(ad, kesin=True):
+                # Eskiden kalmış bir inceleme kaydı: onaylanırsa aynı adlı başka resmin (ör. test karesi) etiketine yazılır.
+                return jsonify(error="Bu karenin etiket dosyası aynı adlı başka bir resimle ortak; inceleme "
+                                     "onaylanamaz. Reddet ya da resimlerden birini yeniden adlandır."), 409
             import hashlib
             temel = kayit.get("temel")
             if hedef.exists() and (not temel or hashlib.sha256(hedef.read_bytes()).hexdigest() != temel):
@@ -140,6 +145,8 @@ def etiketci_zip():
         z.writestr(f"{kok}/data.yaml", yaml)
         for a in kareler:
             try:
+                if rol(a) != "havuz" or etiketi_ortak_mi(a, kesin=True):
+                    continue   # eskiden kalmış kayıt: etiket dosyası artık test karesinin / başka resmin etiketi olabilir
                 z.write(find_image(a), f"{kok}/images/{a}")
                 kaynak = (depo.inceleme_yolu(a) if a in depo.veri["inceleme"] else label_path(a))
                 z.write(kaynak, f"{kok}/labels/{Path(a).stem}.txt")

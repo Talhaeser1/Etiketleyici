@@ -34,8 +34,13 @@
 - **Düzeltme:** `backend/api/etiketleme.py` `acikla`: ad gerçek bir kare olmalı (404); etiketçi yalnız havuz karesi
   için sorabilir (403). `aciklama_hesapla(..., yalniz_havuz=True)`: etiketçi isteğinde komşu kare kanıtı ve benzer
   örnekler yalnız havuz karelerinden alınır (test, tampon ve etiketi başka resimle ortak kareler atlanır).
-  Yöneticinin yanıtı değişmedi. Boyut istatistiği (yüzdelikler) toplu sayı olduğu için aynı kaldı.
-- **Test:** `testler/test_acikla_etiketci_korumasi.py` (10 test; eski kodla 9'u düşer).
+  Yöneticinin yanıtı değişmedi.
+- **Güçlendirme (bağımsız doğrulamanın bulguları üzerine):** ilk sürümde boyut istatistiği (`ayrinti.boyut`: n, p10,
+  p90, sıra) gizli karelerin kutularını da içeriyordu; ~115 istekle tek tek kutu boyutu geri çıkarılabiliyordu. Ayrıca
+  başka etiketçinin etiketleri (kör ikinci etiketin birincisi dahil) komşu kanıtı ve örneklerle okunabiliyordu.
+  Artık etiketçinin yanıtının tamamı yalnız kendi görebildiği karelerden hesaplanır (`_etiketci_gorur`: havuz, etiketi
+  ortak değil ve etiketsiz / model önerili / kendi etiketlediği).
+- **Test:** `testler/test_acikla_etiketci_korumasi.py` (12 test).
 
 ## 2026-11-25 — Etiketçi, aynı köklü ikinci resimle test karesinin etiketini okuyup ezebiliyordu
 - **Belirti:** Klasörde aynı adlı, uzantısı farklı iki resim varsa (`ortak.png` test karesi + `ortak.jpg`; `Foto.png` +
@@ -46,7 +51,14 @@
 - **Düzeltme:** `backend/depolama/goruntuler.py` `etiketi_ortak_mi(ad)` (kök, harf büyüklüğüne bakılmadan; görüntü
   listesiyle birlikte önbellekte). Etiketi başka resimle ortak olan kare etiketçiye açılmaz
   (`etiketci_kare_kontrol` → 403) ve etiketçinin listesinde görünmez (`/api/info`). Yönetici için değişiklik yok.
-- **Test:** `testler/test_ayni_koklu_resim_korumasi.py` (8 test; koruma olmadan 5'i düşer).
+- **Güçlendirme (bağımsız doğrulamanın bulguları üzerine):** eş dosya klasöre doğrudan kopyalanınca 3 sn'lik liste
+  önbelleği bayatken koruma devreye girmiyordu → erişim denetimi `etiketi_ortak_mi(ad, kesin=True)` ile klasöre
+  doğrudan bakar. Eskiden kalmış sahiplik kaydı varsa `/api/etiketci_zip` ortak etiketi veriyordu → zip, havuz dışı ve
+  etiketi ortak kareleri atlar. Eskiden kalmış inceleme kaydı ortak etikete onaylanamaz (409). Kök anahtarı
+  (`etiket_koku`) bilerek geniştir (ı/I/i, ß/ss eşleşir): yanlış eşleşme yalnız o kareyi etiketçiye kapatır.
+- **Maliyet:** 10.000 dosyalı klasörde etiketçinin etiket okuma/kaydetme isteği ~36-38 ms (klasör taraması);
+  `/api/info` ~83 ms.
+- **Test:** `testler/test_ayni_koklu_resim_korumasi.py` (11 test).
 
 ## 2026-11-25 — Etiketçi, kare adının harfini değiştirerek sahiplik ve test seti korumasını atlıyordu
 - **Belirti:** "Doğrudan" yetkili uzak etiketçi `POST /api/labels/TEST.PNG` ile test karesinin (`test.png`) ve başka

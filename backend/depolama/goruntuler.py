@@ -46,23 +46,47 @@ def find_image(name):
     return p
 
 
-def etiketi_ortak_mi(name):
-    """Bu karenin etiket dosyasını başka bir resim de kullanıyor mu? (aynı ad, farklı uzantı: ortak.png + ortak.jpg)
+def etiket_koku(ad):
+    """Etiket dosyası çakışması için karşılaştırma anahtarı: uzantısız ad, harf büyüklüğünden bağımsız.
+    Windows'ta Foto.txt ile foto.txt aynı dosyadır. Anahtar bilerek geniş tutulur (ı/I/i, ß/ss de eşleşir): yanlış
+    eşleşme yalnız o kareyi etiketçiye kapatır, kaçırılan eşleşme ise korumayı deler."""
+    return os.path.splitext(ad)[0].upper().casefold()
 
-    Etiket dosyası kök addan türetilir (<kök>.txt); rol ve sahiplik kayıtları ise tam ada bakar. Aynı köklü iki resim
-    varsa biri test karesi ya da başkasının karesi iken öteki "sahipsiz havuz karesi" görünür ve aynı etiket dosyasını
-    açar (2026-11-25). Kök harf büyüklüğüne bakılmadan karşılaştırılır: Windows'ta Foto.txt ile foto.txt aynı dosyadır.
-    Sonuç, görüntü listesiyle birlikte önbellekte tutulur (liste yenilenince yeniden hesaplanır)."""
+
+def etiketi_ortak_kokler():
+    """Birden çok resmin paylaştığı etiket kökleri (etiket_koku anahtarlarıyla). Görüntü listesiyle birlikte
+    önbellekte tutulur; liste yenilenince yeniden hesaplanır."""
     adlar = goruntu_adlari()
     onb = st._ONB
     if onb.get("ortak_kaynak") is not adlar:
         sayim = {}
         for a in adlar:
-            kok = os.path.splitext(a)[0].casefold()
+            kok = etiket_koku(a)
             sayim[kok] = sayim.get(kok, 0) + 1
         onb["ortak"] = frozenset(k for k, n in sayim.items() if n > 1)
         onb["ortak_kaynak"] = adlar
-    return os.path.splitext(name)[0].casefold() in onb["ortak"]
+    return onb["ortak"]
+
+
+def etiketi_ortak_mi(name, kesin=False):
+    """Bu karenin etiket dosyasını başka bir resim de kullanıyor mu? (aynı ad, farklı uzantı: ortak.png + ortak.jpg)
+
+    Etiket dosyası kök addan türetilir (<kök>.txt); rol ve sahiplik kayıtları ise tam ada bakar. Aynı köklü iki resim
+    varsa biri test karesi ya da başkasının karesi iken öteki "sahipsiz havuz karesi" görünür ve aynı etiket dosyasını
+    açar (2026-11-25).
+    kesin=True: önbellekte eş görünmüyorsa klasöre doğrudan bakılır. Liste önbelleği 3 sn bayat kalabilir; eş dosya
+    klasöre dışarıdan kopyalandığında o sürede koruma delinmesin diye erişim denetimleri bunu kullanır."""
+    kok = etiket_koku(name)
+    if kok in etiketi_ortak_kokler():
+        return True
+    if not kesin:
+        return False
+    try:
+        es = sum(1 for e in os.scandir(st.CFG.get("images"))
+                 if os.path.splitext(e.name)[1].lower() in O.IMG_EXTS and etiket_koku(e.name) == kok)
+    except (OSError, TypeError):
+        return False
+    return es > 1
 
 
 def _diskte_tam_adla_var(images, name):

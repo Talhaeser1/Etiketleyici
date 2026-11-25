@@ -59,13 +59,31 @@ def _kare_kutulari(ad, esik):
 ACIKLAMA_ORNEK = 3            # aynı sınıftan gösterilecek benzer örnek sayısı
 
 
-def aciklama_hesapla(name, kutu, cls, norm, yalniz_havuz=False):
+def _etiketci_gorur(etiketci):
+    """Etiketçinin (anahtar) etiketini / model önerisini görebildiği kareler için süzgeç. Etiketçi kendi listesinde
+    yalnız havuz karelerini ve onlardan kendi etiketlediklerini görür (bkz. /api/info); açıklama kanıtları da yalnız
+    bunlardan alınır: test / tampon kareleri, etiketi başka resimle ortak kareler ve başkasının (yönetici, başka
+    etiketçi, kör ikinci etiketin birincisi) etiketlediği kareler dışarıda kalır. Model önerileri (etiketsiz ya da
+    henüz kontrol edilmemiş M kareler) etiketçiye zaten gösterildiği için görünür sayılır."""
+    depo = st.CFG["etiketci"]
+    kume = etiketli_kume() - model_etiket_kokleri()
+    sonuc = {}
+
+    def gorur(a):
+        if a not in sonuc:
+            sonuc[a] = (rol(a) == "havuz" and not etiketi_ortak_mi(a)
+                        and (Path(a).stem not in kume or depo.sahip(a) == etiketci))
+        return sonuc[a]
+    return gorur
+
+
+def aciklama_hesapla(name, kutu, cls, norm, etiketci=None):
     """/api/acikla hesabı: seçili kutu (x1, y1, x2, y2) ve sınıf için gözlenebilir kanıtlar. norm=True ise kutu 0-1
     normalize gelir (istemci 640 px önizleme gösterir). Döner: sinif, ozet, kanit, ornek, karsit, ayrinti. Refactor Adım 6'da
     route'un içinden taşındı; hesap aynı.
-    yalniz_havuz=True (etiketçi isteği): komşu kare kanıtı ve benzer örnekler yalnız etiketçinin görebildiği havuz
-    karelerinden alınır; test / tampon kareleri ve etiketi başka resimle ortak kareler kullanılmaz."""
-    gorunur = (lambda a: rol(a) == "havuz" and not etiketi_ortak_mi(a)) if yalniz_havuz else (lambda a: True)
+    etiketci=<anahtar> (etiketçi isteği): boyut istatistiği, komşu kare kanıtı ve benzer örnekler yalnız o etiketçinin
+    görebildiği karelerden hesaplanır (_etiketci_gorur). None (yönetici): bütün kareler."""
+    gorunur = _etiketci_gorur(etiketci) if etiketci else (lambda a: True)
     with st.KILIT:
         ayar = ayarlar_oku()
         siniflar = read_classes()
@@ -110,6 +128,8 @@ def aciklama_hesapla(name, kutu, cls, norm, yalniz_havuz=False):
     import numpy as np
 
     dizin = boyut_dizini()
+    if etiketci:   # boyut yüzdelikleri de yalnız görünür karelerden: yoksa tek tek kutu boyutu geri çıkarılabiliyordu
+        dizin = {c: [b for b in kutular if gorunur(b[0])] for c, kutular in dizin.items()}
     w, h = max(1.0, kutu[2] - kutu[0]), max(1.0, kutu[3] - kutu[1])
     kenar = (w * h) ** 0.5
     boyut = {}

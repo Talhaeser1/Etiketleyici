@@ -98,6 +98,48 @@ def test_yonetici_ortak_etiketli_karede_calismaya_devam_eder(ortam):
     assert yonetici.post("/api/labels/baska.jpg", json=KUTU).status_code == 200
 
 
+def test_es_klasore_dogrudan_kopyalaninca_onbellek_bayatken_de_korunur(ortam):
+    """Liste önbelleği 3 sn bayat kalabilir; erişim denetimi eşi klasöre doğrudan bakarak görür."""
+    _, bora, depo, img, lab = ortam
+    assert bora.get("/api/labels/tek.png").status_code == 200       # önbellek doldu: tek.png'nin eşi yok
+    (lab / "tek.txt").write_text(TEST_ETIKETI, encoding="utf-8")
+    Image.new("RGB", (40, 30), "blue").save(img / "tek.jpg")         # eş dışarıdan kopyalandı; önbellek hâlâ eski
+    assert not etiketi_ortak_mi("tek.jpg") and etiketi_ortak_mi("tek.jpg", kesin=True)
+    once = _etiket_klasoru(lab)
+    for ad in ("tek.jpg", "tek.png"):
+        assert bora.get(f"/api/labels/{ad}").status_code == 403
+        assert bora.post(f"/api/labels/{ad}", json={"boxes": []}).status_code == 403
+    assert _etiket_klasoru(lab) == once
+
+
+def test_eski_sahiplik_kaydi_zip_ile_ortak_etiketi_vermez(ortam):
+    """Eş eklenmeden önce kalmış sahiplik kaydı varsa zip, artık test karesine ait olan etiket dosyasını içermez."""
+    import io
+    import zipfile
+
+    _, bora, depo, _, _ = ortam
+    bora_anahtar = bora.get_cookie("etiketci").value
+    depo.sahip_yaz("ortak.jpg", bora_anahtar)
+    depo.sahip_yaz("tek.png", bora_anahtar)
+    assert bora.post("/api/labels/tek.png", json=KUTU).status_code == 200
+    r = bora.get("/api/etiketci_zip")
+    assert r.status_code == 200
+    adlar = zipfile.ZipFile(io.BytesIO(r.data)).namelist()
+    assert any(a.endswith("labels/tek.txt") for a in adlar)
+    assert not [a for a in adlar if "ortak" in a]
+
+
+def test_eski_inceleme_kaydi_ortak_etikete_onaylanamaz(ortam):
+    yonetici, bora, depo, img, lab = ortam
+    for ad in ("inc.png", "inc.jpg"):
+        Image.new("RGB", (40, 30), "green").save(img / ad)
+    st._ONB["zaman"] = 0.0
+    depo.inceleme_yaz("inc.jpg", bora.get_cookie("etiketci").value, AYSE_ETIKETI, None)
+    r = yonetici.post("/api/etiketci_incele", json={"ad": "inc.jpg", "karar": "onayla"})
+    assert r.status_code == 409 and not (lab / "inc.txt").exists()
+    assert yonetici.post("/api/etiketci_incele", json={"ad": "inc.jpg", "karar": "reddet"}).status_code == 200
+
+
 def test_es_sonradan_eklenince_liste_yenilenince_korunur(ortam):
     """Görüntü listesi yenilendiğinde (3 sn önbellek) ortak kök hesabı da yenilenir."""
     _, bora, _, img, _ = ortam

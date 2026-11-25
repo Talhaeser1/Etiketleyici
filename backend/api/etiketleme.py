@@ -13,7 +13,8 @@ from backend.cekirdek.config import AGIRLIK_KLASORU, BASE, GIZLI_ALT_ORAN, RESIM
 from backend.cekirdek.yetki import etiketci_mi
 from backend.depolama.calisma import calisma
 from backend.depolama.etiketler import etiket_yaz, etiketli_kume, label_path
-from backend.depolama.goruntuler import etiketi_ortak_mi, find_image, goruntu_adlari
+from backend.depolama.goruntuler import (etiket_koku, etiketi_ortak_kokler, etiketi_ortak_mi, find_image,
+                                         goruntu_adlari)
 from backend.depolama.siniflar import read_classes, sinif_renkleri
 from backend.servisler.aktif_ogrenme.analiz import analiz_durumu
 from backend.servisler.aktif_ogrenme.emek import davranis_kaydet, emek_ozeti
@@ -48,6 +49,7 @@ def info():
         mset = set(st.DURUM.get("model_etiket", []))
         test_hazir = test_onayli()
         baskasinda = depo.baskasinda(k["anahtar"]) if k["rol"] == "etiketci" else set()
+        ortak = etiketi_ortak_kokler() if k["rol"] == "etiketci" else frozenset()
         imgs = []
         for ad in goruntu_adlari():
             lab = Path(ad).stem in kume
@@ -56,7 +58,7 @@ def info():
             sahip = depo.sahip(ad) if lab else None
             kayit = {"name": ad, "labeled": lab, "count": 0, "rol": r, "model": ad in mset}
             if k["rol"] == "etiketci":
-                if r != "havuz" or ad in baskasinda or not test_hazir or etiketi_ortak_mi(ad):
+                if r != "havuz" or ad in baskasinda or not test_hazir or etiket_koku(ad) in ortak:
                     continue   # etiketi başka resimle ortak kare etiketçiye açılmaz (bkz. etiketci_kare_kontrol)
                 if bekleyen:
                     if bekleyen["kim"] != k["anahtar"]:
@@ -287,18 +289,20 @@ def acikla(name):
       3) önceki ve sonraki karede aynı yerde ne var (zamansal kanıt; kullanıcının etiketi varsa en güçlü kanıt),
       4) etiketli verideki en benzer örnekler (örneğe dayalı açıklama; Kim vd., Examples are not enough, NeurIPS 2016;
          Chen vd., This Looks Like That, NeurIPS 2019).
-    Etiketçi yalnız kendi açabildiği (havuz) kare için sorabilir ve kanıtlara test / tampon karelerinin etiketleri
-    girmez (2026-11-25: komşu test karesinin etiketi "sonraki karede ... var" satırıyla sızıyordu)."""
+    Etiketçi yalnız kendi açabildiği (havuz) kare için sorabilir ve kanıtlara yalnız kendi görebildiği etiketler girer:
+    test / tampon kareleri, etiketi ortak kareler ve başkasının etiketlediği kareler kullanılmaz (2026-11-25: komşu
+    test karesinin etiketi "sonraki karede ... var" satırıyla, kutu boyutları da boyut istatistiğiyle sızıyordu)."""
     find_image(name)
     etiketci = g.kim["rol"] == "etiketci"
-    if etiketci and (rol(name) != "havuz" or etiketi_ortak_mi(name)):
+    if etiketci and (rol(name) != "havuz" or etiketi_ortak_mi(name, kesin=True)):
         return jsonify(error="Bu kare için açıklama yalnızca yöneticiye açık."), 403
     try:
         kutu = [float(request.args[k]) for k in ("x1", "y1", "x2", "y2")]
         cls = int(request.args.get("cls", 0))
     except (KeyError, ValueError):
         return jsonify(error="Kutu koordinatları eksik."), 400
-    sonuc = aciklama_hesapla(name, kutu, cls, request.args.get("norm") == "1", yalniz_havuz=etiketci)
+    sonuc = aciklama_hesapla(name, kutu, cls, request.args.get("norm") == "1",
+                             etiketci=g.kim["anahtar"] if etiketci else None)
     return jsonify(**sonuc,
                    not_="Bu açıklama modelin iç hesabı değil, kararını destekleyen ya da çelişen gözlenebilir kanıtlardır.")
 

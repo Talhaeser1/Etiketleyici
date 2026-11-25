@@ -57,7 +57,7 @@ def etiketci_kare_kontrol(name, k):
         return (jsonify(error="Yönetici henüz test setini onaylamadı."), 409), None
     if r != "havuz":
         return (jsonify(error="Test ve tampon kareleri yalnızca yönetici tarafından etiketlenir."), 403), None
-    if etiketi_ortak_mi(name):
+    if etiketi_ortak_mi(name, kesin=True):
         # Aynı adlı (uzantısı farklı) başka bir resim aynı etiket dosyasını kullanıyor; o resim test karesi ya da
         # başkasının karesi olabilir. Rol ve sahiplik tam ada bakar, etiket dosyası köke: etiketçiye açılmaz.
         return (jsonify(error="Bu karenin etiket dosyası aynı adlı başka bir resimle ortak; yalnızca yönetici "
