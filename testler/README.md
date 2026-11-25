@@ -49,11 +49,13 @@ etiketci as E` gibi, eski kısaltmalarla) import eder; ortak durumu `backend.cek
 
 ## Dikkat
 - Çalıştırma (proje kökünden): `python -m pytest -q testler` ve `python testler\duman_testi.py`.
+  Bu makinede test bağımlılıkları üst klasördeki `.venv-test` ortamındadır; komut ve güncel sayı `AGENTS.md` §6'da.
 - `duman_testi.py` bu klasörde durmalı: proje kökünü `Path(__file__).parent.parent` ile bulur. Kökten
   çalıştırılırsa yanlış klasördeki `app.py`'yi arar ve "sunucu acilmadi" der.
 - `duman_testi.py` sunucuyu `--images` ile başlattığı için kökteki `veri_klasoru.json`'un üzerine geçici klasör
   yolunu yazar. Çalıştırmadan önce dosyayı yedekle, sonra geri koy.
 - `test_pipeline.py` gerçek veri setine (`C:\Users\Talha Eser\Downloads\testt3`) ve `testt3_yolo_train` çıktısına bağlı:
+  (betikte sabit yazılı eski makine yolu; bu makinede yok, gerçek veri `D:\testt3`'te ve salt okunur — betik çalıştırılmamalı);
   refactor'da çalıştırılmadı (kullanıcı kararı); yerine 165 pytest, duman testi, HTTP ve sahte eğitimli pipeline testi.
 - `test_v58_web_egitim.py::test_pipeline_failure_is_reported_not_404` işçiyi 10 sn bekler; Windows'ta yavaş
   olabilir, ayrıca da çalıştırılır.

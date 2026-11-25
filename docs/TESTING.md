@@ -1,3 +1,13 @@
+> Güncel komut ve sayı (2026-11-25, bu makine): `..\.venv-test\Scripts\python.exe -m pytest testler -q` →
+> 437 geçti, 2 atlandı, 32 e2e seçilmedi. Aşağıdaki kayıtlar tarih sırasıyla o günün sonuçlarıdır; içlerindeki
+> `C:\Users\Talha Eser\...` ve `Downloads\testt3` yolları eski makineye aittir (gerçek veri artık `D:\testt3`, salt okunur).
+
+## AL Laboratuvarı Atlas denetimi (2026-11-10)
+
+`testler/test_al_lab_atlas.py` yönetici 200, etiketçi 403, bilinmeyen yol 404, yol aşımı, gerçek veri klasörü bağlantısı bulunmaması ve satır içi stil olmaması durumlarını denetler. `docs/makale-sitesi/audit.py`, 390 px genişlikte ders SVG yazılarının en az 12 px görünmesini de kontrol eder.
+
+Komutlar: `python docs/makale-sitesi/build.py`; `python -m pytest testler/test_g5_al_lab.py testler/test_al_lab_atlas.py -q -p no:cacheprovider`; `node docs/makale-sitesi/test_ders.cjs`; görsel denetim için `python docs/makale-sitesi/audit.py`.
+
 ## C — Gerçek kısa deneyin gösterimi (2026-11-06)
 - `frontend/sayfalar/al-lab-sonuc.json`, `abdul_deney_cikti/kisa/sonuc.json` ile byte düzeyinde aynı. SHA-256: `89c94aa7ff5ecb53bdb5b26c122ddd9dcdc623d65c8b94a0c184444523022742`.
 - Kayıt `durum=tamam`, 3 tekrar × 5 kol, 15 epoch, `sure_sn=12200.26` taşır. Bütün kolların eşli fark yorumu ‘ayırt edilemedi’.
@@ -375,3 +385,12 @@ Akıllı seç sırası Node ile benzer karenin yeniden seçilmediği örnekte s�
 - Aynı genişliklerde uzun, boşluksuz video klasör yolu kart içinde kırılıyor (`scrollWidth = clientWidth`), tam yol `title` içinde. Ekranlar: `docs/gece-raporu/ekran/l-video-{1280,900}.png`.
 - Tam takım: `python -m pytest testler -q --basetemp "C:/Users/TALHAE~1/AppData/Local/Temp/pt_L"` → **419 geçti, 2 atlandı, 32 e2e seçilmedi**.
 
+## Bağımsız aktif öğrenme turnuvası (2026-11-09)
+
+`python -m pytest al_turnuva/testler -q` yöntemlerin GPU'suz sahte tahminlerle seçimini, havuz/sınav ayrımını, aşama ön ayarını ve boş analiz raporunu sınar. `python al_turnuva/kos.py liste` komut satırı kabul kontrolüdür. İndirme ve gerçek GPU eğitimi otomatik testlerde çalıştırılmaz.
+
+Protokol testleri çoklu bütçe eşlemesini, sahne sızıntısını, geçici sahte etiketlerin sınavdan dışlanmasını, SHIFT ve komşu bastırma seçimlerini, ComPAS anlaşmazlığını, Wilcoxon ve kutu ekseni raporunu denetler. 50 satırlı tablo için `python al_turnuva/kos.py liste --tablo` kullanılır.
+
+## Makale sitesi denetimi (2026-11-10)
+
+`python docs/makale-sitesi/build.py` ardından `python docs/makale-sitesi/audit.py`: Chromium ile 22 sayfayı (özet, özgün, dersler, 5 ders, 14 makale) 1280 ve 390 pikselde `file://` üzerinden açar. Konsol hatası, kırık yerel bağlantı, sayfa taşması, kaynak dışı sayı, yüklenmeyen ya da alt metinsiz görsel, derslerde yasak sözcük ve eksik içerik, bağlantısız ders kartı, arama boş durumu ve "Aramayı temizle" denetlenir. `node docs/makale-sitesi/test_ders.cjs` beş dersin saf hesaplarını sınar (PPAL kendi içinde, diğerleri `test_ders_<ders>.cjs` dosyalarında).

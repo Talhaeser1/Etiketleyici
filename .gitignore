@@ -14,3 +14,4 @@ runs/
 .test-*/
 .claude/worktrees/
 .claude/settings.local.json
+gereksiz_silinebilir/

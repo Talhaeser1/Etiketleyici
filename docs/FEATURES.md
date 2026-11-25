@@ -1,3 +1,6 @@
+## AL Laboratuvarı — Atlas aktarımı (2026-11-10)
+`/al-lab` yönetici sayfasında Atlas özeti "5 dakikada aktif öğrenme" girişine, yöntem sırası "Beş yöntem, beş ders" bölümüne eklendi. Beş ders `/al-lab/ders/<ad>`, 14 inceleme `/al-lab/makale/<no>`, aranabilir tablo `/al-lab/makaleler`, özgün yöntemler `/al-lab/ozgun` adresinde. Tezgâh kartları derslere, Kaynaklar incelemelere bağlanır; sayfa rotaları yalnız yöneticilere açıktır.
+
 ## C — AL Laboratuvarı'nda gerçek kısa deney (2026-11-06)
 `frontend/sayfalar/al-lab-sonuc.json`, gerçek 100 → 100 deneyinin kalıcı sonucudur: 3 tekrar, rastgele/aktif/tipik/kapsama/PPAL kolları ve 15 epoch. Kaynak geçici `abdul_deney_cikti/kisa/sonuc.json` ile byte düzeyinde aynıdır. Hiçbir kol rastgele seçimi açıkça geçmemiştir; kısa deney genel üstünlük iddiası için yeterli değildir. Ekran ortalama ve standart sapmayı birlikte gösterir.
 
@@ -252,3 +255,12 @@ Model seçici eğitilmiş ve hazır COCO modellerini ayrı gösterir. Sınıf uy
 - Çelişenler demosu açılışta ortadaki nesnenin kaçırıldığı örnek canlandırmayı ve etiketle karşılaştırmayı gösterir.
 - Canlandırma için veri setindeki etiketlerden ekranda büyük ve tam görünen bir nesne seçilir.
 
+## Bağımsız aktif öğrenme turnuvası (2026-11-09)
+
+`al_turnuva/kos.py` VOC07, COCO veya yerel YOLO verisinde ortak seed ve sınav ayrımıyla seçim yöntemlerini karşılaştırır. Tur sonuçları JSON, eşli istatistik özeti Markdown olarak saklanır. Uygulama backend kodundan bağımsızdır.
+
+Turnuva aşama 1–3 için 5 seed, her tur başlangıç ağırlığından eğitim, çoklu foto bütçesi ve kutu bütçesi raporu kullanır. SHIFT, MaxHerding, EBAL, PAL ve ComPAS seçimleri, video komşu bastırma sarmalayıcısı ve geçici sahte etiket kolu eklenmiştir. `liste --tablo` 50 literatür kaydını gösterir.
+
+## Makale sitesi: özet, beş ders ve görseller (2026-11-10)
+
+`docs/makale-sitesi/index.html` çift tıklamayla, sunucusuz açılır. Ana sayfa aktif öğrenmeyi kısa bir özetle anlatır: sorun, beş adımlık döngü, birer cümlelik benzetmeyle beş yöntem (SHIFT, Active Teacher, PPAL, CALD, MaxHerding) ve bizim proje için önerilen yol. Her yöntemin bir dersi vardır (`dersler/ders-*.html`): 30 saniyelik özet, hikâye, adım adım çizimler, oyuncak sayılı örnek, "bizim projede ne işe yarar", makalenin söylediği ve kendini deneme soruları. Başarı sayıları yalnız `docs/literatur/arama/makaleler.json` kaydından gelir; kayıtta sayı yoksa sayfa bunu açıkça yazar. Model çıktısı gösteren çizimler doğru / yanlış / kaçırılan ayrımını ve tahmini hangi modelin ürettiğini belirtir. Görseller `img/` altındadır ve fikir anlatır; deney sonucu değildir.

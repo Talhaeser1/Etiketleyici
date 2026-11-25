@@ -8,14 +8,15 @@ Proje kökünden çalıştır:
 `--images` verilmezse kayıtlı veri klasörü açılır ya da klasör web arayüzünden seçilir. Tarayıcı: http://127.0.0.1:5000
 
 ```
-etiketleyici/
+etiketleyicianasürüm/   (proje kökü; eski belgelerde etiketleyici/, etiketleyici_v5_11…, etiketleyici_v5_15)
 ├── run.py              başlatma: main() (argparse) ve app = create_app()
 ├── app.py              geriye uyum: python app.py ... = python run.py ...
 ├── requirements.txt, veri_klasoru.json, OKUBENI.md, CHANGELOG.md, claude.md
+├── AGENTS.md, hafiza/  kodlama ajanlarının giriş noktası ve ortak proje hafızası
 ├── frontend/           arayüz: HTML, CSS, JS (tarayıcıda /static/... adresinden)
 ├── backend/            sunucu kodu; __init__.py içinde create_app()
 │   ├── cekirdek/       sabitler (config), paylaşılan durum (durum), istek yetkisi (yetki)
-│   ├── api/            HTTP uçları: 15 Flask blueprint'i (adresler eskisiyle aynı)
+│   ├── api/            HTTP uçları: 17 Flask blueprint'i (adresler eskisiyle aynı)
 │   ├── servisler/      iş mantığı: ayarlar, etiketleme, tünel
 │   │   ├── veri/           veri seti yükleme, içe aktarma, YOLO veri hazırlama
 │   │   ├── aktif_ogrenme/  öneri sırası, test seti, öncelik, kalibrasyon, model etiketleri, analiz, emek
@@ -24,7 +25,7 @@ etiketleyici/
 │   │   ├── egitim/         aktif öğrenme turları, izleyici, eğitim pipeline'ı ve geçmişi
 │   │   ├── video/          video işlerinin sunucu tarafı, kare ayıklama
 │   │   └── ekip/           etiketçi (arkadaş) modu ve paneli
-│   ├── isciler/        ayrı süreçte çalışan işler: eğitim, videoyu etiketle, takip önizleme, video araçları
+│   ├── isciler/        ayrı süreçte çalışan işler: eğitim, videoyu etiketle, takip önizleme, video araçları, kare seçimi, AL deneyi
 │   ├── depolama/       dosya yolları ve okuma/yazma: görüntüler, etiketler, sınıflar, çalışma klasörü
 │   └── utils/          saf yardımcılar: ortak hesaplar, kutu, ekran kartı, dosya seçici
 ├── scripts/            bakım betikleri (sınıf sırası düzeltme)
@@ -35,6 +36,12 @@ etiketleyici/
 
 Her klasörde ne olduğunu ve dikkat edilecekleri o klasörün `README.md` dosyası anlatır. Testler:
 `python -m pytest -q testler` ve `python testler\duman_testi.py`.
+
+> Not (2026-11-25): Bu dosyanın aşağısındaki sürüm başlıkları (v5.11'den v3.6'ya) o sürümlerin notlarıdır ve tarihsel
+> kayıt olarak durur; en güncel sürüm notları `docs/CHANGELOG.md`'dedir (v5.12–v5.15 ve sonrası burada yoktur).
+> Sonradan değişenler: `/modeller` artık `/model`'e, `/video`, `/video-etiketle` ve `/takip-onizleme` `/?tab=video`'ya
+> yönlenir (ayrı sayfaları kaldırıldı); tema seçimi dört temadır (v5.12); yazı tipleri yerel IBM Plex Sans ve
+> Space Grotesk'tir (v5.7, Barlow değil). Bu makinede testler üst klasördeki `.venv-test` ortamıyla çalışır (`AGENTS.md` §6).
 
 # v5.11 — Mevcut modelden devam
 

@@ -19,10 +19,14 @@ güncellenmesini ister (hata → BUG_HISTORY, özellik → FEATURES vb.).
 - `theme-previews/` — o sayfanın ekran görüntüleri ve ölçümleri (`olcumler.js`); eski turlar alt klasörlerde.
 - `raporlar/` — kök klasörden taşınan eski geliştirme raporları (her biri `README.md`'de tek satırla).
 - `notlar/` — kök klasörden taşınan çalışma notları.
+- `gece-raporu/` — 2026-11-06 gece çalışmasının numaralı raporları (`00-SABAH-OKU.md` özet) ve `ekran/` görüntüleri.
+- `literatur/` — aktif öğrenme / XAI makale notları (`00-liste.md`, makale başına dosya, `99-karar.md`, `arama/`).
+- `makale-sitesi/` — AL Laboratuvarı Atlas'ının kaynağı ve üretim betiği (`build.py`; kendi `README.md`'si var).
 
 ## Buraya ne girer, ne girmez?
 Girer: insanların okuduğu belgeler ve görseller. Girmez: kod, test (`testler/`), betik (`scripts/`), kullanıcı
-verisi. Kökte `OKUBENI.md`, `CHANGELOG.md` ve `claude.md` kalır; bunlar `docs/` dışındadır.
+verisi. Kökte `OKUBENI.md`, `CHANGELOG.md`, `claude.md`, `AGENTS.md` (ajanların giriş noktası) ve `PROGRESS.md` kalır;
+bunlar `docs/` dışındadır. Kullanıcı tercihleri, kararlar ve açık işler kökteki `hafiza/` klasöründedir.
 
 ## Bağımlılıklar
 Hiçbir şeyi import etmez, hiçbir kod tarafından kullanılmaz. `theme-comparison.html` yalnızca
@@ -30,7 +34,7 @@ Hiçbir şeyi import etmez, hiçbir kod tarafından kullanılmaz. `theme-compari
 
 ## Dikkat
 - Kökteki `CHANGELOG.md` ile `docs/CHANGELOG.md` ayrı dosyalardır. Güncel sürüm notları `docs/CHANGELOG.md`'de;
-  kökteki daha eski kayıtlar içerir. Refactor planı Adım 8'de kökteki dosyaya refactor notu eklenecek.
+  kökteki daha eski kayıtlar içerir. Refactor notu kökteki dosyaya eklendi ("Katmanlı yapıya geçiş").
 - `raporlar/` içindeki dosyalar geçmiş kayıtlardır; içlerindeki `static/` gibi eski yollar düzeltilmez.
 
 ## A1 — 2026-11-06

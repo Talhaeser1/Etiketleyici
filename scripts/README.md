@@ -8,6 +8,9 @@ dosyayı import etmez ya da başlatmaz. Ayrı klasör olması, kökün yalnızca
 - `sinif_sirasi_duzelt.py` — etiketlerdeki sınıf sırasını Teknofest sırasına çevirir (tasit=0, insan=1): tüm `.txt`
   etiket dosyalarında 0 ile 1'i yer değiştirir ve `classes.txt`'yi düzeltir. Varsayılan olarak yalnızca rapor verir;
   `--uygula` verilirse önce etiket klasörünün tam yedeğini alır. `classes.txt` zaten "tasit" ile başlıyorsa durur.
+- `aktif_model_sec.py` — eğitilmiş bir `.pt` dosyasını model kütüphanesine kaydedip aktif seçer
+  (`python scripts/aktif_model_sec.py MODEL.pt CALISMA_KLASORU`); eğitim ya da tahmin başlatmaz.
+- `cikarim_karsilastir.py`, `al_deney_calistir.py`, `sahi_dogruluk_olc.py` — aşağıdaki "A1" ve "C4" bölümlerinde.
 
 Çalıştırma (proje kökünden):
   `python scripts\sinif_sirasi_duzelt.py --labels "C:\...\veriseti"` (deneme)
@@ -15,7 +18,7 @@ dosyayı import etmez ya da başlatmaz. Ayrı klasör olması, kökün yalnızca
 
 ## Buraya ne girer, ne girmez?
 Girer: veri ya da etiket üzerinde elle bir kez çalıştırılan bakım betikleri. Girmez: sunucunun kullandığı kod
-(kökteki modüller, ileride `backend/`), arka plan işçileri ve testler (`testler/`).
+(`backend/`), arka plan işçileri ve testler (`testler/`).
 
 ## Bağımlılıklar
 `sinif_sirasi_duzelt.py` yalnızca standart kütüphaneyi kullanır (argparse, shutil, datetime, pathlib); proje
