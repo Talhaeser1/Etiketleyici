@@ -13,7 +13,7 @@ from backend.cekirdek.config import AGIRLIK_KLASORU, BASE, GIZLI_ALT_ORAN, RESIM
 from backend.cekirdek.yetki import etiketci_mi
 from backend.depolama.calisma import calisma
 from backend.depolama.etiketler import etiket_yaz, etiketli_kume, label_path
-from backend.depolama.goruntuler import (etiket_koku, etiketi_ortak_kokler, etiketi_ortak_mi, find_image,
+from backend.depolama.goruntuler import (sinif_dosyasiyla_cakisir, etiket_koku, etiketi_ortak_kokler, etiketi_ortak_mi, find_image,
                                          goruntu_adlari)
 from backend.depolama.siniflar import read_classes, sinif_renkleri
 from backend.servisler.aktif_ogrenme.analiz import analiz_durumu
@@ -370,6 +370,9 @@ def api_resim_yukle():
         uz = Path(ad).suffix.lower()
         if uz not in RESIM_UZANTILAR:
             hatali.append(ad)
+            continue
+        if sinif_dosyasiyla_cakisir(ad):
+            hatali.append(f"{ad} (ad, sınıf listesi dosyasıyla çakışıyor; resmin adını değiştirip yeniden yükle)")
             continue
         yol = hedef / ad
         if yol.exists():

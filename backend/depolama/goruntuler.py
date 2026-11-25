@@ -22,7 +22,8 @@ def goruntu_adlari():
     if simdi - onb["zaman"] > 3 or onb.get("yol") != images:
         try:
             adlar = [e.name for e in os.scandir(images)
-                     if os.path.splitext(e.name)[1].lower() in O.IMG_EXTS and e.is_file()]
+                     if os.path.splitext(e.name)[1].lower() in O.IMG_EXTS and e.is_file()
+                     and not sinif_dosyasiyla_cakisir(e.name)]
         except OSError:
             adlar = []
         onb.update(adlar=O.dogal_sirala(adlar), zaman=simdi, yol=images)
@@ -35,7 +36,7 @@ def find_image(name):
         abort(404)
     images = Path(images)
     p = images / name
-    if p.parent != images or p.suffix.lower() not in O.IMG_EXTS or not p.exists():
+    if p.parent != images or p.suffix.lower() not in O.IMG_EXTS or not p.exists() or sinif_dosyasiyla_cakisir(name, kesin=True):
         abort(404)
     # Kare adı diskteki dosya adıyla HARFİ HARFİNE aynı olmalı. Windows'ta "A.PNG" ve "a.png" aynı dosyayı açar
     # (kısa 8.3 adlar da öyle); ama sahiplik, test/tampon rolü ve inceleme kayıtları adı düz metin olarak karşılaştırır.
@@ -51,6 +52,35 @@ def etiket_koku(ad):
     Windows'ta Foto.txt ile foto.txt aynı dosyadır. Anahtar bilerek geniş tutulur (ı/I/i, ß/ss de eşleşir): yanlış
     eşleşme yalnız o kareyi etiketçiye kapatır, kaçırılan eşleşme ise korumayı deler."""
     return os.path.splitext(ad)[0].upper().casefold()
+
+
+def sinif_dosyasiyla_cakisir(ad, kesin=False):
+    """Bu resmin etiket dosyası sınıf listesi (classes.txt) olur mu? (classes.png, Classes.jpg ...)
+
+    Etiket dosyası kök addan türetilir; kökü "classes" olan resmi kaydetmek sınıf listesini YOLO satırlarıyla
+    eziyordu (2026-11-25). Böyle bir resim veri setinin karesi sayılmaz: listeye girmez, adıyla açılamaz.
+    Etiketleyebilmek için resmin adı değiştirilmelidir.
+    "classes" kökü her zaman ayrılmıştır (veri seti açılırken labels/classes.txt sınıf listesi sayılır). Sınıf dosyası
+    başka adla verildiyse (--classes labels/sinif_listesi.txt) ve etiket klasöründeyse o kök de çakışır.
+    kesin=True: ada ek olarak etiket yolunun sınıf dosyasıyla AYNI DOSYA olup olmadığına da bakılır (Windows kısa
+    adı SINIF_~1.png -> SINIF_~1.txt = sinif_listesi.txt). Dosyaya dokunan erişim denetimleri bunu kullanır; liste
+    taraması her ad için diske gitmesin diye kullanmaz."""
+    kok = os.path.splitext(ad)[0]
+    if kok.lower() == "classes":
+        return True
+    sinif = st.CFG.get("classes")
+    if not sinif or Path(sinif).stem.lower() == "classes":
+        return False
+    sinif = Path(sinif)
+    etiketler = Path(st.CFG.get("labels") or BASE / "labels")
+    if kesin:
+        try:
+            if os.path.samefile(etiketler / (kok + ".txt"), sinif):
+                return True
+        except (OSError, ValueError):
+            pass
+    return (sinif.suffix.lower() == ".txt" and etiket_koku(sinif.name) == etiket_koku(ad)
+            and os.path.normcase(os.path.abspath(sinif.parent)) == os.path.normcase(os.path.abspath(etiketler)))
 
 
 def etiketi_ortak_kokler():

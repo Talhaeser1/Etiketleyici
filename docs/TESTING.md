@@ -1,3 +1,11 @@
+## `classes` adlı resim testi (2026-11-25)
+
+- `testler/test_sinif_dosyasi_cakismasi.py` (21 test): kökü `classes` olan resmin (üç harf biçimi) listede görünmediğini,
+  yönetici ve etiketçi için etiket okuma, kayıt ve resim isteğinin 404 döndüğünü, `classes.txt` baytlarının değişmediğini,
+  liste önbelleği tazeyken sonradan kopyalanan dosyanın da açılmadığını, `classes2.png` ve `my.classes.png` gibi olağan
+  karelerin etkilenmediğini; özel adlı sınıf dosyasının da korunduğunu, eski kayıtta kalmış adla "otomatik kabulü geri
+  al" ve video geri almanın sınıf listesine dokunmadığını, bu adlı resmin yüklenmediğini sınar.
+
 ## Dört düzeltmenin testleri (2026-11-25)
 
 - `testler/test_ayni_koklu_resim_korumasi.py` (11 test): aynı köklü eşi olan karenin etiketçiye okuma ve kayıtta 403

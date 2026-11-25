@@ -1,3 +1,23 @@
+## 2026-11-25 — `classes.png` adlı kare sınıf listesini (`classes.txt`) eziyordu
+- **Belirti:** Görüntü klasöründe kök adı `classes` olan bir resim (`classes.png`, `Classes.jpg` ...) varken bu kare
+  kaydedilince `classes.txt` içeriği YOLO satırlarıyla değişiyor, sınıf listesi "0 0.5 0.5 0.3 0.3" gibi bir satır
+  oluyordu. Etiketçi de `POST /api/labels/classes.png` ile yapabiliyordu (bağımsız doğrulamada bulundu).
+- **Neden:** Etiket dosyası resmin kök adından türetilir (`label_path`: `<kök>.txt`); kökü `classes` olan resmin etiket
+  dosyası sınıf listesiyle aynı dosyadır. Okuyan taraflar `classes.txt`'yi adıyla atlıyordu, yazan taraf atlamıyordu.
+- **Düzeltme:** `backend/depolama/goruntuler.py` — `sinif_dosyasiyla_cakisir(ad)`: böyle bir resim veri setinin karesi
+  sayılmaz. `goruntu_adlari()` listeye almaz, `find_image()` 404 verir; böylece etiketi hiçbir uçtan okunup yazılamaz.
+  Karşılaştırma harf büyüklüğünden bağımsızdır (Windows'ta `Classes.txt` = `classes.txt`).
+- **Bağımsız doğrulamanın ilk turda bulduğu kalan yollar da kapatıldı:** (1) sınıf dosyası başka adla verilmiş ve etiket
+  klasöründeyse (`--classes labels\sinif_listesi.txt`) aynı köklü resim de kare sayılmaz; (2) eski `durum.json`'da
+  kalmış `classes.png` adı için "otomatik kabulü geri al" sınıf listesini silmez, videodan gelen kareleri geri alma
+  onu taşımaz (`backend/api/aktif_ogrenme.py`, `backend/api/video_etiket.py`); (3) resim yükleme bu adlı dosyayı
+  "hatalı" olarak geri çevirir ve nedenini yazar (`backend/api/etiketleme.py`), eskiden yükleyip listede göstermiyordu.
+  İkinci turda bulunan son yol: özel ve uzun adlı sınıf dosyasına Windows kısa adıyla (`SINIF_~1.png`) ulaşılıyordu;
+  dosyaya dokunan denetimler artık ada ek olarak etiket yolunun sınıf dosyasıyla aynı dosya olup olmadığına bakar.
+- **Davranış değişikliği:** kökü `classes` olan resim artık kare listesinde görünmez. Etiketlemek için dosyanın adı
+  değiştirilmelidir. Resim dosyasına dokunulmaz.
+- **Test:** `testler/test_sinif_dosyasi_cakismasi.py` (21 test).
+
 ## 2026-11-25 — Kararsız test: `test_oneri_sha_model_degisimi_ve_ayni_dosya_kopyasi`
 - **Belirti:** Test, kod değişmeden kimi koşuda geçiyor kimi koşuda düşüyordu (tek başına 40 koşunun 22'sinde düştü).
 - **Neden:** Test aynı dosyaya art arda aynı boyutta farklı içerik yazıyor (`b'b'` → `b'a'`). `O.dosya_ozeti` önbelleği

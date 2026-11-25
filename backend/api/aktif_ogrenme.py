@@ -15,6 +15,7 @@ from backend.cekirdek import durum as st
 from backend.cekirdek.config import BASE
 from backend.depolama.calisma import _tur_dizini, calisma
 from backend.depolama.etiketler import etiket_degisti, etiketli_kume, label_path
+from backend.depolama.goruntuler import sinif_dosyasiyla_cakisir
 from backend.depolama.siniflar import read_classes
 from backend.servisler.aktif_ogrenme import oncelik as P
 from backend.servisler.aktif_ogrenme.analiz import _analiz_hesapla, analiz_durumu
@@ -222,6 +223,8 @@ def oto_kabul_geri():
     with st.KILIT:
         silinen = 0
         for ad in st.DURUM.get("oto_kabul_kareler", []):
+            if sinif_dosyasiyla_cakisir(ad, kesin=True):   # eski kayıtta kalmış "classes.png": etiket yolu sınıf listesidir
+                continue
             try:
                 label_path(ad).unlink(missing_ok=True)
                 silinen += 1

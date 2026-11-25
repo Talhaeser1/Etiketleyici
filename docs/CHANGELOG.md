@@ -1,3 +1,10 @@
+## 2026-11-25 — `classes` adlı resim artık kare sayılmıyor
+
+- Kök adı `classes` olan resim (`classes.png`, `Classes.jpg` ...) kare listesine girmez ve adıyla açılamaz: etiket
+  dosyası sınıf listesi `classes.txt` ile aynı dosya olduğundan kaydedilince sınıf listesi eziliyordu. Etiketlemek için
+  resmin adını değiştir. Resim yükleme bu adlı dosyayı nedenini yazarak geri çevirir. Sınıf dosyası başka adla
+  verilmiş ve etiket klasöründeyse aynı kural o ad için geçerlidir. Ayrıntı: `docs/BUG_HISTORY.md`.
+
 ## 2026-11-25 — Dört düzeltme (etiketçi modu, otomatik eğitim, kararsız test)
 
 - Etiketi başka bir resimle ortak olan kare (aynı ad, farklı uzantı: `ortak.png` + `ortak.jpg`) etiketçiye açılmaz ve

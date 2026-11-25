@@ -16,6 +16,7 @@ from backend.cekirdek import durum as st
 from backend.cekirdek.config import BASE
 from backend.depolama.calisma import calisma, ve_dizini, video_dizini
 from backend.depolama.etiketler import etiket_degisti, label_path
+from backend.depolama.goruntuler import sinif_dosyasiyla_cakisir
 from backend.depolama.siniflar import read_classes
 from backend.isciler import video_etiket as VET
 from backend.servisler.ayarlar import ayarlar_oku, durum_yaz
@@ -201,7 +202,7 @@ def video_etiket_geri_al():
         for ad in adlar:
             stem = Path(ad).stem
             try:
-                if label_path(ad).exists():
+                if label_path(ad).exists() and not sinif_dosyasiyla_cakisir(ad, kesin=True):   # sınıf listesi taşınmaz
                     shutil.move(str(label_path(ad)), str(hedef / "labels" / (stem + ".txt")))
                 if (yan / (stem + ".json")).exists():
                     shutil.move(str(yan / (stem + ".json")), str(hedef / "kutular" / (stem + ".json")))
