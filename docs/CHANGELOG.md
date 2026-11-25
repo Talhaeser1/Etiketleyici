@@ -1,3 +1,10 @@
+## 2026-11-25 — İki hata düzeltmesi (etiketçi modu güvenliği, test izolasyonu)
+
+- Kare adı artık yalnız klasördeki adıyla harfi harfine aynı yazıldığında kabul edilir; başka yazım (farklı büyük/küçük
+  harf, Windows kısa adı) görüntü ve etiket uçlarında 404 döner. Arayüz adları sunucunun listesinden aldığı için
+  olağan kullanımda fark yoktur. Ayrıntı: `docs/BUG_HISTORY.md`.
+- Testler projenin gerçek `calisma/` klasörüne yazamaz (`testler/conftest.py`). Uygulamanın davranışı değişmedi.
+
 ## 2026-11-06 — Gece çalışması özeti (dal gece-2026-11-06)
 
 - Video yanlış (hazır COCO) modelle çalışıyordu: Pipeline modeli artık kütüphaneye girer, sınıf uyumsuzluğu açıkça uyarılır; tek çıkarım fonksiyonu.

@@ -1,3 +1,20 @@
+## Kare adı koruması ve test izolasyonu (2026-11-25)
+
+- `testler/test_kare_adi_harf_korumasi.py` (9 test): etiketçi ve yönetici için farklı harfle yazılmış kare adının
+  (`TEST.PNG`, `Kare.png`) ve Windows kısa adının okuma, görüntü ve kayıt uçlarında 404 döndüğünü, etiket klasörünün
+  içerik ve dosya adı olarak değişmediğini, gerçek adla akışın ve yeni eklenen karenin çalıştığını sınar. Düzeltmeden
+  önceki `find_image` ile 8'i düşer.
+- `testler/test_gercek_calisma_korumasi.py` (6 test): varsayılan çalışma klasörünün gerçek `<proje>/calisma` olmadığını,
+  `durum_yaz()`'ın gerçek dosyaya dokunmadığını (`CFG`'de `calisma` yokken, `None` iken ve `CFG` boşken de) ve
+  `veri_seti_yukle()` sonrası izleyicinin başlamadığını sınar.
+- `testler/conftest.py`: `pytest_sessionstart` korumayı kurar; `gercek_calisma_her_testte` (her test, otomatik) gerçek
+  `durum.json` / `ayarlar.json` değiştiyse o testi, `gercek_calisma_korumasi` (oturum, otomatik) gerçek `calisma/`
+  klasörünün dosya izi (ad, boyut, değişme zamanı) değiştiyse takımı düşürür. Testler sürerken uygulama aynı klasörle
+  açıksa bu denetimler yanlış alarm verir; testleri uygulama kapalıyken çalıştır.
+- Tam takım: 452 geçti, 2 atlandı, 32 e2e seçilmedi (önceki 437 testin sonucu değişmedi; 15 yeni test);
+  `al_turnuva`: 103 geçti. Bilinen kararsız test: `test_a2_aktif_model.py::test_oneri_sha_model_degisimi_ve_ayni_dosya_kopyasi`
+  (bu düzeltmelerden bağımsız; tek başına 6 koşuda 1 kez düştü).
+
 ## C — Gerçek kısa deneyin gösterimi (2026-11-06)
 - `frontend/sayfalar/al-lab-sonuc.json`, `abdul_deney_cikti/kisa/sonuc.json` ile byte düzeyinde aynı. SHA-256: `89c94aa7ff5ecb53bdb5b26c122ddd9dcdc623d65c8b94a0c184444523022742`.
 - Kayıt `durum=tamam`, 3 tekrar × 5 kol, 15 epoch, `sure_sn=12200.26` taşır. Bütün kolların eşli fark yorumu ‘ayırt edilemedi’.
