@@ -118,6 +118,18 @@ def sayimlar(ayar=None):
     return s
 
 
+def oto_egitim_kosulu(ayar=None):
+    """Otomatik eğitimin başlaması için veriyle ilgili koşullar şu an sağlanıyor mu? (tur.oto_tetik bunu kullanır;
+    ekran kartının meşguliyeti ve `oto_beklet` beklemesi ayrıca oto_tetik'te denetlenir.)"""
+    ayar = ayar or ayarlar_oku()
+    if not ayar["oto_egitim"]:
+        return False
+    s = sayimlar(ayar)
+    if not test_onayli() or s["test_eksik"] or s["havuz_etiketli"] < MIN_ETIKETLI:
+        return False
+    return s["sonraki_kalan"] == 0
+
+
 def dogrulama_ayir(etiketli, oran):
     """Etiketli havuz kareleri -> (doğrulama, eğitim). Kare adından sabit seçilir: aynı kare her turda aynı
     kümede kalır (doğrulama kareleri hiçbir zaman eğitime sızmaz). Veri bölümü paneli de aynı kuralı kullanır."""
@@ -164,5 +176,11 @@ def test_seti_uygula(kaynak, yerlesim, sayi, tampon):
                 st.DURUM["oto_beklet"] = None
         test_seti_kur(ayarlar_oku())
         st.DURUM["test_onay"] = True
+        if not st.DURUM.get("oto_beklet") and oto_egitim_kosulu():
+            # Test setini onaylamak eğitim başlatma izni değildir. Koşullar onay anında zaten sağlanıyorsa (ör. hazır
+            # etiketli veri seti) izleyici 2 sn içinde sorulmadan uzun bir eğitim başlatıyordu (2026-11-25). Otomatik
+            # eğitim, kullanıcı "Otomatik eğitimi sürdür" diyene ya da eğitimi elle başlatana kadar bekler
+            # (.xml içe aktarmadaki "ice_aktarma" beklemesiyle aynı düzenek).
+            st.DURUM["oto_beklet"] = "test_onay"
         durum_yaz()
         return None

@@ -2902,6 +2902,7 @@ function renderModel(d) {
       + '. Birkaç kareye bakıp sınıfların doğru geldiğini kontrol et; otomatik eğitim sen onaylayana kadar bekliyor.' + devam]);
   }
   if (d.oto_beklet === 'iptal') u.push(['sari', 'Otomatik eğitim beklemede (son tur iptal edildi ya da yarıda kaldı).' + devam]);
+  if (d.oto_beklet === 'test_onay') u.push(['sari', `<b>Test seti onaylandı; otomatik eğitim onayını bekliyor.</b> Etiketli kare sayısı yeterli olduğu için eğitim hemen başlayabilir (${s.ilk_model_var ? a.tur_epoch : a.ilk_epoch} epoch). Sen başlatana kadar beklenir.` + devam]);
   if (a.guvenli_mod) u.push(['sari', `${d.guvenli_not ? `<b>${esc(d.guvenli_not)}</b> ` : '<b>Güvenli mod açık.</b> '}`
     + 'Eğitim workers 0, küçük batch ve AMP kapalı çalışıyor: biraz daha yavaş ama Windows çökmelerine karşı daha sağlam. '
     + 'Birkaç tur sorunsuz geçerse kapatıp deneyebilirsin.<br><button class="btn" data-guvenli-kapat>Güvenli modu kapat</button>']);
@@ -3185,7 +3186,8 @@ $('#testForm').onsubmit = async e => {
                                             tampon: $('#tTampon').value, sifirla: $('#tSifirla').checked });
     $('#dlgTest').close();
     await bilgiYukle(); S.testSurum = undefined; await durumAl(); await kuyrukYukle(false); listeKur();
-    toast(`Test seti onaylandı: ${r.test} kare. Yanındaki ${r.tampon} kare tampon olarak kullanılmayacak.`, 5000);
+    toast(`Test seti onaylandı: ${r.test} kare. Yanındaki ${r.tampon} kare tampon olarak kullanılmayacak.`
+      + (r.oto_bekliyor && !S.testSonraEgit ? ' Otomatik eğitim, Model sekmesinde sen başlatana kadar bekliyor.' : ''), 5000);
     if (S.idx >= 0) { S.rol = S.images[S.idx].rol; bannerGuncelle(); }
     if (S.testSonraEgit) egitBaslat();
   } catch (err) { $('#tHata').textContent = err.message; }

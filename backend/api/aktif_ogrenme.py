@@ -257,7 +257,8 @@ def test_seti_sec():
         hata = test_seti_uygula(kaynak, yerlesim, sayi, tampon)
         if hata:
             return jsonify(error=hata), 400
-        return jsonify(ok=True, test=len(st.DURUM["test"]), tampon=len(st.DURUM["tampon"]))
+        return jsonify(ok=True, test=len(st.DURUM["test"]), tampon=len(st.DURUM["tampon"]),
+                       oto_bekliyor=st.DURUM.get("oto_beklet") == "test_onay")
 
 
 @bp.post("/api/oto_devam")

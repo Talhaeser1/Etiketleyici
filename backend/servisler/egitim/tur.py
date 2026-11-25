@@ -21,8 +21,8 @@ from backend.depolama.siniflar import read_classes
 from backend.servisler.aktif_ogrenme.analiz import analiz_kontrol
 from backend.servisler.aktif_ogrenme.kuyruk import kuyruk_kur, model_etiket_kokleri, rol
 from backend.servisler.aktif_ogrenme.model_etiket import m_etiketlerini_yenile
-from backend.servisler.aktif_ogrenme.test_seti import (basarili_turlar, dogrulama_ayir, sayimlar, test_onayli,
-                                                       test_seti_kontrol)
+from backend.servisler.aktif_ogrenme.test_seti import (basarili_turlar, dogrulama_ayir, oto_egitim_kosulu, sayimlar,
+                                                       test_onayli, test_seti_kontrol)
 from backend.servisler.ayarlar import ayar_yaz_tek, ayarlar_oku, durum_yaz
 from backend.servisler.egitim import egitim_gecmisi as EGECMISI
 from backend.servisler.model import aktif as AKTIF
@@ -378,13 +378,7 @@ def oto_tetik(mesgul):
     """mesgul: ekran kartını kullanan işin adını (ya da None) döndüren fonksiyon (app.py'deki gpu_mesgul)."""
     if mesgul() or st.DURUM.get("oto_beklet"):
         return
-    ayar = ayarlar_oku()
-    if not ayar["oto_egitim"]:
-        return
-    s = sayimlar(ayar)
-    if not test_onayli() or s["test_eksik"] or s["havuz_etiketli"] < MIN_ETIKETLI:
-        return
-    if s["sonraki_kalan"] == 0:
+    if oto_egitim_kosulu():
         ok, mesaj = tur_baslat(manuel=False)
         if not ok:
             st.DURUM["oto_beklet"] = "hata"

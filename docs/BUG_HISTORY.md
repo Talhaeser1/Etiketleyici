@@ -1,3 +1,19 @@
+## 2026-11-25 — Test seti onaylanınca sorulmadan otomatik eğitim başlıyordu
+- **Belirti:** Hazır etiketli bir veri setinde (120 karenin hepsi etiketli) test seti penceresi onaylanınca — 0 kare
+  seçilse bile — saniyeler içinde "tur 1, otomatik, 100 epoch" eğitimi başladı. Pencere eğitimden söz etmiyordu,
+  kullanıcıya sorulmadı (Playwright ile 2/2).
+- **Neden:** İzleyici 2 sn'de bir `oto_tetik` çalıştırır; tek engel test setinin onaylanmamış olmasıydı. Etiketli kare
+  sayısı eşiği zaten geçmişse onay, eğitimi dolaylı olarak başlatıyordu. Aynı yan etki "veri bölümü" kaydında da vardı
+  (o da `test_seti_uygula` çağırır).
+- **Düzeltme:** `test_seti_uygula`: otomatik eğitim koşulları onay anında zaten sağlanıyorsa `oto_beklet = "test_onay"`
+  yazılır (`.xml` içe aktarmadaki `ice_aktarma` beklemesiyle aynı düzenek). Model sekmesi "Test seti onaylandı; otomatik
+  eğitim onayını bekliyor" uyarısını ve var olan "Otomatik eğitimi sürdür" düğmesini gösterir. "Şimdi eğit" ile elle
+  başlatmak beklemeyi kaldırır. Koşullar sonradan (etiketledikçe) sağlanırsa otomatik eğitim eskisi gibi kendiliğinden
+  başlar. Koşul tek yerde: `test_seti.oto_egitim_kosulu` (`tur.oto_tetik` de onu kullanır).
+- **Değişmeyen:** pencere 0 kareyi kabul etmeye devam eder; bu belgelenmiş bir seçenektir ("0 = test seti yok, başarı
+  ölçülmez").
+- **Test:** `testler/test_test_onayi_egitim_baslatmaz.py` (8 test; bekletme olmadan 4'ü düşer).
+
 ## 2026-11-25 — `/api/acikla` etiketçiye test ve tampon karelerinin etiketini sızdırıyordu
 - **Belirti:** Etiketçi bir havuz karesi için "neden bu sınıf?" açıklaması istediğinde yanıtta "Sonraki karede
   (k2.png) aynı yerde senin etiketinde nesne var" satırı dönüyordu; `k2.png` test karesiydi. Test karesinin kendisi
