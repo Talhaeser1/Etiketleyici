@@ -1,5 +1,10 @@
 # api
 
+## AL Laboratuvarı Atlas sayfaları
+
+`sayfalar.py`: `GET /al-lab/ders/<ad>`, `/al-lab/makale/<int:no>`, `/al-lab/makaleler`, `/al-lab/ozgun`.
+Yalnız yöneticiye açıktır; `depolama/atlas.py` yalnız var olan üretilmiş HTML dosyalarını seçer, bulunmayan sayfa 404 döner.
+
 ## Video kare seçimi
 
 `kare_secim.py`: GET `/api/video/kare_secim/bilgi`, POST `/api/video/<vid>/kare_secim/baslat`,
@@ -22,7 +27,7 @@ yanıtı kurar. Refactor Adım 6'da `app.py`'deki 106 route ve WebIsler'in 6 ucu
 ## İçindeki dosyalar
 | Dosya (blueprint) | Karşıladığı adresler (yöntem belirtilmeyen GET) |
 |---|---|
-| `sayfalar.py` | `/`, `/video`, `/video-etiketle`, `/takip-onizleme`, `/modeller`, `/video-araclari`, `/rapor`, `/kilavuz`, `/model`, `/sahi`, `/rehber`, `/modela`, `/health`, `/api/surum` |
+| `sayfalar.py` | `/`, `/video`, `/video-etiketle`, `/takip-onizleme`, `/modeller`, `/video-araclari`, `/rapor`, `/kilavuz`, `/al-lab` (+ `/al-lab/ders/<ad>`, `/makale/<no>`, `/makaleler`, `/ozgun`), `/model`, `/sahi`, `/rehber`, `/modela`, `/health`, `/api/surum` |
 | `etiketleme.py` | `/api/info`, `/api/image/<ad>`, `/api/labels/<ad>` (GET+POST), `/api/kuyruk`, `/api/durum`, `/api/acikla/<ad>`, `/api/acikla_isi/<ad>`, `/api/kirpinti/<ad>`, `/api/resim/yukle` (POST) |
 | `davranis.py` | `/api/davranis.csv`, `/api/davranis_ozet`, `/api/emek.csv` |
 | `ekip.py` | `/api/etiketci_ekle`, `/api/etiketci_incele`, `/api/etiketci_erisim`, `/api/etiketci_birak` (POST); `/api/etiketci_incele/<ad>`, `/api/etiketci_ben`, `/api/etiketci_zip` |
@@ -36,6 +41,10 @@ yanıtı kurar. Refactor Adım 6'da `app.py`'deki 106 route ve WebIsler'in 6 ucu
 | `arac.py` | `/api/arac/durum`; `/api/arac/video_bilgi`, `/baslat`, `/iptal` (POST) |
 | `sahi.py` | `/api/sahi/durum`, `/api/sahi_oneri`, `/api/sahi/onizleme`, `/api/sahi/csv`; `/api/sahi/girdi_sec`, `/api/sahi_tahmin`, `/api/sahi/iptal` (POST) |
 | `veri_seti.py` | `/api/veri_seti/durum`, `/api/yollar`, `/api/dataset/saglik`, `/api/rapor`; `/api/veri_seti/sec`, `/api/klasor_sec` (POST), `/api/veri_seti/duzen` (GET, plan), `/api/veri_seti/duzen/tasi` (POST) |
+
+Tabloda olmayan üç blueprint sonradan eklendi ve kendi bölümlerinde anlatılır: `kare_secim.py`, `kare_demo.py` (yukarıda),
+`deney.py` (aşağıda "C4 deney uçları"). Güncel sayım (2026-11-25, `create_app().url_map`): 17 blueprint, 135 kural
+(+ Flask'ın `static` kuralı). Yukarıdaki "112 kural" Refactor Adım 6 günündeki sayıdır.
 
 `__init__.py` boştur; blueprint'leri `backend.create_app()` kaydeder.
 

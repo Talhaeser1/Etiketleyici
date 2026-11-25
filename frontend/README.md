@@ -22,10 +22,10 @@ dosyalarının sunucu koduyla karışmamasını sağlar.
 ## İçindeki dosyalar
 - `index.html` — ana uygulama: Etiketleme, Video, Model, SAHI, Eğitim, Raporlar, Kılavuz, Ayarlar sekmeleri. `/` adresi bunu döndürür (sunucu `</head>` öncesine tema betiği ekler).
 - `kilavuz.html` — `/kilavuz`: kısayollar, kalibrasyon ve eşik grafikleri.
-- `video.html` — `/video`: Videoda göster ve Video araçları sekmeleri; ikisi iframe ile `/takip-onizleme?embed=1` ve `/video-araclari?embed=1` açar.
-- `takip_onizleme.html`, `video_araclari.html`, `video_etiket.html` — `/takip-onizleme`, `/video-araclari`, `/video-etiketle` sayfaları.
+- `video_araclari.html` — `/video-araclari` sayfası. (`video.html`, `takip_onizleme.html`, `video_etiket.html` v5.14'te
+  kaldırıldı; `/video`, `/takip-onizleme`, `/video-etiketle` adresleri `/?tab=video`'ya yönlenir — `docs/CHANGELOG.md` "v5.14".)
 - `rapor.html` — tur raporu sayfası. `/rapor` adresi ana sayfaya yönlendirdiği için bu dosyaya yalnızca `/static/rapor.html` ile ulaşılıyor; kullanımı belirsiz.
-- `video_araclari-inline.js`, `video_etiket-inline.js` — video araçlarını ana sayfada iframe yerine Shadow DOM içinde açar; stili `arac-gomulu.css`
+- `video_araclari-inline.js` (`video_etiket-inline.js` v5.14'te kaldırıldı) — video araçlarını ana sayfada iframe yerine Shadow DOM içinde açar; stili `arac-gomulu.css`
   (gölgeye `ortak.css` de yüklenir: oradaki `main.duzen` bağımsız sayfa düzenini ezmek için kurallar `:host main.duzen`
   ile yazılır; sütunlar pencereye değil bölüm genişliğine göre). Bu bölümler `index.html`'de `blok tek-sutun`.
 - `ortak.css`, `ortak.js` — v4.7 temel stil ve bağımsız sayfaların ortak üst menüsü (`?embed=1` ile menü gizlenir).
@@ -92,6 +92,7 @@ Mevcut kimlikler ve index.html korunur. Numpy kümeleme için paket kurulum uyar
 
 ## G5 — Aktif Öğrenme Laboratuvarı
 `sayfalar/al-lab.html`, `al-lab.js`, `al-lab.css` → `/al-lab` (ayrıntı: `sayfalar/README.md`). Menü bağlantısı iki yerde:
+`sayfalar/al-lab-kopru.css` ve üretilen `sayfalar/al-lab-atlas/`, Atlas dersleri ve makale incelemelerini uygulamaya taşır.
 `ortak.js` `SEKMELER`'de üçüncü öğesi yol olan `['al-lab', 'AL Laboratuvarı', '/al-lab']` (bu öğe `SAYFA_SEC` çağırmaz, gerçek
 bağlantıdır) ve `index.html #anaSekmeler`'de `<a class="sekme yalniz-yonetici" data-sekme="al-lab" href="/al-lab">`.
 Tuzak: index.html `#anaSekmeler .sekme` öğelerinin hepsine `onclick = sayfaSec(...)` bağlar; `tasarim.js` `a.sekme[href]`

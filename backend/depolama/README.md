@@ -1,5 +1,9 @@
 # depolama
 
+## AL Laboratuvarı Atlas dosyaları
+
+`atlas.py` içindeki `atlas_dosyasi(kok, tur, ad=None)`, `frontend/` altında var olan üretilmiş Atlas HTML dosyasının göreli yolunu döndürür. Ders ve makale adları mevcut dosya adlarıyla birebir eşleştirilir; kullanıcı girdisi dosya yoluna eklenmez.
+
 ## Kare seçimi kayıtları
 
 `kare_secim.py`: `VektorOnbellek`, iptal denetimli SHA256 ve flush/fsync yapan JSONL yazımı.
