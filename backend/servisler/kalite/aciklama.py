@@ -11,7 +11,7 @@ import numpy as np
 from backend.cekirdek import durum as st
 from backend.cekirdek.config import BOYUT_ORNEK_KARE
 from backend.depolama.etiketler import etiketli_kume, label_path
-from backend.depolama.goruntuler import find_image, goruntu_adlari
+from backend.depolama.goruntuler import etiketi_ortak_mi, find_image, goruntu_adlari
 from backend.depolama.siniflar import read_classes
 from backend.servisler.aktif_ogrenme.kuyruk import model_etiket_kokleri, oneri_kutulari, rol
 from backend.servisler.ayarlar import ayarlar_oku
@@ -59,10 +59,13 @@ def _kare_kutulari(ad, esik):
 ACIKLAMA_ORNEK = 3            # aynı sınıftan gösterilecek benzer örnek sayısı
 
 
-def aciklama_hesapla(name, kutu, cls, norm):
+def aciklama_hesapla(name, kutu, cls, norm, yalniz_havuz=False):
     """/api/acikla hesabı: seçili kutu (x1, y1, x2, y2) ve sınıf için gözlenebilir kanıtlar. norm=True ise kutu 0-1
     normalize gelir (istemci 640 px önizleme gösterir). Döner: sinif, ozet, kanit, ornek, karsit, ayrinti. Refactor Adım 6'da
-    route'un içinden taşındı; hesap aynı."""
+    route'un içinden taşındı; hesap aynı.
+    yalniz_havuz=True (etiketçi isteği): komşu kare kanıtı ve benzer örnekler yalnız etiketçinin görebildiği havuz
+    karelerinden alınır; test / tampon kareleri ve etiketi başka resimle ortak kareler kullanılmaz."""
+    gorunur = (lambda a: rol(a) == "havuz" and not etiketi_ortak_mi(a)) if yalniz_havuz else (lambda a: True)
     with st.KILIT:
         ayar = ayarlar_oku()
         siniflar = read_classes()
@@ -137,7 +140,7 @@ def aciklama_hesapla(name, kutu, cls, norm):
     except ValueError:
         i = -1
     for yon_ad, j in (("Önceki", i - 1), ("Sonraki", i + 1)):
-        if i < 0 or not 0 <= j < len(adlar):
+        if i < 0 or not 0 <= j < len(adlar) or not gorunur(adlar[j]):
             continue
         kutular, kaynak = _kare_kutulari(adlar[j], esik)
         if not kaynak:
@@ -153,7 +156,7 @@ def aciklama_hesapla(name, kutu, cls, norm):
     # 4) benzer örnekler
     def benzer(c, n):
         lw, lh = np.log(w), np.log(h)
-        aday_ = [b for b in dizin.get(str(c), []) if b[0] != name]
+        aday_ = [b for b in dizin.get(str(c), []) if b[0] != name and gorunur(b[0])]
         aday_.sort(key=lambda b: abs(np.log(max(1, b[3] - b[1])) - lw) + abs(np.log(max(1, b[4] - b[2])) - lh))
         return [{"ad": b[0], "kutu": [round(v) for v in b[1:]], "cls": c} for b in aday_[:n]]
     ornek = benzer(cls, ACIKLAMA_ORNEK)

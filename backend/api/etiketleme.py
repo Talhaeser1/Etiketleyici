@@ -286,13 +286,19 @@ def acikla(name):
       2) boyut ve en-boy oranı etiketli verideki sınıflara uyuyor mu (dağılım kanıtı),
       3) önceki ve sonraki karede aynı yerde ne var (zamansal kanıt; kullanıcının etiketi varsa en güçlü kanıt),
       4) etiketli verideki en benzer örnekler (örneğe dayalı açıklama; Kim vd., Examples are not enough, NeurIPS 2016;
-         Chen vd., This Looks Like That, NeurIPS 2019)."""
+         Chen vd., This Looks Like That, NeurIPS 2019).
+    Etiketçi yalnız kendi açabildiği (havuz) kare için sorabilir ve kanıtlara test / tampon karelerinin etiketleri
+    girmez (2026-11-25: komşu test karesinin etiketi "sonraki karede ... var" satırıyla sızıyordu)."""
+    find_image(name)
+    etiketci = g.kim["rol"] == "etiketci"
+    if etiketci and (rol(name) != "havuz" or etiketi_ortak_mi(name)):
+        return jsonify(error="Bu kare için açıklama yalnızca yöneticiye açık."), 403
     try:
         kutu = [float(request.args[k]) for k in ("x1", "y1", "x2", "y2")]
         cls = int(request.args.get("cls", 0))
     except (KeyError, ValueError):
         return jsonify(error="Kutu koordinatları eksik."), 400
-    sonuc = aciklama_hesapla(name, kutu, cls, request.args.get("norm") == "1")
+    sonuc = aciklama_hesapla(name, kutu, cls, request.args.get("norm") == "1", yalniz_havuz=etiketci)
     return jsonify(**sonuc,
                    not_="Bu açıklama modelin iç hesabı değil, kararını destekleyen ya da çelişen gözlenebilir kanıtlardır.")
 

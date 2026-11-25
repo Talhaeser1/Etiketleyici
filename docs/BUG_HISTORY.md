@@ -1,3 +1,15 @@
+## 2026-11-25 — `/api/acikla` etiketçiye test ve tampon karelerinin etiketini sızdırıyordu
+- **Belirti:** Etiketçi bir havuz karesi için "neden bu sınıf?" açıklaması istediğinde yanıtta "Sonraki karede
+  (k2.png) aynı yerde senin etiketinde nesne var" satırı dönüyordu; `k2.png` test karesiydi. Test karesinin kendisi
+  için de sorulabiliyor, benzer örnekler arasında tampon karelerinin kutuları da geliyordu.
+- **Neden:** Uç etiketçiye açık (`ETIKETCI_UCLARI`) ama rol denetimi yoktu; kare adını `find_image`'dan da geçirmiyordu.
+  `aciklama_hesapla` komşu karelerin ve örnek karelerin rolüne bakmıyordu.
+- **Düzeltme:** `backend/api/etiketleme.py` `acikla`: ad gerçek bir kare olmalı (404); etiketçi yalnız havuz karesi
+  için sorabilir (403). `aciklama_hesapla(..., yalniz_havuz=True)`: etiketçi isteğinde komşu kare kanıtı ve benzer
+  örnekler yalnız havuz karelerinden alınır (test, tampon ve etiketi başka resimle ortak kareler atlanır).
+  Yöneticinin yanıtı değişmedi. Boyut istatistiği (yüzdelikler) toplu sayı olduğu için aynı kaldı.
+- **Test:** `testler/test_acikla_etiketci_korumasi.py` (10 test; eski kodla 9'u düşer).
+
 ## 2026-11-25 — Etiketçi, aynı köklü ikinci resimle test karesinin etiketini okuyup ezebiliyordu
 - **Belirti:** Klasörde aynı adlı, uzantısı farklı iki resim varsa (`ortak.png` test karesi + `ortak.jpg`; `Foto.png` +
   `foto.jpg` de), "doğrudan" yetkili etiketçi ikinci adla ortak etiket dosyasını (`ortak.txt`) okuyabiliyor ve
