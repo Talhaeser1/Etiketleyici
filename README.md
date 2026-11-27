@@ -53,6 +53,24 @@ Bunlardan sonra yapılan beş seed'lik **Q1 çalışmasında** (`xai-aktif-ogren
 - teknofest_birlesik val/2021_ bölümünde etiket hatası var (bkz. `etiket-hatasi-duzeltme`). Bu veriyi kullanan D-12, D-13 ve Q1 deneyleri **etkilenmiş olabilir.**
 - Açık sorunlar ayrıca `AKTIF_SORUNLAR.txt`, `docs/KNOWN_ISSUES.md` ve `hafiza/04-sorunlar-ve-nedenleri.md` dosyalarında.
 
+## Yöntem ve dosya yapısı (özet)
+- `backend/`: Flask tabanlı sunucu (etiketleme, eğitim, video kare çıkarma, aktif öğrenme işçileri)
+- `frontend/`: web arayüzü; `frontend/sayfalar/al-lab*` aktif öğrenme laboratuvarı
+- `al_turnuva/`: 50 yöntemli AL turnuvası kodu ve testleri
+- `scripts/`: yardımcı betikler
+- `testler/`: pytest testleri
+- `docs/`: raporlar, literatür, makale sitesi, gece raporları
+- `hafiza/`: araştırma hafızası; D-01…D-15 deney tablosu `05-denenen-yontemler.md` içinde
+- `mdler/`: plan ve literatür notları
+
+Seçim yöntemleri:
+- belirsizlik (aktif)
+- XAI açıklama yetersizliği (occlusion/D-RISE tabanlı)
+- TypiClust, ProbCover, PPAL
+- DKS/ÖTS/OSS (yalnızca `deney-2026-11-07` dalında)
+
+Ayrıntılar `docs/gece-raporu/07-secim-yontemleri-ve-deney.md` dosyasında.
+
 ## arsiv_ek/
 - `gece_2026-11-25/ILERLEME.md` ve `ajan_raporlari/`: 25 Kasım gece çalışmasının ilerleme kaydı ve 4 ajan denetim raporu (backend, frontend, ML, test/performans).
 - `etiketleyici_deney_20261107.txt`, `etiketleyicianasürüm.txt`: kullanıcının klasör açıklama notları.
