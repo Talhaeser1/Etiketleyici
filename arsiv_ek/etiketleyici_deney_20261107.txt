@@ -1,0 +1,17 @@
+DENEY DALI KLASÖRÜ (7 KASIM) — İÇİNDE MASTER'DA OLMAYAN İŞ VAR, SİLME
+
+Ne: Ana projenin git worktree kopyası. Dal: deney-2026-11-07.
+Son iş: 942ebc9 "D6: Deneye tekil havuz, çok turlu seçim ve eşli istatistik ekle" (7.11.2026 17:07).
+
+Master'da OLMAYAN 4 commit içerir:
+  D1 Özgün deney seçim yöntemleri
+  D2 DINOv2 kurulumu ve etkinleştirme
+  D3 TracIn etki tahmini
+  D6 Tekil havuz, çok turlu seçim, eşli istatistik
+Yani aktif öğrenme deneyi üzerindeki güncel çalışma burada.
+
+Boyut: yaklaşık 193 MB (büyük kısmı kökteki .pt model dosyaları).
+Kaydedilmemiş değişiklik yok.
+
+Ne yapılmalı: Bu iş master'a birleştirilene kadar sakla. Birleştirildikten sonra
+Explorer'dan silme; ana klasörde "git worktree remove ../etiketleyici_deney_20261107" ile kaldır.

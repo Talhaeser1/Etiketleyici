@@ -1,0 +1,12 @@
+ANA PROJE KLASÖRÜ (ASIL ÇALIŞAN KOPYA) — SİLME
+
+Ne: Etiketleme uygulamasının asıl çalışma klasörü. Git deposunun kendisi (.git) burada.
+Dal: master (son commit 22c7a68, 7.11.2026 gece).
+Çalıştırma: bu klasörde "python run.py".
+
+Dikkat: Yanındaki etiketleyici_deney_20261107, etiketleyici_deney_calistir ve gece-c-arka
+klasörleri bu deponun "git worktree" kopyalarıdır; kendi .git klasörleri yoktur, buradaki
+.git'e bağlıdırlar. Bu klasör silinirse onlar da bozulur.
+
+İçindeki "gereksiz_silinebilir" klasörü: test önbellekleri ve doğrulama artıkları (yaklaşık 292 MB),
+kontrol edip silebilirsin.

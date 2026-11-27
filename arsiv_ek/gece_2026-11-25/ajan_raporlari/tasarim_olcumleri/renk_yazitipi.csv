@@ -1,0 +1,106 @@
+﻿ekran;tema/mod;metin renkleri;yazı aileleri;yazı boyları;ağırlıklar
+dialog_egitim_ayarlari_studio_koyu_1366;studio/koyu;#120d2b #9ea1b2 #ecedf3;IBM Plex Sans;10.5 12 13 16;400 600 650 700
+dialog_egitim_ayarlari_studio_koyu_1920;studio/koyu;#120d2b #9ea1b2 #ecedf3;IBM Plex Sans;10.5 12 13 16;400 600 650 700
+dialog_kilavuz_yardim_model_studio_koyu_1920;studio/koyu;#120d2b #ecedf3;IBM Plex Sans;16;400 600 650
+dialog_sinif_yonetimi_studio_koyu_1920;studio/koyu;#120d2b #9ea1b2 #ecedf3;IBM Plex Sans;12 13 16;400 600 650 700
+dialog_sinif_yonetimi_studio_koyu_900;studio/koyu;#120d2b #9ea1b2 #ecedf3;IBM Plex Sans;12 13 16;400 600 650 700
+dialog_test_seti_studio_koyu_1920;studio/koyu;#120d2b #9ea1b2 #ecedf3;IBM Plex Sans;12 13 16;400 600 650
+etiketleme_klasik_koyu_1280;klasik/koyu;#0e141c #0f1a24 #9d9ea5 #e6e6e9;IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_klasik_koyu_1366;klasik/koyu;#0e141c #0f1a24 #8fb0db #9d9ea5 #e6e6e9;IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_klasik_koyu_1920;klasik/koyu;#0e141c #0f1a24 #8fb0db #9d9ea5 #e6e6e9;IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_klasik_koyu_2560;klasik/koyu;#0e141c #0f1a24 #8fb0db #9d9ea5 #e6e6e9;IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_klasik_koyu_900;klasik/koyu;#0e141c #0f1a24 #9d9ea5 #e6e6e9;IBM Plex Sans;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_kontrol_koyu_1280;kontrol/koyu;#021614 #0f1a24 #2ee6d6 #8da5be #d9e6f2;Space Grotesk | IBM Plex Sans | Cascadia Mono;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_kontrol_koyu_1366;kontrol/koyu;#021614 #0f1a24 #2ee6d6 #8da5be #d9e6f2;Space Grotesk | IBM Plex Sans | Cascadia Mono | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_kontrol_koyu_1920;kontrol/koyu;#021614 #0f1a24 #2ee6d6 #8da5be #d9e6f2;Space Grotesk | IBM Plex Sans | Cascadia Mono | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_kontrol_koyu_2560;kontrol/koyu;#021614 #0f1a24 #2ee6d6 #8da5be #d9e6f2;Space Grotesk | IBM Plex Sans | Cascadia Mono | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_kontrol_koyu_900;kontrol/koyu;#021614 #0f1a24 #2ee6d6 #8da5be #d9e6f2;Space Grotesk | IBM Plex Sans | Cascadia Mono;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_1280;studio/koyu;#0f1a24 #120d2b #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_1366;studio/koyu;#0f1a24 #120d2b #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_1366_menu_solda;studio/koyu;#0f1a24 #120d2b #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_1366_paneller_kapali;studio/koyu;#120d2b #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;11 13 13.5 15 19;400 500 600 700
+etiketleme_studio_koyu_1920;studio/koyu;#0f1a24 #120d2b #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_1920_acilis_dialog_acik;studio/koyu;#120d2b #9ea1b2 #ecedf3;IBM Plex Sans | ui-monospace | monospace;12 12.5 16;400 600 650
+etiketleme_studio_koyu_1920_acilis_dialog_kapali;studio/koyu;#120d2b #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_1920_bos_durum_taklit;studio/koyu;#120d2b #9aa5af #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_1920_kisayollar_acik;studio/koyu;#0d2420 #0f1a24 #120d2b #1a1024 #24101a #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_1920_kutusuz_kare;studio/koyu;#120d2b #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_1920_menu_solda;studio/koyu;#0f1a24 #120d2b #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_1920_paneller_kapali;studio/koyu;#120d2b #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;11 13 13.5 15 19;400 500 600 700
+etiketleme_studio_koyu_1920_sadece_ciz_kilavuz_cizgi;studio/koyu;#0f1a24 #120d2b #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_1920_secili_kutu_sigdirilmis;studio/koyu;#0f1a24 #120d2b #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_1920_yakin_kucuk_nesneler;studio/koyu;#0f1a24 #120d2b #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_1920_yakin_secili_kutu;studio/koyu;#0f1a24 #120d2b #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_2560;studio/koyu;#0f1a24 #120d2b #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_studio_koyu_900;studio/koyu;#0f1a24 #120d2b #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_uzay_acik_1280;uzay/acik;#0f172a #0f1a24 #475569 #ffffff;SF Pro Display | SF Pro Text;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_uzay_acik_1366;uzay/acik;#0f172a #0f1a24 #475569 #ffffff;SF Pro Display | SF Pro Text;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_uzay_acik_1920;uzay/acik;#0a5bd3 #0f172a #0f1a24 #475569 #ffffff;SF Pro Display | SF Pro Text | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_uzay_acik_1920_secili_kutu_sigdirilmis;uzay/acik;#0a5bd3 #0f172a #0f1a24 #475569 #ffffff;SF Pro Display | SF Pro Text | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_uzay_acik_2560;uzay/acik;#0a5bd3 #0f172a #0f1a24 #475569 #ffffff;SF Pro Display | SF Pro Text | monospace;10.5 11 12 12.5 13 13.5 14 14.5 15 16 19;400 500 600 650 700
+etiketleme_uzay_acik_900;uzay/acik;#0f172a #0f1a24 #475569 #ffffff;SF Pro Display | SF Pro Text;10.5 11 12 12.5 13 13.5 14.5 15 16 19;400 500 600 650 700
+kisayol_yardimi_kilavuz_sekmesi_studio_koyu_1920;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;11.5 13 13.5 14 15 19 20 72;400 500 600 650 700
+sayfa_al_lab_studio_koyu_1366;studio/koyu;#9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 14 14.5 16 18 32 76;400 500 600
+sayfa_al_lab_studio_koyu_1920;studio/koyu;#9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 14 14.5 16 18 32 76;400 500 600
+sayfa_al_lab_studio_koyu_900;studio/koyu;#9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;14 14.5 16 18 24 54;400 500 600
+sayfa_al_lab_uzay_acik_1920;uzay/acik;#0a5bd3 #0f172a #475569;SF Pro Display | SF Pro Text;12 14 14.5 16 18 32 76;400 500 600
+sayfa_atlas_ders_ppal_studio_koyu_1920;studio/koyu;#120d2b #9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 14 14.5 16 18 28;400 500 600
+sayfa_atlas_makale_01_studio_koyu_1920;studio/koyu;#9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 14 14.5 16 18 48;400 500 600
+sayfa_atlas_makaleler_studio_koyu_1920;studio/koyu;#9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 14 14.5 16 18 48;400 500 600
+sayfa_atlas_ozgun_studio_koyu_1920;studio/koyu;#9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 14 14.5 16 18 19.2 48;400 500 600
+sayfa_kilavuz_studio_koyu_1366;studio/koyu;#1c232a #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13 14.5 15 16 18 20;400 500 600 650 700
+sayfa_kilavuz_studio_koyu_1920;studio/koyu;#1c232a #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | monospace;12 13 14.5 15 16 18 20;400 500 600 650 700
+sayfa_kilavuz_studio_koyu_900;studio/koyu;#1c232a #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;13 14.5 15 16 18 20;400 500 600 650 700
+sayfa_kilavuz_uzay_acik_1920;uzay/acik;#0f172a #1c232a #475569;SF Pro Display | SF Pro Text | monospace;12 13 14.5 15 16 18 20;400 500 600 650 700
+sayfa_video_araclari_studio_koyu_1366;studio/koyu;#120d2b #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 12.5 13 13.5 14 14.5 15 17 18 23 30;400 500 600
+sayfa_video_araclari_studio_koyu_1920;studio/koyu;#120d2b #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 12.5 13 13.5 14 14.5 15 17 18 23 30;400 500 600
+sayfa_video_araclari_studio_koyu_900;studio/koyu;#120d2b #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12.5 13 13.5 14 14.5 15 17 18 30;400 500 600
+sekme_ayarlar_klasik_koyu_1920;klasik/koyu;#0e141c #9d9ea5 #e6e6e9 #ffffff;IBM Plex Sans | ui-monospace;12 13.5 14 14.5 15 16 19 20 21 40;400 500 600 700
+sekme_ayarlar_kontrol_koyu_1920;kontrol/koyu;#021614 #2ee6d6 #8da5be #d9e6f2;Space Grotesk | IBM Plex Sans | ui-monospace;13.5 14 14.5 15 16 19 20 30 72;400 500 600 700
+sekme_ayarlar_studio_koyu_1280;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;13.5 14 14.5 15 16 17 19 20 58.88;400 500 600 700
+sekme_ayarlar_studio_koyu_1366;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;13.5 14 14.5 15 16 17.76 19 20 62.84;400 500 600 700
+sekme_ayarlar_studio_koyu_1920;studio/koyu;#120d2b #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;13.5 14 14.5 15 16 19 20 30 72;400 500 600 700
+sekme_ayarlar_studio_koyu_900;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;13.5 14 14.5 15 16 17 19 20 41.4;400 500 600 700
+sekme_ayarlar_uzay_acik_1920;uzay/acik;#0f172a #475569 #ffffff;SF Pro Display | SF Pro Text | ui-monospace;13.5 14 14.5 15 16 19 20 30 72;400 500 600 650 700
+sekme_egitim_klasik_koyu_1920;klasik/koyu;#8fb0db #9d9ea5 #e6e6e9;IBM Plex Sans;12 13 13.5 14 14.5 15 16 19 20 21 22 26 40;400 500 600 700 900
+sekme_egitim_kontrol_koyu_1920;kontrol/koyu;#2ee6d6 #8da5be #d9e6f2;Space Grotesk | IBM Plex Sans | Cascadia Mono;12 13 13.5 14 14.5 15 16 19 20 22 26 30 72;400 500 600 700 900
+sekme_egitim_studio_koyu_1280;studio/koyu;#9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13 13.5 14 14.5 15 16 17 19 22 25.6 58.88;400 500 600 700 900
+sekme_egitim_studio_koyu_1366;studio/koyu;#9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13 13.5 14 14.5 15 16 17.76 19 21.86 22 27.32 62.84;400 500 600 700 900
+sekme_egitim_studio_koyu_1920;studio/koyu;#9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13 13.5 14 14.5 15 16 19 20 22 26 30 72;400 500 600 700 900
+sekme_egitim_studio_koyu_900;studio/koyu;#9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13.5 14 14.5 15 16 17 19 23 41.4;400 500 600 700
+sekme_egitim_uzay_acik_1920;uzay/acik;#0a5bd3 #0f172a #475569;SF Pro Display | SF Pro Text;12 13 13.5 14 14.5 15 16 19 20 22 26 30 72;400 500 600 650 700 900
+sekme_kare_studio_koyu_1280;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13.5 14 14.5 15 16 17 19 58.88;400 500 600 700
+sekme_kare_studio_koyu_1366;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13.5 14 14.5 15 16 17.76 19 62.84;400 500 600 700
+sekme_kare_studio_koyu_1920;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13.5 14 14.5 15 15.5 16 19 20 30 72;400 500 600 700
+sekme_kare_studio_koyu_900;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13.5 14 14.5 15 16 17 19 41.4;400 500 600 700
+sekme_kilavuz_studio_koyu_1280;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;11.5 13 13.5 14 15 17 19 20 58.88;400 500 600 650 700
+sekme_kilavuz_studio_koyu_1366;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;11.5 13 13.5 14 15 17.76 19 20 62.84;400 500 600 650 700
+sekme_kilavuz_studio_koyu_1920;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;11.5 13 13.5 14 15 19 20 72;400 500 600 650 700
+sekme_kilavuz_studio_koyu_900;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;11.5 13 13.5 14 15 17 19 20 41.4;400 500 600 650 700
+sekme_model_klasik_koyu_1366;klasik/koyu;#9d9ea5 #e6e6e9;IBM Plex Sans;12 13 13.5 14 14.5 15 15.5 16 17 17.76 18 19 22 35.52 38.25;400 500 600 700 900
+sekme_model_klasik_koyu_1920;klasik/koyu;#8fb0db #9d9ea5 #e6e6e9;IBM Plex Sans | ui-monospace;12 13 13.5 14 14.5 15 15.5 16 17 19 20 21 22 40 44;400 500 600 700 900
+sekme_model_kontrol_koyu_1366;kontrol/koyu;#2ee6d6 #8da5be #d9e6f2;Space Grotesk | IBM Plex Sans | Cascadia Mono;12 13 13.5 14 14.5 15 16 17 17.76 19 22 27.32 35.52 62.84;400 500 600 700 900
+sekme_model_kontrol_koyu_1920;kontrol/koyu;#2ee6d6 #8da5be #d9e6f2;Space Grotesk | IBM Plex Sans | Cascadia Mono | ui-monospace;12 13 13.5 14 14.5 15 15.5 16 17 19 20 22 30 44 72;400 500 600 700 900
+sekme_model_studio_koyu_1280;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13 13.5 14 14.5 15 16 17 19 22 25.6 58.88;400 500 600 700 900
+sekme_model_studio_koyu_1366;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13 13.5 14 14.5 15 16 17 17.76 19 22 27.32 35.52 62.84;400 500 600 700 900
+sekme_model_studio_koyu_1920;studio/koyu;#9b8afb #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;12 13 13.5 14 14.5 15 15.5 16 17 19 20 22 30 44 72;400 500 600 700 900
+sekme_model_studio_koyu_900;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13 13.5 14 14.5 15 16 17 19 23 41.4;400 500 600 700
+sekme_model_uzay_acik_1366;uzay/acik;#0f172a #475569;SF Pro Display | SF Pro Text;12 13 13.5 14 14.5 15 16 17 17.76 19 22 27.32 35.52 62.84;400 500 600 650 700 900
+sekme_model_uzay_acik_1920;uzay/acik;#0a5bd3 #0f172a #475569;SF Pro Display | SF Pro Text | ui-monospace;12 13 13.5 14 14.5 15 15.5 16 17 19 20 22 30 44 72;400 500 600 650 700 900
+sekme_rapor_studio_koyu_1280;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;13.5 14 15 16 17 19 20 58.88;400 500 600 700
+sekme_rapor_studio_koyu_1366;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;13.5 14 15 16 17.76 19 20 62.84;400 500 600 700
+sekme_rapor_studio_koyu_1920;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;13.5 14 15 16 19 20 72;400 500 600 700
+sekme_rapor_studio_koyu_900;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;13.5 14 15 16 17 19 20 41.4;400 500 600 700
+sekme_sahi_studio_koyu_1280;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13.5 14 14.5 15 16 17 19 25.6 58.88;400 500 600 700
+sekme_sahi_studio_koyu_1366;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13.5 14 14.5 15 16 17.76 19 27.32 62.84;400 500 600 700
+sekme_sahi_studio_koyu_1920;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;12 13.5 14 14.5 15 16 19 20 30 72;400 500 600 700
+sekme_sahi_studio_koyu_900;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans;12 13.5 14 14.5 15 16 17 19 23 41.4;400 500 600 700
+sekme_video_studio_koyu_1280;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;12 13 13.5 14.5 15 16 17 19 22 58.88;400 500 600 700 900
+sekme_video_studio_koyu_1366;studio/koyu;#000000 #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;12 13 13.5 14.5 15 16 17 17.76 19 22 62.84 64;400 500 600 700 900
+sekme_video_studio_koyu_1920;studio/koyu;#000000 #120d2b #4ade80 #9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;12 13 13.5 14 14.5 15 15.5 16 17 19 20 22 30 64 72;400 500 600 700 900
+sekme_video_studio_koyu_900;studio/koyu;#9ea1b2 #ecedf3;Space Grotesk | IBM Plex Sans | ui-monospace;12 13 13.5 14.5 15 16 17 19 41.4;400 500 600 700
+tema_secici_klasik_koyu_1920;klasik/koyu;#0e141c #9d9ea5 #e6e6e9 #ffffff;IBM Plex Sans | ui-monospace;12 13.5 14 15 16 19 20 21;400 500 600 700
+tema_secici_kontrol_koyu_1920;kontrol/koyu;#021614 #2ee6d6 #8da5be #d9e6f2 #ffffff;Space Grotesk | IBM Plex Sans | ui-monospace;12 13.5 14 15 16 19 30;400 500 600 700
+tema_secici_studio_koyu_1366;studio/koyu;#120d2b #9ea1b2 #ecedf3 #ffffff;Space Grotesk | IBM Plex Sans;12 13.5 14 15 16 19 27.32;400 500 600 700
+tema_secici_studio_koyu_1920;studio/koyu;#120d2b #9ea1b2 #ecedf3 #ffffff;Space Grotesk | IBM Plex Sans | ui-monospace;12 13.5 14 15 16 19 30;400 500 600 700
+tema_secici_uzay_acik_1920;uzay/acik;#0f172a #475569 #ffffff;SF Pro Display | SF Pro Text | ui-monospace;12 13.5 14 15 16 19 30;400 500 600 700

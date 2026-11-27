@@ -1,0 +1,12 @@
+﻿öğe;örnek ad;genişlik;yükseklik;tür;kaç kez görüldü;ilk ekran
+label > span.soru;?;16;16;span;17;dialog_egitim_ayarlari_studio_koyu_1366
+input#a_oto_egitim;on;18;18;input;2;dialog_egitim_ayarlari_studio_koyu_1366
+details#simgeler > summary;Kısayollar;209;20.4;summary;31;etiketleme_klasik_koyu_1280
+button#sinifYonet;Yönet;49.9;23.4;button;18;etiketleme_klasik_koyu_1920
+div.box > button.del;Kutuyu sil;17;21.8;button;94;etiketleme_klasik_koyu_1920
+input#esik;4;150;16;input;4;sayfa_kilavuz_studio_koyu_1366
+div.ust > a.kucuk;Kavramlar;59.5;20.8;a;16;sayfa_kilavuz_studio_koyu_1366
+input#hassas;on;16;16;input;3;sayfa_video_araclari_studio_koyu_1366
+input#uzerine;on;16;16;input;3;sayfa_video_araclari_studio_koyu_1366
+details.gelismis > summary;Geçmiş eğitimi bul;1260;23.2;summary;8;sekme_egitim_klasik_koyu_1920
+details > summary;Nasıl kullanılır ve ne olacak?;1183.7;23.2;summary;2;sekme_sahi_studio_koyu_1366

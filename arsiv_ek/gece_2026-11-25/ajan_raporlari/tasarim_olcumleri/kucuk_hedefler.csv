@@ -1,0 +1,199 @@
+﻿ekran;tema/mod;öğe;metin/ad;genişlik;yükseklik;tür
+dialog_egitim_ayarlari_studio_koyu_1366;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1366;studio/koyu;input#a_oto_egitim;on;18;18;input
+dialog_egitim_ayarlari_studio_koyu_1366;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1366;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1366;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1366;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1366;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1366;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1366;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1920;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1920;studio/koyu;input#a_oto_egitim;on;18;18;input
+dialog_egitim_ayarlari_studio_koyu_1920;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1920;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1920;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1920;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1920;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1920;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1920;studio/koyu;label > span.soru;?;16;16;span
+dialog_egitim_ayarlari_studio_koyu_1920;studio/koyu;label > span.soru;?;16;16;span
+etiketleme_klasik_koyu_1280;klasik/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_klasik_koyu_1366;klasik/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_klasik_koyu_1920;klasik/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_klasik_koyu_1920;klasik/koyu;button#sinifYonet;Yönet;49.9;23.4;button
+etiketleme_klasik_koyu_1920;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_1920;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_1920;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_2560;klasik/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_klasik_koyu_2560;klasik/koyu;button#sinifYonet;Yönet;49.9;23.4;button
+etiketleme_klasik_koyu_2560;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_2560;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_2560;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_2560;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_2560;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_2560;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_2560;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_2560;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_2560;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_2560;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_2560;klasik/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_klasik_koyu_900;klasik/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_kontrol_koyu_1280;kontrol/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_kontrol_koyu_1366;kontrol/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_kontrol_koyu_1920;kontrol/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_kontrol_koyu_1920;kontrol/koyu;button#sinifYonet;Yönet;51.4;23.4;button
+etiketleme_kontrol_koyu_1920;kontrol/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_kontrol_koyu_2560;kontrol/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_kontrol_koyu_2560;kontrol/koyu;button#sinifYonet;Yönet;51.4;23.4;button
+etiketleme_kontrol_koyu_2560;kontrol/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_kontrol_koyu_2560;kontrol/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_kontrol_koyu_2560;kontrol/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_kontrol_koyu_2560;kontrol/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_kontrol_koyu_2560;kontrol/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_kontrol_koyu_2560;kontrol/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_kontrol_koyu_2560;kontrol/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_kontrol_koyu_2560;kontrol/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_kontrol_koyu_2560;kontrol/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_kontrol_koyu_2560;kontrol/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_kontrol_koyu_2560;kontrol/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_kontrol_koyu_900;kontrol/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1280;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1366;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1366_menu_solda;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1920;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1920;studio/koyu;button#sinifYonet;Yönet;51.4;23.4;button
+etiketleme_studio_koyu_1920;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_acilis_dialog_kapali;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1920_acilis_dialog_kapali;studio/koyu;button#sinifYonet;Yönet;51.4;23.4;button
+etiketleme_studio_koyu_1920_acilis_dialog_kapali;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_acilis_dialog_kapali;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_acilis_dialog_kapali;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_bos_durum_taklit;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1920_bos_durum_taklit;studio/koyu;button#sinifYonet;Yönet;51.4;23.4;button
+etiketleme_studio_koyu_1920_kisayollar_acik;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1920_kisayollar_acik;studio/koyu;button#sinifYonet;Yönet;51.4;23.4;button
+etiketleme_studio_koyu_1920_kisayollar_acik;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_kisayollar_acik;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_kisayollar_acik;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_kutusuz_kare;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1920_kutusuz_kare;studio/koyu;button#sinifYonet;Yönet;51.4;23.4;button
+etiketleme_studio_koyu_1920_menu_solda;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1920_menu_solda;studio/koyu;button#sinifYonet;Yönet;51.4;23.4;button
+etiketleme_studio_koyu_1920_menu_solda;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_menu_solda;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_menu_solda;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_menu_solda;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_menu_solda;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_sadece_ciz_kilavuz_cizgi;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1920_sadece_ciz_kilavuz_cizgi;studio/koyu;button#sinifYonet;Yönet;51.4;23.4;button
+etiketleme_studio_koyu_1920_sadece_ciz_kilavuz_cizgi;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_sadece_ciz_kilavuz_cizgi;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_sadece_ciz_kilavuz_cizgi;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_secili_kutu_sigdirilmis;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1920_secili_kutu_sigdirilmis;studio/koyu;button#sinifYonet;Yönet;51.4;23.4;button
+etiketleme_studio_koyu_1920_secili_kutu_sigdirilmis;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_secili_kutu_sigdirilmis;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_secili_kutu_sigdirilmis;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_secili_kutu_sigdirilmis;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_secili_kutu_sigdirilmis;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_secili_kutu_sigdirilmis;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_secili_kutu_sigdirilmis;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_secili_kutu_sigdirilmis;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_yakin_kucuk_nesneler;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1920_yakin_kucuk_nesneler;studio/koyu;button#sinifYonet;Yönet;51.4;23.4;button
+etiketleme_studio_koyu_1920_yakin_kucuk_nesneler;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_yakin_kucuk_nesneler;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_yakin_kucuk_nesneler;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_yakin_secili_kutu;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_1920_yakin_secili_kutu;studio/koyu;button#sinifYonet;Yönet;51.4;23.4;button
+etiketleme_studio_koyu_1920_yakin_secili_kutu;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_yakin_secili_kutu;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_yakin_secili_kutu;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_yakin_secili_kutu;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_yakin_secili_kutu;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_yakin_secili_kutu;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_yakin_secili_kutu;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_yakin_secili_kutu;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_yakin_secili_kutu;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_1920_yakin_secili_kutu;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_2560;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_studio_koyu_2560;studio/koyu;button#sinifYonet;Yönet;51.4;23.4;button
+etiketleme_studio_koyu_2560;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_2560;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_2560;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_2560;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_2560;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_2560;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_2560;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_2560;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_2560;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_2560;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_2560;studio/koyu;div.box > button.del;Kutuyu sil;17;21.8;button
+etiketleme_studio_koyu_900;studio/koyu;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_uzay_acik_1280;uzay/acik;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_uzay_acik_1366;uzay/acik;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_uzay_acik_1920;uzay/acik;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_uzay_acik_1920;uzay/acik;button#sinifYonet;Yönet;50.3;23.4;button
+etiketleme_uzay_acik_1920_secili_kutu_sigdirilmis;uzay/acik;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_uzay_acik_1920_secili_kutu_sigdirilmis;uzay/acik;button#sinifYonet;Yönet;50.3;23.4;button
+etiketleme_uzay_acik_1920_secili_kutu_sigdirilmis;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_1920_secili_kutu_sigdirilmis;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_1920_secili_kutu_sigdirilmis;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_1920_secili_kutu_sigdirilmis;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_1920_secili_kutu_sigdirilmis;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_1920_secili_kutu_sigdirilmis;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_1920_secili_kutu_sigdirilmis;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_1920_secili_kutu_sigdirilmis;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_2560;uzay/acik;details#simgeler > summary;Kısayollar;209;20.4;summary
+etiketleme_uzay_acik_2560;uzay/acik;button#sinifYonet;Yönet;50.3;23.4;button
+etiketleme_uzay_acik_2560;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_2560;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_2560;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_2560;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_2560;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_2560;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_2560;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_2560;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_2560;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_2560;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_2560;uzay/acik;div.box > button.del;Kutuyu sil;18.3;21.8;button
+etiketleme_uzay_acik_900;uzay/acik;details#simgeler > summary;Kısayollar;209;20.4;summary
+sayfa_kilavuz_studio_koyu_1366;studio/koyu;input#esik;4;150;16;input
+sayfa_kilavuz_studio_koyu_1366;studio/koyu;div.ust > a.kucuk;Kavramlar;59.5;20.8;a
+sayfa_kilavuz_studio_koyu_1366;studio/koyu;div.ust > a.kucuk;Komutlar;53.8;20.8;a
+sayfa_kilavuz_studio_koyu_1366;studio/koyu;div.ust > a.kucuk;Tur raporu;60.7;20.8;a
+sayfa_kilavuz_studio_koyu_1366;studio/koyu;div.ust > a.kucuk;Etiketleyici’ye dön;106;20.8;a
+sayfa_kilavuz_studio_koyu_1920;studio/koyu;input#esik;4;150;16;input
+sayfa_kilavuz_studio_koyu_1920;studio/koyu;div.ust > a.kucuk;Kavramlar;59.5;20.8;a
+sayfa_kilavuz_studio_koyu_1920;studio/koyu;div.ust > a.kucuk;Komutlar;53.8;20.8;a
+sayfa_kilavuz_studio_koyu_1920;studio/koyu;div.ust > a.kucuk;Tur raporu;60.7;20.8;a
+sayfa_kilavuz_studio_koyu_1920;studio/koyu;div.ust > a.kucuk;Etiketleyici’ye dön;106;20.8;a
+sayfa_kilavuz_studio_koyu_900;studio/koyu;input#esik;4;150;16;input
+sayfa_kilavuz_studio_koyu_900;studio/koyu;div.ust > a.kucuk;Kavramlar;59.5;20.8;a
+sayfa_kilavuz_studio_koyu_900;studio/koyu;div.ust > a.kucuk;Komutlar;53.8;20.8;a
+sayfa_kilavuz_studio_koyu_900;studio/koyu;div.ust > a.kucuk;Tur raporu;60.7;20.8;a
+sayfa_kilavuz_studio_koyu_900;studio/koyu;div.ust > a.kucuk;Etiketleyici’ye dön;106;20.8;a
+sayfa_kilavuz_uzay_acik_1920;uzay/acik;input#esik;4;150;16;input
+sayfa_kilavuz_uzay_acik_1920;uzay/acik;div.ust > a.kucuk;Kavramlar;57;20.8;a
+sayfa_kilavuz_uzay_acik_1920;uzay/acik;div.ust > a.kucuk;Komutlar;52.1;20.8;a
+sayfa_kilavuz_uzay_acik_1920;uzay/acik;div.ust > a.kucuk;Tur raporu;60.5;20.8;a
+sayfa_kilavuz_uzay_acik_1920;uzay/acik;div.ust > a.kucuk;Etiketleyici’ye dön;102.6;20.8;a
+sayfa_video_araclari_studio_koyu_1366;studio/koyu;input#hassas;on;16;16;input
+sayfa_video_araclari_studio_koyu_1366;studio/koyu;input#uzerine;on;16;16;input
+sayfa_video_araclari_studio_koyu_1920;studio/koyu;input#hassas;on;16;16;input
+sayfa_video_araclari_studio_koyu_1920;studio/koyu;input#uzerine;on;16;16;input
+sayfa_video_araclari_studio_koyu_900;studio/koyu;input#hassas;on;16;16;input
+sayfa_video_araclari_studio_koyu_900;studio/koyu;input#uzerine;on;16;16;input
+sekme_egitim_klasik_koyu_1920;klasik/koyu;details.gelismis > summary;Geçmiş eğitimi bul;1260;23.2;summary
+sekme_egitim_klasik_koyu_1920;klasik/koyu;details.gelismis > summary;Bütün eğitimler ve karşılaştırma;1260;23.2;summary
+sekme_egitim_kontrol_koyu_1920;kontrol/koyu;details.gelismis > summary;Geçmiş eğitimi bul;1170;23.2;summary
+sekme_egitim_kontrol_koyu_1920;kontrol/koyu;details.gelismis > summary;Bütün eğitimler ve karşılaştırma;1170;23.2;summary
+sekme_egitim_studio_koyu_1920;studio/koyu;details.gelismis > summary;Geçmiş eğitimi bul;1170;23.2;summary
+sekme_egitim_studio_koyu_1920;studio/koyu;details.gelismis > summary;Bütün eğitimler ve karşılaştırma;1170;23.2;summary
+sekme_egitim_uzay_acik_1920;uzay/acik;details.gelismis > summary;Geçmiş eğitimi bul;1170;23.2;summary
+sekme_egitim_uzay_acik_1920;uzay/acik;details.gelismis > summary;Bütün eğitimler ve karşılaştırma;1170;23.2;summary
+sekme_sahi_studio_koyu_1366;studio/koyu;details > summary;Nasıl kullanılır ve ne olacak?;1183.7;23.2;summary
+sekme_sahi_studio_koyu_1920;studio/koyu;details > summary;Nasıl kullanılır ve ne olacak?;1462;23.2;summary
