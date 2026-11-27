@@ -1,0 +1,34 @@
+/* Atlas sayfalarını uygulamanın renk ve yazı belirteçlerine bağlar. */
+body.atlas {
+  --paper: var(--panel); --sunk: var(--panel-2); --ink: var(--text);
+  --line-strong: color-mix(in srgb, var(--text) 26%, transparent);
+  --accent2: var(--accent-soft); --gold: var(--isaret); --gold-soft: var(--isaret-soft);
+  --ok: var(--pos); --bad: var(--neg); --miss: var(--isaret);
+  --shadow: none; --serif: var(--baslik); --sans: var(--govde);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px; --s16: 64px;
+  --radius: var(--r-orta); --prose: 68ch; --img-filter: none;
+  margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.55 var(--sans);
+}
+html[data-mod="koyu"] body.atlas { --img-filter: brightness(.82) saturate(.9); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mod="acik"]) body.atlas { --img-filter: brightness(.82) saturate(.9); }
+}
+body.atlas .lab-gezinme {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+body.atlas .lab-gezinme a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px;
+  color: var(--text); text-decoration: none; border-radius: var(--radius);
+}
+body.atlas .lab-gezinme a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+body.atlas .lab-gezinme a:hover { background: var(--panel-2); }
+body.atlas main { min-width: 0; }
+body.atlas h1, body.atlas h2, body.atlas h3 { color: var(--ink); }
+body.atlas a { color: var(--accent); }
+body.atlas .action, body.atlas .controls button { color: var(--accent-ink); }
+body.atlas .search, body.atlas .slider input { color: var(--ink); }
+body.atlas .table-shell { max-width: 100%; }
+body.atlas table { width: 100%; }
+body.atlas button { font: inherit; }
+body.atlas .footer { height: auto; }

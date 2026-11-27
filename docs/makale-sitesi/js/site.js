@@ -3,17 +3,22 @@
   const papers = window.MAKALELER || [];
   const methods = window.OZGUN || [];
   const root = document.documentElement;
+  const app = document.body.dataset.uygulama === '1';
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const slug = no => `makale-${String(no).padStart(2, '0')}.html`;
+  const link = (kind, value) => {
+    if (app) return {paper: `/al-lab/makale/${Number(value)}`, lesson: `/al-lab/ders/${value}`, home: '/al-lab', papers: '/al-lab/makaleler'}[kind];
+    return {paper: `${document.body.dataset.page === 'article' ? '' : 'pages/'}${slug(value)}`, lesson: `../dersler/ders-${value}.html`, home: '../index.html', papers: 'index.html#makaleler'}[kind];
+  };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  try { root.dataset.theme = localStorage.getItem('makale-tema') || 'light'; } catch (_) { root.dataset.theme = 'light'; }
+  if (!app) { try { root.dataset.theme = localStorage.getItem('makale-tema') || 'light'; } catch (_) { root.dataset.theme = 'light'; } }
   const themeButton = document.querySelector('#theme');
-  if (themeButton) themeButton.addEventListener('click', () => {
+  if (!app && themeButton) themeButton.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('makale-tema', root.dataset.theme); } catch (_) {}
     themeButton.textContent = root.dataset.theme === 'dark' ? 'Açık tema' : 'Koyu tema';
   });
-  if (themeButton) themeButton.textContent = root.dataset.theme === 'dark' ? 'Açık tema' : 'Koyu tema';
+  if (!app && themeButton) themeButton.textContent = root.dataset.theme === 'dark' ? 'Açık tema' : 'Koyu tema';
 
   const page = document.body.dataset.page;
   if (page === 'index') renderIndex();
@@ -26,14 +31,19 @@
     const tbody = document.querySelector('#paper-rows');
     const cards = document.querySelector('#paper-cards');
     const count = document.querySelector('#result-count');
+    const empty = document.querySelector('#no-results');
+    const shell = document.querySelector('#makaleler .table-shell');
+    document.querySelector('#clear-search').addEventListener('click', () => { search.value = ''; update(); search.focus(); });
     const keys = ['baslik','yil','ne_yapiyor','basari','yontemler','bize_yarari'];
     function update() {
       const q = search.value.trim().toLocaleLowerCase('tr');
       const shown = papers.filter(p => keys.some(k => String(p[k] || '').toLocaleLowerCase('tr').includes(q)))
         .sort((a,b) => direction * (typeof a[sortKey] === 'number' ? a[sortKey]-b[sortKey] : String(a[sortKey] || '').localeCompare(String(b[sortKey] || ''),'tr')));
       count.textContent = `${shown.length} makale gösteriliyor`;
-      tbody.innerHTML = shown.map(p => `<tr><td><a href="pages/${slug(p.no)}">${escape(p.baslik)}</a></td><td>${escape(p.yil)}</td><td>${escape(p.ne_yapiyor)}</td><td>${escape(p.basari || 'Makalede özetinde açık sayı yok')}</td><td>${escape(p.yontemler)}</td><td>${escape(p.bize_yarari)}</td></tr>`).join('');
-      cards.innerHTML = shown.map(p => `<article class="card"><span class="tag">${escape(p.yil)}</span><h3>${escape(p.baslik)}</h3><p>${escape(p.ne_yapiyor)}</p><a href="pages/${slug(p.no)}">Makaleyi incele →</a></article>`).join('');
+      empty.hidden = shown.length > 0;
+      shell.hidden = cards.hidden = shown.length === 0;
+      tbody.innerHTML = shown.map(p => `<tr><td><a href="${link('paper', p.no)}">${escape(p.baslik)}</a></td><td>${escape(p.yil)}</td><td>${escape(p.ne_yapiyor)}</td><td>${escape(p.basari || 'Makalede özetinde açık sayı yok')}</td><td>${escape(p.yontemler)}</td><td>${escape(p.bize_yarari)}</td></tr>`).join('');
+      cards.innerHTML = shown.map(p => `<article class="card"><span class="tag">${escape(p.yil)}</span><h3>${escape(p.baslik)}</h3><p>${escape(p.ne_yapiyor)}</p><a href="${link('paper', p.no)}">Makaleyi incele →</a></article>`).join('');
     }
     search.addEventListener('input', update);
     document.querySelectorAll('[data-sort]').forEach(button => button.addEventListener('click', () => {
@@ -44,22 +54,19 @@
       update();
     }));
     update();
-    const loop = [...document.querySelectorAll('.loop-item')];
-    if (!reduce.matches) {
-      let step = 0;
-      setInterval(() => { loop.forEach((el,i) => el.classList.toggle('active',i === step)); step = (step+1)%loop.length; }, 1000);
-    } else loop[0]?.classList.add('active');
   }
 
   function renderArticle() {
     const no = Number(document.body.dataset.no);
     const p = papers.find(item => item.no === no);
     if (!p) return;
-    document.title = `${p.baslik} · Aktif Öğrenme`;
+    document.title = app ? `${p.baslik} · AL Laboratuvarı · Etiketleyici` : `${p.baslik} · Aktif Öğrenme`;
     const put = (id, value) => { document.querySelector(id).textContent = value || ''; };
     put('#title',p.baslik); put('#authors',p.yazarlar); put('#year',p.yil); put('#venue',p.yer);
     put('#one-line',p.ne_yapiyor); put('#methods-text',p.yontemler); put('#benefit',p.bize_yarari);
     document.querySelector('#arxiv').href = p.baglanti;
+    const ders = document.body.dataset.ders, lessonLink = document.querySelector('#lesson-link');
+    if (ders && lessonLink) { lessonLink.hidden = false; lessonLink.querySelector('a').href = link('lesson', ders); }
     document.querySelector('#steps').innerHTML = p.adimlar.map(s => `<li>${escape(s)}</li>`).join('');
     const metrics = document.querySelector('#metrics');
     if (!p.sayilar.length) metrics.textContent = 'Makalede özetinde açık sayı yok.';
@@ -67,16 +74,15 @@
       metrics.innerHTML = p.sayilar.map(item => {
         const values = [...String(item.değer).matchAll(/\d+(?:[,.]\d+)?/g)].map(m => Number(m[0].replace(',','.')));
         const width = Math.min(100, Math.max(...values,0));
-        return `<div class="metric"><div class="metric-label"><span>${escape(item.etiket)}</span><strong>${escape(item.değer)} ${escape(item.birim)}</strong></div><div class="bar" role="img" aria-label="${escape(item.etiket)}: ${escape(item.değer)} ${escape(item.birim)}"><span data-width="${width}%"></span></div></div>`;
+        return `<div class="metric"><div class="metric-label"><span>${escape(item.etiket)}</span><strong>${escape(item.değer)} ${escape(item.birim)}</strong></div><progress class="bar" value="${width}" max="100" aria-label="${escape(item.etiket)}: ${escape(item.değer)} ${escape(item.birim)}"></progress></div>`;
       }).join('');
-      requestAnimationFrame(() => document.querySelectorAll('.bar span').forEach(el => el.style.width = el.dataset.width));
     }
     const nav = document.querySelector('#article-nav');
-    nav.innerHTML = `${no > 1 ? `<a href="${slug(no-1)}">← Önceki makale</a>` : '<span></span>'}<a href="../index.html">Ana sayfa</a>${no < papers.length ? `<a href="${slug(no+1)}">Sonraki makale →</a>` : '<span></span>'}`;
+    nav.innerHTML = `${no > 1 ? `<a href="${link('paper', no-1)}">← Önceki makale</a>` : '<span></span>'}<a href="${link('home')}">Ana sayfa</a>${no < papers.length ? `<a href="${link('paper', no+1)}">Sonraki makale →</a>` : '<span></span>'}`;
     document.addEventListener('keydown', e => {
       if (['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
-      if (e.key === 'ArrowLeft' && no > 1) location.href = slug(no-1);
-      if (e.key === 'ArrowRight' && no < papers.length) location.href = slug(no+1);
+      if (e.key === 'ArrowLeft' && no > 1) location.href = link('paper', no-1);
+      if (e.key === 'ArrowRight' && no < papers.length) location.href = link('paper', no+1);
     });
     mountDemo(document.querySelector('#demo'), p.adimlar, no);
   }
@@ -85,7 +91,7 @@
     const host = document.querySelector('#methods');
     host.innerHTML = methods.map((m,i) => {
       const refs = [...m.esin.matchAll(/Makale #([0-9]+)/g)].map(x => Number(x[1]));
-      return `<article class="panel" id="yontem-${i+1}"><span class="eyebrow">Özgün yöntem</span><h2>${escape(m.ad)}</h2><p class="lead">${escape(m.fikir)}</p><p class="note"><strong>Henüz denenmedi.</strong> Beklenen sonuç değil, test edilecek bir öneridir.</p><div class="demo" id="demo-${i}"></div><h3>Adımlar</h3><ol class="steps" id="steps-${i}">${m.adimlar.map(s=>`<li>${escape(s)}</li>`).join('')}</ol><h3>Esin kaynakları</h3><div class="method-links">${refs.map(no=>`<a href="pages/${slug(no)}">${escape(papers.find(p=>p.no===no)?.baslik || 'Makale')}</a>`).join('')}</div><p><strong>Gereken veri:</strong> ${escape(m.veri)}</p><p><strong>Deney:</strong> ${escape(m.deney)}</p></article>`;
+      return `<article class="panel" id="yontem-${i+1}"><span class="eyebrow">Özgün yöntem</span><h2>${escape(m.ad)}</h2><p class="lead">${escape(m.fikir)}</p><p class="note"><strong>Henüz denenmedi.</strong> Beklenen sonuç değil, test edilecek bir öneridir.</p><div class="demo" id="demo-${i}"></div><h3>Adımlar</h3><ol class="steps" id="steps-${i}">${m.adimlar.map(s=>`<li>${escape(s)}</li>`).join('')}</ol><h3>Esin kaynakları</h3><div class="method-links">${refs.map(no=>`<a href="${link('paper', no)}">${escape(papers.find(p=>p.no===no)?.baslik || 'Makale')}</a>`).join('')}</div><p><strong>Gereken veri:</strong> ${escape(m.veri)}</p><p><strong>Deney:</strong> ${escape(m.deney)}</p></article>`;
     }).join('');
     methods.forEach((m,i) => mountDemo(document.querySelector(`#demo-${i}`), m.adimlar, 15+i));
   }

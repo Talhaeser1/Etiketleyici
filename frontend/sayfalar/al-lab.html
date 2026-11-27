@@ -23,69 +23,43 @@
       örnek veride çalıştırıp farkı gözünle görürsün. Sonunda, senin verinle yapılan gerçek deneyin sonucu var.</p>
     <nav class="lab-icindekiler" aria-label="Bu sayfada">
       <a href="#giris">5 dakikada aktif öğrenme</a>
+      <a href="#dersler">Dersler</a>
       <a href="#tezgah">Yöntem tezgâhı</a>
       <a href="#deney">100 → 100 deneyi</a>
-      <a href="#kaynaklar">Kaynaklar</a>
+      <a href="#kaynaklar">Kaynaklar ve makaleler</a>
+      <a href="/al-lab/ozgun">Özgün yöntemler</a>
     </nav>
   </div>
 
   <section id="giris" class="lab-bolum giris" aria-labelledby="girisBaslik">
     <div class="giris-metin">
       <h2 id="girisBaslik">5 dakikada aktif öğrenme</h2>
-      <p><b>Aktif öğrenme</b>, modelin etiketsiz kareler arasından “bunu etiketlersen en çok öğrenirim” dediklerini
-        seçmesidir. Elinde binlerce kare var ama hepsini etiketleyecek vaktin yok; soru, sınırlı emeğini nereye harcayacağın.</p>
-      <p><b>Belirsizlik</b> fikri: model bir karede kararsızsa (güveni %50 civarında), o kareyi öğretmek onu en çok
-        düzeltir. Sorun şu: kararsız kareler çoğu zaman birbirine benzer. Aynı sahneden 100 kare seçersen 100 değil, bir kare öğretmiş olursun.</p>
-      <p><b>Çeşitlilik</b> ve <b>tipiklik</b> fikri: videonun her köşesinden, özellikle henüz etiketi olmayan
-        sahnelerden kare seç. Tipik kare, kendisine benzeyen çok kare olan kalabalık bölgenin ortasındaki sıradan karedir;
-        onu öğrenen model, benzerlerinin hepsini de öğrenir.</p>
-      <p><b>Soğuk başlangıç</b>, modelin henüz çok az etiketle eğitildiği dönemdir. Bu dönemde modelin “kararsızım”
-        demesine güvenmek risklidir; araştırmalar az bütçede tipik ve çeşitli karelerin, bütçe büyüyünce belirsiz karelerin
-        daha iyi çalıştığını gösteriyor (<a href="#k-typiclust">Hacohen vd.</a>, <a href="#k-soguk">Chen vd.</a>). 100 + 100 kare bu iki bölgenin sınırında olabilir.</p>
-      <p>Bu yüzden tahmin etmiyoruz, <b>ölçüyoruz</b>: aynı 100 kareden başlayıp her yöntemle 100 kare daha seçiyor,
+      <!-- ATLAS:ozet BASLA -->
+<div class="atlas-ozet"><ul class="ozet-satirlari"><li><b>Sorun</b><span>Etiketlemek saatler sürer. Üstelik karelerin çoğu birbirinin neredeyse aynısıdır.</span></li><li><b>Fikir</b><span>Her kare aynı değerde değildir. Modelin zorlandığı ve birbirinden farklı kareler daha çok şey öğretir.</span></li><li><b>Hedef</b><span>Aynı başarıya daha az etiketle ulaşmak.</span></li></ul><figure class="hero-art"><img src="/static/sayfalar/al-lab-atlas/img/ana-hikaye.webp" width="1200" height="750" alt="Kıvrılan bir film şeridinden seçilen kareler bir deftere, oradan dişli bir makineye gidiyor; oklar döngünün başa döndüğünü gösteriyor."><figcaption>Bütün kareler değil, seçilmiş birkaç kare etiketlenir. Çizim fikri anlatır, deney sonucu değildir.</figcaption></figure></div><div class="atlas-dongu"><h3>Beş adımlık bir döngü</h3><ol><li><svg viewBox="0 0 104 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="10" width="68" height="48" rx="4"/><rect x="28" y="24" width="26" height="22" stroke-dasharray="4 3"/><path d="M62 50l14-14 6 6-14 14-8 2z"/></svg><h3>Etiketle</h3><p>Küçük bir grupla başla: örneğin 100 kare. Her nesnenin çevresine kutu çiz, adını yaz.</p></li><li><svg viewBox="0 0 104 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="14" width="30" height="22" rx="3"/><rect x="18" y="22" width="30" height="22" rx="3"/><path d="M54 36h14m-5-5l5 5-5 5"/><circle cx="82" cy="36" r="10"/><path d="M78 36l3 3 5-6"/></svg><h3>Eğit</h3><p>Model bu karelerle ilk kez öğrenir. Henüz çok şey bilmez.</p></li><li class="vurgu"><svg viewBox="0 0 104 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="12" width="24" height="18" rx="3"/><rect x="40" y="12" width="24" height="18" rx="3"/><rect x="70" y="12" width="24" height="18" rx="3"/><path d="M18 42l3 3 6-7"/><path d="M48 38q4-5 8 0-1 3-4 4v2m0 4v.5" /><path d="M78 42l3 3 6-7"/></svg><h3>Modele sor</h3><p>Model etiketsiz karelere bakar. Hangilerinde emin, hangilerinde kararsız?</p></li><li class="vurgu"><svg viewBox="0 0 104 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="20" width="18" height="14" rx="2"/><rect x="34" y="20" width="18" height="14" rx="2" stroke-width="4"/><rect x="58" y="20" width="18" height="14" rx="2"/><rect x="82" y="20" width="12" height="14" rx="2" stroke-width="4"/><path d="M43 40v14m45-14v14M36 54h60"/></svg><h3>Seç</h3><p>Kararsız kaldığı ve birbirine benzemeyen kareleri ayır.</p></li><li><svg viewBox="0 0 104 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M70 20a24 24 0 1 0 8 26"/><path d="M62 12l9 8-9 8"/></svg><h3>Tekrarla</h3><p>Seçilenleri etiketle, modeli yeniden eğit. Döngü baştan başlar.</p></li></ol><p class="atlas-dongu-not">Bu sitedeki bütün yöntemler aynı döngüyü kullanır. Aralarındaki tek fark, “hangi kare daha öğretici?” sorusuna verdikleri cevaptır.</p></div>
+<!-- ATLAS:ozet BITIS -->
+      <div class="atlas-kavramlar">
+      <p><b>Belirsizlik.</b> Modelin kararsız kaldığı kare öğretici olabilir. Ama benzer kareler aynı yerde birikirse seçimin yararı azalır.</p>
+      <p><b>Çeşitlilik ve tipiklik.</b> Farklı sahnelerden kare seç. Tipik kare, kendisine benzeyen çok karenin bulunduğu grubun ortasındadır.</p>
+      <p><b>Soğuk başlangıç.</b> Az etiketle eğitilmiş modelin kararsızlığına güvenmek risklidir. Bu aşamada tipik ve çeşitli kareler daha iyi çalışabilir (<a href="#k-typiclust">Hacohen vd.</a>, <a href="#k-soguk">Chen vd.</a>).</p>
+      <p><b>Ölçüyoruz:</b> aynı 100 kareden başlayıp her yöntemle 100 kare daha seçiyor,
         her seferinde modeli eğitip aynı test karelerinde puanlıyoruz. Fark rastgele dalgalanmadan küçükse
         sonuç “ayırt edilemedi” olur; bu da dürüst bir sonuçtur.</p>
+      </div>
     </div>
-    <figure class="giris-sema">
-      <svg viewBox="0 0 320 300" role="img" aria-labelledby="semaBaslik semaAciklama">
-        <title id="semaBaslik">Aktif öğrenme döngüsü</title>
-        <desc id="semaAciklama">100 etiketli kareyle model eğitilir, model etiketsiz havuza bakar, bir seçim kuralı 100 kare
-          önerir, sen etiketlersin ve model 200 kareyle yeniden eğitilir.</desc>
-        <defs>
-          <marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0 0L10 5L0 10z" class="sema-ok"/>
-          </marker>
-        </defs>
-        <rect class="sema-kutu" x="10" y="16" width="130" height="58" rx="12"/>
-        <text class="sema-yazi" x="75" y="42" text-anchor="middle">100 etiketli</text>
-        <text class="sema-alt" x="75" y="60" text-anchor="middle">kare</text>
-        <rect class="sema-kutu" x="180" y="16" width="130" height="58" rx="12"/>
-        <text class="sema-yazi" x="245" y="42" text-anchor="middle">Model</text>
-        <text class="sema-alt" x="245" y="60" text-anchor="middle">eğitilir</text>
-        <rect class="sema-kutu" x="180" y="122" width="130" height="58" rx="12"/>
-        <text class="sema-yazi" x="245" y="148" text-anchor="middle">Etiketsiz havuz</text>
-        <text class="sema-alt" x="245" y="166" text-anchor="middle">model her kareye bakar</text>
-        <rect class="sema-kutu vurgu" x="180" y="228" width="130" height="58" rx="12"/>
-        <text class="sema-yazi" x="245" y="254" text-anchor="middle">Seçim kuralı</text>
-        <text class="sema-alt" x="245" y="272" text-anchor="middle">sıradaki 100 kare</text>
-        <rect class="sema-kutu" x="10" y="228" width="130" height="58" rx="12"/>
-        <text class="sema-yazi" x="75" y="254" text-anchor="middle">Sen etiketlersin</text>
-        <text class="sema-alt" x="75" y="272" text-anchor="middle">200 etiketli kare</text>
-        <path class="sema-cizgi" d="M140 45H176" marker-end="url(#ok)"/>
-        <path class="sema-cizgi" d="M245 74V118" marker-end="url(#ok)"/>
-        <path class="sema-cizgi" d="M245 180V224" marker-end="url(#ok)"/>
-        <path class="sema-cizgi" d="M180 257H144" marker-end="url(#ok)"/>
-        <path class="sema-cizgi kesik" d="M75 228V78" marker-end="url(#ok)"/>
-        <text class="sema-alt" x="84" y="156">yeniden eğit</text>
-      </svg>
-      <figcaption>Bu sayfadaki yöntemlerin hepsi yalnız “seçim kuralı” kutusunu değiştirir.</figcaption>
-    </figure>
     <dl class="sozluk">
       <div><dt>Görüntü vektörü</dt><dd>Bir kareyi kısa bir sayı listesine çeviren özet. Benzer kareler birbirine yakın düşer; aşağıdaki noktaların her biri bir karenin vektörüdür.</dd></div>
       <div><dt>Bütçe</dt><dd>Etiketlemeye ayırdığın kare sayısı; burada sıradaki 100 kare.</dd></div>
       <div><dt>Tohum (seed)</dt><dd>Rastgele sayıları başlatan sayı. Aynı tohum aynı sonucu verir, böylece deney tekrarlanabilir.</dd></div>
       <div><dt>mAP50-95</dt><dd>Modelin kutuları ne kadar doğru bulduğunu 0 ile 1 arasında özetleyen başarı puanı; büyük olan iyidir.</dd></div>
     </dl>
+  </section>
+
+  <section id="dersler" class="lab-bolum" aria-labelledby="derslerBaslik">
+    <h2 id="derslerBaslik">Beş yöntem, beş ders</h2>
+    <p class="kucuk">Her ders bir yöntemi gündelik bir örnekle açıklar. Sırayla okuyabilir veya merak ettiğinden başlayabilirsin.</p>
+    <!-- ATLAS:yontemler BASLA -->
+<div class="atlas-yontemler"><p class="atlas-sira-not">Sıra, yöntemin bizim işimize (video kareleri, az etiket, YOLO) ne kadar uyduğuna göredir; makalelerdeki başarı sırası değildir.</p><ol><li><span class="yontem-sira" aria-hidden="true">1</span><img src="/static/sayfalar/al-lab-atlas/img/ders-shift.webp" width="1200" height="750" alt="Sokak, oturma odası ve park sahnelerinden oluşan üç film şeridi; bazı kareler sarı çerçeveyle seçilmiş."><div><h3>SHIFT</h3><p class="benzetme">Bir filmi özetlemek için her saniyeden değil, her sahneden bir fotoğraf alırsın.</p><p class="kanit">Bu yöntem kaynak veri dosyamızda kayıtlı değil; o yüzden burada başarı sayısı vermiyoruz.</p></div><div class="yontem-baglar"><a href="/al-lab/ders/shift">Dersi aç<span aria-hidden="true"> →</span></a></div></li><li><span class="yontem-sira" aria-hidden="true">2</span><img src="/static/sayfalar/al-lab-atlas/img/ders-active-teacher.webp" width="1200" height="750" alt="Masada iki fotoğraf yığını: soldakilerin kutuları çizilip onay işareti almış, sağdaki birkaç fotoğrafın kutularını bir kalem düzeltiyor."><div><h3>Active Teacher (sahte etiket)</h3><p class="benzetme">Kolay soruları model kendi çözer; sen yalnız takıldığı sorulara bakarsın.</p><p class="kanit">Makalesinde: MS-COCO&#x27;da Faster-RCNN, %100 denetimli performansa %40 etiketli örnekle ulaşıyor (makale özeti)</p></div><div class="yontem-baglar"><a href="/al-lab/ders/active-teacher">Dersi aç<span aria-hidden="true"> →</span></a><a href="/al-lab/makale/10">Makaleyi incele</a></div></li><li><span class="yontem-sira" aria-hidden="true">3</span><img src="/static/sayfalar/al-lab-atlas/img/ders-ppal.webp" width="1200" height="750" alt="Bir terazi; iki kefesinde farklı nesnelerin fotoğraf kartları var, masada birbirinden farklı sahnelerin kartları duruyor."><div><h3>PPAL</h3><p class="benzetme">Zor derse daha çok çalışırsın, ama hep aynı soruyu çözmezsin.</p><p class="kanit">Kaynak kayıtta bu makale için açık bir başarı sayısı yok.</p></div><div class="yontem-baglar"><a href="/al-lab/ders/ppal">Dersi aç<span aria-hidden="true"> →</span></a><a href="/al-lab/makale/2">Makaleyi incele</a></div></li><li><span class="yontem-sira" aria-hidden="true">4</span><img src="/static/sayfalar/al-lab-atlas/img/ders-cald.webp" width="1200" height="750" alt="Yan yana iki benzer oda sahnesi; koltuğun kutusu ikisinde de var, kedinin kesik çizgili kutusu ikincisinde boş kalmış."><div><h3>CALD / TTA tutarlılığı</h3><p class="benzetme">Aynı soruyu iki farklı biçimde sorarsın; cevap değişiyorsa konu oturmamıştır.</p><p class="kanit">Makalesinde: Faster R-CNN tabanlı; PASCAL VOC 2007, PASCAL VOC 2012 ve MS COCO&#x27;da rastgele seçime göre sırasıyla +2,9 / +2,8 / +0,8 mAP (makale özeti)</p></div><div class="yontem-baglar"><a href="/al-lab/ders/cald">Dersi aç<span aria-hidden="true"> →</span></a><a href="/al-lab/makale/3">Makaleyi incele</a></div></li><li><span class="yontem-sira" aria-hidden="true">5</span><img src="/static/sayfalar/al-lab-atlas/img/ders-maxherding.webp" width="1200" height="750" alt="Yollarla ayrılmış bir park; üç sokak lambasının çevresinde küçük manzara kartları kümelenmiş, birkaç kart kümelerin dışında kalmış."><div><h3>MaxHerding</h3><p class="benzetme">Az sayıda sokak lambasını, en çok evi aydınlatacağı yerlere dikersin.</p><p class="kanit">Bu yöntem kaynak veri dosyamızda kayıtlı değil; o yüzden burada başarı sayısı vermiyoruz.</p></div><div class="yontem-baglar"><a href="/al-lab/ders/maxherding">Dersi aç<span aria-hidden="true"> →</span></a></div></li></ol></div><div class="atlas-yol"><h3>Önerilen yol</h3><ol><li><h3>Önce tekrarı ayıkla</h3><p>Her sahneden kare al; yan yana duran, neredeyse aynı kareleri birlikte seçme. (SHIFT)</p></li><li><h3>Sonra zorlananı ekle</h3><p>Model eğitilince, kararsız kaldığı kareleri öne al. (PPAL, CALD)</p></li><li><h3>Kolay işi modele bırak</h3><p>Model emin olduğu kutuları önersin; sen yalnız düzelt. (Active Teacher)</p></li><li><h3>Ölç, tahmin etme</h3><p>Her yöntemi aynı başlangıçla, rastgele seçimin yanında dene. Kazananı sonuç belirlesin.</p></li></ol></div><p class="atlas-durust"><strong>Dürüst not.</strong> Tek turda büyük bir sıçrama sözü veren bir yöntem yok. Makalelerdeki kazançlar başka veri ve modellerde ölçüldü. Bizim video karelerimizde şimdiye kadar hiçbir yöntem rastgele seçimi açıkça geçemedi; olası neden, ardışık karelerin birbirine çok benzemesi. Bu yüzden gerçekçi hedef aynı başarıya daha az etiketle ulaşmaktır ve kazananı turnuva deneyi gösterecek.</p><p><a class="atlas-bag" href="/al-lab/ozgun">Özgün yöntemleri gör</a></p>
+<!-- ATLAS:yontemler BITIS -->
   </section>
 
   <section id="tezgah" class="lab-bolum tezgah" aria-labelledby="tezgahBaslik">
@@ -137,6 +111,7 @@
             <div><dt>Uygulamada</dt><dd><code data-dosya="backend/servisler/aktif_ogrenme/toplu_secim.py" data-fonk="sec">backend/servisler/aktif_ogrenme/toplu_secim.py → sec("rastgele")</code></dd></div>
             <div><dt>Ayar</dt><dd><code>secim: rastgele</code> (Ayarlar › Seçim yöntemi)</dd></div>
             <div><dt>Kaynak</dt><dd><a href="#k-pourahmadi">Pourahmadi vd. 2021</a>, <a href="#k-typiclust">Hacohen vd. 2022</a></dd></div>
+            <div><dt>Daha fazlası</dt><dd><a href="/al-lab/makale/14">Makale incelemesi</a></dd></div>
           </dl>
         </article>
 
@@ -162,6 +137,7 @@
             <div><dt>Uygulamada</dt><dd><code data-dosya="backend/servisler/aktif_ogrenme/oncelik.py" data-fonk="_belirsizlik">backend/servisler/aktif_ogrenme/oncelik.py → _belirsizlik, _entropi</code></dd></div>
             <div><dt>Ayar</dt><dd><code>secim: aktif</code> (öncelik puanında “Model kararsız” ağırlığı 0,24)</dd></div>
             <div><dt>Kaynak</dt><dd>Klasik fikir; listemizde ayrı makalesi yok. Az bütçedeki riski: <a href="#k-typiclust">Hacohen vd. 2022</a></dd></div>
+            <div><dt>Daha fazlası</dt><dd><a href="/al-lab/ders/cald">CALD dersi: kararsızlığı ölçmenin başka bir yolu</a></dd></div>
           </dl>
         </article>
 
@@ -186,6 +162,7 @@
             <div><dt>Uygulamada</dt><dd><code data-dosya="backend/servisler/video/kare_secim.py" data-fonk="k_merkez_sec">backend/servisler/video/kare_secim.py → k_merkez_sec</code></dd></div>
             <div><dt>Ayar</dt><dd>Video › Kare seç › Çeşitli seç, <code>kumeleme: kmerkez</code></dd></div>
             <div><dt>Kaynak</dt><dd><a href="#k-coreset">Sener ve Savarese 2018</a></dd></div>
+            <div><dt>Daha fazlası</dt><dd><a href="/al-lab/makale/7">Makale incelemesi</a></dd></div>
           </dl>
         </article>
 
@@ -209,6 +186,7 @@
             <div><dt>Uygulamada</dt><dd><code data-dosya="backend/servisler/video/kare_secim.py" data-fonk="kume_sec">backend/servisler/video/kare_secim.py → kume_sec(temsilci="tipik")</code></dd></div>
             <div><dt>Ayar</dt><dd><code>secim: tipik</code></dd></div>
             <div><dt>Kaynak</dt><dd><a href="#k-typiclust">Hacohen, Dekel, Weinshall 2022</a></dd></div>
+            <div><dt>Daha fazlası</dt><dd><a href="/al-lab/ders/maxherding">MaxHerding dersi (aynı aile: havuzu temsil eden kareler)</a> · <a href="/al-lab/makale/1">Makale incelemesi</a></dd></div>
           </dl>
         </article>
 
@@ -230,6 +208,7 @@
             <div><dt>Uygulamada</dt><dd><code data-dosya="backend/servisler/video/kare_secim.py" data-fonk="kapsama_sec">backend/servisler/video/kare_secim.py → kapsama_sec, delta_sec</code></dd></div>
             <div><dt>Ayar</dt><dd><code>secim: kapsama</code>, <code>kapsama_derece: 20</code></dd></div>
             <div><dt>Kaynak</dt><dd><a href="#k-probcover">Yehuda vd. 2022</a></dd></div>
+            <div><dt>Daha fazlası</dt><dd><a href="/al-lab/ders/maxherding">MaxHerding dersi</a> · <a href="/al-lab/makale/12">Makale incelemesi</a></dd></div>
           </dl>
         </article>
 
@@ -249,10 +228,11 @@
           <p class="kucuk">Havuz oranı 1 olunca yöntem saf belirsizlik toplamına döner. Makalenin ikinci aşaması (sınıfa
             bağlı benzerlik) uygulamada henüz yok; havuz içinden rastgele seçiyoruz.</p>
           <dl class="uygulama">
-            <dt>Uygulamada</dt><dd><code data-dosya="backend/servisler/aktif_ogrenme/oncelik.py" data-fonk="dcus_puani">backend/servisler/aktif_ogrenme/oncelik.py → dcus_puani</code>,
-              <code data-dosya="backend/servisler/aktif_ogrenme/toplu_secim.py" data-fonk="sec">toplu_secim.py → sec("ppal")</code></dd>
+            <div><dt>Uygulamada</dt><dd><code data-dosya="backend/servisler/aktif_ogrenme/oncelik.py" data-fonk="dcus_puani">backend/servisler/aktif_ogrenme/oncelik.py → dcus_puani</code>,
+              <code data-dosya="backend/servisler/aktif_ogrenme/toplu_secim.py" data-fonk="sec">toplu_secim.py → sec("ppal")</code></dd></div>
             <div><dt>Ayar</dt><dd><code>secim: ppal</code>, <code>ppal_havuz: 4</code></dd></div>
             <div><dt>Kaynak</dt><dd><a href="#k-ppal">Yang, Huang, Crowley 2024</a></dd></div>
+            <div><dt>Daha fazlası</dt><dd><a href="/al-lab/ders/ppal">PPAL dersi</a> · <a href="/al-lab/makale/2">Makale incelemesi</a></dd></div>
           </dl>
         </article>
       </div>
@@ -287,18 +267,23 @@
   </section>
 
   <section id="kaynaklar" class="lab-bolum kaynaklar" aria-labelledby="kaynakBaslik">
-    <h2 id="kaynakBaslik">Kaynaklar</h2>
+    <h2 id="kaynakBaslik">Kaynaklar ve makaleler</h2>
     <p class="kucuk">Bağlantıların hepsi açılıp başlık, yazar ve yıl kontrol edildi (docs/literatur/00-liste.md).</p>
     <ol class="kaynak-liste">
-      <li id="k-coreset">Sener, O., Savarese, S. Active Learning for Convolutional Neural Networks: A Core-Set Approach. ICLR 2018. <a href="https://arxiv.org/abs/1708.00489" rel="noopener">arxiv.org/abs/1708.00489</a></li>
-      <li id="k-typiclust">Hacohen, G., Dekel, A., Weinshall, D. Active Learning on a Budget: Opposite Strategies Suit High and Low Budgets. ICML 2022. <a href="https://arxiv.org/abs/2202.02794" rel="noopener">arxiv.org/abs/2202.02794</a></li>
-      <li id="k-probcover">Yehuda, O., Dekel, A., Hacohen, G., Weinshall, D. Active Learning Through a Covering Lens. NeurIPS 2022. <a href="https://arxiv.org/abs/2205.11320" rel="noopener">arxiv.org/abs/2205.11320</a></li>
-      <li id="k-ppal">Yang, C., Huang, L., Crowley, E. J. Plug and Play Active Learning for Object Detection. CVPR 2024. <a href="https://arxiv.org/abs/2211.11612" rel="noopener">arxiv.org/abs/2211.11612</a></li>
-      <li id="k-pourahmadi">Pourahmadi, K., Nooralinejad, P., Pirsiavash, H. A Simple Baseline for Low-Budget Active Learning. arXiv 2021. <a href="https://arxiv.org/abs/2110.12033" rel="noopener">arxiv.org/abs/2110.12033</a></li>
+      <li id="k-coreset">Sener, O., Savarese, S. Active Learning for Convolutional Neural Networks: A Core-Set Approach. ICLR 2018. <a href="https://arxiv.org/abs/1708.00489" rel="noopener">arxiv.org/abs/1708.00489</a> <a href="/al-lab/makale/7">İncelemeyi aç</a></li>
+      <li id="k-typiclust">Hacohen, G., Dekel, A., Weinshall, D. Active Learning on a Budget: Opposite Strategies Suit High and Low Budgets. ICML 2022. <a href="https://arxiv.org/abs/2202.02794" rel="noopener">arxiv.org/abs/2202.02794</a> <a href="/al-lab/makale/1">İncelemeyi aç</a></li>
+      <li id="k-probcover">Yehuda, O., Dekel, A., Hacohen, G., Weinshall, D. Active Learning Through a Covering Lens. NeurIPS 2022. <a href="https://arxiv.org/abs/2205.11320" rel="noopener">arxiv.org/abs/2205.11320</a> <a href="/al-lab/makale/12">İncelemeyi aç</a></li>
+      <li id="k-ppal">Yang, C., Huang, L., Crowley, E. J. Plug and Play Active Learning for Object Detection. CVPR 2024. <a href="https://arxiv.org/abs/2211.11612" rel="noopener">arxiv.org/abs/2211.11612</a> <a href="/al-lab/makale/2">İncelemeyi aç</a></li>
+      <li id="k-pourahmadi">Pourahmadi, K., Nooralinejad, P., Pirsiavash, H. A Simple Baseline for Low-Budget Active Learning. arXiv 2021. <a href="https://arxiv.org/abs/2110.12033" rel="noopener">arxiv.org/abs/2110.12033</a> <a href="/al-lab/makale/14">İncelemeyi aç</a></li>
       <li id="k-soguk">Chen, L., Bai, Y., Huang, S., Lu, Y., Wen, B., Yuille, A. L., Zhou, Z. Making Your First Choice: To Address Cold Start Problem in Vision Active Learning. arXiv 2022. <a href="https://arxiv.org/abs/2210.02442" rel="noopener">arxiv.org/abs/2210.02442</a></li>
       <li id="k-temporal">Zolfaghari Bengar, J. vd. Temporal Coherence for Active Learning in Videos. ICCV Workshops 2019. <a href="https://arxiv.org/abs/1908.11757" rel="noopener">arxiv.org/abs/1908.11757</a>
         (uygulamadaki “Komşu karelerle tutarsız” bileşeni, <code data-dosya="backend/servisler/aktif_ogrenme/oncelik.py" data-fonk="_titreme">oncelik.py → _titreme</code>)</li>
     </ol>
+    <h3>İncelenen 14 makale</h3>
+    <p class="kucuk">Her satır, makalenin sade bir incelemesini açar. Sayılar yalnız makalelerin kendi bildirdiği sonuçlardır; bizim verimizde ölçülmemiştir.</p>
+    <!-- ATLAS:makaleler BASLA -->
+<ol class="atlas-makaleler"><li><a href="/al-lab/makale/1">Hacohen vd., 2022 — Active Learning on a Budget: Opposite Strategies Suit High and Low Budgets (TypiClust)</a><span>Düşük bütçede en çok bilgi verecek &quot;tipik&quot; (yoğun bölgenin ortasındaki) kareleri seçer; bütçe arttıkça belirsiz karelere geçer. Zıt stratejiler düşük ve yüksek bütçede ayrı ayrı önerilir.</span></li><li><a href="/al-lab/makale/2">Yang vd., 2022 — Plug and Play Active Learning for Object Detection (PPAL)</a><span>İki aşamalı: önce zorluğa göre düzeltülmüş belirsizlikle aday kare havuzu oluşturur, sonra sınıfa bağlı kutu benzerliğiyle bu havuzdan çeşitli kareleri seçer. Algılayıcı mimariye ve eğitim boru hattına dokunmaz.</span></li><li><a href="/al-lab/makale/3">Yu vd., 2021 — Consistency-based Active Learning for Object Detection (CALD)</a><span>Kareyi değiştirip (ör. yatay ayna) yeniden tahmin eder; orijinal ve değişmiş tahminler tutarsız çıkarsa o kare bilgilidir ve seçilir. Kutu regresyonu ve sınıflandırmayı tek puanla birleştirir, en bilgilendiği yerel bölgeye odaklanır.</span></li><li><a href="/al-lab/makale/4">Lyu vd., 2023 — Box-Level Active Detection (ComPAS)</a><span>Bütçeyi kare değil kutu sayısıyla ölçer; kullanıcı yalnızca bilgilendirici kutuları düzeltir, iyi öğrenilmiş kutulara model pseudo etiket atar. Komite puanıyla seçimin yapıldığı bir iş akışı önerir.</span></li><li><a href="/al-lab/makale/5">Elezi vd., 2021 — Not All Labels Are Equal: Rationalizing The Labeling Costs for Training Object Detection</a><span>Belirsizliği ve dedektörün bütün sınıflardaki dayanıklılığını birleştirir; otomatik etiketlemeyle dağıtım sapmasını engeller ve performansı artırır.</span></li><li><a href="/al-lab/makale/6">Kokilepersaud vd., 2023 — FOCAL: A Cost-Aware Video Dataset for Active Learning</a><span>Video aktif öğrenmede &quot;etiketleme maliyeti&quot;ni (etiketleme ve kalite güvence süresi) doğrudan ölçen FOCAL veri setini tanıtır. Ardışık video yapısından yararlanan conformity tabanlı algoritmalar önerir; performans-maliyet dengesi için sıra seçme çerçevesi sunar.</span></li><li><a href="/al-lab/makale/7">Sener vd., 2018 — Active Learning for Convolutional Neural Networks: A Core-Set Approach</a><span>Etiketli karelerin çevresine &quot;örtme topları&quot; çizip bütün veriyi örtmeyi hedefler; en uzakta kalan kareleri seçerek çeşitlilik sağlar.</span></li><li><a href="/al-lab/makale/8">Kao vd., 2018 — Localization-Aware Active Learning for Object Detection</a><span>İki metrik önerir: &quot;lokalizasyon sıklığı&quot; (teklif edilen bölge ile tahmin overlap oranı) ve &quot;lokalizasyon istikrarı&quot; (gürültülü girdide kutu konumunun değişimi). Bunları sınıflandırma-dayanak aktif öğrenme algoritmasına ekler.</span></li><li><a href="/al-lab/makale/9">Wu vd., 2023 — Correlation-aware active learning for surgery video segmentation (COWAL)</a><span>Kareleri karşıtlıkla öğrenilmiş gizli uzaya (latent space) projekte eder; sonra videonun yerel kümelerinden (ardışık karelerin kümelerinden) temsilci kareler seçer. Model belirsizliği ve video dizilerinin zaman yapısı birlikte dikkate alınır.</span></li><li><a href="/al-lab/makale/10">Mi vd., 2022 — Active Teacher for Semi-Supervised Object Detection</a><span>Teacher-student çerçevesini yinelemeli hale getirir; etiket seti kısmen başlar, zorluk/bilgi/çeşitlilik faktörlerine göre büyür; sözde etiket kalitesini artırır.</span></li><li><a href="/al-lab/makale/11">Behpour vd., 2019 — Active Learning in Video Tracking</a><span>Videodaki nesne takibi gibi karmaşık tahmin problemleri için aktif öğrenme. İleri-geri takip edilen tespitleri bir çizge (graf) içinde bağlar; eşleştirme üzerinden adversarial bir yaklaşım önerir, bu sayede hesaplama maliyeti düşük tutulur.</span></li><li><a href="/al-lab/makale/12">Yehuda vd., 2022 — Active Learning Through a Covering Lens (ProbCover)</a><span>Her kare çevresine sabit yarıçaplı bir top çizer; en çok &quot;örtülmemiş&quot; komşuyu kapsayan kareyi seçerek az bütçede kapsamayı en büyük yapar.</span></li><li><a href="/al-lab/makale/13">Ash vd., 2020 — Deep Batch Active Learning by Diverse, Uncertain Gradient Lower Bounds (BADGE)</a><span>Hem belirsiz hem birbirinden farklı kareleri, k-means++ başlangıç kuralıyla tek adımda seçer; gradyan uzayında &quot;büyük ve çeşitli&quot; vektörleri alır.</span></li><li><a href="/al-lab/makale/14">Pourahmadi vd., 2021 — A Simple Baseline for Low-Budget Active Learning</a><span>Kendi kendine öğrenmiş (self-supervised) vektörler üzerinde k-means yapıp küme merkezine en yakın kareleri seçmek, düşük bütçede karmaşık yöntemleri yakalar.</span></li></ol><a class="atlas-bag" href="/al-lab/makaleler">Tabloda ara ve karşılaştır</a>
+<!-- ATLAS:makaleler BITIS -->
   </section>
 </main>
 </body>

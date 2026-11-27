@@ -24,6 +24,20 @@
   olağan kullanımda fark yoktur. Ayrıntı: `docs/BUG_HISTORY.md`.
 - Testler projenin gerçek `calisma/` klasörüne yazamaz (`testler/conftest.py`). Uygulamanın davranışı değişmedi.
 
+## 2026-11-10 — Atlas, AL Laboratuvarı'na aktarıldı
+
+- `build.py` tek kaynaktan bağımsız siteyi, uygulama kopyasını ve `/al-lab` içindeki işaretli parçaları üretir; beş ders, 14 makale incelemesi, aranabilir tablo ve özgün yöntemler için yeni yönetici rotaları kullanılır.
+- Koyu temada görseller `--img-filter` ile uyarlanır. Ders SVG yazıları 390 px ekranda en az 12 px olacak biçimde düzenlendi; `audit.py` bu sınırı denetler.
+- Active Teacher kaynağı CVPR 2022 olarak düzeltildi. arXiv sayfasının yorum alanı `CVPR2022` der; Mart 2023 arXiv yükleme tarihidir.
+
+## 2026-11-10 — Makale sitesi yeniden düzenlendi (docs/makale-sitesi)
+
+- Ana sayfa artık bir özetle açılıyor: sorun, beş adımlık aktif öğrenme döngüsü, birer cümlelik benzetmeyle beş yöntem ve bizim proje için önerilen yol. Makale tablosu aşağıda kaldı; dar ekranda tablo yerine kartlar görünür.
+- Beş dersin hepsi dolu: SHIFT, Active Teacher, CALD ve MaxHerding dersleri yazıldı; PPAL dersine özet, hikâye ve "bizim projede" bölümleri eklendi (12 adımlı etkileşimli gezgin değişmedi). "Yakında" kartları kaldırıldı.
+- Tasarım dili yenilendi (`css/site.css`, `css/ders.css`): 3 yazı ağırlığı, 4/8 px boşluk ızgarası, tek vurgu rengi, 44 px dokunma hedefleri; açık/koyu tema aynı belirteçleri kullanır.
+- Görseller Codex'in görsel üretme aracıyla üretildi (`img/*.webp`, 6 dosya, toplam yaklaşık 1,1 MB).
+- `index.html`, `dersler.html`, `ozgun.html` ve `pages/` artık `build.py` tarafından üretilir. Arama boş sonuç verince "Aramayı temizle" düğmeli bir durum gösterilir. Dersi olan makale sayfalarında "Dersi aç" bağlantısı çıkar.
+
 ## 2026-11-06 — Gece çalışması özeti (dal gece-2026-11-06)
 
 - Video yanlış (hazır COCO) modelle çalışıyordu: Pipeline modeli artık kütüphaneye girer, sınıf uyumsuzluğu açıkça uyarılır; tek çıkarım fonksiyonu.
@@ -472,4 +486,3 @@ Kare Çıkarma ve SAHI metinleri, parçalı tahminin ancak uygun eğitim ölçe�
 ## 2026-11-07 — L3: Video veri yolu görünümü
 
 - Video telemetrisindeki uzun klasör yolları kart içinde satıra kırılır; tam yol başlık ipucunda bulunur.
-

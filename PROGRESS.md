@@ -1,5 +1,9 @@
 # İlerleme
 
+> Not (2026-11-25): Bu dosya yalnız 2026-11-06 gecesinin kaydıdır ve güncellenmez. Güncel durum ve sıradaki işler:
+> `hafiza/06-devam-eden-isler.md`. Aşağıdaki "G6 TracIn … Yapılmadı" satırı o gecenin durumudur; TracIn sonradan
+> `deney-2026-11-07` dalında yapıldı (commit `a09c42b`), `master`'a birleştirilmedi. Güncel test sayısı: `AGENTS.md` §6.
+
 ## 2026-11-06 — Gece çalışması (dal `gece-2026-11-06`)
 
 Ayrıntı: `docs/gece-raporu/00-SABAH-OKU.md`.

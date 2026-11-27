@@ -1,0 +1,1 @@
+"""Bağımsız aktif öğrenme turnuvası."""

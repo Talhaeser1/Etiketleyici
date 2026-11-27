@@ -23,7 +23,7 @@
 - Etiketleme mobil düzeni: 900 px altında sol listeyi ve sağ paneli açılır panele çevirip tuvali tam genişlik yapma (şu an 390 px'te tuval 0 px; tema öncesinden beri).
 - Tema: tercihi sunucuda kullanıcı bazında saklama (şu an tarayıcıya özel).
 - Menü konumu "Solda": bağımsız sayfalara (.ust-menu) da uygulama.
-- Kullanılmayan static/themes/*.css ve sunucunun data-theme enjeksiyonunu (eski --theme) kaldırma kararı.
+- Kullanılmayan frontend/themes/*.css (eski adıyla static/themes; 2026-11-25 kullanıcı kararı: şimdilik yerinde kalacak — `hafiza/02-kullanici-tercihleri.md` C5) ve sunucunun data-theme enjeksiyonunu (eski --theme) kaldırma kararı.
 - Ölü kod temizliği, kalanlar (KNOWN_ISSUES "Ölü kod taraması 2026-11-06"): çağrılmayan uçlar (adres değişmemeli kuralı nedeniyle karar gerekli), frontend ölü JS/CSS, IoU kopyalarının `utils/bbox`ta birleştirilmesi.
 
 
@@ -47,6 +47,8 @@
   `testler/test_g2_neden_panel.py`, `testler/test_g3_drise.py` içinde.
 - **G6 TracIn etki tahmini hâlâ açık:** 2. faz, isteğe bağlı; "benzer kare" ile "etkili kare" ayrımı panelde
   gösterilecek (bkz. `docs/literatur/99-karar.md` bölüm 3.6 ve G6).
+  Not (2026-11-25): TracIn `deney-2026-11-07` dalında yapıldı (commit `a09c42b`); `master`'da yok, birleştirme kararı
+  kullanıcıda (`hafiza/06-devam-eden-isler.md`).
 - Isı haritası N=2000 "ayrıntılı" seçeneği arayüze eklenmedi; uç 10-2000 aralığını kabul ediyor, ekranda yalnız
   N=500 var. Daha ayrıntılı harita istenirse önce süre/maske maliyeti ölçülmeli.
 - AL Laboratuvarı'na "açıklama araçları" kartı (benzerlik ≠ etki, D-RISE maske animasyonu) artık G2/G3 koduna

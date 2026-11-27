@@ -19,6 +19,10 @@ Davranış, URL'ler ve arayüz değişmedi; yalnızca dosyaların yeri ve modül
   `ETIKETCI_UCLARI` buna göre); WebIsler açık bağlamla; uzun route hesapları servislere.
 - **Adım 7–8:** README denetimi; OKUBENI.md, claude.md ve bu dosya güncellendi.
 
+Not (2026-11-25): Yukarıdaki sayılar refactor günündeki durumdur. Güncel sayım 17 blueprint, 135 uç
+(`backend/api/README.md`); güncel sürüm notları `docs/CHANGELOG.md`'dedir. Aşağıdaki "Önceki kayıt" bölümündeki yedek
+yolu eski makineye aittir, bu makinede yoktur.
+
 Kullanıcı kararlarıyla plandan ayrılan yerler: ayarlar `servisler/ayarlar.py`'de (cekirdek değil); `COKME_KODLARI`
 config'te, `basarili_turlar` test_seti'nde, `model_etiket_kokleri`/`oneri_kutulari` kuyruk'ta (döngüsüz import için);
 `gpu_mesgul`, `kimlik_coz`/`yetki_kapisi` bağımlılıklarını parametreyle alır.
