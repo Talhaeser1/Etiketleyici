@@ -53,7 +53,7 @@ The later five-seed study ([xai-active-learning-experiments](https://github.com/
 
 ## Known issues
 - **Class order differs between datasets:** testt3 uses 0 = person, while teknofest_birlesik uses 0 = vehicle.
-- **Label errors:** the validation labels of teknofest_birlesik contain systematic errors (see [uav-dataset-label-error-audit](https://github.com/Talhaeser1/uav-dataset-label-error-audit)).
+- **Label errors:** the validation labels of teknofest_birlesik contain systematic errors (see [uav-label-error-audit](https://github.com/Talhaeser1/uav-label-error-audit)).
 - **Further items:** see `AKTIF_SORUNLAR.txt`, `docs/KNOWN_ISSUES.md` and `hafiza/04-sorunlar-ve-nedenleri.md`.
 
 ## Repository structure
