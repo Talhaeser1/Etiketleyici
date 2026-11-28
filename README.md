@@ -1,92 +1,84 @@
-# Etiketleyici — Drone Görüntü Etiketleme Uygulaması ve XAI Tabanlı Aktif Öğrenme Araştırma Kodu
+# Drone Video Annotation Platform with Active Learning
 
-> **Arşiv deposu (private)**, 2026-11-28. Kaynak: `Desktop\etiketleyiciProje\etiketleyicianasürüm`.
-> Depo **109 commit**, **6 dal** ve **6 etiket** (`geri-donus-20261125-*`) ile birlikte tam geçmişiyle kopyalandı.
-> Kaynak depoda ve onun worktree'lerinde (`etiketleyici_deney_20261107`, `gereksiz/*`) hiçbir değişiklik yapılmadı.
-> `yedek_git_disi_20261125\tum_dallar_ve_etiketler.bundle` dosyasındaki bütün referansların bu depoda bulunduğu doğrulandı.
+A web application for extracting frames from drone videos, labelling persons and vehicles, training YOLO models and running active-learning and XAI-based frame-selection experiments. This repository contains the research code and the experiment log of the XAI active-learning study. The experiment outputs are in [xai-active-learning-experiments](https://github.com/Talhaeser1/xai-active-learning-experiments).
 
-## Bu depo nedir?
-Bu depoda iki şey bir arada duruyor:
-1. **Yazılım:** Drone videolarından kare çıkaran ve insan/taşıt etiketleyen bir web uygulaması (`backend/`, `frontend/`, `run.py`).
-2. **Araştırma:** XAI tabanlı aktif öğrenme yöntemlerinin kodu ve günlükleri.
-   - Seçim yöntemleri; 100→100 deney işçisi
-   - AL Laboratuvarı sayfası
-   - 50 yöntemli AL turnuvası (`al_turnuva/`)
-   - Literatür (`mdler/al_literatur/`, `makalebuldum.md`, `docs/literatur/`)
-   - Makale sitesi (`docs/makale-sitesi/`)
-   - Gece raporları (`docs/gece-raporu/`)
-   - Araştırma hafızası (`hafiza/`)
+**Status:**
+- **Software:** functional.
+- **Research:** frame-selection methods did not outperform random selection (negative result).
+- **Active-learning tournament:** the 50-method framework is implemented and tested, but it has not been run.
+- **Experimental branch:** `deney-2026-11-07` holds experimental methods that have not been merged.
 
-Deney **çıktıları** ayrı bir depoda: `xai-aktif-ogrenme-deneyleri`.
+## Features
+- Video frame extraction and an annotation interface (`frontend/`, `backend/`).
+- A YOLO training and evaluation dashboard built on Ultralytics.
+- SAHI tiled inference.
+- An active-learning laboratory (`frontend/sayfalar/al-lab*`) with a 100→100 experiment worker and paired comparison of selection methods.
+- Selection methods:
+  - uncertainty
+  - XAI explanation deficiency (based on occlusion and D-RISE)
+  - TypiClust, ProbCover, PPAL
+  - on branch `deney-2026-11-07` only: DKS/ÖTS/OSS, DINOv2 features, TracIn influence estimates
+- An active-learning tournament framework (`al_turnuva/`) with 50 methods and 103 tests.
 
-## Dallar
-| Dal | Durum |
+## Technology
+Python, Flask, Ultralytics YOLO (v8/11/26), PyTorch, OpenCV, HTML/CSS/JavaScript and pytest.
+
+## Research summary
+Source: the experiment log `hafiza/05-denenen-yontemler.md`. The most recent version of this file is on branch `arsiv/kaynak-calisma-agaci-20261128`.
+
+| ID | Experiment | Outcome |
+|---|---|---|
+| D-01 | SAHI trial | Inconclusive; only box counts were recorded |
+| D-02 | XAI pilot A/B/C/D, single seed | Uncertainty .592 vs random .542 mAP50-95. A pilot, not evidence |
+| D-03, D-04 | testt3 selection splits | Incomplete |
+| D-05 | Training on 200 random frames | No comparison arm |
+| D-06 | YOLOv8n reference model | mAP50-95 .653; the evaluation split was not verified |
+| D-07, D-08 | 100→100 smoke and short runs (3 repeats × 5 arms) | Methods indistinguishable |
+| D-09, D-10 | SAHI accuracy | Failed because of a scale mismatch |
+| D-11 | 9 methods × 3 repeats | Stopped before completion |
+| D-12, D-13 | Workstation runs on the merged dataset | Indistinguishable (single repeat) |
+| D-14 | NMS re-test | Not run |
+| D-15 | Active-learning tournament | Implemented, not run |
+
+The later five-seed study ([xai-active-learning-experiments](https://github.com/Talhaeser1/xai-active-learning-experiments), folder 05) also found no significant XAI effect after Holm correction.
+
+## Branches and tags
+| Ref | Content |
 |---|---|
-| `master` | Ana dal. Son commit: 2139570, 2026-11-25. Bu README ve `arsiv_ek/` en üste eklendi. |
-| `deney-2026-11-07` | **master'da olmayan 4 commit içeriyor** (D1 özgün seçim yöntemleri DKS/ÖTS/OSS, D2 DINOv2, D3 TracIn etki tahmini, D6 tekil havuz + çok turlu seçim + eşli istatistik). **Birleştirilmedi.** |
-| `gece-2026-11-06`, `gece-c-arka`, `worktree-agent-*` | master'a birleştirilmiş eski ajan/gece dalları |
-| `arsiv/kaynak-calisma-agaci-20261128` | **Arşivleme sırasında eklendi.** Kaynak klasörde commit edilmemiş 81 değişikliği ve 129 izlenmeyen dosyayı (AL turnuvası, AL-Lab atlas dersleri, hafıza dosyaları, GECE/ONLINE raporları) master'ın üzerine anlık görüntü olarak içeriyor. |
+| `master` | Main development line |
+| `deney-2026-11-07` | Four commits not merged into `master`: DKS/ÖTS/OSS, DINOv2, TracIn, paired statistics |
+| `gece-2026-11-06`, `gece-c-arka`, `worktree-agent-*` | Development branches that have been merged |
+| `arsiv/kaynak-calisma-agaci-20261128` | Snapshot of the uncommitted work in the original working copy on 2026-11-28: the active-learning tournament, AL-lab lessons and the experiment log |
+| Tags `geri-donus-20261125-*` | Restore points |
 
-## Araştırma özeti
-Kaynak: `hafiza/05-denenen-yontemler.md`. Bu dosyanın en güncel hâli `arsiv/kaynak-calisma-agaci-20261128` dalında.
+## Known issues
+- **Class order differs between datasets:** testt3 uses 0 = person, while teknofest_birlesik uses 0 = vehicle.
+- **Label errors:** the validation labels of teknofest_birlesik contain systematic errors (see [uav-dataset-label-error-audit](https://github.com/Talhaeser1/uav-dataset-label-error-audit)).
+- **Further items:** see `AKTIF_SORUNLAR.txt`, `docs/KNOWN_ISSUES.md` and `hafiza/04-sorunlar-ve-nedenleri.md`.
 
-| # | Deney | Sonuç |
-|---|---|---|
-| D-01 | SAHI denemesi | Belirsiz. Yalnızca kutu sayısı ölçüldü. |
-| D-02 | **XAI pilot A/B/C/D** (2026-11-04, tek seed) | B belirsizlik .592 vs A rastgele .542 mAP50-95. **Pilot**; kanıt sayılmıyor. |
-| D-03, D-04 | testt3 seçim ayrımları | **Yarım kaldı.** |
-| D-05 | rastgele_200 | Karşılaştırma kolu yok. |
-| D-06 | testt3 YOLOv8n referans modeli | mAP50-95 .653. Değerlendirmenin val üzerinde mi test üzerinde mi yapıldığı doğrulanmadı. |
-| D-07, D-08 | 100→100 duman / kısa (3 tekrar × 5 kol) | **Başarısız.** Kollar ayırt edilemedi. |
-| D-09, D-10 | SAHI doğruluğu | **Başarısız** (ölçek uyumsuzluğu). |
-| D-11 | 9 yöntem × 3 tekrar | **Tamamlanmadı** (kullanıcı durdurdu). |
-| D-12, D-13 | `deney_makale_seed42`, `deney_xai_v3_kisa_seed42` (ev bilgisayarı) | **Ayırt edilemedi** (tek tekrar). |
-| D-14 | NMS tekrar testi | Klasörler boş. |
-| D-15 | AL turnuvası (50 yöntem) | Kod ve 103 test yazıldı. **Hiçbir aşama koşturulmadı.** |
+## Repository structure
+```
+backend/        Flask server: annotation, training, video, active-learning workers
+frontend/       Web UI, AL laboratory pages
+al_turnuva/     Active-learning tournament (on the snapshot branch)
+scripts/        Utilities
+testler/        pytest suite
+docs/           Reports, literature, project website, night-run reports (Turkish)
+hafiza/         Research log and decisions (on the snapshot branch)
+mdler/          Plans and literature notes
+supplementary/  Night-run progress log and audit reports (2026-11-25), folder notes
+```
 
-Bunlardan sonra yapılan beş seed'lik **Q1 çalışmasında** (`xai-aktif-ogrenme-deneyleri/05`) da XAI kolları, Holm düzeltmesinden sonra anlamlı bir fark göstermedi.
-
-**Genel durum:** Yazılım çalışıyor. Araştırmada **negatif / ayırt edilemedi** sonucu var. AL turnuvası **başlamadı**. `deney-2026-11-07` dalı **birleştirilmedi**.
-
-## ⚠ Bilinen sorunlar
-- Sınıf sırası tutarsız: testt3'te 0 = insan, teknofest_birlesik'te 0 = taşıt.
-- teknofest_birlesik val/2021_ bölümünde etiket hatası var (bkz. `etiket-hatasi-duzeltme`). Bu veriyi kullanan D-12, D-13 ve Q1 deneyleri **etkilenmiş olabilir.**
-- Açık sorunlar ayrıca `AKTIF_SORUNLAR.txt`, `docs/KNOWN_ISSUES.md` ve `hafiza/04-sorunlar-ve-nedenleri.md` dosyalarında.
-
-## Yöntem ve dosya yapısı (özet)
-- `backend/`: Flask tabanlı sunucu (etiketleme, eğitim, video kare çıkarma, aktif öğrenme işçileri)
-- `frontend/`: web arayüzü; `frontend/sayfalar/al-lab*` aktif öğrenme laboratuvarı
-- `al_turnuva/`: 50 yöntemli AL turnuvası kodu ve testleri
-- `scripts/`: yardımcı betikler
-- `testler/`: pytest testleri
-- `docs/`: raporlar, literatür, makale sitesi, gece raporları
-- `hafiza/`: araştırma hafızası; D-01…D-15 deney tablosu `05-denenen-yontemler.md` içinde
-- `mdler/`: plan ve literatür notları
-
-Seçim yöntemleri:
-- belirsizlik (aktif)
-- XAI açıklama yetersizliği (occlusion/D-RISE tabanlı)
-- TypiClust, ProbCover, PPAL
-- DKS/ÖTS/OSS (yalnızca `deney-2026-11-07` dalında)
-
-Ayrıntılar `docs/gece-raporu/07-secim-yontemleri-ve-deney.md` dosyasında.
-
-## arsiv_ek/
-- `gece_2026-11-25/ILERLEME.md` ve `ajan_raporlari/`: 25 Kasım gece çalışmasının ilerleme kaydı ve 4 ajan denetim raporu (backend, frontend, ML, test/performans).
-- `etiketleyici_deney_20261107.txt`, `etiketleyicianasürüm.txt`: kullanıcının klasör açıklama notları.
-
-## Arşive alınmayanlar
-| Öğe | Konum | Neden |
-|---|---|---|
-| Kökteki `yolo11{n,s,m}.pt`, `yolov8{n,s,m}.pt` ve `weights/` | kaynak klasör | Ultralytics'in resmi önceden eğitilmiş ağırlıkları (gitignore). İndirilerek yeniden elde edilebilir. |
-| `runs/`, `calisma/`, `__pycache__/`, `.claude/`, `.opencode/` | kaynak klasör | gitignore. Çalışma ve önbellek dosyaları, ajan yapılandırması. |
-| `gece_2026-11-25/{ekran_goruntuleri, prototipler, sikistirma_testi, tasarim_taslaklari, gecici}` (~1.3 GB) | kaynak klasör | Arayüz prototipleri, sıkıştırma testleri ve geçici doğrulayıcı kopyaları. Araştırma verisi değil, yazılım geliştirme artığı. |
-| `gereksiz/*.zip` (eski yedekler) | kaynak klasör | Aynı geçmişin eski kopyaları. |
-| Eski sürümler v3.1–v5.15 | `Desktop\leptop\Projeler\Etiketleyici\Surumler` | Yalnızca eski yazılım sürümleri; deney sonucu içermiyor. |
-
-## Çalıştırma
+## Installation
 ```
 pip install -r requirements.txt
 python run.py
 ```
-Testler: `pytest` (`pytest.ini`). AL turnuvası için `al_turnuva/README.md` dosyasına bakın.
+Install PyTorch separately for your CUDA version (see `OKUBENI.md`). Run the tests with `pytest`.
+
+The repository does not include the Ultralytics pretrained weights (`yolo*.pt`; download them from Ultralytics), the local run folders or the local editor configuration.
+
+## AI assistance disclosure
+Most of this codebase was developed with AI coding assistants. The commit messages carry the corresponding co-author trailers. The `docs/` and `supplementary/` folders contain AI-assisted audit reports.
+
+Author: Talha Eser. The documentation is in Turkish.
